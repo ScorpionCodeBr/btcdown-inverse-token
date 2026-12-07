@@ -1,97 +1,97 @@
-# Economia — BTCDOWN Inverse
+# Economics — BTCDOWN Inverse
 
-## Alvo
+## Target
 
--1x o retorno diário do BTC. O DOWN sobe quando o BTC cai e cai quando o BTC
-sobe, na mesma proporção, por dia.
+-1x the daily return of BTC. DOWN rises when BTC falls and falls when BTC
+rises, in the same proportion, per day.
 
-## Fórmula
+## Formula
 
-Entre rebalanceamentos, com P0 igual ao preço de referência do período e
-NAV0 igual ao NAV no início do período:
+Between rebalances, with P0 equal to the period's reference price and
+NAV0 equal to the NAV at the start of the period:
 
 ```
 NAV(P) = NAV0 * (2 - P / P0)
-preço_DOWN = NAV / supply
-resgate_em_BTC = NAV / P
+DOWN_price = NAV / supply
+redemption_in_BTC = NAV / P
 ```
 
-Generalização para outro alvo: para um alvo inverso de -Lx, o short
-necessário é (1 + L) vezes o NAV. Para -1x, short de 2x o NAV. Para -2x,
-short de 3x o NAV. Este projeto implementa só -1x.
+Generalisation to another target: for an inverse target of -Lx, the required short
+is (1 + L) times the NAV. For -1x, a short of 2x the NAV. For -2x,
+a short of 3x the NAV. This project implements only -1x.
 
-## Por que o short é 2x e não 1x
+## Why the short is 2x and not 1x
 
-O colateral em BTC já é uma posição long de 1x. Um short de 1x apenas
-anularia o long e deixaria o vault estável em dólar (uma stablecoin
-sintética). Para o neto ser -1x, é preciso short de 2x: +1 - 2 = -1.
+The BTC collateral is already a 1x long position. A 1x short would only
+cancel the long and leave the vault stable in dollars (a synthetic
+stablecoin). For the net to be -1x, a 2x short is needed: +1 - 2 = -1.
 
-## Exemplo de referência (1 BTC depositado a US$ 90.000)
+## Reference example (1 BTC deposited at US$ 90,000)
 
-| BTC | NAV | DOWN | Resgate |
+| BTC | NAV | DOWN | Redemption |
 |---|---|---|---|
-| US$ 90.000 (início) | US$ 90.000 | US$ 100 | 1 BTC |
-| US$ 45.000 (-50%) | US$ 135.000 | US$ 150 | 3 BTC |
-| US$ 135.000 (+50%) | US$ 45.000 | US$ 50 | 0,33 BTC |
-| US$ 180.000 (+100% num só período) | US$ 0 | US$ 0 | 0 BTC |
+| US$ 90,000 (start) | US$ 90,000 | US$ 100 | 1 BTC |
+| US$ 45,000 (-50%) | US$ 135,000 | US$ 150 | 3 BTC |
+| US$ 135,000 (+50%) | US$ 45,000 | US$ 50 | 0.33 BTC |
+| US$ 180,000 (+100% in a single period) | US$ 0 | US$ 0 | 0 BTC |
 
-## Rebalanceamento e decay
+## Rebalancing and decay
 
-O rebalanceamento é diário (ou horário em alta volatilidade). Ele redefine
-P0 para o preço atual, então uma alta acumulada do BTC não zera o vault de
-uma vez. O preço disso é o decay de volatilidade: o retorno do DOWN é -1x
-por dia, não -1x no período total.
+Rebalancing is daily (or hourly in high volatility). It resets
+P0 to the current price, so an accumulated rise in BTC doesn't zero the vault all at once.
+The price of that is volatility decay: DOWN's return is -1x
+per day, not -1x over the whole period.
 
-Simulação (`python3 simulation/simulate.py`, cenário 3): BTC oscilando
-+10% e -9,09% e terminando em US$ 90.000 após 10 dias — variação do BTC de
-0% — e mesmo assim o NAV cai 8,77% (DOWN de US$ 100 para US$ 91,23, resgate
-de 0,9123 BTC). Cada ciclo de 2 dias multiplica o NAV por 0,9818.
+Simulation (`python3 simulation/simulate.py`, scenario 3): BTC swinging
++10% and -9.09% and ending at US$ 90,000 after 10 days — a 0% BTC change —
+and still the NAV falls 8.77% (DOWN from US$ 100 to US$ 91.23, redemption
+of 0.9123 BTC). Each 2-day cycle multiplies the NAV by 0.9818.
 
-Queda prolongada (cenário 4): BTC caindo 10% ao dia por 10 dias, de
-US$ 90.000 para US$ 31.381,06 (-65,13%), NAV sobe 159,37% para
-US$ 233.436,82, DOWN vai a US$ 259,37 e o resgate a 7,4388 BTC.
+Prolonged fall (scenario 4): BTC falling 10% a day for 10 days, from
+US$ 90,000 to US$ 31,381.06 (-65.13%), NAV rises 159.37% to
+US$ 233,436.82, DOWN goes to US$ 259.37 and redemption to 7.4388 BTC.
 
-Alta prolongada (cenário 5): BTC subindo 60% ao dia por 2 dias, de
-US$ 90.000 para US$ 230.400 (+156%), NAV cai 84%, para US$ 14.400, DOWN a
-US$ 16 e resgate de 0,0625 BTC. Sem rebalanceamento o NAV teria zerado;
-com ele, não zera, mas a perda é grande.
+Prolonged rise (scenario 5): BTC rising 60% a day for 2 days, from
+US$ 90,000 to US$ 230,400 (+156%), NAV falls 84%, to US$ 14,400, DOWN to
+US$ 16 and redemption of 0.0625 BTC. Without rebalancing the NAV would have zeroed;
+with it, it doesn't zero, but the loss is large.
 
-## Taxas e funding
+## Fees and funding
 
-Taxa de mint: 0,10% (10 bps), cobrada em DOWN. Taxa de resgate: 0,10%
-(10 bps), cobrada em wBTC. Faixa do projeto: 0,05% a 0,10%; o máximo
-permitido pelo contrato é 10 bps. Não há taxa de performance no MVP.
+Mint fee: 0.10% (10 bps), charged in DOWN. Redemption fee: 0.10%
+(10 bps), charged in wBTC. Project range: 0.05% to 0.10%; the maximum
+allowed by the contract is 10 bps. There is no performance fee in the MVP.
 
-A taxa de resgate fica no vault em wBTC e pertence aos holders restantes.
-Se o resgate zerar o supply, não há holders restantes: a taxa acumulada
-(por exemplo, 0,003 BTC após um resgate total com taxa de 0,10%) é varrida
-para o fundo de seguro e o short é fechado, para que o próximo depositante
-não capture esse valor de graça ao cunhar a US$ 100 fixos — o novo ciclo
-começa limpo, com NAV igual ao depósito.
+The redemption fee stays in the vault in wBTC and belongs to the remaining holders.
+If redemption zeroes the supply, there are no remaining holders: the accumulated fee
+(for example, 0.003 BTC after a total redemption with a 0.10% fee) is swept
+to the insurance fund and the short is closed, so the next depositor
+doesn't capture that value for free by minting at a fixed US$ 100 — the new cycle
+starts clean, with NAV equal to the deposit.
 
-Funding do perp: o funding pago ou recebido pelo short é liquidado em wBTC
-em toda operação do vault — deposit, redeem, rebalanceamento e fechamento
-de emergência (`settleFunding`, dentro de `_settle`) — e o valor realizado
-é somado ao NAV. Sem isso, o preço de mint e de resgate excluiria o
-funding acumulado e quem entrasse ou saísse transferiria valor com os
-holders antigos (ex.: com funding de US$ 9.000 a receber e NAV de
-US$ 135.000, um depósito de 1 BTC cunharia 300 DOWN a US$ 150 em vez de
-281,25 DOWN a US$ 160). Funding positivo (short recebe) ajuda o DOWN;
-funding negativo prolongado corrói o NAV. Sem holders (supply zero), o
-funding realizado vai para o fundo de seguro em vez do NAV — o resgate
-liquida o funding antes de pagar, então o funding órfão só surge se ele
-acumular depois do resgate total, e o próximo rebalanceamento ou
-fechamento o manda para o seguro.
+Perp funding: funding paid or received by the short is settled in wBTC
+on every vault operation — deposit, redeem, rebalance and emergency close
+(`settleFunding`, inside `_settle`) — and the realized value
+is added to the NAV. Without that, the mint and redemption price would exclude the
+accrued funding and whoever entered or exited would transfer value with the
+old holders (e.g.: with US$ 9,000 of funding receivable and NAV of
+US$ 135,000, a deposit of 1 BTC would mint 300 DOWN at US$ 150 instead of
+281.25 DOWN at US$ 160). Positive funding (short receives) helps DOWN;
+prolonged negative funding erodes the NAV. With no holders (supply zero), the
+realized funding goes to the insurance fund instead of the NAV — redemption
+settles the funding before paying, so orphan funding only arises if it
+accrues after total redemption, and the next rebalance or
+close sends it to the fund.
 
-## Limite honesto
+## Honest limit
 
-Um inverso puro do tipo preço igual a 1 dividido pelo preço do BTC é
-impossível de lastrear com BTC finito: se o BTC fosse a zero, o token teria
-que valer infinito. O modelo linear com rebalanceamento diário é o máximo
-honesto: -1x por dia, com upside limitado e decay em mercado lateral.
+A pure inverse of the type price equals 1 divided by the BTC price is
+impossible to back with finite BTC: if BTC went to zero, the token would have
+to be worth infinity. The linear model with daily rebalancing is the honest
+maximum: -1x per day, with limited upside and decay in a sideways market.
 
-## O que o token não é
+## What the token is not
 
-Não é stablecoin, não é investimento com retorno prometido, não tem lastro
-em dólar e não protege contra alta do BTC — ele perde com a alta do BTC,
-por desenho. Quem compra DOWN está apostando na queda do bitcoin.
+Not a stablecoin, not an investment with a promised return, has no dollar
+backing and doesn't protect against a rise in BTC — it loses when BTC rises,
+by design. Whoever buys DOWN is betting on bitcoin falling.
