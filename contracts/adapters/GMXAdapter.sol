@@ -3,51 +3,51 @@ pragma solidity ^0.8.20;
 
 import "../interfaces/IPerpAdapter.sol";
 
-/// @title GMXAdapter — STUB (não implementado)
-/// @notice TODO: implementar a integração real com GMX v2 antes de qualquer
-///         uso fora de testes. Este contrato existe apenas para fixar a
-///         interface e listar o trabalho que falta. TODAS as funções revertem.
-///         Não usar com dinheiro real. Ver docs/ROADMAP.md (Fase 2).
-/// @dev Itens a implementar:
-///      TODO 1: guardar endereços do GMX v2 (Router, DataStore, ExchangeRouter,
-///              mercado BTC/USD, token de colateral) no construtor.
-///      TODO 2: `adjustShort` — abrir/aumentar/reduzir a posição short via
+/// @title GMXAdapter — STUB (not implemented)
+/// @notice TODO: implement the real GMX v2 integration before any
+///         use outside tests. This contract exists only to pin down the
+///         interface and list the work that is missing. ALL functions revert.
+///         Do not use with real money. See docs/ROADMAP.md (Phase 2).
+/// @dev Items to implement:
+///      TODO 1: store the GMX v2 addresses (Router, DataStore, ExchangeRouter,
+///              BTC/USD market, collateral token) in the constructor.
+///      TODO 2: `adjustShort` — open/increase/reduce the short position via
 ///              `ExchangeRouter.createOrder` (OrderType.MarketDecrease/Increase,
-///              isLong = false), com slippage máximo e callback de execução.
-///      TODO 3: `closeAll` — fechar a posição inteira via ordem de decrease.
-///              Não liquidar o funding de novo no fechamento: o vault chama
-///              `settleFunding` antes de `closeAll`, e na perp real o funding
-///              já é acertado ao fechar a posição — liquidar duas vezes
-///              pagaria/receberia em duplicidade (ver IPerpAdapter).
-///      TODO 4: `shortNotionalUsd` / `entryPrice` — ler a posição no DataStore
-///              (chaves de posição do GMX) e converter para USD 18 decimais.
-///      TODO 5: `unrealizedPnlUsd` — calcular PnL com o preço de marcação do
-///              GMX (não o preço do nosso oráculo, para não divergir).
-///      TODO 6: `pendingFundingUsd` — ler o funding acumulado da posição.
-///      TODO 7: tratar execução assíncrona do GMX (ordem criada != executada),
-///              reentrância, e falha de execução (posição fica desbalanceada).
-///      TODO 8: testes em fork da Arbitrum antes de qualquer deploy.
-///      TODO 9: `settlePnl` — ao realizar o PnL, sacar o lucro da posição no
-///              GMX para o vault (ou cobrir o prejuízo com o colateral), para
-///              que o saldo em wBTC do vault acompanhe o NAV; sem isso o
-///              resgate após queda do BTC não pode ser pago (ver IPerpAdapter).
-///              `closeAll` recebe o preço atual e liquida antes de fechar.
-///      TODO 10: `settleFunding` — liquidar o funding acumulado em wBTC com
-///              o vault e zerar o pendente; somar o funding ao NAV sem
-///              liquidá-lo contaria dinheiro sem lastro e o mesmo funding
-///              seria somado de novo a cada rebalanceamento (ver IPerpAdapter).
-///              O vault chama `settleFunding` em TODA operação (via `_settle`,
-///              não só no rebalanceamento), então o adapter real precisa
-///              suportar liquidações frequentes — no GMX v2 o funding é
-///              acertado ao reduzir/fechar a posição, então realizar o
-///              funding sem mexer no nocional do short exige desenho
-///              próprio (ex.: diminuição mínima com reabertura imediata,
-///              se a perp não oferecer acerto avulso).
+///              isLong = false), with max slippage and an execution callback.
+///      TODO 3: `closeAll` — close the whole position via a decrease order.
+///              Do not settle the funding again on close: the vault calls
+///              `settleFunding` before `closeAll`, and on a real perp funding
+///              is already settled when the position closes — settling twice
+///              would pay/receive in duplicate (see IPerpAdapter).
+///      TODO 4: `shortNotionalUsd` / `entryPrice` — read the position from the DataStore
+///              (GMX position keys) and convert to USD 18 decimals.
+///      TODO 5: `unrealizedPnlUsd` — compute PnL with the GMX mark price
+///              (not our oracle price, to avoid divergence).
+///      TODO 6: `pendingFundingUsd` — read the position's accrued funding.
+///      TODO 7: handle GMX async execution (order created != executed),
+///              reentrancy, and execution failure (position left unbalanced).
+///      TODO 8: tests on an Arbitrum fork before any deploy.
+///      TODO 9: `settlePnl` — when realizing the PnL, withdraw the profit from the
+///              position on GMX to the vault (or cover the loss with the collateral), so
+///              that the vault's wBTC balance tracks the NAV; without this the
+///              redemption after a BTC fall cannot be paid (see IPerpAdapter).
+///              `closeAll` receives the current price and settles before closing.
+///      TODO 10: `settleFunding` — settle the accrued funding in wBTC with
+///              the vault and zero the pending amount; adding funding to the NAV without
+///              settling it would count unbacked money and the same funding
+///              would be added again at every rebalance (see IPerpAdapter).
+///              The vault calls `settleFunding` on EVERY operation (via `_settle`,
+///              not only on rebalance), so the real adapter must
+///              support frequent settlements — on GMX v2 funding is
+///              settled when reducing/closing a position, so realizing
+///              funding without touching the short notional needs its own
+///              design (e.g.: minimal decrease with immediate reopen,
+///              if the perp offers no standalone settlement).
 contract GMXAdapter is IPerpAdapter {
     error NotImplemented();
     error ZeroAddress();
 
-    // TODO 1: endereços do GMX v2 (preencher no construtor quando implementar).
+    // TODO 1: GMX v2 addresses (fill in the constructor when implementing).
     address public immutable vault;
 
     constructor(address vault_) {

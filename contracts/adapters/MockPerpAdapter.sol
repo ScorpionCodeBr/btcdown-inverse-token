@@ -5,38 +5,38 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "../interfaces/IPerpAdapter.sol";
 
-/// @title MockPerpAdapter — perp simulada para testes do vault
-/// @notice Mantém um short virtual: `adjustShort` define o nocional e zera
-///         o PnL (a entrada passa a ser o preço atual), como acontece quando
-///         o vault realiza o PnL no rebalanceamento. `unrealizedPnlUsd`
-///         calcula o PnL linear do short desde a entrada:
-///         pnl = nocional * (entrada - atual) / entrada.
-///         Funding: `setPendingFunding` configura o funding acumulado (só
-///         para testes; 0 por padrão) e `settleFunding` o liquida em wBTC
-///         e zera o pendente — o adapter real deve ler o funding da perp
-///         e sacá-lo/pagá-lo de verdade. Apenas o vault pode chamar as
-///         funções de escrita, exceto `setPendingFunding` (configuração
-///         de teste); qualquer um pode ler.
-/// @notice LIQUIDAÇÃO DO PNL (`settlePnl`): o mock é a contraparte do short e
-///         precisa ter wBTC para pagar o lucro — os testes o financiam com
-///         wBTC (ver `test/BTCDownVault.t.sol`). Lucro do short: o mock
-///         transfere wBTC ao vault; prejuízo: o mock retira wBTC do vault
-///         (o vault aprova o adapter no construtor). O prejuízo retirado é
-///         limitado ao saldo do vault: além de 2x o preço de referência o
-///         prejuízo do short superaria o colateral inteiro — na perp real a
-///         posição teria sido liquidada antes — então o mock nunca deixa o
-///         saldo do vault negativo. Sem esta liquidação o resgate após queda
-///         do BTC pediria mais wBTC do que o vault tem (ver IPerpAdapter).
+/// @title MockPerpAdapter — simulated perp for vault tests
+/// @notice Keeps a virtual short: `adjustShort` sets the notional and zeroes
+///         the PnL (the entry becomes the current price), as happens when
+///         the vault realizes the PnL on rebalance. `unrealizedPnlUsd`
+///         computes the linear PnL of the short since entry:
+///         pnl = notional * (entry - current) / entry.
+///         Funding: `setPendingFunding` sets the accrued funding (test
+///         only; 0 by default) and `settleFunding` settles it in wBTC
+///         and zeroes the pending amount — the real adapter must read the funding from the perp
+///         and actually withdraw/pay it. Only the vault can call the
+///         write functions, except `setPendingFunding` (test
+///         setup); anyone can read.
+/// @notice PNL SETTLEMENT (`settlePnl`): the mock is the short's counterparty and
+///         needs wBTC to pay the profit — tests fund it with
+///         wBTC (see `test/BTCDownVault.t.sol`). Short profit: the mock
+///         transfers wBTC to the vault; loss: the mock withdraws wBTC from the vault
+///         (the vault approves the adapter in the constructor). The loss withdrawn is
+///         capped at the vault balance: beyond 2x the reference price the
+///         short's loss would exceed the entire collateral — on a real perp the
+///         position would have been liquidated before — so the mock never leaves the
+///         vault balance negative. Without this settlement a redemption after a BTC fall
+///         would ask for more wBTC than the vault has (see IPerpAdapter).
 contract MockPerpAdapter is IPerpAdapter {
     using SafeERC20 for IERC20;
 
     address public immutable vault;
-    IERC20 public immutable wbtc; // 8 decimais
-    uint256 private _shortNotionalUsd; // 18 decimais
-    uint256 private _entryPrice; // 8 decimais
-    /// @notice Funding acumulado desde a última liquidação via
-    ///         `settleFunding`, em USD 18 decimais (positivo = a receber).
-    ///         Só para testes: `setPendingFunding` o configura.
+    IERC20 public immutable wbtc; // 8 decimals
+    uint256 private _shortNotionalUsd; // 18 decimals
+    uint256 private _entryPrice; // 8 decimals
+    /// @notice Funding accrued since the last settlement via
+    ///         `settleFunding`, in USD 18 decimals (positive = receivable).
+    ///         Tests only: `setPendingFunding` sets it.
     int256 private _pendingFundingUsd;
 
     error OnlyVault();
@@ -59,9 +59,9 @@ contract MockPerpAdapter is IPerpAdapter {
     }
 
     function closeAll(uint256 currentPrice) external override onlyVault {
-        // Fecha a posição realizando o PnL pendente ao preço atual (senão o
-        // lucro/prejuízo seria descartado e o saldo do vault deixaria de
-        // acompanhar o NAV).
+        // Close the position realizing the pending PnL at the current price (otherwise the
+        // profit/loss would be discarded and the vault balance would stop
+        // tracking the NAV).
         _settlePnl(currentPrice);
         _shortNotionalUsd = 0;
         _entryPrice = 0;
@@ -89,19 +89,19 @@ contract MockPerpAdapter is IPerpAdapter {
         return _pendingFundingUsd;
     }
 
-    /// @notice Configura o funding acumulado (só para testes).
+    /// @notice Sets the accrued funding (tests only).
     function setPendingFunding(int256 fundingUsd) external {
         _pendingFundingUsd = fundingUsd;
     }
 
-    /// @notice Realiza o funding acumulado e o liquida em wBTC com o vault,
-    ///         zerando o pendente (para não ser somado ao NAV duas vezes).
-    /// @dev Funding recebido: o mock transfere wBTC ao vault. Funding pago:
-    ///      o mock retira wBTC do vault (via allowance dada pelo vault no
-    ///      construtor), limitado ao saldo do vault — mesmo limite usado em
-    ///      `settlePnl`, para não travar o rebalanceamento. O mock precisa
-    ///      ter wBTC para pagar o funding recebido; os testes o financiam
-    ///      com 10 BTC (ver `test/BTCDownVault.t.sol`).
+    /// @notice Realizes the accrued funding and settles it in wBTC with the vault,
+    ///         zeroing the pending amount (so it is not added to the NAV twice).
+    /// @dev Funding received: the mock transfers wBTC to the vault. Funding paid:
+    ///      the mock withdraws wBTC from the vault (via the allowance given by the vault in the
+    ///      constructor), capped at the vault balance — same cap used in
+    ///      `settlePnl`, so as not to stall the rebalance. The mock needs
+    ///      wBTC to pay the funding received; tests fund it
+    ///      with 10 BTC (see `test/BTCDownVault.t.sol`).
     function settleFunding(uint256 currentPrice) external override onlyVault returns (int256 fundingUsd) {
         fundingUsd = _pendingFundingUsd;
         if (fundingUsd > 0) {
@@ -117,11 +117,11 @@ contract MockPerpAdapter is IPerpAdapter {
         return fundingUsd;
     }
 
-    /// @notice Realiza o PnL do short e o liquida em wBTC com o vault.
-    /// @dev Lucro: transfere wBTC do mock para o vault. Prejuízo: retira
-    ///      wBTC do vault (via allowance dada pelo vault no construtor),
-    ///      limitado ao saldo do vault (ver o aviso no cabeçalho).
-    ///      Depois da liquidação a entrada passa a ser o preço atual.
+    /// @notice Realizes the short's PnL and settles it in wBTC with the vault.
+    /// @dev Profit: transfers wBTC from the mock to the vault. Loss: withdraws
+    ///      wBTC from the vault (via the allowance given by the vault in the constructor),
+    ///      capped at the vault balance (see the header warning).
+    ///      After settlement the entry becomes the current price.
     function settlePnl(uint256 currentPrice) external override onlyVault returns (int256 pnlUsd) {
         return _settlePnl(currentPrice);
     }
@@ -129,14 +129,14 @@ contract MockPerpAdapter is IPerpAdapter {
     function _settlePnl(uint256 currentPrice) internal returns (int256 pnlUsd) {
         pnlUsd = _pnlUsd(currentPrice);
         if (pnlUsd > 0) {
-            // lucro em USD (18 dec) -> wBTC (8 dec): pnlUsd * 1e8 / preço18
+            // profit in USD (18 dec) -> wBTC (8 dec): pnlUsd * 1e8 / price18
             uint256 wbtcAmount = (uint256(pnlUsd) * 1e8) / (currentPrice * 1e10);
             if (wbtcAmount > 0) wbtc.safeTransfer(vault, wbtcAmount);
         } else if (pnlUsd < 0) {
             uint256 wbtcAmount = (uint256(-pnlUsd) * 1e8) / (currentPrice * 1e10);
-            // O prejuízo nunca supera o saldo do vault (a posição teria sido
-            // liquidada pela perp antes); limita para não reverter a
-            // liquidação nem travar o fechamento de emergência.
+            // The loss never exceeds the vault balance (the position would have been
+            // liquidated by the perp before); cap it so as not to revert the
+            // settlement or stall the emergency close.
             uint256 vaultBalance = wbtc.balanceOf(vault);
             if (wbtcAmount > vaultBalance) wbtcAmount = vaultBalance;
             if (wbtcAmount > 0) wbtc.safeTransferFrom(vault, address(this), wbtcAmount);
