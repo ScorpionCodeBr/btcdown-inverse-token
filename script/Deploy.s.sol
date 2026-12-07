@@ -7,19 +7,19 @@ import "../contracts/BTCDown.sol";
 import "../contracts/BTCDownVault.sol";
 import "../contracts/adapters/MockPerpAdapter.sol";
 
-/// @title Deploy do BTCDOWN Inverse (MVP / testnet)
-/// @notice NÃO RODAR EM MAINNET. Este script é para testnet/local.
-///         Parâmetros via variáveis de ambiente:
-///           WBTC          endereço do wBTC/tBTC na rede (obrigatório)
-///           ORACLE        endereço do oráculo primário Chainlink BTC/USD (obrigatório)
-///           ORACLE_SECONDARY endereço do oráculo secundário Pyth BTC/USD (obrigatório;
-///                         o vault reverte se as fontes divergirem mais de 1% ou
-///                         se qualquer uma ficar obsoleta — ver BTCDownVault)
-///           PERP_ADAPTER  endereço de um adapter já deployado (opcional;
-///                         se vazio, deploya o MockPerpAdapter)
-///           INITIAL_PRICE preço de referência inicial, 8 decimais
-///                         (padrão: 90_000 * 1e8 = BTC a US$ 90.000)
-///         Rodar com:
+/// @title Deploy of BTCDOWN Inverse (MVP / testnet)
+/// @notice DO NOT RUN ON MAINNET. This script is for testnet/local.
+///         Parameters via environment variables:
+///           WBTC          address of wBTC/tBTC on the network (required)
+///           ORACLE        address of the primary Chainlink BTC/USD oracle (required)
+///           ORACLE_SECONDARY address of the secondary Pyth BTC/USD oracle (required;
+///                         the vault reverts if the sources diverge by more than 1% or
+///                         if either goes stale — see BTCDownVault)
+///           PERP_ADAPTER  address of an already deployed adapter (optional;
+///                         if empty, deploys the MockPerpAdapter)
+///           INITIAL_PRICE initial reference price, 8 decimals
+///                         (default: 90_000 * 1e8 = BTC at US$ 90,000)
+///         Run with:
 ///           forge script script/Deploy.s.sol --rpc-url <url> --broadcast
 contract Deploy is Script {
     function run() external {
@@ -34,10 +34,10 @@ contract Deploy is Script {
 
         address adapterAddr = vm.envOr("PERP_ADAPTER", address(0));
 
-        // O adapter precisa conhecer o vault; o vault precisa do adapter.
-        // Ordem do MVP: prevê o endereço do vault, deploya o mock, depois o vault.
-        // Sem adapter externo: DOWN (nonce N), mock (N+1), vault (N+2).
-        // Com adapter externo: DOWN (nonce N), vault (N+1).
+        // The adapter needs to know the vault; the vault needs the adapter.
+        // MVP order: predict the vault address, deploy the mock, then the vault.
+        // Without an external adapter: DOWN (nonce N), mock (N+1), vault (N+2).
+        // With an external adapter: DOWN (nonce N), vault (N+1).
         uint256 vaultNonceOffset = adapterAddr == address(0) ? 2 : 1;
         address predictedVault = vm.computeCreateAddress(msg.sender, vm.getNonce(msg.sender) + vaultNonceOffset);
         if (adapterAddr == address(0)) {
@@ -53,7 +53,7 @@ contract Deploy is Script {
             adapterAddr,
             initialPrice
         );
-        require(address(vault) == predictedVault, "endereco do vault divergiu do previsto");
+        require(address(vault) == predictedVault, "vault address diverged from predicted");
         down.setVault(address(vault));
 
         vm.stopBroadcast();
@@ -61,8 +61,8 @@ contract Deploy is Script {
         console.log("DOWN:", address(down));
         console.log("Vault:", address(vault));
         console.log("PerpAdapter:", adapterAddr);
-        console.log("Oraculo primario:", oracle);
-        console.log("Oraculo secundario:", secondaryOracle);
-        console.log("Preco de referencia inicial (8 dec):", initialPrice);
+        console.log("Primary oracle:", oracle);
+        console.log("Secondary oracle:", secondaryOracle);
+        console.log("Initial reference price (8 dec):", initialPrice);
     }
 }
