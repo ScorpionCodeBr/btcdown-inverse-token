@@ -1,81 +1,81 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-/// @title IPerpAdapter — interface plugável para a posição short perpétua
-/// @notice O vault NÃO depende de uma perp específica. Qualquer adapter que
-///         implemente esta interface pode ser plugado (GMX v2, Hyperliquid,
-///         ou outro). No MVP só o MockPerpAdapter é funcional; o GMXAdapter
-///         é um stub com TODOs explícitos (ver contracts/adapters/GMXAdapter.sol).
-/// @dev Valores em USD com 18 decimais; preços com 8 decimais (padrão Chainlink).
+/// @title IPerpAdapter — pluggable interface for the perpetual short position
+/// @notice The vault does NOT depend on any specific perp. Any adapter that
+///         implements this interface can be plugged in (GMX v2, Hyperliquid,
+///         or another). In the MVP only the MockPerpAdapter is functional; the GMXAdapter
+///         is a stub with explicit TODOs (see contracts/adapters/GMXAdapter.sol).
+/// @dev USD values with 18 decimals; prices with 8 decimals (Chainlink standard).
 interface IPerpAdapter {
-    /// @notice Ajusta o short para `targetNotionalUsd` ao preço `currentPrice`.
-    ///         Ao reajustar, o PnL acumulado é realizado (a entrada passa a ser
-    ///         o preço atual), espelhando o rebalanceamento do vault.
+    /// @notice Adjusts the short to `targetNotionalUsd` at price `currentPrice`.
+    ///         On adjustment, the accrued PnL is realized (the entry becomes
+    ///         the current price), mirroring the vault's rebalance.
     function adjustShort(uint256 targetNotionalUsd, uint256 currentPrice) external;
 
-    /// @notice Fecha toda a posição short (usado em pausa de emergência).
-    ///         Realiza o PnL pendente em wBTC com o vault antes de zerar,
-    ///         como `settlePnl` (fechar sem liquidar descartaria o PnL e o
-    ///         saldo do vault deixaria de acompanhar o NAV). Recebe o preço
-    ///         atual para liquidar o PnL ao preço de mercado.
-    /// @dev O funding pendente NÃO é liquidado aqui: o vault o liquida via
-    ///      `settleFunding` dentro de `_settle`, antes de `closeAll` (ver
-    ///      `emergencyCloseAndPause`), então um adapter real não deve
-    ///      liquidar o funding de novo no fechamento — na perp real o
-    ///      funding é acertado no fechamento da posição, e liquidá-lo duas
-    ///      vezes pagaria/receberia em duplicidade.
+    /// @notice Closes the entire short position (used on emergency pause).
+    ///         Realizes the pending PnL in wBTC with the vault before zeroing,
+    ///         like `settlePnl` (closing without settling would discard the PnL and the
+    ///         vault balance would stop tracking the NAV). Receives the
+    ///         current price to settle the PnL at market price.
+    /// @dev Pending funding is NOT settled here: the vault settles it via
+    ///      `settleFunding` inside `_settle`, before `closeAll` (see
+    ///      `emergencyCloseAndPause`), so a real adapter must not
+    ///      settle the funding again on close — on a real perp
+    ///      funding is settled when the position closes, and settling it twice
+    ///      would pay/receive in duplicate.
     function closeAll(uint256 currentPrice) external;
 
-    /// @return Nocional atual do short, em USD (18 decimais).
+    /// @return Current short notional, in USD (18 decimals).
     function shortNotionalUsd() external view returns (uint256);
 
-    /// @return Preço de entrada do short, com 8 decimais.
+    /// @return Short entry price, with 8 decimals.
     function entryPrice() external view returns (uint256);
 
-    /// @notice PnL não realizado do short ao preço `currentPrice`, em USD
-    ///         (18 decimais, com sinal: positivo = lucro do short).
+    /// @notice Unrealized PnL of the short at price `currentPrice`, in USD
+    ///         (18 decimals, signed: positive = short profit).
     function unrealizedPnlUsd(uint256 currentPrice) external view returns (int256);
 
-    /// @notice Funding acumulado a receber (positivo) ou a pagar (negativo)
-    ///         desde a última liquidação via `settleFunding`, em USD
-    ///         (18 decimais, com sinal).
-    /// @dev No MVP o mock devolve o valor configurado em testes (0 por
-    ///      padrão); o adapter real deve ler o funding da perp. Só
-    ///      `settleFunding` zera este acumulado — ler o valor sem liquidar
-    ///      e somá-lo ao NAV contaria o mesmo funding a cada rebalanceamento.
+    /// @notice Funding accrued to receive (positive) or to pay (negative)
+    ///         since the last settlement via `settleFunding`, in USD
+    ///         (18 decimals, signed).
+    /// @dev In the MVP the mock returns the value set in tests (0 by
+    ///      default); the real adapter must read the funding from the perp. Only
+    ///      `settleFunding` zeroes this accrual — reading the value without settling
+    ///      and adding it to the NAV would count the same funding at every rebalance.
     function pendingFundingUsd() external view returns (int256);
 
-    /// @notice Realiza o funding acumulado do short e o liquida em wBTC com
-    ///         o vault: funding recebido -> o adapter transfere wBTC ao
-    ///         vault; funding pago -> o adapter retira wBTC do vault (o
-    ///         vault aprova o adapter no construtor). Depois da liquidação
-    ///         o funding pendente zera, para não ser somado ao NAV duas
-    ///         vezes. O vault chama esta função em toda operação, via
-    ///         `_settle()` (deposit, redeem, `rebalance()` e fechamento de
-    ///         emergência), e soma o valor realizado ao NAV — o preço de
-    ///         mint e de resgate precisa incluir o funding acumulado, senão
-    ///         quem entra ou sai transfere valor com os holders antigos.
-    /// @dev Sem esta liquidação, o funding lido no rebalanceamento seria
-    ///      somado ao NAV sem lastro em wBTC — e somado de novo a cada
-    ///      rebalanceamento, porque nada marcaria o funding como consumido.
-    ///      É o mesmo problema que `settlePnl` resolve para o PnL: o saldo
-    ///      em wBTC do vault precisa acompanhar o NAV, senão o resgate
-    ///      pede mais wBTC do que o vault tem (ex.: funding de US$ 9.000
-    ///      somado ao NAV de US$ 90.000 faz o resgate de 900 DOWN pedir
-    ///      1,1 BTC com só 1 BTC no vault).
-    /// @return fundingUsd Funding realizado, em USD 18 decimais (positivo = recebido).
+    /// @notice Realizes the short's accrued funding and settles it in wBTC with
+    ///         the vault: funding received -> the adapter transfers wBTC to the
+    ///         vault; funding paid -> the adapter withdraws wBTC from the vault (the
+    ///         vault approves the adapter in the constructor). After settlement
+    ///         the pending funding zeroes, so it is not added to the NAV twice.
+    ///         The vault calls this function on every operation, via
+    ///         `_settle()` (deposit, redeem, `rebalance()` and emergency
+    ///         close), and adds the realized value to the NAV — the mint
+    ///         and redeem price must include the accrued funding, otherwise
+    ///         whoever enters or exits transfers value with the old holders.
+    /// @dev Without this settlement, the funding read at rebalance would be
+    ///      added to the NAV with no wBTC backing — and added again at every
+    ///      rebalance, because nothing would mark the funding as consumed.
+    ///      It is the same problem `settlePnl` solves for PnL: the vault's
+    ///      wBTC balance must track the NAV, otherwise redemption
+    ///      asks for more wBTC than the vault has (e.g.: US$ 9,000 of funding
+    ///      added to a US$ 90,000 NAV makes redeeming 900 DOWN ask for
+    ///      1.1 BTC with only 1 BTC in the vault).
+    /// @return fundingUsd Realized funding, in USD 18 decimals (positive = received).
     function settleFunding(uint256 currentPrice) external returns (int256 fundingUsd);
 
-    /// @notice Realiza o PnL não realizado do short e o liquida em wBTC com
-    ///         o vault: lucro -> o adapter transfere wBTC ao vault; prejuízo
-    ///         -> o adapter retira wBTC do vault (o vault aprova o adapter
-    ///         no construtor). Depois da liquidação a entrada passa a ser o
-    ///         preço atual (PnL realizado = 0), como no rebalanceamento.
-    /// @dev Sem esta liquidação o NAV da fórmula contaria o lucro do short,
-    ///      mas o saldo em wBTC do vault não — e um resgate após queda do BTC
-    ///      pediria mais wBTC do que o vault tem (ex.: 3 BTC de resgate com
-    ///      só 1 BTC depositado). A liquidação faz o saldo do vault acompanhar
-    ///      o NAV: saldo_em_BTC * P = NAV (a menos de taxas e arredondamento).
-    /// @return pnlUsd PnL realizado, em USD 18 decimais (positivo = lucro).
+    /// @notice Realizes the short's unrealized PnL and settles it in wBTC with
+    ///         the vault: profit -> the adapter transfers wBTC to the vault; loss
+    ///         -> the adapter withdraws wBTC from the vault (the vault approves the adapter
+    ///         in the constructor). After settlement the entry becomes the
+    ///         current price (realized PnL = 0), as on rebalance.
+    /// @dev Without this settlement the formula NAV would count the short's profit,
+    ///      but the vault's wBTC balance would not — and a redemption after a BTC fall
+    ///      would ask for more wBTC than the vault has (e.g.: 3 BTC of redemption with
+    ///      only 1 BTC deposited). Settlement makes the vault balance track
+    ///      the NAV: BTC balance * P = NAV (up to fees and rounding).
+    /// @return pnlUsd Realized PnL, in USD 18 decimals (positive = profit).
     function settlePnl(uint256 currentPrice) external returns (int256 pnlUsd);
 }
