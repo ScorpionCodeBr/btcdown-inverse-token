@@ -1,83 +1,84 @@
-# Riscos — BTCDOWN Inverse
+# Risks — BTCDOWN Inverse
 
-Leia antes de qualquer uso. Este projeto é um MVP educacional, não auditado,
-e não deve receber dinheiro real.
+Read before any use. This project is an educational MVP, not audited,
+and should not receive real money.
 
-## 1. Liquidação por alta do BTC
+## 1. Liquidation by a BTC rise
 
-O DOWN perde quando o BTC sobe, por desenho. Se o BTC subir 100% num só
-período sem rebalanceamento, o NAV vai a zero e o DOWN vale zero. O
-rebalanceamento diário reduz esse risco para a alta de um dia, mas não o
-elimina: uma alta de 60% ao dia por 2 dias corta 84% do NAV (simulação,
-cenário 5: NAV de US$ 90.000 para US$ 14.400). Não existe proteção contra
-alta forte e rápida além do rebalanceamento frequente e da liquidação
-parcial prevista. Depois que o NAV zera, o vault é terminal: novos
-depósitos revertem com erro explícito (`NavZero`, ver `BTCDownVault.sol`)
-e o DOWN não volta a valer nada — só um vault novo reinicia o token.
+DOWN loses when BTC rises, by design. If BTC rises 100% in a single
+period without rebalancing, the NAV goes to zero and DOWN is worth zero. The
+daily rebalance reduces this risk to a single day's rise, but doesn't
+eliminate it: a rise of 60% a day for 2 days cuts 84% of the NAV (simulation,
+scenario 5: NAV from US$ 90,000 to US$ 14,400). There is no protection against
+a strong, fast rise beyond frequent rebalancing and the planned partial
+liquidation. Once the NAV zeroes, the vault is terminal: new
+deposits revert with an explicit error (`NavZero`, see `BTCDownVault.sol`)
+and DOWN never becomes worth anything again — only a new vault restarts the token.
 
-## 2. Decay de volatilidade
+## 2. Volatility decay
 
-Em mercado lateral e volátil o DOWN perde mesmo com o BTC terminando no
-mesmo preço: -8,77% em 10 dias no cenário simulado de oscilação de 10%.
-Quem segura DOWN por semanas em mercado sem direção perde valor. O token é
-uma aposta direcional de curto prazo, não uma reserva de valor.
+In a sideways, volatile market DOWN loses even with BTC ending at the
+same price: -8.77% over 10 days in the simulated 10% swing scenario.
+Whoever holds DOWN for weeks in a directionless market loses value. The token is
+a short-term directional bet, not a store of value.
 
-## 3. Funding negativo
+## 3. Negative funding
 
-Se o funding do perp ficar negativo por muito tempo, o short paga funding
-todo dia e o NAV é corroído mesmo com o BTC parado ou caindo pouco. O
-funding é liquidado em wBTC e repassado ao NAV em toda operação do vault
-(`settleFunding`, dentro de `_settle`); o pendente zera na liquidação,
-para não ser contado duas vezes.
+If perp funding stays negative for a long time, the short pays funding
+every day and the NAV is eroded even with BTC flat or falling slightly. The
+funding is settled in wBTC and passed to the NAV on every vault operation
+(`settleFunding`, inside `_settle`); the pending amount zeroes on settlement,
+so it is not counted twice.
 
-## 4. Oráculo
+## 4. Oracle
 
-Preço errado ou obsoleto gera mint e resgate com preço errado. Mitigações
-no desenho: rejeitar preço com mais de 1 hora em qualquer fonte e reverter
-se as duas fontes (Chainlink e Pyth) divergirem mais de 1%. Não há TWAP nem
-média de preço: o vault usa o preço spot da fonte primária, então um preço
-spot manipulado, mas fresco e dentro de 1% de concordância entre as fontes,
-ainda passa — a proteção é contra divergência e obsolescência, não contra
-manipulação de preço spot em si (ver "Decisões adiadas" em
+A wrong or stale price produces mint and redemption at the wrong price. Mitigations
+in the design: reject a price older than 1 hour from either source (a
+timestamp in the future is also treated as stale) and revert
+if the two sources (Chainlink and Pyth) diverge by more than 1%. There is no TWAP or
+price average: the vault uses the primary source's spot price, so a manipulated spot
+price that is fresh and within 1% agreement between the sources
+still passes — the protection is against divergence and staleness, not against
+spot-price manipulation itself (see "Deferred decisions" in
 `docs/ARCHITECTURE.md`).
-Um ataque ao oráculo ou uma falha da Chainlink/Pyth afeta diretamente o NAV.
+An attack on the oracle or a Chainlink/Pyth failure affects the NAV directly.
 
-## 5. Contraparte da perp
+## 5. Perp counterparty
 
-O short vive numa perp descentralizada (GMX v2 ou Hyperliquid no desenho).
-Riscos: falha de execução da ordem, liquidação do short por gap de preço,
-insolvência ou pausa da plataforma, divergência entre o preço de marcação
-da perp e o do oráculo. O adapter real ainda é um stub — este é o maior
-TODO do projeto.
+The short lives on a decentralized perp (GMX v2 or Hyperliquid in the design).
+Risks: order execution failure, liquidation of the short on a price gap,
+insolvency or pause of the platform, divergence between the perp's mark price
+and the oracle's. The real adapter is still a stub — this is the project's biggest
+TODO.
 
-## 6. Custódia do wBTC
+## 6. wBTC custody
 
-O lastro é wBTC (ou tBTC). wBTC depende de custodiante (BitGo) e pode
-descolar do BTC. tBTC reduz a custódia, mas tem seus próprios riscos de
-ponte e de contrato. O vault não controla esse risco.
+The backing is wBTC (or tBTC). wBTC depends on a custodian (BitGo) and can
+depeg from BTC. tBTC reduces custody, but has its own bridge and
+contract risks. The vault doesn't control this risk.
 
 ## 7. Smart contract
 
-Contratos não auditados, com owner centralizado no MVP (pausa, taxas,
-rebalanceamento e seguro dependem de uma chave). Bugs em `deposit`,
-`redeem` ou `rebalance` podem travar fundos ou permitir mint incorreto.
-A contabilidade de NAV foi desenhada para liquidar o PnL antes de cada
-mint e resgate, mas isso não substitui auditoria e testes em fork.
+Unaudited contracts, with a centralized owner in the MVP (pause, fees,
+rebalancing and insurance depend on a single key). Bugs in `deposit`,
+`redeem` or `rebalance` can lock funds or allow incorrect minting.
+The NAV accounting was designed to settle the PnL before each
+mint and redemption, but that doesn't replace an audit and fork tests.
 
-## 8. Liquidez e resgate
+## 8. Liquidity and redemption
 
-Se o vault não tiver wBTC suficiente para um resgate grande (por exemplo,
-após o short consumir margem), o resgate pode falhar ou sair com preço
-pior. O fundo de seguro em BTC existe para cobrir gaps, mas é limitado e
-não garante cobertura total.
+If the vault doesn't have enough wBTC for a large redemption (for example,
+after the short has consumed margin), the redemption can fail or go through at a worse
+price. The BTC insurance fund exists to cover gaps, but it is limited and
+doesn't guarantee full coverage.
 
-## 9. Regulatório
+## 9. Regulatory
 
-Token inverso alavancado pode ser tratado como valor mobiliário ou
-derivativo em várias jurisdições. Este projeto não oferece aconselhamento
-jurídico e não deve ser ofertado ao público sem análise legal.
+A leveraged inverse token can be treated as a security or
+derivative in several jurisdictions. This project offers no legal
+advice and should not be offered to the public without legal analysis.
 
-## Resumo
+## Summary
 
-O DOWN pode ir a zero. Não coloque dinheiro que você não pode perder —
-e, neste estágio, não coloque dinheiro nenhum: é um esqueleto educacional.
+DOWN can go to zero. Don't put in money you can't afford to lose —
+and, at this stage, don't put in any money at all: it is an educational skeleton.
