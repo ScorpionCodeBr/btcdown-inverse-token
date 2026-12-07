@@ -18,11 +18,12 @@ interface IPerpAdapter {
     ///         como `settlePnl` (fechar sem liquidar descartaria o PnL e o
     ///         saldo do vault deixaria de acompanhar o NAV). Recebe o preço
     ///         atual para liquidar o PnL ao preço de mercado.
-    /// @dev O funding pendente NÃO é liquidado aqui: o vault chama
-    ///      `settleFunding` antes de `closeAll` (ver `emergencyCloseAndPause`),
-    ///      então um adapter real não deve liquidar o funding de novo no
-    ///      fechamento — na perp real o funding é acertado no fechamento da
-    ///      posição, e liquidá-lo duas vezes pagaria/receberia em duplicidade.
+    /// @dev O funding pendente NÃO é liquidado aqui: o vault o liquida via
+    ///      `settleFunding` dentro de `_settle`, antes de `closeAll` (ver
+    ///      `emergencyCloseAndPause`), então um adapter real não deve
+    ///      liquidar o funding de novo no fechamento — na perp real o
+    ///      funding é acertado no fechamento da posição, e liquidá-lo duas
+    ///      vezes pagaria/receberia em duplicidade.
     function closeAll(uint256 currentPrice) external;
 
     /// @return Nocional atual do short, em USD (18 decimais).
@@ -49,9 +50,11 @@ interface IPerpAdapter {
     ///         vault; funding pago -> o adapter retira wBTC do vault (o
     ///         vault aprova o adapter no construtor). Depois da liquidação
     ///         o funding pendente zera, para não ser somado ao NAV duas
-    ///         vezes. O vault chama esta função no `rebalance()` e no
-    ///         fechamento de emergência (`emergencyCloseAndPause`) e soma o
-    ///         valor realizado ao NAV.
+    ///         vezes. O vault chama esta função em toda operação, via
+    ///         `_settle()` (deposit, redeem, `rebalance()` e fechamento de
+    ///         emergência), e soma o valor realizado ao NAV — o preço de
+    ///         mint e de resgate precisa incluir o funding acumulado, senão
+    ///         quem entra ou sai transfere valor com os holders antigos.
     /// @dev Sem esta liquidação, o funding lido no rebalanceamento seria
     ///      somado ao NAV sem lastro em wBTC — e somado de novo a cada
     ///      rebalanceamento, porque nada marcaria o funding como consumido.
