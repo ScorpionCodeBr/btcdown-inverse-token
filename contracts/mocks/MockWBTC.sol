@@ -3,8 +3,8 @@ pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
-/// @title MockWBTC — wBTC falso para testes locais (8 decimais, como o wBTC real)
-/// @notice Apenas para testes. Qualquer conta pode cunhar (mint) para si.
+/// @title MockWBTC — fake wBTC for local tests (8 decimals, like real wBTC)
+/// @notice Tests only. Any account can mint to itself.
 contract MockWBTC is ERC20 {
     constructor() ERC20("Mock Wrapped BTC", "mWBTC") {}
 

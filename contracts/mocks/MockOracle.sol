@@ -3,10 +3,10 @@ pragma solidity ^0.8.20;
 
 import "../interfaces/IOracle.sol";
 
-/// @title MockOracle — oráculo BTC/USD controlável para testes
-/// @notice Preço com 8 decimais (BTC a US$ 90.000 = 90_000 * 1e8).
-///         `setPrice` atualiza o preço e o timestamp. Em produção o oráculo
-///         é Chainlink/Pyth, nunca um preço definido manualmente.
+/// @title MockOracle — controllable BTC/USD oracle for tests
+/// @notice Price with 8 decimals (BTC at US$ 90,000 = 90_000 * 1e8).
+///         `setPrice` updates the price and the timestamp. In production the oracle
+///         is Chainlink/Pyth, never a manually set price.
 contract MockOracle is IOracle {
     uint256 private _price;
     uint256 private _updatedAt;
@@ -30,6 +30,9 @@ contract MockOracle is IOracle {
     }
 
     function isFresh(uint256 maxAgeSeconds) external view override returns (bool) {
-        return block.timestamp - _updatedAt <= maxAgeSeconds;
+        // A future timestamp is not fresh: without the check the subtraction
+        // would underflow and panic (same case as the vault, see `_currentPrice`).
+        uint256 now_ = block.timestamp;
+        return _updatedAt <= now_ && now_ - _updatedAt <= maxAgeSeconds;
     }
 }
