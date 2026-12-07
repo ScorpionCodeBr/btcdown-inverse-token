@@ -18,6 +18,12 @@ O preço inicial de referência é US$ 100 por DOWN quando o BTC está a
 US$ 90.000. O supply é elástico: DOWN só é cunhado no depósito e só é
 queimado no resgate.
 
+**Disclaimer: acreditamos no poder do bitcoin. A ideia do BTCDOWN não é
+torcer pela queda do bitcoin — é aproveitar a janela de queda para formar
+caixa e comprar bitcoin na baixa, assim que a ascensão for percebida. Ou
+seja: usamos as quedas para aumentar o estoque de bitcoin. O resgate do
+DOWN é sempre em BTC, então o ganho da queda volta em bitcoin.**
+
 ## 2. Problema
 
 Quem acredita que o bitcoin vai cair tem poucas formas simples de apostar
@@ -123,7 +129,12 @@ o supply é zero. A liquidação inclui `settlePnl`: o lucro ou prejuízo do
 short é liquidado em wBTC com o vault, para que o saldo em wBTC do vault
 acompanhe o NAV e o resgate possa ser pago — sem isso, o resgate de 900
 DOWN após queda de 50% pediria 3 BTC com só 1 BTC depositado no vault
-(ver `docs/ARCHITECTURE.md`).
+(ver `docs/ARCHITECTURE.md`). A liquidação inclui também `settleFunding`:
+o funding acumulado entra no NAV antes de calcular o preço de mint ou de
+resgate — sem isso, quem entra ou sai transfere valor com os holders
+antigos (ex.: com funding de US$ 9.000 a receber e NAV de US$ 135.000,
+um depósito de 1 BTC cunharia 300 DOWN a US$ 150 em vez de 281,25 DOWN
+a US$ 160, capturando US$ 2.250 do funding alheio).
 
 ## 7. Rebalanceamento
 
@@ -134,17 +145,21 @@ alta volatilidade. Ele também liquida o funding pendente do perp em wBTC
 liquidação, para o mesmo funding não ser contado duas vezes. Somar o
 funding ao NAV sem liquidá-lo em wBTC deixaria o NAV sem lastro — o
 resgate pediria mais BTC do que o vault tem — e o funding seria somado de
-novo a cada rebalanceamento, porque nada o marcaria como consumido.
+novo a cada rebalanceamento, porque nada o marcaria como consumido. O
+funding é liquidado em toda operação do vault (deposit, redeem,
+rebalanceamento e fechamento de emergência), não só no rebalanceamento —
+o preço de mint e de resgate precisa incluir o funding acumulado (ver §6).
 
 Sem holders (supply zero), o funding realizado não vai para o NAV: o
-resgate não liquida funding, então depois de um resgate total o funding
-acumulado da posição fechada continua pendente no adapter, e somá-lo a
-`storedNavUsd` criaria NAV órfão — e o próximo depositante capturaria
-esse valor de graça ao cunhar a US$ 100 fixos (ex.: funding de US$ 9.000
-com BTC a US$ 45k deixaria o preço/DOWN do novo ciclo em US$ 120, não
-US$ 100). Sem holders o funding vai para o fundo de seguro (recebido
-entra em wBTC; pago sai do seguro, limitado ao saldo dele), como as
-taxas órfãs do resgate total.
+resgate liquida o funding antes de pagar, então o funding órfão só surge
+se ele acumular depois do resgate total (short fechado, sem novos holders)
+— nesse caso o próximo rebalanceamento ou fechamento de emergência o manda
+para o fundo de seguro (recebido entra em wBTC; pago sai do seguro,
+limitado ao saldo dele), como as taxas órfãs do resgate total. Sem essa
+regra, somar o funding a `storedNavUsd` sem holders criaria NAV órfão e
+o próximo depositante capturaria esse valor de graça ao cunhar a US$ 100
+fixos (ex.: funding de US$ 9.000 com BTC a US$ 45k deixaria o preço/DOWN
+do novo ciclo em US$ 120, não US$ 100).
 
 O rebalanceamento evita que uma alta acumulada do BTC zere o vault de uma
 vez, mas cobra o decay de volatilidade: o retorno do DOWN é -1x por dia,
@@ -164,24 +179,29 @@ não -1x no período total. Simulação (`python3 simulation/simulate.py`):
 
 ## 8. Oráculo, taxas e funding
 
-**Oráculo.** Chainlink ou Pyth para BTC/USD, com TWAP. O vault rejeita
-preço com mais de 1 hora. O desenho prevê uma segunda fonte e pausa
-automática se as fontes divergirem mais de 1% — ainda é TODO (ver
-`docs/ROADMAP.md`). Em produção o oráculo nunca é um preço definido
-manualmente; o `MockOracle` existe só para testes.
+**Oráculo.** Duas fontes de preço BTC/USD: primária Chainlink e secundária
+Pyth em produção. O vault rejeita preço com mais de 1 hora em qualquer uma
+das fontes e reverte (`PriceDivergence`) se as fontes divergirem mais de
+1% — o limite é estrito, divergência de exatamente 1% é aceita. A rejeição
+é fail-closed: enquanto divergirem, toda operação e toda leitura de preço
+reverte, o equivalente a uma pausa, e se recupera sozinha quando as fontes
+voltam a concordar, sem ação do owner. O preço usado é sempre o da fonte
+primária. Em produção o oráculo nunca é um preço definido manualmente; o
+`MockOracle` existe só para testes (nos testes, duas instâncias do mock
+fazem o papel das duas fontes).
 
 **Taxas.** Mint: 0,10% (10 bps), cobrada em DOWN. Resgate: 0,10% (10 bps),
 cobrada em wBTC. Faixa do projeto: 0,05% a 0,10%; o máximo permitido pelo
 contrato é 10 bps. Não há taxa de performance no MVP. As taxas existem
 para pagar o rebalanceamento e dificultar arbitragem contra o oráculo.
 
-**Funding.** O funding pago ou recebido pelo short é liquidado em wBTC no
-rebalanceamento e no fechamento de emergência (`settleFunding`) e o valor
-realizado é somado ao NAV — exceto sem holders (supply zero), quando o
-funding vai para o fundo de seguro em vez do NAV, para não criar NAV
-órfão que o próximo depositante capturaria de graça.
-Funding positivo (short recebe) ajuda o DOWN; funding negativo prolongado
-corrói o NAV mesmo com o BTC parado.
+**Funding.** O funding pago ou recebido pelo short é liquidado em wBTC em
+toda operação do vault — deposit, redeem, rebalanceamento e fechamento de
+emergência (`settleFunding`, dentro de `_settle`) — e o valor realizado é
+somado ao NAV, exceto sem holders (supply zero), quando o funding vai para
+o fundo de seguro em vez do NAV, para não criar NAV órfão que o próximo
+depositante capturaria de graça. Funding positivo (short recebe) ajuda o
+DOWN; funding negativo prolongado corrói o NAV mesmo com o BTC parado.
 
 ## 9. Limites honestos
 

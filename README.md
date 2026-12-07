@@ -16,6 +16,11 @@ sobe, com alvo de -1x o retorno diário do BTC. Lastreado em BTC
 **Status: MVP educacional, não auditado. Não faça deploy em mainnet e não
 use dinheiro real.**
 
+**Disclaimer: acreditamos no poder do bitcoin. A ideia do BTCDOWN não é
+torcer pela queda do bitcoin — é aproveitar a janela de queda para formar
+caixa e comprar bitcoin na baixa, assim que a ascensão for percebida. Ou
+seja: usamos as quedas para aumentar o estoque de bitcoin.**
+
 ## Por que isso importa
 
 | | Short na corretora | DOWN |
@@ -47,10 +52,12 @@ O que mais falta, e onde sua ajuda muda o jogo:
 - **O adapter real (o maior gap):** hoje a GMX é só um stub. Implementar
   o adapter GMX v2 ou Hyperliquid é o passo que tira o projeto do papel.
 - **Rodar e endurecer os testes:** os testes Foundry foram executados
-  pela primeira vez em 2026-12-07 (Foundry 1.10.1): 28 testes, 0 falhas.
+  pela primeira vez em 2026-12-07 (Foundry 1.10.1): 35 testes, 0 falhas.
   Falta ampliá-los, inclusive em fork da Arbitrum.
-- **Segunda fonte de preço e keeper:** Pyth como segunda fonte, pausa
-  por divergência de oráculo, e um keeper de rebalanceamento.
+- **Keeper de rebalanceamento:** um keeper descentralizado (Chainlink
+  Automation ou Gelato) para o rebalanceamento diário. A segunda fonte
+  de preço (Pyth) já existe: o vault reverte se as fontes divergirem
+  mais de 1%.
 - **Revisão de segurança:** ler o vault com olhar crítico, achar falha,
   propor correção. Auditoria externa ainda não existe — sua revisão conta.
 
@@ -72,11 +79,13 @@ para manter um short perpétuo de 2x o NAV — precisa ser 2x, e não 1x,
 porque o colateral em BTC já é long 1x, então o neto é +1 - 2 = -1. O preço
 do DOWN é o NAV do vault dividido pelo supply, e o resgate é sempre em BTC:
 queima DOWN e recebe NAV dividido pelo preço do BTC. A cada liquidação o
-PnL do short é liquidado em wBTC no vault (`settlePnl`), para que o saldo
-do vault acompanhe o NAV e o resgate possa ser pago. Todo dia o vault
-rebalanceia: realiza o PnL, redefine o preço de referência e reajusta o
-short para 2x o NAV. Guardar BTC parado não geraria ganho com a queda —
-por isso o lastro trabalha como margem de short.
+PnL do short e o funding acumulado são liquidados em wBTC no vault
+(`settlePnl` e `settleFunding`), para que o saldo do vault acompanhe o
+NAV, o resgate possa ser pago e o preço de mint/resgate inclua o funding.
+Todo dia o vault rebalanceia: realiza o PnL, redefine o preço de
+referência e reajusta o short para 2x o NAV. Guardar BTC parado não
+geraria ganho com a queda — por isso o lastro trabalha como margem
+de short.
 
 ## Exemplo numérico
 
@@ -147,15 +156,18 @@ forge test
 Os testes cobrem mint (1 BTC => 900 DOWN), resgate após queda de 50%
 (3 BTC) e após alta de 50% (0,33 BTC), NAV após -50% e +50%,
 rebalanceamento, pausa e taxa de 0,10%, além de liquidação de PnL e
-funding em wBTC, NAV após fechamento de emergência, resgate total e
-funding órfão. Executados pela primeira vez em 2026-12-07 com Foundry
-1.10.1, OpenZeppelin 5.0.2 e forge-std 1.9.4: **28 testes, 0 falhas**.
+funding em wBTC (inclusive funding liquidado em todo deposit e redeem),
+NAV após fechamento de emergência, resgate total e funding órfão, e a
+segunda fonte de preço (divergência acima de 1% reverte, 1% exato é
+aceito, fonte secundária obsoleta reverte).
+Executados pela primeira vez em 2026-12-07 com Foundry 1.10.1,
+OpenZeppelin 5.0.2 e forge-std 1.9.4: **35 testes, 0 falhas**.
 Dependências em `lib/` (via `forge install`, ignoradas pelo git).
 
 ## Deploy (testnet/local, nunca mainnet)
 
 ```bash
-export WBTC=<endereco> ORACLE=<endereco>
+export WBTC=<endereco> ORACLE=<endereco> ORACLE_SECONDARY=<endereco>
 forge script script/Deploy.s.sol --rpc-url <url> --broadcast
 ```
 
