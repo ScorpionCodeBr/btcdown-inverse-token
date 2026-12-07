@@ -8,12 +8,12 @@ import "../contracts/adapters/MockPerpAdapter.sol";
 import "../contracts/mocks/MockOracle.sol";
 import "../contracts/mocks/MockWBTC.sol";
 
-/// @title Testes do BTCDownVault (Foundry)
-/// @notice Preço inicial: BTC a US$ 90.000 (90_000 * 1e8). wBTC com 8 decimais:
-///         1 BTC = 1e8. DOWN com 18 decimais. Taxas zeradas no setup padrão
-///         para que os valores do exemplo de referência batam exatamente;
-///         um teste separado cobre a taxa de 10 bps (0,10%).
-///         Rodar com: forge test
+/// @title BTCDownVault tests (Foundry)
+/// @notice Initial price: BTC at US$ 90,000 (90_000 * 1e8). wBTC with 8 decimals:
+///         1 BTC = 1e8. DOWN with 18 decimals. Fees zeroed in the default setup
+///         so the reference example values match exactly;
+///         a separate test covers the 10 bps fee (0.10%).
+///         Run with: forge test
 contract BTCDownVaultTest is Test {
     MockWBTC internal wbtc;
     MockOracle internal oracle;
@@ -34,22 +34,22 @@ contract BTCDownVaultTest is Test {
         oracle = new MockOracle(PRICE_90K);
         oracle2 = new MockOracle(PRICE_90K);
         down = new BTCDown();
-        // O adapter precisa do endereço do vault, que ainda não existe.
-        // Neste ponto já foram deployados wBTC, oráculo primário, oráculo
-        // secundário e DOWN (4 deploys), então o próximo nonce é o do
-        // adapter e o seguinte é o do vault: endereço previsto do vault =
-        // nonce atual + 1.
+        // The adapter needs the vault's address, which does not exist yet.
+        // At this point wBTC, the primary oracle, the secondary
+        // oracle and DOWN have already been deployed (4 deploys), so the next nonce is the
+        // adapter's and the following one is the vault's: the vault's predicted address =
+        // current nonce + 1.
         address predictedVault = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
         adapter = new MockPerpAdapter(predictedVault, address(wbtc));
         vault = new BTCDownVault(address(wbtc), address(down), address(oracle), address(oracle2), address(adapter), PRICE_90K);
-        assertEq(address(vault), predictedVault, "endereco previsto do vault divergiu");
+        assertEq(address(vault), predictedVault, "predicted vault address diverged");
         down.setVault(address(vault));
-        vault.setFees(0, 0); // taxas zeradas no setup padrao
+        vault.setFees(0, 0); // fees zeroed in the default setup
 
-        // O mock é a contraparte do short: precisa ter wBTC para pagar o lucro
-        // do short ao vault na liquidação (`settlePnl`). Sem este fundo, o
-        // resgate após queda do BTC reverteria (o vault teria só 1 BTC para
-        // pagar 3 BTC). Na perp real esse papel é da liquidez da plataforma.
+        // The mock is the short's counterparty: it needs to hold wBTC to pay the
+        // short's profit to the vault on settlement (`settlePnl`). Without this fund,
+        // redemption after a BTC drop would revert (the vault would have only 1 BTC to
+        // pay 3 BTC). On a real perp, the platform's liquidity plays this role.
         wbtc.mint(address(adapter), 10 * ONE_BTC);
 
         wbtc.mint(user, 10 * ONE_BTC);
@@ -63,11 +63,11 @@ contract BTCDownVaultTest is Test {
         minted = vault.deposit(ONE_BTC);
     }
 
-    /// @notice Move as duas fontes de preço juntas. O vault exige
-    ///         divergência <= 1% entre elas, então um teste que muda só
-    ///         uma fonte travaria o vault com `PriceDivergence`.
-    ///         (Chama `setPrice` direto nos mocks — não `_setPrice`,
-    ///         para não recursar.)
+    /// @notice Move both price sources together. The vault requires
+    ///         divergence <= 1% between them, so a test that changes only
+    ///         one source would lock the vault with `PriceDivergence`.
+    ///         (Calls `setPrice` directly on the mocks — not `_setPrice`,
+    ///         to avoid recursing.)
     function _setPrice(uint256 newPrice) internal {
         oracle.setPrice(newPrice);
         oracle2.setPrice(newPrice);
@@ -76,17 +76,17 @@ contract BTCDownVaultTest is Test {
     // ------------------------------------------------------------- mint
     function testMintDeposita1BtcCunha900Down() public {
         uint256 minted = _depositOneBtc();
-        assertEq(minted, 900e18, "1 BTC a US$ 90.000 deve cunhar 900 DOWN a US$ 100");
+        assertEq(minted, 900e18, "1 BTC at US$ 90,000 should mint 900 DOWN at US$ 100");
         assertEq(down.balanceOf(user), 900e18);
         assertEq(vault.currentNavUsd(), 90_000e18);
         assertEq(vault.downPriceUsd(), 100e18);
-        assertEq(adapter.shortNotionalUsd(), 180_000e18, "short deve ser 2x o NAV");
+        assertEq(adapter.shortNotionalUsd(), 180_000e18, "short must be 2x the NAV");
     }
 
     function testMintComTaxa10BpsRecebeMenosDown() public {
-        vault.setFees(10, 10); // 0,10%
+        vault.setFees(10, 10); // 0.10%
         uint256 minted = _depositOneBtc();
-        // Bruto 900 DOWN, taxa 0,10% = 0,9 DOWN => 899,1 DOWN.
+        // Gross 900 DOWN, fee 0.10% = 0.9 DOWN => 899.1 DOWN.
         assertEq(minted, 899.1e18);
     }
 
@@ -96,12 +96,12 @@ contract BTCDownVaultTest is Test {
         vault.deposit(0);
     }
 
-    // ------------------------------------------------------------- NAV / resgate
+    // ------------------------------------------------------------- NAV / redemption
     function testNavAposQueda50PorCento() public {
         _depositOneBtc();
         _setPrice(PRICE_45K);
-        assertEq(vault.currentNavUsd(), 135_000e18, "NAV 90k -> 135k na queda de 50%");
-        assertEq(vault.downPriceUsd(), 150e18, "DOWN 100 -> 150 na queda de 50%");
+        assertEq(vault.currentNavUsd(), 135_000e18, "NAV 90k -> 135k on a 50% drop");
+        assertEq(vault.downPriceUsd(), 150e18, "DOWN 100 -> 150 on a 50% drop");
     }
 
     function testResgateAposQueda50PorCentoDevolve3Btc() public {
@@ -109,15 +109,15 @@ contract BTCDownVaultTest is Test {
         _setPrice(PRICE_45K);
         vm.prank(user);
         uint256 out = vault.redeem(900e18);
-        assertEq(out, 3 * ONE_BTC, "resgate apos queda de 50% = 135.000/45.000 = 3 BTC");
+        assertEq(out, 3 * ONE_BTC, "redemption after a 50% drop = 135,000/45,000 = 3 BTC");
         assertEq(down.balanceOf(user), 0);
     }
 
     function testNavAposAlta50PorCento() public {
         _depositOneBtc();
         _setPrice(PRICE_135K);
-        assertEq(vault.currentNavUsd(), 45_000e18, "NAV 90k -> 45k na alta de 50%");
-        assertEq(vault.downPriceUsd(), 50e18, "DOWN 100 -> 50 na alta de 50%");
+        assertEq(vault.currentNavUsd(), 45_000e18, "NAV 90k -> 45k on a 50% rise");
+        assertEq(vault.downPriceUsd(), 50e18, "DOWN 100 -> 50 on a 50% rise");
     }
 
     function testResgateAposAlta50PorCentoDevolve033Btc() public {
@@ -125,37 +125,37 @@ contract BTCDownVaultTest is Test {
         _setPrice(PRICE_135K);
         vm.prank(user);
         uint256 out = vault.redeem(900e18);
-        // 45.000 / 135.000 = 1/3 BTC = 33.333.333 unidades (8 decimais, arredonda p/ baixo).
-        assertApproxEqAbs(out, ONE_BTC / 3, 1, "resgate apos alta de 50% = 0,33 BTC");
+        // 45,000 / 135,000 = 1/3 BTC = 33,333,333 units (8 decimals, rounds down).
+        assertApproxEqAbs(out, ONE_BTC / 3, 1, "redemption after a 50% rise = 0.33 BTC");
     }
 
     function testNavZeraSeBtcDobrarNumSoPeriodo() public {
         _depositOneBtc();
         _setPrice(180_000 * 1e8);
-        assertEq(vault.currentNavUsd(), 0, "BTC a 180k (2x P0) zera o NAV sem rebalanceamento");
+        assertEq(vault.currentNavUsd(), 0, "BTC at 180k (2x P0) zeroes the NAV without rebalancing");
     }
 
     function testDepositoAposNavZeroReverteComErroClaro() public {
         _depositOneBtc();
-        _setPrice(180_000 * 1e8); // NAV zera (BTC = 2x P0)
+        _setPrice(180_000 * 1e8); // NAV goes to zero (BTC = 2x P0)
         assertEq(vault.currentNavUsd(), 0);
-        // O vault é terminal: o depósito reverte com NavZero, e não com
-        // pânico de divisão por zero (pricePerDown = 0) nem aceita o
-        // dinheiro e "ressuscita" o DOWN antigo às custas do depositante.
+        // The vault is terminal: the deposit reverts with NavZero, rather than with
+        // a division-by-zero panic (pricePerDown = 0), and it does not accept the
+        // money and "resurrect" the old DOWN at the depositor's expense.
         vm.prank(user);
         vm.expectRevert(BTCDownVault.NavZero.selector);
         vault.deposit(ONE_BTC);
     }
 
-    // ------------------------------------------------------------- rebalanceamento
+    // ------------------------------------------------------------- rebalancing
     function testRebalanceRedefineReferenciaENaoZeraAposAltaAcumulada() public {
         _depositOneBtc();
         _setPrice(144_000 * 1e8); // +60%
-        vault.rebalance(); // NAV 90k * 0,40 = 36k; referencia passa a 144k
+        vault.rebalance(); // NAV 90k * 0.40 = 36k; reference becomes 144k
         assertEq(vault.currentNavUsd(), 36_000e18);
         assertEq(vault.referencePrice(), 144_000 * 1e8);
-        _setPrice(230_400 * 1e8); // +60% de novo (+156% acumulado)
-        // Com rebalanceamento: 36k * 0,40 = 14,4k (nao zera). Sem ele, zeraria.
+        _setPrice(230_400 * 1e8); // +60% again (+156% accumulated)
+        // With rebalancing: 36k * 0.40 = 14.4k (does not zero). Without it, it would zero.
         assertEq(vault.currentNavUsd(), 14_400e18);
     }
 
@@ -166,86 +166,86 @@ contract BTCDownVaultTest is Test {
         vault.rebalance();
     }
 
-    // ------------------------------------------------------------- liquidação do PnL
+    // ------------------------------------------------------------- PnL settlement
     function testSaldoVaultAcompanhaNavAposQueda() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV vai a 135k; lucro do short = 2 BTC
-        vault.rebalance(); // liquida o PnL: o mock transfere 2 BTC ao vault
+        _setPrice(PRICE_45K); // NAV goes to 135k; short profit = 2 BTC
+        vault.rebalance(); // settles the PnL: the mock transfers 2 BTC to the vault
         assertEq(vault.currentNavUsd(), 135_000e18);
         assertEq(wbtc.balanceOf(address(vault)), 3 * ONE_BTC,
-            "saldo do vault deve ser 3 BTC (1 depositado + 2 de lucro do short)");
+            "vault balance must be 3 BTC (1 deposited + 2 of short profit)");
     }
 
     function testSaldoVaultAcompanhaNavAposAlta() public {
         _depositOneBtc();
-        _setPrice(PRICE_135K); // NAV vai a 45k; prejuizo do short = 0,666... BTC
-        vault.rebalance(); // liquida o PnL: o vault transfere o prejuizo ao mock
+        _setPrice(PRICE_135K); // NAV goes to 45k; short loss = 0.666... BTC
+        vault.rebalance(); // settles the PnL: the vault transfers the loss to the mock
         assertEq(vault.currentNavUsd(), 45_000e18);
         assertApproxEqAbs(wbtc.balanceOf(address(vault)), ONE_BTC / 3, 2,
-            "saldo do vault deve ser ~0,33 BTC (1 - 0,666... de prejuizo do short)");
+            "vault balance must be ~0.33 BTC (1 - 0.666... of short loss)");
     }
 
     function testFechamentoEmergenciaLiquidaPnl() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // lucro do short = 2 BTC, ainda nao liquidado
-        vault.emergencyCloseAndPause(); // closeAll liquida o PnL ao preco atual
+        _setPrice(PRICE_45K); // short profit = 2 BTC, not yet settled
+        vault.emergencyCloseAndPause(); // closeAll settles the PnL at the current price
         assertEq(wbtc.balanceOf(address(vault)), 3 * ONE_BTC,
-            "fechar o short deve trazer o lucro para o vault antes de pausar");
+            "closing the short must bring the profit into the vault before pausing");
         assertTrue(vault.paused());
     }
 
     function testFechamentoEmergenciaLiquidaFundingRecebido() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
-        adapter.setPendingFunding(9_000e18); // funding de US$ 9.000 a receber
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
+        adapter.setPendingFunding(9_000e18); // US$ 9,000 funding to receive
         vault.emergencyCloseAndPause();
-        // Funding liquidado a US$ 45k: 9.000/45.000 = 0,2 BTC. Sem o fix,
-        // o funding ficava preso no adapter e o NAV apos o fechamento seria
-        // 135k (3 BTC x 45k) em vez de 144k — quem resgatasse antes do
-        // proximo rebalanceamento perderia a sua parte do funding.
+        // Funding settled at US$ 45k: 9,000/45,000 = 0.2 BTC. Without the fix,
+        // the funding would stay stuck in the adapter and the NAV after closing would be
+        // 135k (3 BTC x 45k) instead of 144k — anyone redeeming before the
+        // next rebalancing would lose their share of the funding.
         assertEq(wbtc.balanceOf(address(vault)), 32 * ONE_BTC / 10,
-            "saldo deve ser 3,2 BTC (1 + 2 de lucro do short + 0,2 de funding)");
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera no fechamento");
+            "balance must be 3.2 BTC (1 + 2 of short profit + 0.2 of funding)");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero on closing");
         vault.unpause();
-        assertEq(vault.currentNavUsd(), 144_000e18, "NAV = 3,2 BTC x US$ 45k");
+        assertEq(vault.currentNavUsd(), 144_000e18, "NAV = 3.2 BTC x US$ 45k");
         vm.prank(user);
         uint256 out = vault.redeem(900e18);
-        assertEq(out, 32 * ONE_BTC / 10, "resgate inclui o funding liquidado");
+        assertEq(out, 32 * ONE_BTC / 10, "redemption includes the settled funding");
     }
 
     function testFechamentoEmergenciaLiquidaFundingPago() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
-        adapter.setPendingFunding(-9_000e18); // funding de US$ 9.000 a pagar
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
+        adapter.setPendingFunding(-9_000e18); // US$ 9,000 funding to pay
         vault.emergencyCloseAndPause();
-        // Funding pago a US$ 45k: 0,2 BTC saem do vault. Sem o fix, o NAV
-        // apos o fechamento seria 135k (3 BTC x 45k) e o resgate pagaria
-        // 0,2 BTC a mais, as custas da perp, ate o proximo rebalanceamento.
+        // Funding paid at US$ 45k: 0.2 BTC leaves the vault. Without the fix, the NAV
+        // after closing would be 135k (3 BTC x 45k) and redemption would pay
+        // 0.2 BTC more, at the perp's expense, until the next rebalancing.
         assertEq(wbtc.balanceOf(address(vault)), 28 * ONE_BTC / 10,
-            "saldo deve ser 2,8 BTC (1 + 2 de lucro - 0,2 de funding pago)");
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera no fechamento");
+            "balance must be 2.8 BTC (1 + 2 of profit - 0.2 of funding paid)");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero on closing");
         vault.unpause();
-        assertEq(vault.currentNavUsd(), 126_000e18, "NAV = 2,8 BTC x US$ 45k");
+        assertEq(vault.currentNavUsd(), 126_000e18, "NAV = 2.8 BTC x US$ 45k");
         vm.prank(user);
         uint256 out = vault.redeem(900e18);
-        assertEq(out, 28 * ONE_BTC / 10, "resgate desconta o funding pago");
+        assertEq(out, 28 * ONE_BTC / 10, "redemption deducts the funding paid");
     }
 
     function testAposFechamentoEmergenciaNavAcompanhaSaldoEmBtc() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
-        vault.emergencyCloseAndPause(); // fecha o short (saldo 3 BTC) e pausa
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
+        vault.emergencyCloseAndPause(); // closes the short (balance 3 BTC) and pauses
         assertEq(wbtc.balanceOf(address(vault)), 3 * ONE_BTC);
         vault.unpause();
-        _setPrice(PRICE_90K); // BTC volta a 90k: o vault so detem BTC
-        // Sem o fix, a formula do short aberto diria NAV = 135k * (2*45k-90k)/45k = 0,
-        // o resgate reverteria e os 3 BTC ficariam presos no vault (sem funcao
-        // que retire wBTC fora do seguro). Com o fix, NAV = saldo x preco.
-        assertEq(vault.currentNavUsd(), 270_000e18, "NAV = 3 BTC x US$ 90k, sem short aberto");
+        _setPrice(PRICE_90K); // BTC goes back to 90k: the vault only holds BTC
+        // Without the fix, the open-short formula would say NAV = 135k * (2*45k-90k)/45k = 0,
+        // redemption would revert and the 3 BTC would stay locked in the vault (with no
+        // function to withdraw wBTC outside the insurance fund). With the fix, NAV = balance x price.
+        assertEq(vault.currentNavUsd(), 270_000e18, "NAV = 3 BTC x US$ 90k, with no open short");
         assertEq(vault.downPriceUsd(), 300e18, "DOWN = 270k / 900");
         vm.prank(user);
         uint256 out = vault.redeem(900e18);
-        assertEq(out, 3 * ONE_BTC, "resgate apos fechar o short = saldo em BTC");
+        assertEq(out, 3 * ONE_BTC, "redemption after closing the short = BTC balance");
     }
 
     function testAposFechamentoEmergenciaDepositoReabreShortComNavCerto() public {
@@ -253,29 +253,29 @@ contract BTCDownVaultTest is Test {
         _setPrice(PRICE_45K);
         vault.emergencyCloseAndPause();
         vault.unpause();
-        _setPrice(22_500 * 1e8); // BTC cai mais: NAV = 3 BTC x 22,5k = 67,5k
-        assertEq(vault.currentNavUsd(), 67_500e18, "NAV = 3 BTC x US$ 22,5k");
-        // Sem o fix, a formula diria NAV = 157,5k e o deposito entraria a US$ 175/DOWN
-        // (valor real US$ 75), transferindo valor dos novos para os antigos holders.
+        _setPrice(22_500 * 1e8); // BTC falls further: NAV = 3 BTC x 22.5k = 67.5k
+        assertEq(vault.currentNavUsd(), 67_500e18, "NAV = 3 BTC x US$ 22.5k");
+        // Without the fix, the formula would say NAV = 157.5k and the deposit would enter at US$ 175/DOWN
+        // (real value US$ 75), transferring value from new holders to old holders.
         vm.prank(user);
-        uint256 minted = vault.deposit(ONE_BTC); // 1 BTC = US$ 22,5k a US$ 75/DOWN
-        assertEq(minted, 300e18, "deposito apos fechar o short: 22.500/75 = 300 DOWN");
-        assertEq(vault.currentNavUsd(), 90_000e18, "NAV 67,5k + 22,5k = 90k");
-        assertEq(adapter.shortNotionalUsd(), 180_000e18, "short reaberto a 2x o NAV");
+        uint256 minted = vault.deposit(ONE_BTC); // 1 BTC = US$ 22.5k at US$ 75/DOWN
+        assertEq(minted, 300e18, "deposit after closing the short: 22,500/75 = 300 DOWN");
+        assertEq(vault.currentNavUsd(), 90_000e18, "NAV 67.5k + 22.5k = 90k");
+        assertEq(adapter.shortNotionalUsd(), 180_000e18, "short reopened at 2x the NAV");
     }
 
     function testAposFechamentoEmergenciaReaberturaExigeUnpause() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
-        vault.emergencyCloseAndPause(); // fecha o short (saldo 3 BTC) e pausa
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
+        vault.emergencyCloseAndPause(); // closes the short (balance 3 BTC) and pauses
         assertEq(wbtc.balanceOf(address(vault)), 3 * ONE_BTC);
         assertTrue(vault.paused());
-        // O fechamento pausa o vault: deposit, redeem e rebalance revertem
-        // enquanto pausado — a reabertura do short NÃO acontece no "primeiro
-        // deposit/redeem/rebalance após o fechamento" sem o `unpause()` do
-        // owner antes (a narrativa antiga dos docs dizia isso, sem o passo
-        // do unpause). Inclusive o resgate fica bloqueado, mesmo com o short
-        // já fechado e sem risco de mercado.
+        // Closing pauses the vault: deposit, redeem and rebalance revert
+        // while paused — the short is NOT reopened on the "first
+        // deposit/redeem/rebalance after closing" without the owner's `unpause()`
+        // first (the old docs narrative said that, without the
+        // unpause step). Redemption is blocked too, even with the short
+        // already closed and no market risk.
         vm.prank(user);
         vm.expectRevert();
         vault.deposit(ONE_BTC);
@@ -284,31 +284,31 @@ contract BTCDownVaultTest is Test {
         vault.redeem(1e18);
         vm.expectRevert();
         vault.rebalance();
-        // Só após o unpause o primeiro depósito grava o NAV em modo saldo
-        // (3 BTC x US$ 45k = US$ 135k, DOWN a US$ 150) e reabre o short a 2x.
+        // Only after unpause does the first deposit record the NAV in balance mode
+        // (3 BTC x US$ 45k = US$ 135k, DOWN at US$ 150) and reopen the short at 2x.
         vault.unpause();
         vm.prank(user);
-        uint256 minted = vault.deposit(ONE_BTC); // 1 BTC = US$ 45k a US$ 150/DOWN
-        assertEq(minted, 300e18, "deposito apos unpause: 45.000/150 = 300 DOWN");
+        uint256 minted = vault.deposit(ONE_BTC); // 1 BTC = US$ 45k at US$ 150/DOWN
+        assertEq(minted, 300e18, "deposit after unpause: 45,000/150 = 300 DOWN");
         assertEq(vault.currentNavUsd(), 180_000e18, "NAV 135k + 45k = 180k");
-        assertEq(adapter.shortNotionalUsd(), 360_000e18, "short reaberto a 2x o NAV");
+        assertEq(adapter.shortNotionalUsd(), 360_000e18, "short reopened at 2x the NAV");
     }
 
-    // ------------------------------------------------------------- liquidação do funding
+    // ------------------------------------------------------------- funding settlement
     function testRebalanceLiquidaFundingRecebidoEmWbtc() public {
         _depositOneBtc();
-        // Funding de US$ 9.000 a receber: o rebalance deve liquidá-lo em
-        // wBTC (0,1 BTC a US$ 90.000) e somá-lo ao NAV — não só somar o
-        // número ao NAV sem lastro (antes do fix, o resgate pediria 1,1 BTC
-        // com só 1 BTC no vault e reverteria).
+        // US$ 9,000 funding to receive: rebalancing must settle it in
+        // wBTC (0.1 BTC at US$ 90,000) and add it to the NAV — not just add the
+        // number to the NAV without backing (before the fix, redemption would ask for 1.1 BTC
+        // with only 1 BTC in the vault and would revert).
         adapter.setPendingFunding(9_000e18);
         vault.rebalance();
         assertEq(vault.currentNavUsd(), 99_000e18, "NAV 90k + funding 9k = 99k");
         assertEq(wbtc.balanceOf(address(vault)), 11 * ONE_BTC / 10,
-            "saldo do vault deve ser 1,1 BTC (1 depositado + 0,1 de funding)");
+            "vault balance must be 1.1 BTC (1 deposited + 0.1 of funding)");
         vm.prank(user);
         uint256 out = vault.redeem(900e18);
-        assertEq(out, 11 * ONE_BTC / 10, "resgate apos funding = 99.000/90.000 = 1,1 BTC");
+        assertEq(out, 11 * ONE_BTC / 10, "redemption after funding = 99,000/90,000 = 1.1 BTC");
     }
 
     function testFundingNaoESomadoDuasVezes() public {
@@ -316,129 +316,129 @@ contract BTCDownVaultTest is Test {
         adapter.setPendingFunding(9_000e18);
         vault.rebalance();
         assertEq(vault.currentNavUsd(), 99_000e18);
-        vault.rebalance(); // 2o rebalance: funding ja liquidado, pendente = 0
+        vault.rebalance(); // 2nd rebalance: funding already settled, pending = 0
         assertEq(vault.currentNavUsd(), 99_000e18,
-            "o mesmo funding nao pode ser somado ao NAV duas vezes");
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera apos a liquidacao");
+            "the same funding must not be added to the NAV twice");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero after settlement");
     }
 
     function testRebalanceLiquidaFundingPagoEmWbtc() public {
         _depositOneBtc();
-        // Funding de US$ 9.000 a pagar: o rebalance deve retirá-lo em wBTC
-        // (0,1 BTC) do vault e descontá-lo do NAV.
+        // US$ 9,000 funding to pay: rebalancing must take it out in wBTC
+        // (0.1 BTC) from the vault and deduct it from the NAV.
         adapter.setPendingFunding(-9_000e18);
         vault.rebalance();
         assertEq(vault.currentNavUsd(), 81_000e18, "NAV 90k - funding 9k = 81k");
         assertEq(wbtc.balanceOf(address(vault)), 9 * ONE_BTC / 10,
-            "saldo do vault deve ser 0,9 BTC (1 - 0,1 de funding pago)");
+            "vault balance must be 0.9 BTC (1 - 0.1 of funding paid)");
     }
 
     function testDepositoLiquidaFundingRecebidoAntesDeCunhar() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
-        adapter.setPendingFunding(9_000e18); // funding de US$ 9.000 a receber
-        // Sem o fix, o deposito cunharia a US$ 150/DOWN (NAV sem o funding):
-        // 1 BTC = US$ 45k => 300 DOWN, e o depositante capturaria US$ 2.250
-        // do funding (25% dele, a sua parte pro-rata) quando ele fosse
-        // liquidado no rebalanceamento seguinte. Com o fix, o funding entra
-        // no NAV antes de cunhar: DOWN a US$ 160.
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
+        adapter.setPendingFunding(9_000e18); // US$ 9,000 funding to receive
+        // Without the fix, the deposit would mint at US$ 150/DOWN (NAV without the funding):
+        // 1 BTC = US$ 45k => 300 DOWN, and the depositor would capture US$ 2,250
+        // of the funding (25% of it, their pro-rata share) when it was
+        // settled in the following rebalancing. With the fix, the funding enters
+        // the NAV before minting: DOWN at US$ 160.
         vm.prank(user);
         uint256 minted = vault.deposit(ONE_BTC);
-        assertEq(minted, 281.25e18, "45.000/160 = 281,25 DOWN");
+        assertEq(minted, 281.25e18, "45,000/160 = 281.25 DOWN");
         assertEq(vault.currentNavUsd(), 189_000e18, "NAV 144k + 45k = 189k");
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera no deposito");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero on deposit");
         assertEq(wbtc.balanceOf(address(vault)), 42 * ONE_BTC / 10,
-            "saldo 4,2 BTC (1 + 2 de lucro + 0,2 de funding + 1 depositado)");
-        assertEq(adapter.shortNotionalUsd(), 378_000e18, "short 2x o NAV");
+            "balance 4.2 BTC (1 + 2 of profit + 0.2 of funding + 1 deposited)");
+        assertEq(adapter.shortNotionalUsd(), 378_000e18, "short 2x the NAV");
     }
 
     function testResgateLiquidaFundingRecebidoAntesDePagar() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
-        adapter.setPendingFunding(9_000e18); // funding de US$ 9.000 a receber
-        // Sem o fix, o resgate pagaria 3 BTC (NAV sem o funding) e o
-        // resgatante perderia a sua parte do funding, que so chegaria aos
-        // holders restantes no rebalanceamento seguinte. Com o fix, o
-        // funding entra no NAV antes de pagar: 144k/45k = 3,2 BTC.
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
+        adapter.setPendingFunding(9_000e18); // US$ 9,000 funding to receive
+        // Without the fix, redemption would pay 3 BTC (NAV without the funding) and the
+        // redeemer would lose their share of the funding, which would only reach the
+        // remaining holders at the following rebalancing. With the fix, the
+        // funding enters the NAV before paying: 144k/45k = 3.2 BTC.
         vm.prank(user);
         uint256 out = vault.redeem(900e18);
-        assertEq(out, 32 * ONE_BTC / 10, "resgate = 144.000/45.000 = 3,2 BTC");
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera no resgate");
+        assertEq(out, 32 * ONE_BTC / 10, "redemption = 144,000/45,000 = 3.2 BTC");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero on redemption");
     }
 
     function testResgateLiquidaFundingPagoAntesDePagar() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
-        adapter.setPendingFunding(-9_000e18); // funding de US$ 9.000 a pagar
-        // Sem o fix, o resgate total pagaria 3 BTC e deixaria a divida de
-        // funding para os holders restantes (ou para ninguem, com supply
-        // zero). Com o fix, o resgatante arca com a sua parte: 2,8 BTC.
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
+        adapter.setPendingFunding(-9_000e18); // US$ 9,000 funding to pay
+        // Without the fix, a full redemption would pay 3 BTC and leave the funding
+        // debt to the remaining holders (or to nobody, with zero
+        // supply). With the fix, the redeemer bears their share: 2.8 BTC.
         vm.prank(user);
         uint256 out = vault.redeem(900e18);
-        assertEq(out, 28 * ONE_BTC / 10, "resgate = 126.000/45.000 = 2,8 BTC");
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera no resgate");
-        assertEq(wbtc.balanceOf(address(vault)), 0, "saldo zera no resgate total");
-        assertEq(vault.storedNavUsd(), 0, "sem holders, nao ha NAV");
+        assertEq(out, 28 * ONE_BTC / 10, "redemption = 126,000/45,000 = 2.8 BTC");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero on redemption");
+        assertEq(wbtc.balanceOf(address(vault)), 0, "balance goes to zero on full redemption");
+        assertEq(vault.storedNavUsd(), 0, "with no holders, there is no NAV");
     }
 
     function testRebalanceComSupplyZeroMandaFundingParaSeguro() public {
         _depositOneBtc();
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
         vm.prank(user);
-        uint256 out = vault.redeem(900e18); // resgate total (taxas zeradas)
-        assertEq(out, 3 * ONE_BTC, "resgate total apos queda = 3 BTC");
+        uint256 out = vault.redeem(900e18); // full redemption (fees zeroed)
+        assertEq(out, 3 * ONE_BTC, "full redemption after a drop = 3 BTC");
         assertEq(down.totalSupply(), 0);
-        assertEq(vault.storedNavUsd(), 0, "resgate total zera o NAV");
-        assertEq(adapter.shortNotionalUsd(), 0, "resgate total fecha o short");
-        // O resgate liquida o funding pendente NA HORA (ver
-        // `testResgateLiquidaFundingRecebidoAntesDePagar`); para o funding
-        // ficar orfao ele precisa surgir DEPOIS do resgate total, com o
-        // short ja fechado — no mock, configurando-o apos o resgate. Sem o
-        // fix, o rebalance somaria o funding a `storedNavUsd` sem nenhum
-        // holder (NAV orfao de US$ 9.000) e reabriria um short de US$ 18.000
-        // sem lastro — e o proximo depositante capturaria esse valor de
-        // graca ao cunhar a US$ 100 fixos (o preco/DOWN iria a US$ 120 sem
-        // movimento de mercado).
-        adapter.setPendingFunding(9_000e18); // funding a receber, apos o resgate
+        assertEq(vault.storedNavUsd(), 0, "full redemption zeroes the NAV");
+        assertEq(adapter.shortNotionalUsd(), 0, "full redemption closes the short");
+        // Redemption settles the pending funding RIGHT AWAY (see
+        // `testResgateLiquidaFundingRecebidoAntesDePagar`); for the funding
+        // to be orphaned it must arise AFTER the full redemption, with the
+        // short already closed — in the mock, by setting it after redemption. Without the
+        // fix, rebalancing would add the funding to `storedNavUsd` with no
+        // holder (orphaned NAV of US$ 9,000) and would reopen a short of US$ 18,000
+        // with no backing — and the next depositor would capture that value for
+        // free by minting at a fixed US$ 100 (the price/DOWN would go to US$ 120 with no
+        // market movement).
+        adapter.setPendingFunding(9_000e18); // funding to receive, after redemption
         vault.rebalance();
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera no rebalance");
-        assertEq(vault.storedNavUsd(), 0, "sem holders, nao ha NAV");
-        assertEq(adapter.shortNotionalUsd(), 0, "sem holders, nao ha short");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero on rebalance");
+        assertEq(vault.storedNavUsd(), 0, "with no holders, there is no NAV");
+        assertEq(adapter.shortNotionalUsd(), 0, "with no holders, there is no short");
         assertEq(vault.insuranceFundWBTC(), 2 * ONE_BTC / 10,
-            "funding orfao (9.000/45.000 = 0,2 BTC) vai para o seguro");
+            "orphaned funding (9,000/45,000 = 0.2 BTC) goes to the insurance fund");
         assertEq(wbtc.balanceOf(address(vault)), 2 * ONE_BTC / 10,
-            "saldo do vault = so o seguro");
-        // Novo ciclo comeca limpo: 1 BTC a US$ 45k cunha 450 DOWN a US$ 100.
+            "vault balance = only the insurance fund");
+        // A new cycle starts clean: 1 BTC at US$ 45k mints 450 DOWN at US$ 100.
         vm.prank(user);
         uint256 minted = vault.deposit(ONE_BTC);
-        assertEq(minted, 450e18, "45.000/100 = 450 DOWN, sem capturar funding orfao");
-        assertEq(vault.storedNavUsd(), 45_000e18, "NAV do novo ciclo = so o deposito");
-        assertEq(vault.downPriceUsd(), 100e18, "preco/DOWN volta a US$ 100");
-        assertEq(adapter.shortNotionalUsd(), 90_000e18, "short reaberto a 2x o NAV");
+        assertEq(minted, 450e18, "45,000/100 = 450 DOWN, without capturing orphaned funding");
+        assertEq(vault.storedNavUsd(), 45_000e18, "NAV of the new cycle = only the deposit");
+        assertEq(vault.downPriceUsd(), 100e18, "price/DOWN goes back to US$ 100");
+        assertEq(adapter.shortNotionalUsd(), 90_000e18, "short reopened at 2x the NAV");
     }
 
     function testRebalanceComSupplyZeroFundingPagoNaoCriaNavOrfao() public {
         _depositOneBtc();
         _setPrice(PRICE_45K);
         vm.prank(user);
-        vault.redeem(900e18); // resgate total = 3 BTC; saldo do vault zera
+        vault.redeem(900e18); // full redemption = 3 BTC; vault balance goes to zero
         assertEq(down.totalSupply(), 0);
-        assertEq(wbtc.balanceOf(address(vault)), 0, "saldo zera no resgate total");
-        // Funding a pagar que surge DEPOIS do resgate total (o resgate
-        // liquida o funding pendente na hora; ver o teste irmao): sem o
-        // fix, o rebalance somaria -US$ 9.000 ao NAV (floor em 0, sem dano
-        // visivel aqui) mas deixaria o adapter devolver o funding sem
-        // contrapartida contabil; com o fix, o funding pago sem holders sai
-        // do seguro — que esta zerado, entao nada sai — e o NAV continua 0.
-        adapter.setPendingFunding(-9_000e18); // funding a pagar, apos o resgate
+        assertEq(wbtc.balanceOf(address(vault)), 0, "balance goes to zero on full redemption");
+        // Funding to pay arising AFTER the full redemption (redemption
+        // settles the pending funding right away; see the sibling test): without the
+        // fix, rebalancing would add -US$ 9,000 to the NAV (floor at 0, no visible
+        // damage here) but would leave the adapter returning the funding with
+        // no accounting counterpart; with the fix, funding paid with no holders comes
+        // out of the insurance fund — which is zeroed, so nothing leaves — and the NAV stays 0.
+        adapter.setPendingFunding(-9_000e18); // funding to pay, after redemption
         vault.rebalance();
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera no rebalance");
-        assertEq(vault.storedNavUsd(), 0, "sem holders, nao ha NAV");
-        assertEq(adapter.shortNotionalUsd(), 0, "sem holders, nao ha short");
-        assertEq(vault.insuranceFundWBTC(), 0, "seguro zerado nao vai a negativo");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero on rebalance");
+        assertEq(vault.storedNavUsd(), 0, "with no holders, there is no NAV");
+        assertEq(adapter.shortNotionalUsd(), 0, "with no holders, there is no short");
+        assertEq(vault.insuranceFundWBTC(), 0, "a zeroed insurance fund does not go negative");
         vm.prank(user);
         uint256 minted = vault.deposit(ONE_BTC);
-        assertEq(minted, 450e18, "novo ciclo comeca limpo a US$ 100/DOWN");
+        assertEq(minted, 450e18, "new cycle starts clean at US$ 100/DOWN");
         assertEq(vault.storedNavUsd(), 45_000e18);
     }
 
@@ -446,30 +446,30 @@ contract BTCDownVaultTest is Test {
         _depositOneBtc();
         _setPrice(PRICE_45K);
         vm.prank(user);
-        vault.redeem(900e18); // resgate total; funding ainda nao existe
+        vault.redeem(900e18); // full redemption; funding does not exist yet
         assertEq(down.totalSupply(), 0);
-        // Funding que surge DEPOIS do resgate total (o resgate liquida o
-        // funding pendente na hora; ver
-        // `testResgateLiquidaFundingRecebidoAntesDePagar`): o fechamento de
-        // emergencia tambem passa por `_settleFunding`, entao o mesmo
-        // destino se aplica — funding orfao vai para o seguro, nao para um
-        // NAV sem holders.
-        adapter.setPendingFunding(9_000e18); // funding a receber, apos o resgate
+        // Funding arising AFTER the full redemption (redemption settles the
+        // pending funding right away; see
+        // `testResgateLiquidaFundingRecebidoAntesDePagar`): the emergency
+        // close also goes through `_settleFunding`, so the same
+        // destination applies — orphaned funding goes to the insurance fund, not to a
+        // NAV with no holders.
+        adapter.setPendingFunding(9_000e18); // funding to receive, after redemption
         vault.emergencyCloseAndPause();
         assertTrue(vault.paused());
-        assertEq(adapter.pendingFundingUsd(), 0, "pendente zera no fechamento");
-        assertEq(vault.storedNavUsd(), 0, "sem holders, nao ha NAV");
-        assertEq(adapter.shortNotionalUsd(), 0, "sem holders, nao ha short");
+        assertEq(adapter.pendingFundingUsd(), 0, "pending goes to zero on closing");
+        assertEq(vault.storedNavUsd(), 0, "with no holders, there is no NAV");
+        assertEq(adapter.shortNotionalUsd(), 0, "with no holders, there is no short");
         assertEq(vault.insuranceFundWBTC(), 2 * ONE_BTC / 10,
-            "funding orfao (0,2 BTC) vai para o seguro");
+            "orphaned funding (0.2 BTC) goes to the insurance fund");
         vault.unpause();
         vm.prank(user);
         uint256 minted = vault.deposit(ONE_BTC);
-        assertEq(minted, 450e18, "novo ciclo comeca limpo a US$ 100/DOWN");
+        assertEq(minted, 450e18, "new cycle starts clean at US$ 100/DOWN");
         assertEq(vault.downPriceUsd(), 100e18);
     }
 
-    // ------------------------------------------------------------- pausa
+    // ------------------------------------------------------------- pause
     function testPausaBloqueiaDepositoEResgate() public {
         _depositOneBtc();
         vault.pause();
@@ -481,55 +481,82 @@ contract BTCDownVaultTest is Test {
         vault.redeem(1e18);
         vault.unpause();
         vm.prank(user);
-        vault.deposit(ONE_BTC); // volta a funcionar apos unpause
+        vault.deposit(ONE_BTC); // works again after unpause
     }
 
-    // ------------------------------------------------------------- seguro
+    // ------------------------------------------------------------- insurance
     function testFundoDeSeguroNaoCunhaDown() public {
         uint256 supplyAntes = down.totalSupply();
         vm.prank(user);
         vault.depositInsurance(ONE_BTC / 10);
         assertEq(vault.insuranceFundWBTC(), ONE_BTC / 10);
-        assertEq(down.totalSupply(), supplyAntes, "seguro nao cunha DOWN");
+        assertEq(down.totalSupply(), supplyAntes, "insurance fund does not mint DOWN");
     }
 
-    // ------------------------------------------------------------- resgate total
+    function testFundoDeSeguroReconciliadoAposNavZero() public {
+        // Insurance 0.5 BTC first, then the 1 BTC deposit (NAV 90k, short 180k).
+        vm.prank(user);
+        vault.depositInsurance(ONE_BTC / 2);
+        assertEq(vault.insuranceFundWBTC(), ONE_BTC / 2);
+        _depositOneBtc();
+        assertEq(wbtc.balanceOf(address(vault)), 15 * ONE_BTC / 10,
+            "1.5 BTC: 1 of collateral + 0.5 of insurance");
+        // BTC triples in one period: the NAV zeroes (terminal) and the short loss
+        // (US$ 360k = 1.333... BTC) exceeds the 1 BTC of collateral, so the
+        // adapter's capped withdrawal eats 0.333... BTC of the insurance fund.
+        _setPrice(270_000 * 1e8);
+        assertEq(vault.currentNavUsd(), 0, "NAV zeroes at 3x P0");
+        vault.rebalance(); // settles the PnL; the loss leaves the vault in wBTC
+        assertEq(wbtc.balanceOf(address(vault)), 16_666_667,
+            "balance 1.5 - 1.333... = 0.1666... BTC");
+        // Without the fix, the bookkeeping still said 0.5 BTC of insurance while
+        // the vault only holds 0.1666... BTC — the owner could not withdraw the
+        // fund (the full amount would revert for insufficient balance).
+        assertEq(vault.insuranceFundWBTC(), 16_666_667,
+            "with NAV zero, every wBTC left in the vault is insurance remainder");
+        // And the reconciled fund is actually withdrawable.
+        vault.withdrawInsurance(address(this), 16_666_667);
+        assertEq(vault.insuranceFundWBTC(), 0);
+        assertEq(wbtc.balanceOf(address(vault)), 0);
+    }
+
+    // ------------------------------------------------------------- full redemption
     function testResgateTotalComTaxaVarreSaldoOrfaoParaSeguro() public {
-        vault.setFees(10, 10); // 0,10% no mint e no resgate
+        vault.setFees(10, 10); // 0.10% on mint and redemption
         uint256 minted = _depositOneBtc();
-        assertEq(minted, 899.1e18, "1 BTC a 90k com taxa 0,10% cunha 899,1 DOWN");
-        _setPrice(PRICE_45K); // NAV 135k; lucro do short = 2 BTC
+        assertEq(minted, 899.1e18, "1 BTC at 90k with a 0.10% fee mints 899.1 DOWN");
+        _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
         vm.prank(user);
         uint256 out = vault.redeem(899.1e18);
-        assertEq(out, 299_700_000, "resgate total = 2,997 BTC (taxa 0,10% = 0,003 BTC)");
-        // Sem o fix, storedNavUsd ficaria em ~US$ 135 (a taxa de resgate)
-        // com supply 0, e o proximo depositante capturaria esse valor de
-        // graca ao cunhar a US$ 100 fixos (preco/DOWN iria a US$ 100,40 sem
-        // nenhum movimento de mercado) — e o short ficaria aberto a 2x
-        // US$ 135 sem nenhum holder. Com o fix, a taxa orfa vai para o
-        // fundo de seguro (para isso servem as taxas) e o short fecha.
+        assertEq(out, 299_700_000, "full redemption = 2.997 BTC (0.10% fee = 0.003 BTC)");
+        // Without the fix, storedNavUsd would stay at ~US$ 135 (the redemption fee)
+        // with supply 0, and the next depositor would capture that value for
+        // free by minting at a fixed US$ 100 (price/DOWN would go to US$ 100.40 with
+        // no market movement) — and the short would stay open at 2x
+        // US$ 135 with no holder. With the fix, the orphaned fee goes to the
+        // insurance fund (that is what fees are for) and the short closes.
         assertEq(down.totalSupply(), 0);
-        assertEq(vault.storedNavUsd(), 0, "sem holders, nao ha NAV");
+        assertEq(vault.storedNavUsd(), 0, "with no holders, there is no NAV");
         assertEq(vault.currentNavUsd(), 0);
-        assertEq(adapter.shortNotionalUsd(), 0, "sem holders, nao ha short");
-        assertEq(vault.insuranceFundWBTC(), 300_000, "taxa orfa 0,003 BTC vai para o seguro");
-        assertEq(wbtc.balanceOf(address(vault)), 300_000, "saldo do vault = so o seguro");
+        assertEq(adapter.shortNotionalUsd(), 0, "with no holders, there is no short");
+        assertEq(vault.insuranceFundWBTC(), 300_000, "orphaned fee 0.003 BTC goes to the insurance fund");
+        assertEq(wbtc.balanceOf(address(vault)), 300_000, "vault balance = only the insurance fund");
 
-        // Novo ciclo comeca limpo: 1 BTC a US$ 45k cunha 449,55 DOWN a
-        // US$ 100, NAV US$ 45.000 e preco/DOWN US$ 100,10 (so a taxa de mint).
+        // A new cycle starts clean: 1 BTC at US$ 45k mints 449.55 DOWN at
+        // US$ 100, NAV US$ 45,000 and price/DOWN US$ 100.10 (only the mint fee).
         vm.prank(user);
         uint256 minted2 = vault.deposit(ONE_BTC);
         assertEq(minted2, 449.55e18);
-        assertEq(vault.storedNavUsd(), 45_000e18, "NAV do novo ciclo = so o deposito");
-        assertEq(vault.downPriceUsd(), 100100100100100100100, "preco/DOWN = 45.000/449,55");
-        assertEq(adapter.shortNotionalUsd(), 90_000e18, "short reaberto a 2x o NAV");
+        assertEq(vault.storedNavUsd(), 45_000e18, "NAV of the new cycle = only the deposit");
+        assertEq(vault.downPriceUsd(), 100100100100100100100, "price/DOWN = 45,000/449.55");
+        assertEq(adapter.shortNotionalUsd(), 90_000e18, "short reopened at 2x the NAV");
     }
 
-    // ------------------------------------------------------------- segunda fonte de preço
+    // ------------------------------------------------------------- second price source
     function testDivergenciaAcimaDe1PorCentoReverte() public {
         _depositOneBtc();
-        // Fonte secundária a US$ 91.000: divergência (91.000-90.000)/90.000
-        // = 1,11% > 1% — leitura de preço e depósito revertem.
+        // Secondary source at US$ 91,000: divergence (91,000-90,000)/90,000
+        // = 1.11% > 1% — price reading and deposit revert.
         oracle2.setPrice(91_000 * 1e8);
         vm.expectRevert(BTCDownVault.PriceDivergence.selector);
         vault.currentPrice();
@@ -540,30 +567,83 @@ contract BTCDownVaultTest is Test {
 
     function testDivergenciaExatamente1PorCentoAceita() public {
         _depositOneBtc();
-        // Limite estrito: divergência de exatamente 1% (100 bps) é aceita.
-        // (90.900-90.000)/90.000 = 1,00%.
+        // Strict limit: divergence of exactly 1% (100 bps) is accepted.
+        // (90,900-90,000)/90,000 = 1.00%.
         oracle2.setPrice(90_900 * 1e8);
-        assertEq(vault.currentPrice(), PRICE_90K, "preco usado e o da fonte primaria");
+        assertEq(vault.currentPrice(), PRICE_90K, "price used is the primary source's");
         assertEq(vault.currentNavUsd(), 90_000e18);
     }
 
     function testDivergenciaAbaixoDe1PorCentoAceita() public {
         _depositOneBtc();
-        // Fonte secundária a US$ 90.500: divergência 0,55% < 1% — aceita.
+        // Secondary source at US$ 90,500: divergence 0.55% < 1% — accepted.
         oracle2.setPrice(90_500 * 1e8);
         assertEq(vault.currentPrice(), PRICE_90K);
-        _setPrice(PRICE_45K); // as duas fontes juntas: NAV 135k, sem divergencia
+        _setPrice(PRICE_45K); // both sources together: NAV 135k, no divergence
         assertEq(vault.currentNavUsd(), 135_000e18);
     }
 
     function testSegundaFonteObsoletaReverte() public {
         _depositOneBtc();
-        // Avança 2 horas: as duas fontes ficam obsoletas; atualiza só a
-        // primária — a secundária continua obsoleta e o vault reverte,
-        // porque sem ela não há como checar a divergência.
+        // Advance 2 hours: both sources become stale; update only the
+        // primary — the secondary stays stale and the vault reverts,
+        // because without it there is no way to check the divergence.
         vm.warp(block.timestamp + 2 hours);
         oracle.setPrice(PRICE_90K);
         vm.expectRevert(BTCDownVault.StalePrice.selector);
         vault.currentPrice();
+    }
+
+    function testPrecoPrimarioComTimestampFuturoReverteStalePrice() public {
+        _depositOneBtc();
+        // Timestamp in the future (e.g. the publisher's clock ahead of
+        // the block): without the check, `block.timestamp - updatedAt`
+        // underflows and panics (0x11) instead of reverting `StalePrice`.
+        // `vm.getBlockTimestamp()` instead of `block.timestamp` after the warp,
+        // to avoid triggering the `environment-read-across-mutation` lint.
+        uint256 t0 = vm.getBlockTimestamp();
+        vm.warp(t0 + 2 hours);
+        oracle.setPrice(PRICE_90K); // updatedAt = now + 2h
+        vm.warp(vm.getBlockTimestamp() - 1 hours); // go back 1h: primary 1h in the future
+        vm.expectRevert(BTCDownVault.StalePrice.selector);
+        vault.currentPrice();
+    }
+
+    function testPrecoSecundarioComTimestampFuturoReverteStalePrice() public {
+        _depositOneBtc();
+        // Same case on the secondary source: the primary stays fresh
+        // (exactly 1h, no more than 1h), but the secondary is 1h in the future.
+        uint256 t0 = vm.getBlockTimestamp();
+        vm.warp(t0 + 2 hours);
+        oracle2.setPrice(PRICE_90K); // updatedAt = now + 2h
+        vm.warp(vm.getBlockTimestamp() - 1 hours); // go back 1h: secondary 1h in the future
+        vm.expectRevert(BTCDownVault.StalePrice.selector);
+        vault.currentPrice();
+    }
+
+    function testPrecoZeroNaFontePrimariaReverte() public {
+        _depositOneBtc();
+        // A zero price from the primary source must revert with ZeroPrice:
+        // a zero slipping through would corrupt every NAV computation
+        // downstream (and divide by zero in the funding settlement).
+        oracle.setPrice(0);
+        vm.expectRevert(BTCDownVault.ZeroPrice.selector);
+        vault.currentPrice();
+        vm.prank(user);
+        vm.expectRevert(BTCDownVault.ZeroPrice.selector);
+        vault.deposit(ONE_BTC);
+    }
+
+    function testPrecoZeroNaFonteSecundariaReverte() public {
+        _depositOneBtc();
+        // Same guard on the secondary source: the primary stays at US$ 90k
+        // and fresh, but a zero from the secondary must revert too —
+        // the divergence check cannot run on a zero price.
+        oracle2.setPrice(0);
+        vm.expectRevert(BTCDownVault.ZeroPrice.selector);
+        vault.currentPrice();
+        vm.prank(user);
+        vm.expectRevert(BTCDownVault.ZeroPrice.selector);
+        vault.deposit(ONE_BTC);
     }
 }
