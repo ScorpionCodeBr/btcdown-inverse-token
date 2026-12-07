@@ -70,7 +70,11 @@ NAV = P + 2*(P0 - P) = 2*P0 - P. Na escala do exemplo, NAV0 = P0, então
 NAV(P) = NAV0 * (2 - P/P0).
 
 Se P chegar a 2*P0 num só período, o NAV vai a zero. É o limite do modelo
-linear — ver seção 9.
+linear — ver seção 9. Depois que o NAV zera, o vault é terminal: novos
+depósitos revertem com erro explícito (`NavZero`) e o DOWN não volta a
+valer nada. Não há "revival" com dinheiro novo — aceitar um depósito
+depois do zero faria os DOWN antigos, que valem zero, voltarem a valer
+algo às custas do novo depositante. Só um vault novo reinicia o token.
 
 ## 5. Exemplo numérico
 
@@ -101,18 +105,46 @@ o PnL, calcula o valor em USD, converte para wBTC ao preço atual menos a
 taxa de resgate, queima o DOWN, transfere o wBTC e reajusta o short para 2x
 o NAV restante.
 
+**Resgate total.** Se o resgate zerar o supply, o NAV restante é só taxa de
+resgate acumulada (e poeira de arredondamento) sem nenhum holder — por
+exemplo, US$ 135 após resgatar tudo com taxa de 0,10%. Esse valor é varrido
+para o fundo de seguro e o short é fechado, para que o próximo depositante
+não capture as taxas dos antigos holders de graça ao cunhar a US$ 100 fixos
+(sem a varredura, o preço/DOWN do novo ciclo iria a US$ 100,40 sem nenhum
+movimento de mercado) e para que não fique um short aberto sem holders.
+O novo ciclo começa limpo, a US$ 100 por DOWN.
+
 A liquidação antes de cada mint e resgate é essencial: sem ela, um depósito
 feito depois de o preço se mover seria somado ao NAV antigo na base errada
 e o NAV ficaria distorcido. Depois da liquidação, o fator (2 - P/P0) é 1,
 então somar ou subtrair o valor em USD é exato. O NAV vivo também é
 capturado antes da queima no resgate total, porque depois de queimar tudo
-o supply é zero.
+o supply é zero. A liquidação inclui `settlePnl`: o lucro ou prejuízo do
+short é liquidado em wBTC com o vault, para que o saldo em wBTC do vault
+acompanhe o NAV e o resgate possa ser pago — sem isso, o resgate de 900
+DOWN após queda de 50% pediria 3 BTC com só 1 BTC depositado no vault
+(ver `docs/ARCHITECTURE.md`).
 
 ## 7. Rebalanceamento
 
 O rebalanceamento realiza o PnL do período, redefine P0 para o preço atual
 e reajusta o short para 2x o NAV. Cadência: 1x ao dia, ou de hora em hora em
-alta volatilidade. Ele também soma o funding pendente do perp ao NAV.
+alta volatilidade. Ele também liquida o funding pendente do perp em wBTC
+(`settleFunding`) e soma o valor realizado ao NAV; o pendente zera na
+liquidação, para o mesmo funding não ser contado duas vezes. Somar o
+funding ao NAV sem liquidá-lo em wBTC deixaria o NAV sem lastro — o
+resgate pediria mais BTC do que o vault tem — e o funding seria somado de
+novo a cada rebalanceamento, porque nada o marcaria como consumido.
+
+Sem holders (supply zero), o funding realizado não vai para o NAV: o
+resgate não liquida funding, então depois de um resgate total o funding
+acumulado da posição fechada continua pendente no adapter, e somá-lo a
+`storedNavUsd` criaria NAV órfão — e o próximo depositante capturaria
+esse valor de graça ao cunhar a US$ 100 fixos (ex.: funding de US$ 9.000
+com BTC a US$ 45k deixaria o preço/DOWN do novo ciclo em US$ 120, não
+US$ 100). Sem holders o funding vai para o fundo de seguro (recebido
+entra em wBTC; pago sai do seguro, limitado ao saldo dele), como as
+taxas órfãs do resgate total.
 
 O rebalanceamento evita que uma alta acumulada do BTC zere o vault de uma
 vez, mas cobra o decay de volatilidade: o retorno do DOWN é -1x por dia,
@@ -143,9 +175,13 @@ cobrada em wBTC. Faixa do projeto: 0,05% a 0,10%; o máximo permitido pelo
 contrato é 10 bps. Não há taxa de performance no MVP. As taxas existem
 para pagar o rebalanceamento e dificultar arbitragem contra o oráculo.
 
-**Funding.** O funding pago ou recebido pelo short é somado ao NAV no
-rebalanceamento. Funding positivo (short recebe) ajuda o DOWN; funding
-negativo prolongado corrói o NAV mesmo com o BTC parado.
+**Funding.** O funding pago ou recebido pelo short é liquidado em wBTC no
+rebalanceamento e no fechamento de emergência (`settleFunding`) e o valor
+realizado é somado ao NAV — exceto sem holders (supply zero), quando o
+funding vai para o fundo de seguro em vez do NAV, para não criar NAV
+órfão que o próximo depositante capturaria de graça.
+Funding positivo (short recebe) ajuda o DOWN; funding negativo prolongado
+corrói o NAV mesmo com o BTC parado.
 
 ## 9. Limites honestos
 
@@ -169,6 +205,14 @@ Resumo dos riscos; o detalhamento está em `docs/RISKS.md`.
 4. **Oráculo:** preço errado ou obsoleto gera mint e resgate com preço errado.
 5. **Contraparte da perp:** falha de execução, liquidação do short, pausa
    da plataforma. O adapter real ainda é um stub — o maior TODO do projeto.
+   Fechar o short em emergência muda o regime do NAV: sem short aberto o
+   vault só detém BTC e o NAV passa a ser o saldo em wBTC vezes o preço
+   (ver `docs/ARCHITECTURE.md`); o fechamento liquida o PnL e o funding
+   pendente antes de pausar. O vault fica pausado até o owner chamar
+   `unpause()` — enquanto pausado, deposit, redeem e rebalance revertem,
+   inclusive o resgate, mesmo com o short já fechado e sem risco de
+   mercado. Só após o `unpause()` o primeiro deposit, redeem ou rebalance
+   grava esse NAV e reabre o short a 2x.
 6. **Custódia do wBTC:** dependência de custodiante; tBTC é a alternativa
    em avaliação.
 7. **Smart contract:** código não auditado, owner centralizado no MVP.

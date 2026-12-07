@@ -1,11 +1,69 @@
 # BTCDOWN Inverse (DOWN)
 
-Token inverso ao bitcoin: sobe quando o BTC cai e cai quando o BTC sobe,
-com alvo de -1x o retorno diário do BTC. Lastreado em BTC (wBTC/tBTC) num
-vault, com resgate sempre em BTC.
+**O short de bitcoin que cabe na sua carteira.**
+
+Apostar na alta do bitcoin é fácil: você compra e guarda. Apostar na queda
+não é: precisa de conta em corretora, margem, funding e medo de liquidação
+no meio da noite. Quase ninguém sabe shortear bitcoin — e não deveria
+precisar saber.
+
+O DOWN resolve isso transformando o short num token. Você compra DOWN,
+guarda na sua própria carteira como qualquer cripto, em autocustódia, e
+o vault faz o short por você. Sobe quando o BTC cai, cai quando o BTC
+sobe, com alvo de -1x o retorno diário do BTC. Lastreado em BTC
+(wBTC/tBTC) num vault, com resgate sempre em BTC.
 
 **Status: MVP educacional, não auditado. Não faça deploy em mainnet e não
 use dinheiro real.**
+
+## Por que isso importa
+
+| | Short na corretora | DOWN |
+|---|---|---|
+| Onde fica a posição | Conta na corretora | Sua carteira |
+| Quem pode congelar | A corretora | Ninguém, é um ERC-20 |
+| Margem e liquidação | Você gerencia | O vault gerencia |
+| Precisa de conta | Sim | Não, só uma carteira |
+| Transferível | Não | Sim, como qualquer token |
+
+Você não precisa saber operar perpétuo para carregar uma tese de queda.
+E pode carregar essa tese por semanas ou meses sem operar todo dia:
+numa queda constante o token compõe a favor — BTC -10% ao dia por 10 dias
+leva o NAV a +159,37% na simulação. Mas seja honesto com você mesmo:
+em mercado lateral e volátil ele tem decay (-8,77% em 10 dias no cenário
+simulado, mesmo com o BTC terminando no mesmo preço), e se o BTC subir
+muito o DOWN pode ir a zero. É aposta, não poupança — e os números ruins
+estão neste repo junto com os bons.
+
+## Quer ajudar a construir? Este projeto precisa de você
+
+Este é um MVP aberto, no começo — e é justamente por isso que ajudar
+agora faz diferença. Quem contribuir agora não está só corrigindo um
+detalhe: está decidindo como o primeiro token inverso de bitcoin com
+autocustódia vai funcionar.
+
+O que mais falta, e onde sua ajuda muda o jogo:
+
+- **O adapter real (o maior gap):** hoje a GMX é só um stub. Implementar
+  o adapter GMX v2 ou Hyperliquid é o passo que tira o projeto do papel.
+- **Rodar e endurecer os testes:** os testes Foundry foram executados
+  pela primeira vez em 2026-12-07 (Foundry 1.10.1): 28 testes, 0 falhas.
+  Falta ampliá-los, inclusive em fork da Arbitrum.
+- **Segunda fonte de preço e keeper:** Pyth como segunda fonte, pausa
+  por divergência de oráculo, e um keeper de rebalanceamento.
+- **Revisão de segurança:** ler o vault com olhar crítico, achar falha,
+  propor correção. Auditoria externa ainda não existe — sua revisão conta.
+
+Você não precisa ser especialista em tudo. Sabe Solidity, DeFi, oráculos,
+testes ou simulação? Tem uma tarefa para você. Comece por aqui: rode
+`python3 simulation/simulate.py`, depois `forge test`, abra uma issue
+com o que achou ou mande um PR. Discussão técnica é bem-vinda, e
+crítica ao modelo também — se a matemática estiver errada, é melhor
+descobrir agora, em público, do que depois.
+
+O projeto é aberto, sem dono escondido e sem promessa de retorno.
+Quem ajuda constrói reputação num problema real e difícil: como fazer
+um inverso de bitcoin que qualquer pessoa consiga guardar na carteira.
 
 ## Como funciona em 1 parágrafo
 
@@ -13,7 +71,9 @@ Você deposita BTC no vault e recebe DOWN. O vault usa esse BTC como margem
 para manter um short perpétuo de 2x o NAV — precisa ser 2x, e não 1x,
 porque o colateral em BTC já é long 1x, então o neto é +1 - 2 = -1. O preço
 do DOWN é o NAV do vault dividido pelo supply, e o resgate é sempre em BTC:
-queima DOWN e recebe NAV dividido pelo preço do BTC. Todo dia o vault
+queima DOWN e recebe NAV dividido pelo preço do BTC. A cada liquidação o
+PnL do short é liquidado em wBTC no vault (`settlePnl`), para que o saldo
+do vault acompanhe o NAV e o resgate possa ser pago. Todo dia o vault
 rebalanceia: realiza o PnL, redefine o preço de referência e reajusta o
 short para 2x o NAV. Guardar BTC parado não geraria ganho com a queda —
 por isso o lastro trabalha como margem de short.
@@ -86,9 +146,11 @@ forge test
 
 Os testes cobrem mint (1 BTC => 900 DOWN), resgate após queda de 50%
 (3 BTC) e após alta de 50% (0,33 BTC), NAV após -50% e +50%,
-rebalanceamento, pausa e taxa de 0,10%. Atenção: o `forge` não estava
-instalado nesta máquina, então os testes foram escritos e revisados, mas
-não executados aqui — rode `forge test` antes de confiar neles.
+rebalanceamento, pausa e taxa de 0,10%, além de liquidação de PnL e
+funding em wBTC, NAV após fechamento de emergência, resgate total e
+funding órfão. Executados pela primeira vez em 2026-12-07 com Foundry
+1.10.1, OpenZeppelin 5.0.2 e forge-std 1.9.4: **28 testes, 0 falhas**.
+Dependências em `lib/` (via `forge install`, ignoradas pelo git).
 
 ## Deploy (testnet/local, nunca mainnet)
 
