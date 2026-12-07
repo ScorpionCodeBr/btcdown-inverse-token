@@ -1,30 +1,30 @@
 scenario,day,btc_price_usd,nav_usd,down_price_usd,redeem_btc_per_1_btc_deposited
-Cenário 1 — BTC 90.000 -> 45.000 (-50% em 1 dia),0,90000.00,90000.00,100.00,1.000000
-Cenário 1 — BTC 90.000 -> 45.000 (-50% em 1 dia),1,45000.00,135000.00,150.00,3.000000
-Cenário 2 — BTC 90.000 -> 135.000 (+50% em 1 dia),0,90000.00,90000.00,100.00,1.000000
-Cenário 2 — BTC 90.000 -> 135.000 (+50% em 1 dia),1,135000.00,45000.00,50.00,0.333333
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),0,90000.00,90000.00,100.00,1.000000
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),1,99000.00,81000.00,90.00,0.818182
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),2,90000.00,88363.64,98.18,0.981818
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),3,99000.00,79527.27,88.36,0.803306
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),4,90000.00,86757.02,96.40,0.963967
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),5,99000.00,78081.32,86.76,0.788700
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),6,90000.00,85179.62,94.64,0.946440
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),7,99000.00,76661.66,85.18,0.774360
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),8,90000.00,83630.90,92.92,0.929232
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),9,99000.00,75267.81,83.63,0.760281
-Cenário 3 — BTC lateral volátil por 10 dias (termina em 90.000),10,90000.00,82110.34,91.23,0.912337
-Cenário 4 — BTC cai 10% ao dia por 10 dias,0,90000.00,90000.00,100.00,1.000000
-Cenário 4 — BTC cai 10% ao dia por 10 dias,1,81000.00,99000.00,110.00,1.222222
-Cenário 4 — BTC cai 10% ao dia por 10 dias,2,72900.00,108900.00,121.00,1.493827
-Cenário 4 — BTC cai 10% ao dia por 10 dias,3,65610.00,119790.00,133.10,1.825789
-Cenário 4 — BTC cai 10% ao dia por 10 dias,4,59049.00,131769.00,146.41,2.231520
-Cenário 4 — BTC cai 10% ao dia por 10 dias,5,53144.10,144945.90,161.05,2.727413
-Cenário 4 — BTC cai 10% ao dia por 10 dias,6,47829.69,159440.49,177.16,3.333505
-Cenário 4 — BTC cai 10% ao dia por 10 dias,7,43046.72,175384.54,194.87,4.074283
-Cenário 4 — BTC cai 10% ao dia por 10 dias,8,38742.05,192922.99,214.36,4.979680
-Cenário 4 — BTC cai 10% ao dia por 10 dias,9,34867.84,212215.29,235.79,6.086275
-Cenário 4 — BTC cai 10% ao dia por 10 dias,10,31381.06,233436.82,259.37,7.438781
-Cenário 5 — BTC +60% ao dia por 2 dias (dobra e passa de 2x),0,90000.00,90000.00,100.00,1.000000
-Cenário 5 — BTC +60% ao dia por 2 dias (dobra e passa de 2x),1,144000.00,36000.00,40.00,0.250000
-Cenário 5 — BTC +60% ao dia por 2 dias (dobra e passa de 2x),2,230400.00,14400.00,16.00,0.062500
+"Scenario 1 — BTC 90,000 -> 45,000 (-50% in 1 day)",0,90000.00,90000.00,100.00,1.000000
+"Scenario 1 — BTC 90,000 -> 45,000 (-50% in 1 day)",1,45000.00,135000.00,150.00,3.000000
+"Scenario 2 — BTC 90,000 -> 135,000 (+50% in 1 day)",0,90000.00,90000.00,100.00,1.000000
+"Scenario 2 — BTC 90,000 -> 135,000 (+50% in 1 day)",1,135000.00,45000.00,50.00,0.333333
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",0,90000.00,90000.00,100.00,1.000000
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",1,99000.00,81000.00,90.00,0.818182
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",2,90000.00,88363.64,98.18,0.981818
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",3,99000.00,79527.27,88.36,0.803306
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",4,90000.00,86757.02,96.40,0.963967
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",5,99000.00,78081.32,86.76,0.788700
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",6,90000.00,85179.62,94.64,0.946440
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",7,99000.00,76661.66,85.18,0.774360
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",8,90000.00,83630.90,92.92,0.929232
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",9,99000.00,75267.81,83.63,0.760281
+"Scenario 3 — volatile sideways BTC for 10 days (ends at 90,000)",10,90000.00,82110.34,91.23,0.912337
+Scenario 4 — BTC falls 10% per day for 10 days,0,90000.00,90000.00,100.00,1.000000
+Scenario 4 — BTC falls 10% per day for 10 days,1,81000.00,99000.00,110.00,1.222222
+Scenario 4 — BTC falls 10% per day for 10 days,2,72900.00,108900.00,121.00,1.493827
+Scenario 4 — BTC falls 10% per day for 10 days,3,65610.00,119790.00,133.10,1.825789
+Scenario 4 — BTC falls 10% per day for 10 days,4,59049.00,131769.00,146.41,2.231520
+Scenario 4 — BTC falls 10% per day for 10 days,5,53144.10,144945.90,161.05,2.727413
+Scenario 4 — BTC falls 10% per day for 10 days,6,47829.69,159440.49,177.16,3.333505
+Scenario 4 — BTC falls 10% per day for 10 days,7,43046.72,175384.54,194.87,4.074283
+Scenario 4 — BTC falls 10% per day for 10 days,8,38742.05,192922.99,214.36,4.979680
+Scenario 4 — BTC falls 10% per day for 10 days,9,34867.84,212215.29,235.79,6.086275
+Scenario 4 — BTC falls 10% per day for 10 days,10,31381.06,233436.82,259.37,7.438781
+Scenario 5 — BTC +60% per day for 2 days (more than doubles past 2x),0,90000.00,90000.00,100.00,1.000000
+Scenario 5 — BTC +60% per day for 2 days (more than doubles past 2x),1,144000.00,36000.00,40.00,0.250000
+Scenario 5 — BTC +60% per day for 2 days (more than doubles past 2x),2,230400.00,14400.00,16.00,0.062500
