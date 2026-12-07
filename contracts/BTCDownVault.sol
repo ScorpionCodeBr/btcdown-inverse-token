@@ -10,119 +10,119 @@ import "./BTCDown.sol";
 import "./interfaces/IOracle.sol";
 import "./interfaces/IPerpAdapter.sol";
 
-/// @title BTCDownVault — vault do token inverso ao bitcoin (-1x diário)
-/// @notice COMO FUNCIONA (resumo; o detalhe está em WHITEPAPER.md):
-///         O usuário deposita wBTC/tBTC e recebe DOWN. O vault usa o BTC
-///         como margem para manter um short perpétuo de 2x o NAV. Como o
-///         colateral já é long 1x, o neto é -1x: o DOWN sobe quando o BTC cai
-///         e cai quando o BTC sobe. O resgate é sempre em BTC:
-///         queima DOWN e recebe NAV / preço do BTC.
-/// @notice FÓRMULA ENTRE REBALANCEAMENTOS (P0 = preço de referência):
-///         NAV(P) = NAV0 * (2 - P / P0). Implementada em `currentNavUsd()`
-///         como storedNavUsd * (2*referencePrice - price) / referencePrice.
-///         Se P >= 2*P0 num só período, o NAV vai a zero (floor em 0).
-/// @notice REBALANCEAMENTO: `rebalance()` realiza o PnL, grava o NAV atual
-///         como novo `storedNavUsd`, redefine `referencePrice` para o preço
-///         atual e reajusta o short para 2x o NAV. Chamado 1x ao dia (ou de
-///         hora em hora em alta volatilidade). Sem ele, uma alta acumulada
-///         do BTC zeraria o vault; com ele, o token tem decay de volatilidade
-///         (ver simulação: BTC lateral por 10 dias => NAV -8,77%).
-/// @notice LIQUIDAÇÃO DO PNL: o NAV da fórmula já inclui o lucro/prejuízo do
-///         short, mas o saldo em wBTC do vault só acompanha o NAV se o PnL
-///         for liquidado de fato. Por isso `_settle()` chama
-///         `perpAdapter.settlePnl(price)` em todo deposit/redeem/rebalance:
-///         lucro do short entra em wBTC no vault, prejuízo sai. Sem isso, um
-///         resgate após queda do BTC pediria mais wBTC do que o vault tem
-///         (ex.: 3 BTC de resgate com só 1 BTC depositado) e reverteria.
-///         O vault aprova o adapter no construtor (só para retirar o
-///         prejuízo liquidado); o adapter é imutável e escolhido no deploy.
-/// @notice ORÁCULO: duas fontes (primária Chainlink, secundária Pyth em
-///         produção). `_currentPrice()` rejeita preço obsoleto (> 1 hora)
-///         em qualquer uma das fontes e reverte `PriceDivergence` se as
-///         fontes divergirem mais de 1% (100 bps). A rejeição é fail-closed:
-///         enquanto divergirem, toda operação e toda leitura de preço
-///         reverte — o equivalente a uma pausa — e se recupera sozinha
-///         quando as fontes voltam a concordar, sem ação do owner.
-///         O preço usado é sempre o da fonte primária.
-/// @notice ESCALA: preço do oráculo com 8 decimais; USD interno e preço do
-///         DOWN com 18 decimais; wBTC com 8 decimais. Preço inicial de
-///         referência: 1 DOWN = US$ 100 quando BTC = US$ 90.000.
-/// @notice Taxas padrão: 10 bps (0,10%) no mint e no resgate; máximo 10 bps.
-///         O fundo de seguro é wBTC separado, sem cunhagem de DOWN.
-/// @notice MVP educacional, NÃO AUDITADO. Não usar com dinheiro real.
-///         O adapter real (GMX/Hyperliquid) é um stub; no MVP o vault roda
-///         com o MockPerpAdapter em testes.
+/// @title BTCDownVault — vault of the bitcoin inverse token (-1x daily)
+/// @notice HOW IT WORKS (summary; the detail is in WHITEPAPER.md):
+///         The user deposits wBTC/tBTC and receives DOWN. The vault uses the BTC
+///         as margin to hold a perpetual short of 2x the NAV. Since the
+///         collateral is already long 1x, the net is -1x: DOWN rises when BTC falls
+///         and falls when BTC rises. Redemption is always in BTC:
+///         burn DOWN and receive NAV / BTC price.
+/// @notice FORMULA BETWEEN REBALANCES (P0 = reference price):
+///         NAV(P) = NAV0 * (2 - P / P0). Implemented in `currentNavUsd()`
+///         as storedNavUsd * (2*referencePrice - price) / referencePrice.
+///         If P >= 2*P0 in a single period, the NAV goes to zero (floor at 0).
+/// @notice REBALANCING: `rebalance()` realizes the PnL, records the current NAV
+///         as the new `storedNavUsd`, resets `referencePrice` to the current
+///         price and resizes the short to 2x the NAV. Called 1x a day (or
+///         hourly in high volatility). Without it, an accumulated BTC rally
+///         would zero the vault; with it, the token has volatility decay
+///         (see simulation: sideways BTC for 10 days => NAV -8.77%).
+/// @notice PNL SETTLEMENT: the formula NAV already includes the short's
+///         profit/loss, but the vault's wBTC balance only tracks the NAV if the PnL
+///         is actually settled. That is why `_settle()` calls
+///         `perpAdapter.settlePnl(price)` on every deposit/redeem/rebalance:
+///         short profit enters the vault in wBTC, loss leaves. Without this, a
+///         redemption after a BTC fall would ask for more wBTC than the vault has
+///         (e.g.: 3 BTC of redemption with only 1 BTC deposited) and revert.
+///         The vault approves the adapter in the constructor (only to withdraw the
+///         settled loss); the adapter is immutable and chosen at deploy.
+/// @notice ORACLE: two sources (primary Chainlink, secondary Pyth in
+///         production). `_currentPrice()` rejects a stale price (> 1 hour,
+///         or with a timestamp in the future) from either source and reverts
+///         `PriceDivergence` if the sources diverge by more than 1% (100 bps). Rejection is fail-closed:
+///         while they diverge, every operation and every price read
+///         reverts — the equivalent of a pause — and recovers on its own
+///         when the sources agree again, with no owner action.
+///         The price used is always the primary source's.
+/// @notice SCALE: oracle price with 8 decimals; internal USD and DOWN price with
+///         18 decimals; wBTC with 8 decimals. Initial reference price:
+///         1 DOWN = US$ 100 when BTC = US$ 90,000.
+/// @notice Standard fees: 10 bps (0.10%) on mint and on redeem; maximum 10 bps.
+///         The insurance fund is separate wBTC, with no DOWN minting.
+/// @notice Educational MVP, NOT AUDITED. Do not use with real money.
+///         The real adapter (GMX/Hyperliquid) is a stub; in the MVP the vault runs
+///         with the MockPerpAdapter in tests.
 contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
     using SafeERC20 for IERC20;
 
-    // ------------------------------------------------------------------ imutáveis
-    IERC20 public immutable wbtc; // 8 decimais
+    // ------------------------------------------------------------------ immutables
+    IERC20 public immutable wbtc; // 8 decimals
     BTCDown public immutable down;
     IOracle public immutable oracle;
-    /// @notice Segunda fonte de preço (Pyth em produção). Ver `_currentPrice`.
+    /// @notice Second price source (Pyth in production). See `_currentPrice`.
     IOracle public immutable secondaryOracle;
     IPerpAdapter public immutable perpAdapter;
 
-    // ------------------------------------------------------------------ constantes
-    /// @notice Alvo inverso: 1 = -1x. Short necessário = (1 + alvo) * NAV.
+    // ------------------------------------------------------------------ constants
+    /// @notice Inverse target: 1 = -1x. Required short = (1 + target) * NAV.
     uint256 public constant TARGET_LEVERAGE = 1;
-    /// @notice Short / NAV: 2 para o alvo -1x (generalização: 1 + alvo).
+    /// @notice Short / NAV: 2 for the -1x target (generalization: 1 + target).
     uint256 public constant SHORT_MULTIPLIER = 1 + TARGET_LEVERAGE; // 2
-    /// @notice Preço inicial do DOWN: US$ 100 (18 decimais).
+    /// @notice Initial DOWN price: US$ 100 (18 decimals).
     uint256 public constant INITIAL_DOWN_PRICE_USD = 100e18;
-    /// @notice Idade máxima do preço do oráculo: 1 hora.
+    /// @notice Maximum oracle price age: 1 hour.
     uint256 public constant MAX_PRICE_AGE = 1 hours;
-    /// @notice Divergência máxima entre as duas fontes de preço: 1% (100 bps).
+    /// @notice Maximum divergence between the two price sources: 1% (100 bps).
     uint256 public constant MAX_DIVERGENCE_BPS = 100;
-    /// @notice Taxa máxima: 10 bps (0,10%). A faixa do projeto é 0,05%-0,10%.
+    /// @notice Maximum fee: 10 bps (0.10%). The project range is 0.05%-0.10%.
     uint256 public constant MAX_FEE_BPS = 10;
     uint256 public constant BPS_DENOMINATOR = 10_000;
 
-    // ------------------------------------------------------------------ estado
-    /// @notice Preço de referência do período atual, 8 decimais.
+    // ------------------------------------------------------------------ state
+    /// @notice Reference price of the current period, 8 decimals.
     uint256 public referencePrice;
-    /// @notice NAV no momento do último rebalanceamento (ou do deploy), USD 18 decimais.
+    /// @notice NAV at the last rebalance (or at deploy), USD 18 decimals.
     uint256 public storedNavUsd;
-    /// @notice Taxa de mint em bps (padrão 10 = 0,10%).
+    /// @notice Mint fee in bps (default 10 = 0.10%).
     uint256 public mintFeeBps = 10;
-    /// @notice Taxa de resgate em bps (padrão 10 = 0,10%).
+    /// @notice Redeem fee in bps (default 10 = 0.10%).
     uint256 public redeemFeeBps = 10;
-    /// @notice wBTC no fundo de seguro (não cunha DOWN, não entra no NAV).
+    /// @notice wBTC in the insurance fund (does not mint DOWN, not part of the NAV).
     uint256 public insuranceFundWBTC;
 
-    // ------------------------------------------------------------------ eventos
+    // ------------------------------------------------------------------ events
     event Deposited(address indexed user, uint256 wbtcIn, uint256 downMinted, uint256 feeDown);
     event Redeemed(address indexed user, uint256 downBurned, uint256 wbtcOut, uint256 feeWbtc);
     event Rebalanced(uint256 indexed oldReferencePrice, uint256 indexed newReferencePrice, uint256 newNavUsd, uint256 newShortNotionalUsd);
     event FeesSet(uint256 mintFeeBps, uint256 redeemFeeBps);
     event InsuranceDeposited(address indexed from, uint256 amount);
     event InsuranceWithdrawn(address indexed to, uint256 amount);
-    /// @notice Emitido quando um resgate total varre o NAV órfão (taxas
-    ///         acumuladas) para o fundo de seguro (ver `redeem`).
+    /// @notice Emitted when a full redemption sweeps the orphaned NAV (accumulated
+    ///         fees) into the insurance fund (see `redeem`).
     event OrphanedFeesSweptToInsurance(uint256 amount);
-    /// @notice Emitido quando um funding realizado sem nenhum holder (supply
-    ///         zero) vai para o fundo de seguro em vez do NAV (ver
-    ///         `_settleFunding`). `wbtcAmount` é o wBTC que entrou (funding
-    ///         positivo) ou saiu (funding negativo) do seguro.
+    /// @notice Emitted when realized funding with no holders (zero supply)
+    ///         goes to the insurance fund instead of the NAV (see
+    ///         `_settleFunding`). `wbtcAmount` is the wBTC that entered (positive
+    ///         funding) or left (negative funding) the insurance fund.
     event OrphanedFundingSweptToInsurance(int256 fundingUsd, uint256 wbtcAmount);
 
-    // ------------------------------------------------------------------ erros
+    // ------------------------------------------------------------------ errors
     error ZeroAmount();
     error StalePrice();
-    /// @notice As duas fontes de preço divergiram mais de 1% (100 bps).
-    ///         Fail-closed: a operação reverte até as fontes voltarem a
-    ///         concordar (ver o aviso de oráculo no cabeçalho do contrato).
+    /// @notice The two price sources diverged by more than 1% (100 bps).
+    ///         Fail-closed: the operation reverts until the sources agree
+    ///         again (see the oracle warning in the contract header).
     error PriceDivergence();
     error ZeroPrice();
     error InsufficientOutput();
     error FeeTooHigh();
-    /// @notice NAV zerado (BTC >= 2x o preço de referência num só período).
-    ///         O vault é terminal: novos depósitos revertem com este erro
-    ///         (antes, o depósito caía num pânico de divisão por zero em
-    ///         `grossDown / pricePerDown`). Não há "revival" com dinheiro
-    ///         novo — ressuscitar o vault faria os DOWN antigos, que valem
-    ///         zero, voltarem a valer algo às custas do novo depositante.
-    ///         Só um vault novo reinicia o token (ver WHITEPAPER.md §4).
+    /// @notice NAV zeroed (BTC >= 2x the reference price in a single period).
+    ///         The vault is terminal: new deposits revert with this error
+    ///         (before, the deposit fell into a division-by-zero panic in
+    ///         `grossDown / pricePerDown`). There is no "revival" with new
+    ///         money — reviving the vault would make the old DOWN, which are worth
+    ///         zero, worth something again at the new depositor's expense.
+    ///         Only a new vault restarts the token (see WHITEPAPER.md §4).
     error NavZero();
 
     constructor(
@@ -142,142 +142,163 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         perpAdapter = IPerpAdapter(perpAdapter_);
         referencePrice = initialReferencePrice;
         storedNavUsd = 0;
-        // O adapter é imutável e escolhido no deploy: o vault o autoriza a
-        // retirar wBTC só para liquidar o prejuízo do short em `settlePnl`
-        // (o lucro vem no sentido contrário, do adapter para o vault).
+        // The adapter is immutable and chosen at deploy: the vault authorizes it to
+        // withdraw wBTC only to settle the short's loss in `settlePnl`
+        // (profit flows the other way, from the adapter to the vault).
         wbtc.forceApprove(address(perpAdapter_), type(uint256).max);
     }
 
-    // ------------------------------------------------------------------ preço / NAV
-    /// @notice Preço atual do oráculo (fonte primária), rejeitando preço
-    ///         obsoleto em qualquer fonte e divergência entre as fontes.
-    /// @dev A divergência é medida sobre o menor preço:
-    ///      |p1 - p2| * 10.000 / min(p1, p2) > 100 bps reverte
-    ///      `PriceDivergence`. O limite é estrito: divergência de
-    ///      exatamente 1% (100 bps) é aceita. As duas fontes precisam estar
-    ///      frescas — uma fonte secundária obsoleta trava o vault do mesmo
-    ///      jeito que a primária, porque sem ela não há como checar a
-    ///      divergência. O preço devolvido é sempre o da fonte primária.
+    // ------------------------------------------------------------------ price / NAV
+    /// @notice Current oracle price (primary source), rejecting a stale
+    ///         price from either source and divergence between the sources.
+    ///         A timestamp in the future is also treated as stale: without
+    ///         the check, `block.timestamp - updatedAt` would underflow and
+    ///         panic (0x11) instead of reverting `StalePrice` — a price with
+    ///         an early `publishTime` (e.g.: Pyth publisher clock)
+    ///         would lock the vault with a panic until the timestamp passed.
+    /// @dev Divergence is measured on the lower price:
+    ///      |p1 - p2| * 10,000 / min(p1, p2) > 100 bps reverts
+    ///      `PriceDivergence`. The limit is strict: divergence of
+    ///      exactly 1% (100 bps) is accepted. Both sources must be
+    ///      fresh — a stale secondary source locks the vault just
+    ///      like the primary, because without it there is no way to check
+    ///      divergence. The returned price is always the primary source's.
     function _currentPrice() internal view returns (uint256 price) {
+        // Capture the timestamp once: besides saving a read, it avoids
+        // the two freshness checks seeing different instants.
+        uint256 now_ = block.timestamp;
         uint256 updatedAt;
         (price, updatedAt) = oracle.getPrice();
         if (price == 0) revert ZeroPrice();
-        if (block.timestamp - updatedAt > MAX_PRICE_AGE) revert StalePrice();
+        if (updatedAt > now_ || now_ - updatedAt > MAX_PRICE_AGE) revert StalePrice();
         (uint256 price2, uint256 updatedAt2) = secondaryOracle.getPrice();
         if (price2 == 0) revert ZeroPrice();
-        if (block.timestamp - updatedAt2 > MAX_PRICE_AGE) revert StalePrice();
+        if (updatedAt2 > now_ || now_ - updatedAt2 > MAX_PRICE_AGE) revert StalePrice();
         uint256 hi = price > price2 ? price : price2;
         uint256 lo = price > price2 ? price2 : price;
         if (((hi - lo) * BPS_DENOMINATOR) / lo > MAX_DIVERGENCE_BPS) revert PriceDivergence();
         return price;
     }
 
-    /// @notice Preço atual do BTC (8 decimais), com checagem de frescor.
+    /// @notice Current BTC price (8 decimals), with freshness check.
     function currentPrice() external view returns (uint256) {
         return _currentPrice();
     }
 
-    /// @notice NAV atual em USD (18 decimais), pela fórmula NAV0 * (2 - P/P0).
-    /// @dev Se P >= 2*P0 no período, retorna 0. Funding do perp e PnL não
-    ///      realizado entram no NAV via `storedNavUsd` em toda operação
-    ///      (`_settle`, chamado no início de deposit/redeem/rebalance e no
-    ///      fechamento de emergência); entre operações o NAV segue a fórmula
-    ///      linear e o funding acumulado desde a última operação ainda não
-    ///      está nele — ele só entra quando a próxima operação o liquida.
-    ///      EXCEÇÃO — SHORT FECHADO: se o short estiver fechado (nocional 0,
-    ///      ex.: após `emergencyCloseAndPause`), a fórmula não vale mais,
-    ///      porque ela supõe o short aberto a 2x o NAV. Nesse caso o vault
-    ///      só detém BTC e o NAV é o saldo em wBTC (menos o fundo de seguro,
-    ///      que não entra no NAV) vezes o preço atual. Sem isso, depois de
-    ///      fechar o short o NAV continuaria seguindo a fórmula do short
-    ///      aberto: se o preço voltasse a subir, o NAV iria a zero (ou o
-    ///      depósito reverteria `NavZero`) com o vault cheio de BTC, e os
-    ///      BTC ficariam presos sem função que os retirasse; se o preço
-    ///      caísse, o NAV seria superestimado e o depósito entraria com
-    ///      preço errado. ATENÇÃO — a reabertura NÃO é imediata:
-    ///      `emergencyCloseAndPause` também pausa o vault, e deposit,
-    ///      redeem e rebalance revertem enquanto pausado. Só depois de o
-    ///      owner chamar `unpause()` é que o primeiro deposit/redeem/
-    ///      rebalance grava esse NAV via `_settle` e reabre o short a 2x,
-    ///      e a fórmula volta a valer. Enquanto pausado, nem o resgate
-    ///      funciona — os holders dependem do owner para retomar o vault.
+    /// @notice Current NAV in USD (18 decimals), via the formula NAV0 * (2 - P/P0).
+    /// @dev If P >= 2*P0 in the period, returns 0. Perp funding and unrealized
+    ///      PnL enter the NAV via `storedNavUsd` on every operation
+    ///      (`_settle`, called at the start of deposit/redeem/rebalance and on
+    ///      emergency close); between operations the NAV follows the
+    ///      linear formula and funding accrued since the last operation is not
+    ///      in it yet — it only enters when the next operation settles it.
+    ///      EXCEPTION — SHORT CLOSED: if the short is closed (notional 0,
+    ///      e.g.: after `emergencyCloseAndPause`), the formula no longer holds,
+    ///      because it assumes the short open at 2x the NAV. In that case the vault
+    ///      only holds BTC and the NAV is the wBTC balance (minus the insurance fund,
+    ///      which is not part of the NAV) times the current price. Without this, after
+    ///      closing the short the NAV would keep following the open-short
+    ///      formula: if the price rose again, the NAV would go to zero (or the
+    ///      deposit would revert `NavZero`) with the vault full of BTC, and the
+    ///      BTC would be stuck with no function to withdraw them; if the price
+    ///      fell, the NAV would be overestimated and the deposit would enter at
+    ///      the wrong price. NOTE — reopening is NOT immediate:
+    ///      `emergencyCloseAndPause` also pauses the vault, and deposit,
+    ///      redeem and rebalance revert while paused. Only after the
+    ///      owner calls `unpause()` does the first deposit/redeem/
+    ///      rebalance record that NAV via `_settle` and reopen the short at 2x,
+    ///      and the formula holds again. While paused, not even redemption
+    ///      works — holders depend on the owner to resume the vault.
     function currentNavUsd() public view returns (uint256) {
         if (down.totalSupply() == 0) return storedNavUsd;
         uint256 price = _currentPrice();
         if (perpAdapter.shortNotionalUsd() == 0) {
             uint256 balance = wbtc.balanceOf(address(this));
             uint256 navBalance = balance > insuranceFundWBTC ? balance - insuranceFundWBTC : 0;
-            // USD 18 dec = saldo (8 dec) * preço (8 dec) * 1e10 / 1e8
+            // USD 18 dec = balance (8 dec) * price (8 dec) * 1e10 / 1e8
             return (navBalance * price * 1e10) / 1e8;
         }
         if (price >= 2 * referencePrice) return 0;
         return (storedNavUsd * (2 * referencePrice - price)) / referencePrice;
     }
 
-    /// @notice Preço de 1 DOWN em USD (18 decimais). US$ 100 antes do 1º depósito.
+    /// @notice Price of 1 DOWN in USD (18 decimals). US$ 100 before the 1st deposit.
     function downPriceUsd() public view returns (uint256) {
         uint256 supply = down.totalSupply();
         if (supply == 0) return INITIAL_DOWN_PRICE_USD;
         return (currentNavUsd() * 1e18) / supply;
     }
 
-    // ------------------------------------------------------------------ liquidação interna
-    /// @notice Realiza o PnL e o funding até o preço atual: grava o NAV vivo
-    ///         como novo `storedNavUsd` e redefine `referencePrice` para o
-    ///         preço atual.
-    /// @dev Chamado no início de deposit/redeem e pelo `rebalance()`. Sem
-    ///      isso, um depósito feito depois de o preço se mover seria somado
-    ///      ao NAV antigo na base errada e o NAV ficaria distorcido
-    ///      (o novo dinheiro entraria valendo 2 - P/P0 vezes o seu valor).
-    ///      Depois da liquidação, o fator (2 - P/P0) é 1, então somar ou
-    ///      subtrair o valor em USD é exato.
-    ///      A liquidação do PnL em wBTC (`settlePnl`) é parte da liquidação:
-    ///      ela move o lucro/prejuízo do short para dentro/fora do vault, de
-    ///      modo que o saldo em wBTC do vault acompanhe o NAV e o resgate
-    ///      possa ser pago (ver o aviso no cabeçalho do contrato).
-    ///      O funding pendente (`settleFunding`) também é liquidado aqui, em
-    ///      TODA operação — não só no rebalanceamento: o preço de mint e de
-    ///      resgate precisa incluir o funding acumulado, senão quem entra ou
-    ///      sai transfere valor com os holders antigos. Com funding de
-    ///      US$ 9.000 a receber e NAV de US$ 135.000 (BTC a US$ 45k), um
-    ///      depósito de 1 BTC cunharia 300 DOWN a US$ 150 em vez de 281,25
-    ///      DOWN a US$ 160 — o depositante capturaria US$ 2.250 do funding
-    ///      (25% dele, a sua parte pró-rata) ao liquidá-lo no rebalanceamento
-    ///      seguinte; e com funding de US$ 9.000 a pagar, um resgate total
-    ///      sairia com 3 BTC em vez de 2,8 BTC, deixando a dívida para os
-    ///      holders restantes (ou para ninguém, com supply zero). Sem holders
-    ///      o funding vai para o seguro (ver `_settleFunding`).
+    // ------------------------------------------------------------------ internal settlement
+    /// @notice Realizes the PnL and the funding up to the current price: records the live NAV
+    ///         as the new `storedNavUsd` and resets `referencePrice` to the
+    ///         current price.
+    /// @dev Called at the start of deposit/redeem and by `rebalance()`. Without
+    ///      this, a deposit made after the price moved would be added
+    ///      to the old NAV on the wrong basis and the NAV would be distorted
+    ///      (the new money would enter worth 2 - P/P0 times its value).
+    ///      After settlement, the factor (2 - P/P0) is 1, so adding or
+    ///      subtracting the USD value is exact.
+    ///      Settling the PnL in wBTC (`settlePnl`) is part of the settlement:
+    ///      it moves the short's profit/loss into/out of the vault, so
+    ///      that the vault's wBTC balance tracks the NAV and redemption
+    ///      can be paid (see the warning in the contract header).
+    ///      Pending funding (`settleFunding`) is also settled here, on
+    ///      EVERY operation — not only on rebalance: the mint and
+    ///      redeem price must include the accrued funding, otherwise whoever enters or
+    ///      exits transfers value with the old holders. With US$ 9,000 of funding
+    ///      to receive and a NAV of US$ 135,000 (BTC at US$ 45k), a
+    ///      deposit of 1 BTC would mint 300 DOWN at US$ 150 instead of 281.25
+    ///      DOWN at US$ 160 — the depositor would capture US$ 2,250 of the funding
+    ///      (25% of it, their pro-rata share) when settling it at the next
+    ///      rebalance; and with US$ 9,000 of funding to pay, a full redemption
+    ///      would leave with 3 BTC instead of 2.8 BTC, leaving the debt to the
+    ///      remaining holders (or to nobody, with zero supply). With no holders
+    ///      the funding goes to the insurance fund (see `_settleFunding`).
     function _settle(uint256 price) internal {
         storedNavUsd = currentNavUsd();
         referencePrice = price;
         perpAdapter.settlePnl(price);
         storedNavUsd = _settleFunding(storedNavUsd, price);
+        // TERMINAL NAV: with no NAV backing, every wBTC in the vault is
+        // insurance remainder. A short loss (or funding paid) larger than
+        // the NAV backing eats the insurance fund's wBTC — the adapter
+        // withdraws from the vault's total balance, capped at it — but
+        // `insuranceFundWBTC` is only bookkeeping and would keep saying
+        // the old amount. Without this reconciliation the public view
+        // overstates the fund and `withdrawInsurance` for the full
+        // bookkeeping amount reverts for insufficient balance.
+        // (With NAV > 0 the balance is NAV backing + insurance, so the
+        // reconciliation only applies here, where the NAV is exactly 0.)
+        if (storedNavUsd == 0) {
+            insuranceFundWBTC = wbtc.balanceOf(address(this));
+        }
     }
 
-    /// @notice Liquida o funding pendente do perp em wBTC e soma o valor
-    ///         realizado ao NAV (chamado por `_settle`, em toda operação).
-    /// @dev O funding só entra no NAV depois de liquidado (`settleFunding`),
-    ///      que também zera o pendente no adapter. Somar o funding lido
-    ///      (`pendingFundingUsd`) sem liquidar teria dois problemas: o NAV
-    ///      contaria dinheiro que o vault não tem em wBTC (o resgate
-    ///      pediria mais BTC do que o saldo) e o mesmo funding seria somado
-    ///      de novo a cada rebalanceamento, porque nada o marcaria como
-    ///      consumido. Funding pago que supera o NAV zera o NAV (floor em 0).
-    ///      SEM HOLDERS (supply zero), o funding realizado NÃO vai para o NAV:
-    ///      o resgate liquida o funding antes de pagar, então o funding
-    ///      órfão só surge se ele acumular depois de um resgate total (com
-    ///      o short fechado e sem novos holders); somá-lo a `storedNavUsd`
-    ///      sem holders criaria NAV órfão e reabriria um short sem lastro —
-    ///      e o próximo depositante capturaria esse valor de graça ao cunhar
-    ///      a US$ 100 fixos (ex.: funding de US$ 9.000 após resgate total,
-    ///      com BTC a US$ 45k, deixaria o NAV em US$ 9.000 e o próximo
-    ///      depósito de 1 BTC cunharia 450 DOWN a US$ 120 efetivos, não
+    /// @notice Settles the perp's pending funding in wBTC and adds the realized
+    ///         value to the NAV (called by `_settle`, on every operation).
+    /// @dev Funding only enters the NAV after being settled (`settleFunding`),
+    ///      which also zeroes the pending amount on the adapter. Adding the funding read
+    ///      (`pendingFundingUsd`) without settling would have two problems: the NAV
+    ///      would count money the vault does not have in wBTC (redemption
+    ///      would ask for more BTC than the balance) and the same funding would be added
+    ///      again at every rebalance, because nothing would mark it as
+    ///      consumed. Funding paid that exceeds the NAV zeroes the NAV (floor at 0).
+    ///      NO HOLDERS (zero supply), the realized funding does NOT go to the NAV:
+    ///      redemption settles the funding before paying, so orphaned funding
+    ///      only arises if it accrues after a full redemption (with
+    ///      the short closed and no new holders); adding it to `storedNavUsd`
+    ///      with no holders would create orphaned NAV and reopen a short with no backing —
+    ///      and the next depositor would capture that value for free when minting
+    ///      at a fixed US$ 100 (e.g.: US$ 9,000 of funding after a full redemption,
+    ///      with BTC at US$ 45k, would leave the NAV at US$ 9,000 and the next
+    ///      deposit of 1 BTC would mint 450 DOWN at US$ 120 effective, not
     ///      US$ 100).
-    ///      Sem holders o funding pertence ao fundo de seguro, como as
-    ///      taxas órfãs do resgate total: funding recebido entra em wBTC
-    ///      no seguro; funding pago sai do seguro (o saldo do vault sem
-    ///      holders é só o seguro, então é de lá que o adapter retira),
-    ///      limitado ao saldo do seguro.
+    ///      With no holders the funding belongs to the insurance fund, like the
+    ///      orphaned fees of a full redemption: funding received enters in wBTC
+    ///      into the insurance fund; funding paid leaves the insurance fund (the vault balance with no
+    ///      holders is only the insurance fund, so that is where the adapter withdraws from),
+    ///      capped at the insurance fund balance.
     function _settleFunding(uint256 nav, uint256 price) internal returns (uint256) {
         int256 funding = perpAdapter.settleFunding(price);
         if (funding == 0) return nav;
@@ -297,22 +318,22 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
     }
 
     // ------------------------------------------------------------------ mint / burn
-    /// @notice Deposita `wbtcAmount` (8 decimais) e cunha DOWN ao preço atual.
-    /// @dev A taxa de mint é cobrada em DOWN (o usuário recebe menos DOWN).
-    ///      No 1º depósito o preço é US$ 100: 1 BTC a US$ 90.000 cunha 900 DOWN.
-    ///      Se o NAV zerou (BTC >= 2x P0 num só período), reverte `NavZero`:
-    ///      o vault é terminal e não aceita novos depósitos.
+    /// @notice Deposits `wbtcAmount` (8 decimals) and mints DOWN at the current price.
+    /// @dev The mint fee is charged in DOWN (the user receives less DOWN).
+    ///      On the 1st deposit the price is US$ 100: 1 BTC at US$ 90,000 mints 900 DOWN.
+    ///      If the NAV zeroed (BTC >= 2x P0 in a single period), reverts `NavZero`:
+    ///      the vault is terminal and accepts no new deposits.
     function deposit(uint256 wbtcAmount) external nonReentrant whenNotPaused returns (uint256 downMinted) {
         if (wbtcAmount == 0) revert ZeroAmount();
-        uint256 price = _currentPrice(); // 8 decimais
+        uint256 price = _currentPrice(); // 8 decimals
         _settle(price);
-        uint256 price18 = price * 1e10; // USD 18 decimais por BTC
+        uint256 price18 = price * 1e10; // USD 18 decimals per BTC
         // usdValue (18 dec) = wbtcAmount (8 dec) * price18 / 1e8
         uint256 usdValue = (wbtcAmount * price18) / 1e8;
         uint256 pricePerDown = downPriceUsd();
-        // NAV zerado (BTC >= 2x P0 no período): o vault é terminal.
-        // Sem esta checagem, a divisão abaixo caía em pânico (divisão por
-        // zero) em vez de reverter com erro claro.
+        // NAV zeroed (BTC >= 2x P0 in the period): the vault is terminal.
+        // Without this check, the division below would fall into a panic (division by
+        // zero) instead of reverting with a clear error.
         if (pricePerDown == 0) revert NavZero();
         uint256 grossDown = (usdValue * 1e18) / pricePerDown;
         uint256 fee = (grossDown * mintFeeBps) / BPS_DENOMINATOR;
@@ -322,19 +343,19 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         wbtc.safeTransferFrom(msg.sender, address(this), wbtcAmount);
         storedNavUsd += usdValue;
         down.mint(msg.sender, downMinted);
-        // Mantém o short em 2x o NAV após o depósito.
+        // Keeps the short at 2x the NAV after the deposit.
         perpAdapter.adjustShort(SHORT_MULTIPLIER * storedNavUsd, price);
         emit Deposited(msg.sender, wbtcAmount, downMinted, fee);
     }
 
-    /// @notice Queima `downAmount` e resgata em wBTC: NAV / preço do BTC.
-    /// @dev A taxa de resgate é cobrada em wBTC (o usuário recebe menos BTC).
-    ///      Exemplo (taxa zero): 900 DOWN após queda de 50% valem US$ 135.000
-    ///      e resgatam 135.000 / 45.000 = 3 BTC; após alta de 50% valem
-    ///      US$ 45.000 e resgatam 45.000 / 135.000 = 0,33 BTC.
+    /// @notice Burns `downAmount` and redeems in wBTC: NAV / BTC price.
+    /// @dev The redeem fee is charged in wBTC (the user receives less BTC).
+    ///      Example (zero fee): 900 DOWN after a 50% fall are worth US$ 135,000
+    ///      and redeem 135,000 / 45,000 = 3 BTC; after a 50% rise they are worth
+    ///      US$ 45,000 and redeem 45,000 / 135,000 = 0.33 BTC.
     function redeem(uint256 downAmount) external nonReentrant whenNotPaused returns (uint256 wbtcOut) {
         if (downAmount == 0) revert ZeroAmount();
-        uint256 price = _currentPrice(); // 8 decimais
+        uint256 price = _currentPrice(); // 8 decimals
         _settle(price);
         uint256 price18 = price * 1e10;
         uint256 pricePerDown = downPriceUsd();
@@ -346,22 +367,22 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         wbtcOut = grossWbtc - fee;
         if (wbtcOut == 0) revert InsufficientOutput();
 
-        // Queima antes de transferir (checks-effects-interactions).
-        // A taxa fica no vault em wBTC e continua pertencendo aos demais
-        // holders, então o NAV cai só pelo valor líquido resgatado.
+        // Burn before transferring (checks-effects-interactions).
+        // The fee stays in the vault in wBTC and keeps belonging to the remaining
+        // holders, so the NAV falls only by the net redeemed value.
         uint256 feeUsd = (fee * price18) / 1e8;
         down.burn(msg.sender, downAmount);
         storedNavUsd -= (usdValue - feeUsd);
         wbtc.safeTransfer(msg.sender, wbtcOut);
-        // RESGATE TOTAL: se o supply zerou, o NAV restante é só taxa de
-        // resgate acumulada (e poeira de arredondamento) sem nenhum holder.
-        // Sem esta varredura, esse valor ficaria órfão em `storedNavUsd` e
-        // o próximo depositante o capturaria de graça ao cunhar a US$ 100
-        // fixos — ex.: resgate total com taxa de 0,10% deixa US$ 135 órfãos
-        // e o preço/DOWN do novo ciclo iria a US$ 100,40 sem nenhum
-        // movimento de mercado — e o short ficaria aberto a 2x desse NAV
-        // sem nenhum holder. O valor vai para o fundo de seguro (para isso
-        // servem as taxas) e o short fecha no `adjustShort(0)` abaixo.
+        // FULL REDEMPTION: if the supply zeroed, the remaining NAV is only accumulated
+        // redeem fees (and rounding dust) with no holders.
+        // Without this sweep, that value would be left orphaned in `storedNavUsd` and
+        // the next depositor would capture it for free when minting at a fixed US$ 100
+        // — e.g.: a full redemption with a 0.10% fee leaves US$ 135 orphaned
+        // and the new cycle's price/DOWN would go to US$ 100.40 with no
+        // market move — and the short would stay open at 2x that NAV
+        // with no holders. The value goes to the insurance fund (that is what
+        // the fees are for) and the short closes in the `adjustShort(0)` below.
         if (down.totalSupply() == 0) {
             uint256 balance = wbtc.balanceOf(address(this));
             uint256 leftover = balance > insuranceFundWBTC ? balance - insuranceFundWBTC : 0;
@@ -375,13 +396,13 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         emit Redeemed(msg.sender, downAmount, wbtcOut, fee);
     }
 
-    // ------------------------------------------------------------------ rebalanceamento
-    /// @notice Realiza o PnL do período, redefine a referência e reajusta o short.
-    /// @dev Só o owner (no MVP; em produção, um keeper com permissão + timelock).
-    ///      1x ao dia, ou de hora em hora em alta volatilidade. O PnL e o
-    ///      funding pendente são liquidados em wBTC dentro de `_settle`
-    ///      (o funding entra no NAV já realizado — ver `_settle`).
-    ///      `nonReentrant` porque `_settle` move wBTC.
+    // ------------------------------------------------------------------ rebalancing
+    /// @notice Realizes the period PnL, resets the reference and resizes the short.
+    /// @dev Owner only (in the MVP; in production, a keeper with permission + timelock).
+    ///      1x a day, or hourly in high volatility. The PnL and the
+    ///      pending funding are settled in wBTC inside `_settle`
+    ///      (funding enters the NAV already realized — see `_settle`).
+    ///      `nonReentrant` because `_settle` moves wBTC.
     function rebalance() external nonReentrant onlyOwner whenNotPaused {
         uint256 price = _currentPrice();
         uint256 oldReferencePrice = referencePrice;
@@ -391,7 +412,7 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         emit Rebalanced(oldReferencePrice, price, storedNavUsd, targetShort);
     }
 
-    // ------------------------------------------------------------------ admin / segurança
+    // ------------------------------------------------------------------ admin / security
     function setFees(uint256 newMintFeeBps, uint256 newRedeemFeeBps) external onlyOwner {
         if (newMintFeeBps > MAX_FEE_BPS || newRedeemFeeBps > MAX_FEE_BPS) revert FeeTooHigh();
         mintFeeBps = newMintFeeBps;
@@ -399,7 +420,7 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         emit FeesSet(newMintFeeBps, newRedeemFeeBps);
     }
 
-    /// @notice Deposita wBTC no fundo de seguro (sem cunhar DOWN).
+    /// @notice Deposits wBTC into the insurance fund (without minting DOWN).
     function depositInsurance(uint256 amount) external nonReentrant {
         if (amount == 0) revert ZeroAmount();
         wbtc.safeTransferFrom(msg.sender, address(this), amount);
@@ -407,15 +428,15 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         emit InsuranceDeposited(msg.sender, amount);
     }
 
-    /// @notice Retira do fundo de seguro (só owner, só em emergência).
+    /// @notice Withdraws from the insurance fund (owner only, emergencies only).
     function withdrawInsurance(address to, uint256 amount) external onlyOwner {
-        require(amount <= insuranceFundWBTC, "saldo do seguro insuficiente");
+        require(amount <= insuranceFundWBTC, "insufficient insurance balance");
         insuranceFundWBTC -= amount;
         wbtc.safeTransfer(to, amount);
         emit InsuranceWithdrawn(to, amount);
     }
 
-    /// @notice Pausa depósitos, resgates e rebalanceamento (emergência).
+    /// @notice Pauses deposits, redeems and rebalancing (emergency).
     function pause() external onlyOwner {
         _pause();
     }
@@ -424,26 +445,26 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         _unpause();
     }
 
-    /// @notice Fecha o short e pausa (emergência extrema). Não resgata por si só.
-    /// @dev `nonReentrant` porque `closeAll` agora liquida o PnL em wBTC.
-    ///      Liquida primeiro (`_settle`): grava o NAV vivo e redefine a
-    ///      referência para o preço atual antes de fechar o short, para
-    ///      `storedNavUsd` não ficar defasado. Depois do fechamento o NAV
-    ///      passa a ser o saldo em wBTC vezes o preço (ver `currentNavUsd`),
-    ///      porque sem short aberto a fórmula linear não vale mais.
-    ///      `_settle` liquida também o
-    ///      funding pendente: sem isso, o funding acumulado ficaria preso
-    ///      no adapter — com funding a receber, quem resgatasse antes do
-    ///      próximo rebalanceamento perderia a sua parte (o NAV em modo
-    ///      saldo não incluiria o funding); com funding a pagar, o resgate
-    ///      pagaria a mais às custas da perp.
-    ///      O funding só é zerado por `settleFunding`, então nenhum outro
-    ///      caminho o realizaria depois do fechamento.
-    ///      A pausa trava TUDO até o owner chamar `unpause()` — deposit,
-    ///      redeem e rebalance revertem enquanto pausado, inclusive o resgate
-    ///      (o short já está fechado, sem risco de mercado, mas o resgate
-    ///      continua bloqueado). Só após o `unpause()` o primeiro deposit/
-    ///      redeem/rebalance reabre o short a 2x o NAV (ver `currentNavUsd`).
+    /// @notice Closes the short and pauses (extreme emergency). Does not redeem by itself.
+    /// @dev `nonReentrant` because `closeAll` now settles the PnL in wBTC.
+    ///      Settles first (`_settle`): records the live NAV and resets the
+    ///      reference to the current price before closing the short, so
+    ///      `storedNavUsd` is not left stale. After closing, the NAV
+    ///      becomes the wBTC balance times the price (see `currentNavUsd`),
+    ///      because without an open short the linear formula no longer holds.
+    ///      `_settle` also settles the
+    ///      pending funding: without this, the accrued funding would stay stuck
+    ///      in the adapter — with funding to receive, whoever redeemed before the
+    ///      next rebalance would lose their share (the balance-mode NAV
+    ///      would not include the funding); with funding to pay, redemption
+    ///      would overpay at the perp's expense.
+    ///      Funding is only zeroed by `settleFunding`, so no other
+    ///      path would realize it after closing.
+    ///      The pause locks EVERYTHING until the owner calls `unpause()` — deposit,
+    ///      redeem and rebalance revert while paused, including redemption
+    ///      (the short is already closed, with no market risk, but redemption
+    ///      stays blocked). Only after `unpause()` does the first deposit/
+    ///      redeem/rebalance reopen the short at 2x the NAV (see `currentNavUsd`).
     function emergencyCloseAndPause() external nonReentrant onlyOwner {
         uint256 price = _currentPrice();
         _settle(price);

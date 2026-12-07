@@ -4,15 +4,15 @@ pragma solidity ^0.8.20;
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-/// @title BTCDown (DOWN) — token ERC-20 inverso ao bitcoin
-/// @notice Supply elástico: só o vault pode cunhar (mint) e queimar (burn).
-///         1 DOWN vale, por referência inicial, US$ 100 quando o BTC está a
-///         US$ 90.000. O preço real é NAV do vault / supply (ver BTCDownVault).
-///         Este token NÃO é uma stablecoin e NÃO promete retorno: ele sobe
-///         quando o BTC cai e cai (podendo ir a zero) quando o BTC sobe.
-///         MVP educacional, não auditado. Não usar com dinheiro real.
+/// @title BTCDown (DOWN) — ERC-20 token inverse to bitcoin
+/// @notice Elastic supply: only the vault can mint and burn.
+///         1 DOWN is worth, as an initial reference, US$ 100 when BTC is at
+///         US$ 90,000. The real price is vault NAV / supply (see BTCDownVault).
+///         This token is NOT a stablecoin and does NOT promise returns: it rises
+///         when BTC falls and falls (possibly to zero) when BTC rises.
+///         Educational MVP, not audited. Do not use with real money.
 contract BTCDown is ERC20, Ownable {
-    /// @notice Endereço do vault, único autorizado a cunhar e queimar.
+    /// @notice Vault address, the only one authorized to mint and burn.
     address public vault;
 
     event VaultSet(address indexed oldVault, address indexed newVault);
@@ -22,9 +22,9 @@ contract BTCDown is ERC20, Ownable {
 
     constructor() ERC20("BTCDOWN Inverse", "DOWN") Ownable(msg.sender) {}
 
-    /// @notice Define o vault (uma única vez na prática; só o owner).
-    /// @dev Em produção, travar esta função após o primeiro set ou usar
-    ///      um timelock de governança. No MVP o owner pode trocar o vault.
+    /// @notice Sets the vault (in practice only once; owner only).
+    /// @dev In production, lock this function after the first set or use
+    ///      a governance timelock. In the MVP the owner can change the vault.
     function setVault(address newVault) external onlyOwner {
         if (newVault == address(0)) revert ZeroAddress();
         address oldVault = vault;
@@ -37,13 +37,13 @@ contract BTCDown is ERC20, Ownable {
         _;
     }
 
-    /// @notice Cunhar DOWN para `to`. Só o vault.
+    /// @notice Mints DOWN to `to`. Vault only.
     function mint(address to, uint256 amount) external onlyVault {
         _mint(to, amount);
     }
 
-    /// @notice Queimar DOWN de `from`. Só o vault (o vault usa burn de si
-    ///         mesmo após receber os tokens no redeem; ver BTCDownVault).
+    /// @notice Burns DOWN from `from`. Vault only (the vault burns from
+    ///         itself after receiving the tokens on redeem; see BTCDownVault).
     function burn(address from, uint256 amount) external onlyVault {
         _burn(from, amount);
     }
