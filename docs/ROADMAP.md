@@ -1,61 +1,61 @@
 # Roadmap — BTCDOWN Inverse
 
-## Fase 0 — Esqueleto (esta entrega, concluída)
+## Phase 0 — Skeleton (this delivery, complete)
 
-- Whitepaper, README e docs de arquitetura, economia, riscos e roadmap.
-- Contratos: DOWN, vault, interfaces, MockPerpAdapter funcional,
-  GMXAdapter como stub, mocks de oráculo e wBTC.
-- Testes Foundry cobrindo mint, resgate, NAV após -50% e +50%,
-  rebalanceamento, pausa e taxa.
-- Simulação em Python com os 5 cenários, números verificados.
-- Script de deploy Foundry (testnet/local, sem mainnet).
+- Whitepaper, README and docs on architecture, economics, risks and roadmap.
+- Contracts: DOWN, vault, interfaces, functional MockPerpAdapter,
+  GMXAdapter as a stub, oracle and wBTC mocks.
+- Foundry tests covering mint, redemption, NAV after -50% and +50%,
+  rebalancing, pause and fee.
+- Python simulation with the 5 scenarios, verified numbers.
+- Foundry deploy script (testnet/local, no mainnet).
 
-## Fase 1 — Endurecer o MVP (antes de qualquer testnet pública)
+## Phase 1 — Harden the MVP (before any public testnet)
 
-- [x] Instalar OpenZeppelin e rodar `forge build` e `forge test` —
-  feito em 2026-12-07: Foundry 1.10.1 instalado, `forge build` OK,
-  `forge test` com 28 testes e 0 falhas.
-- [ ] Testes em fork da Arbitrum com wBTC e oráculo Chainlink reais.
-- [x] Segunda fonte de preço (Pyth) e pausa automática se a divergência
-  entre fontes passar de 1% — feito em 2026-12-07: o vault lê duas fontes
-  (`oracle` + `secondaryOracle`), reverte `PriceDivergence` acima de 1%
-  (limite estrito, 1% exato é aceito) e `StalePrice` se qualquer fonte
-  ficar obsoleta; 4 testes novos, `forge test` com 35 testes e 0 falhas.
-- [ ] Keeper descentralizado (Chainlink Automation ou Gelato) para o
-  rebalanceamento diário, com limite de desvio de preço para rebalancear
-  também fora do horário.
-- [ ] Limites: depósito máximo por endereço no início, teto de NAV total,
-  circuito de pausa por variação diária do BTC acima de um limiar.
+- [x] Install OpenZeppelin and run `forge build` and `forge test` —
+  done on 2026-12-07: Foundry 1.10.1 installed, `forge build` OK,
+  `forge test` with 28 tests and 0 failures.
+- [ ] Fork tests on Arbitrum with real wBTC and Chainlink oracle.
+- [x] Second price source (Pyth) and automatic pause if the divergence
+  between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
+  (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
+  (strict limit, exactly 1% is accepted) and `StalePrice` if either source
+  becomes stale; 4 new tests, `forge test` with 35 tests and 0 failures.
+- [ ] Decentralized keeper (Chainlink Automation or Gelato) for
+  daily rebalancing, with a price-deviation limit to rebalance
+  outside the schedule too.
+- [ ] Limits: maximum deposit per address at the start, total NAV cap,
+  pause circuit-breaker for a daily BTC move above a threshold.
 
-## Fase 2 — Adapter real
+## Phase 2 — Real adapter
 
-- [ ] Implementar o GMXAdapter (TODOs listados em
-  `contracts/adapters/GMXAdapter.sol`): ordens, leitura de posição,
-  PnL com preço de marcação, funding, execução assíncrona.
-- [ ] Alternativa Hyperliquid via adapter próprio, comparando taxas,
-  liquidez e latência com o GMX.
-- [ ] Testes de integração do adapter em fork, incluindo falha de execução
-  de ordem e gap de preço.
-- [ ] Decidir colateral: wBTC ou tBTC (ou os dois, com limite por tipo).
+- [ ] Implement the GMXAdapter (TODOs listed in
+  `contracts/adapters/GMXAdapter.sol`): orders, position reading,
+  PnL with mark price, funding, async execution.
+- [ ] Hyperliquid alternative via its own adapter, comparing fees,
+  liquidity and latency with GMX.
+- [ ] Adapter integration tests on a fork, including order execution
+  failure and price gap.
+- [ ] Decide the collateral: wBTC or tBTC (or both, with a limit per type).
 
-## Fase 3 — Segurança e governança
+## Phase 3 — Security and governance
 
-- [ ] Auditoria externa completa (vault, token, adapters) e correção dos
-  achados; segunda auditoria após mudanças relevantes.
+- [ ] Full external audit (vault, token, adapters) and fixing of the
+  findings; a second audit after relevant changes.
 - [ ] Bug bounty.
-- [ ] Governança com timelock: trocar owner por multisig, depois por DAO;
-  taxas e parâmetros com atraso de execução.
-- [ ] Prova de reservas on-chain pública e painel de NAV, short e funding.
+- [ ] Governance with timelock: replace the owner with a multisig, then with a DAO;
+  fees and parameters with an execution delay.
+- [ ] Public on-chain proof of reserves and a dashboard for NAV, short and funding.
 
-## Fase 4 — Testnet pública e, só depois, mainnet
+## Phase 4 — Public testnet and, only then, mainnet
 
-- [ ] Deploy em testnet da Arbitrum, com valores pequenos e monitoramento.
-- [ ] Período de observação com rebalanceamentos reais e relatório público.
-- [ ] Só avançar para mainnet se: adapter real testado em fork, auditoria
-  concluída, governança com timelock ativa e limites de exposição definidos.
-- [ ] Lançamento com teto de NAV baixo, aumentando gradualmente.
+- [ ] Deploy on Arbitrum testnet, with small amounts and monitoring.
+- [ ] Observation period with real rebalances and a public report.
+- [ ] Only move to mainnet if: real adapter tested on a fork, audit
+  complete, governance with timelock active and exposure limits defined.
+- [ ] Launch with a low NAV cap, increasing gradually.
 
-## O que este roadmap não promete
+## What this roadmap does not promise
 
-Não há data, retorno esperado, listagem em corretora, parceria ou auditoria
-contratada. Cada fase só começa quando a anterior estiver verificada.
+There is no date, expected return, exchange listing, partnership or contracted audit.
+Each phase only starts once the previous one is verified.
