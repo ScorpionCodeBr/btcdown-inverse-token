@@ -1,183 +1,197 @@
-# Arquitetura — BTCDOWN Inverse
+# Architecture — BTCDOWN Inverse
 
-## Visão geral
+## Overview
 
-O sistema tem 4 peças: o token DOWN, o vault, o oráculo e o adapter da perp.
-O vault é o único que pode cunhar e queimar DOWN. O adapter é plugável: o
-vault não sabe se o short está no GMX, na Hyperliquid ou num mock — ele só
-chama `adjustShort`, `closeAll`, `settlePnl` e `settleFunding`, e lê
-nocional, entrada e funding pendente.
+The system has 4 parts: the DOWN token, the vault, the oracle and the perp adapter.
+The vault is the only one that can mint and burn DOWN. The adapter is pluggable: the
+vault doesn't know whether the short is on GMX, Hyperliquid or a mock — it just
+calls `adjustShort`, `closeAll`, `settlePnl` and `settleFunding`, and reads
+notional, entry and pending funding.
 
 ```
-Usuário --deposita wBTC--> Vault --cunhagem--> DOWN (ERC-20)
-   ^                          |  (short 2x o NAV via adapter)
+User --deposits wBTC--> Vault --minting--> DOWN (ERC-20)
+   ^                          |  (short 2x the NAV via adapter)
    |                          v
-   +--resgata wBTC <--- Perp descentralizada (GMX v2 / Hyperliquid)
-   Oráculo Chainlink/Pyth BTC/USD --> Vault (preço, rebalanceamento)
+   +--redeems wBTC <--- Decentralized perp (GMX v2 / Hyperliquid)
+   Chainlink/Pyth BTC/USD oracle --> Vault (price, rebalancing)
 ```
 
-## Contratos
+## Contracts
 
-| Contrato | Papel |
+| Contract | Role |
 |---|---|
-| `contracts/BTCDown.sol` | ERC-20 DOWN, mint/burn só pelo vault. |
-| `contracts/BTCDownVault.sol` | Núcleo: deposit/mint, burn/redeem, NAV, rebalance, pausa, taxas, seguro. |
-| `contracts/interfaces/IOracle.sol` | Preço BTC/USD, 8 decimais, com frescor. O vault lê duas fontes (primária e secundária) e rejeita divergência maior que 1%. |
-| `contracts/interfaces/IPerpAdapter.sol` | Interface plugável do short perpétuo. |
-| `contracts/adapters/MockPerpAdapter.sol` | Perp simulada, funcional, para testes. |
-| `contracts/adapters/GMXAdapter.sol` | Stub: todas as funções revertem, com TODOs. |
-| `contracts/mocks/MockOracle.sol` | Oráculo controlável para testes. |
-| `contracts/mocks/MockWBTC.sol` | wBTC falso, 8 decimais, para testes. |
+| `contracts/BTCDown.sol` | ERC-20 DOWN, mint/burn only by the vault. |
+| `contracts/BTCDownVault.sol` | Core: deposit/mint, burn/redeem, NAV, rebalance, pause, fees, insurance. |
+| `contracts/interfaces/IOracle.sol` | BTC/USD price, 8 decimals, with freshness. The vault reads two sources (primary and secondary) and rejects divergence greater than 1%. |
+| `contracts/interfaces/IPerpAdapter.sol` | Pluggable interface for the perpetual short. |
+| `contracts/adapters/MockPerpAdapter.sol` | Simulated perp, functional, for tests. |
+| `contracts/adapters/GMXAdapter.sol` | Stub: all functions revert, with TODOs. |
+| `contracts/mocks/MockOracle.sol` | Controllable oracle for tests. |
+| `contracts/mocks/MockWBTC.sol` | Fake wBTC, 8 decimals, for tests. |
 
-## Fluxos
+## Flows
 
-**Mint (deposit).** O usuário aprova wBTC e chama `deposit(amount)`. O vault
-(1) liquida o PnL e o funding até o preço atual (`_settle`: grava o NAV
-vivo e redefine a referência para o preço atual), (2) calcula o valor em USD
-do depósito, (3) cunha DOWN ao preço atual menos a taxa de mint de 0,10%,
-(4) soma o valor ao NAV armazenado e (5) ajusta o short para 2x o NAV.
+**Mint (deposit).** The user approves wBTC and calls `deposit(amount)`. The vault
+(1) settles the PnL and funding up to the current price (`_settle`: records the live NAV
+and resets the reference to the current price), (2) calculates the USD value
+of the deposit, (3) mints DOWN at the current price less the 0.10% mint fee,
+(4) adds the value to the stored NAV and (5) adjusts the short to 2x the NAV.
 
-**Resgate (redeem).** O usuário chama `redeem(downAmount)`. O vault liquida,
-calcula o valor em USD, converte para wBTC ao preço atual menos a taxa de
-resgate de 0,10%, queima o DOWN, transfere o wBTC e reajusta o short para 2x
-o NAV restante. O resgate é sempre em BTC, nunca em dólar. A liquidação
-inclui `settlePnl` e `settleFunding`: o lucro do short entra em wBTC no
-vault antes do pagamento, para que o resgate possa ser pago (ver "Por que
-liquidar o PnL em wBTC" abaixo), e o funding acumulado entra no NAV antes
-de calcular o preço — sem isso, quem resgata escapa da sua parte do funding
-a pagar, ou perde a sua parte do funding a receber (ver "Por que liquidar
-o funding em todo deposit/redeem" abaixo). Se o resgate zerar o supply, o
-NAV restante (taxa de resgate acumulada, sem nenhum holder) é varrido para
-o fundo de seguro e o short é fechado — sem isso, o próximo depositante
-capturaria as taxas dos antigos holders de graça ao cunhar a US$ 100 fixos.
+**Redemption (redeem).** The user calls `redeem(downAmount)`. The vault settles,
+calculates the USD value, converts it to wBTC at the current price less the 0.10%
+redemption fee, burns the DOWN, transfers the wBTC and readjusts the short to 2x
+the remaining NAV. Redemption is always in BTC, never in dollars. Settlement
+includes `settlePnl` and `settleFunding`: the short's profit comes into wBTC in the
+vault before payment, so redemption can be paid (see "Why
+settle the PnL in wBTC" below), and accrued funding enters the NAV before
+calculating the price — without it, whoever redeems escapes their share of the funding
+to pay, or loses their share of the funding to receive (see "Why settle
+funding on every deposit/redeem" below). If redemption zeroes the supply, the
+remaining NAV (accumulated redemption fee, with no holders) is swept to
+the insurance fund and the short is closed — without it, the next depositor
+would capture the old holders' fees for free by minting at a fixed US$ 100.
 
-**Rebalanceamento.** `rebalance()` (só owner no MVP) liquida o PnL e o
-funding pendente do perp em wBTC (ambos dentro de `_settle`) e soma o valor
-realizado ao NAV, redefine a referência para o preço atual e reajusta o
-short para 2x o NAV. Cadência: 1x ao dia, ou de hora em hora em alta
-volatilidade. O funding pendente zera na liquidação (`settleFunding`), para
-o mesmo funding não ser somado ao NAV duas vezes — somá-lo sem liquidar
-deixaria o NAV sem lastro em wBTC e contaria o mesmo valor a cada
-rebalanceamento. Sem holders (supply zero), o funding realizado vai para o
-fundo de seguro em vez do NAV: o funding órfão só surge se ele acumular
-depois de um resgate total (o resgate liquida o funding antes de pagar),
-e o próximo rebalanceamento ou fechamento o manda para o seguro — sem
-isso, o próximo depositante capturaria esse valor de graça ao cunhar a
-US$ 100 fixos.
+**Rebalancing.** `rebalance()` (owner only in the MVP) settles the PnL and the
+perp's pending funding in wBTC (both inside `_settle`) and adds the realized value
+to the NAV, resets the reference to the current price and readjusts the
+short to 2x the NAV. Cadence: 1x a day, or hourly in high
+volatility. The pending funding zeroes on settlement (`settleFunding`), so
+the same funding is not added to the NAV twice — adding it without settling
+would leave the NAV unbacked by wBTC and count the same value at every
+rebalance. With no holders (supply zero), realized funding goes to the
+insurance fund instead of the NAV: orphan funding only arises if it accrues
+after a total redemption (redemption settles funding before paying),
+and the next rebalance or close sends it to the fund — without
+that, the next depositor would capture that value for free by minting at a
+fixed US$ 100.
 
-## Por que liquidar em todo deposit/redeem
+## Why settle on every deposit/redeem
 
-Sem a liquidação, um depósito feito depois de o preço se mover seria somado
-ao NAV antigo na base errada e o NAV ficaria distorcido. Depois da liquidação
-o fator (2 - P/P0) é 1, então somar ou subtrair o valor em USD é exato.
-O mesmo vale para o resgate total: o NAV vivo é capturado antes da queima,
-porque depois de queimar tudo o supply é zero.
+Without settlement, a deposit made after the price moved would be added
+to the old NAV on the wrong basis and the NAV would be distorted. After settlement
+the factor (2 - P/P0) is 1, so adding or subtracting the USD value is exact.
+The same applies to total redemption: the live NAV is captured before the burn,
+because after burning everything the supply is zero.
 
-## Por que liquidar o PnL em wBTC (`settlePnl`)
+## Why settle the PnL in wBTC (`settlePnl`)
 
-O NAV da fórmula já inclui o lucro ou prejuízo do short, mas o saldo em
-wBTC do vault só acompanha o NAV se o PnL for liquidado de fato em wBTC.
-Sem isso, um resgate após queda do BTC pediria mais wBTC do que o vault
-tem: com 1 BTC depositado a US$ 90.000 e o BTC a US$ 45.000, o resgate de
-900 DOWN vale US$ 135.000 = 3 BTC, mas o vault só teria 1 BTC — o resgate
-reverteria por saldo insuficiente. Por isso `_settle()` chama
-`perpAdapter.settlePnl(price)` em todo deposit, redeem e rebalanceamento:
-o lucro do short entra em wBTC no vault e o prejuízo sai, e o saldo do
-vault passa a acompanhar o NAV (saldo_em_BTC × P = NAV, a menos de taxas
-e arredondamento). O prejuízo retirado é limitado ao saldo do vault —
-além de 2x o preço de referência a posição teria sido liquidada pela perp
-antes de o prejuízo superar o colateral. O `closeAll` (fechamento de
-emergência) também liquida o PnL antes de zerar a posição, ao preço atual.
-O vault aprova o adapter no construtor para a retirada do prejuízo; o
-adapter é imutável e escolhido no deploy.
+The NAV from the formula already includes the short's profit or loss, but the
+vault's wBTC balance only tracks the NAV if the PnL is actually settled in wBTC.
+Without it, a redemption after a BTC fall would ask for more wBTC than the vault
+has: with 1 BTC deposited at US$ 90,000 and BTC at US$ 45,000, redeeming
+900 DOWN is worth US$ 135,000 = 3 BTC, but the vault would only have 1 BTC — redemption
+would revert for insufficient balance. That is why `_settle()` calls
+`perpAdapter.settlePnl(price)` on every deposit, redeem and rebalance:
+the short's profit comes into wBTC in the vault and the loss goes out, and the vault's balance
+starts tracking the NAV (BTC balance × P = NAV, apart from fees
+and rounding). The loss withdrawn is limited to the vault's balance —
+beyond 2x the reference price the position would have been liquidated by the perp
+before the loss exceeded the collateral. `closeAll` (emergency
+close) also settles the PnL before zeroing the position, at the current price.
+The vault approves the adapter in the constructor for the loss withdrawal; the
+adapter is immutable and chosen at deploy.
 
-## Por que liquidar o funding em todo deposit/redeem
+## Why settle funding on every deposit/redeem
 
-O funding do perp acumula continuamente entre operações, mas só entra no
-NAV quando é liquidado em wBTC (`settleFunding`). Se deposit e redeem
-liquidassem só o PnL, o preço de mint e de resgate excluiria o funding
-acumulado — e quem entrasse ou saísse transferiria valor com os holders
-antigos. Exemplo (1 BTC depositado a US$ 90.000, BTC a US$ 45k, funding de
-US$ 9.000 a receber): sem liquidar o funding no depósito, 1 BTC cunharia
-300 DOWN a US$ 150 (NAV de US$ 135.000) em vez de 281,25 DOWN a US$ 160
-(NAV de US$ 144.000) — o depositante capturaria US$ 2.250 do funding (25%
-dele, a sua parte pró-rata) quando ele fosse liquidado no rebalanceamento
-seguinte. No sentido inverso, com funding de US$ 9.000 a pagar, um resgate
-total sairia com 3 BTC em vez de 2,8 BTC, deixando a dívida para os
-holders restantes (ou para ninguém, com supply zero). Por isso `_settle()`
-liquida PnL e funding em toda operação — deposit, redeem, rebalanceamento
-e fechamento de emergência — e o preço de mint/resgate sempre inclui o
-funding acumulado. Custo do desenho: o adapter real precisa suportar
-liquidações frequentes de funding (ver TODO 10 do GMXAdapter); no GMX v2
-o funding é acertado ao reduzir a posição, então isso exige desenho próprio.
-Entre operações, o NAV lido (`currentNavUsd`) ainda não inclui o funding
-acumulado desde a última operação — ele só entra quando a próxima operação
-o liquida.
+Perp funding accrues continuously between operations, but only enters the
+NAV when it is settled in wBTC (`settleFunding`). If deposit and redeem
+settled only the PnL, the mint and redemption price would exclude the accrued
+funding — and whoever entered or exited would transfer value with the old
+holders. Example (1 BTC deposited at US$ 90,000, BTC at US$ 45k, funding of
+US$ 9,000 receivable): without settling funding on deposit, 1 BTC would mint
+300 DOWN at US$ 150 (NAV of US$ 135,000) instead of 281.25 DOWN at US$ 160
+(NAV of US$ 144,000) — the depositor would capture US$ 2,250 of the funding (25%
+of it, their pro-rata share) when it was settled at the next
+rebalance. In the opposite direction, with US$ 9,000 of funding to pay, a total
+redemption would leave with 3 BTC instead of 2.8 BTC, leaving the debt to the
+remaining holders (or to nobody, with supply zero). That is why `_settle()`
+settles PnL and funding on every operation — deposit, redeem, rebalance
+and emergency close — and the mint/redemption price always includes the
+accrued funding. Cost of the design: the real adapter needs to support
+frequent funding settlements (see TODO 10 of GMXAdapter); on GMX v2
+funding is settled when reducing the position, so that needs its own design.
+Between operations, the NAV read (`currentNavUsd`) still doesn't include the funding
+accrued since the last operation — it only enters when the next operation
+settles it.
 
-## Escala e precisão
+## Scale and precision
 
-Preço do oráculo: 8 decimais. USD interno e preço do DOWN: 18 decimais.
-wBTC: 8 decimais. Preço inicial de referência do DOWN: US$ 100.
+Oracle price: 8 decimals. Internal USD and DOWN price: 18 decimals.
+wBTC: 8 decimals. Initial DOWN reference price: US$ 100.
 
-## Segurança (MVP)
+## Security (MVP)
 
-Pausable (depósitos, resgates e rebalanceamento travam na pausa),
-ReentrancyGuard, Ownable, SafeERC20, checks-effects-interactions no resgate
-(queima antes de transferir). Preço obsoleto (mais de 1 hora) reverte.
-Emergência extrema: `emergencyCloseAndPause()` fecha o short e pausa.
-O fechamento liquida antes (`_settle`, que liquida PnL e funding).
-Depois do fechamento o NAV passa a ser o saldo em wBTC vezes o preço
-(ver `currentNavUsd`), porque sem short aberto a fórmula linear não vale
-mais — sem isso, o NAV seguiria a fórmula do short aberto e, se o preço
-voltasse a subir, iria a zero com o vault cheio de BTC, travando os fundos.
-O vault fica pausado até o owner chamar `unpause()` — enquanto pausado,
-deposit, redeem e rebalance revertem, inclusive o resgate. Só após o
-`unpause()` o primeiro deposit, redeem ou rebalance após o fechamento
-grava esse NAV e reabre o short a 2x.
+Pausable (deposits, redemptions and rebalancing lock on pause),
+ReentrancyGuard, Ownable, SafeERC20, checks-effects-interactions on redemption
+(burn before transfer). Stale price (older than 1 hour, or with
+a timestamp in the future) reverts with `StalePrice`.
+Extreme emergency: `emergencyCloseAndPause()` closes the short and pauses.
+The close settles first (`_settle`, which settles PnL and funding).
+After the close the NAV becomes the wBTC balance times the price
+(see `currentNavUsd`), because with no short open the linear formula no longer
+applies — without that, the NAV would keep following the open-short formula and, if the price
+rose again, would go to zero with the vault full of BTC, locking the funds.
+The vault stays paused until the owner calls `unpause()` — while paused,
+deposit, redeem and rebalance revert, including redemption. Only after
+`unpause()` does the first deposit, redeem or rebalance after the close
+record that NAV and reopen the short at 2x.
+Insurance fund: `insuranceFundWBTC` is bookkeeping on the vault's single
+wBTC balance, not a segregated account. A short loss (or funding paid)
+larger than the NAV backing eats the fund's wBTC, because the adapter
+withdraws from the total balance, capped at it — that only happens once
+the NAV is already zero (beyond 2x the reference price the loss exceeds
+the collateral). `_settle` reconciles the fund to the actual balance
+whenever the NAV is zero, so the public view never overstates what the
+vault holds and `withdrawInsurance` for the full amount works.
 
-### Triagem dos warnings do `forge lint` (2026-12-07)
+### Triage of `forge lint` warnings (2026-12-07)
 
-`forge build` emite warnings do linter (43 antes desta triagem). Os
-corrigíveis foram corrigidos: `nonReentrant` passou a ser o primeiro
-modifier em deposit, redeem, rebalance e `emergencyCloseAndPause`
-(recomendação do OpenZeppelin e do linter — a trava de reentrância deve
-engatar antes de qualquer outra checagem), e os construtores do
-GMXAdapter e do MockPerpAdapter passaram a reverter `ZeroAddress` com
-endereço zero (o construtor do vault já checava). Os restantes são
-falsos positivos, triados um a um:
+`forge build` emits linter warnings (43 before this triage). The
+fixable ones were fixed: `nonReentrant` became the first
+modifier on deposit, redeem, rebalance and `emergencyCloseAndPause`
+(OpenZeppelin and linter recommendation — the reentrancy lock must
+engage before any other check), and the constructors of
+GMXAdapter and MockPerpAdapter now revert `ZeroAddress` on a
+zero address (the vault constructor already checked). The rest are
+false positives, triaged one by one:
 
-- `reentrancy-no-eth` / `reentrancy-events` (13): todas as funções que
-  chamam o adapter têm `nonReentrant`, e o adapter é imutável e escolhido
-  no deploy; a única chamada externa que move valor é para o adapter, o
-  wBTC e o DOWN — nenhum deles é controlado pelo usuário. O linter não
-  credita a trava; o risco real está coberto.
-- `unsafe-typecast` (11): todos os casts são guardados por checagem de
-  sinal (`funding > 0` / `< 0` antes de `uint256(funding)`) ou por
-  domínio (preços com 8 decimais e nocionais em USD 18 decimais, muito
-  abaixo de 2^255 antes de `int256`).
-- `divide-before-multiply` (5): todas as expressões multiplicam antes
-  de dividir (`(usdValue * 1e18) / pricePerDown`, taxas, conversões
-  USD/wBTC); o único arredondamento é o floor final, em poeira de 1 wei,
-  já tratado pela varredura de resgate total.
-- `block-timestamp` (3): as comparações são a checagem de frescor do preço
-  (`MAX_PRICE_AGE` = 1 hora) nas duas fontes — a terceira é a do oráculo
-  secundário, implementado em 2026-12-07; manipulação de timestamp por
-  validador é da ordem de segundos, não de horas.
-- `arbitrary-send-erc20` (2, mock): o `transferFrom` usa `from = vault`
-  (imutável, fixo), não um endereço arbitrário — é o desenho da
-  liquidação de prejuízo, com allowance dada pelo vault no construtor.
+- `reentrancy-no-eth` / `reentrancy-events` (13): all functions that
+  call the adapter have `nonReentrant`, and the adapter is immutable and chosen
+  at deploy; the only external call that moves value is to the adapter, the
+  wBTC and DOWN — none of them is controlled by the user. The linter doesn't
+  credit the lock; the real risk is covered.
+- `unsafe-typecast` (11): all casts are guarded by a sign check
+  (`funding > 0` / `< 0` before `uint256(funding)`) or by
+  domain (prices with 8 decimals and notionals in 18-decimal USD, far
+  below 2^255 before `int256`).
+- `divide-before-multiply` (5): all expressions multiply before
+  dividing (`(usdValue * 1e18) / pricePerDown`, fees, USD/wBTC conversions);
+  the only rounding is the final floor, in 1-wei dust,
+  already handled by the total-redemption sweep.
+- `block-timestamp` (6): the comparisons are the price-freshness check
+  (`MAX_PRICE_AGE` = 1 hour) on both sources and in the mock's `isFresh` — 3
+  before (one per source, plus the mock's) and 3 new since 2026-12-07: the
+  `updatedAt > now_` comparison in each source and in the mock, which treats a
+  timestamp in the future as stale (without it, `block.timestamp - updatedAt`
+  would underflow and panic instead of reverting `StalePrice`). The timestamp is
+  captured once in `now_` so both checks see the same
+  instant; timestamp manipulation by a validator is on the order of seconds,
+  not hours.
+- `arbitrary-send-erc20` (2, mock): the `transferFrom` uses `from = vault`
+  (immutable, fixed), not an arbitrary address — it is the design of
+  the loss settlement, with allowance given by the vault in the constructor.
 - `missing-events-arithmetic` (3, mock): `_shortNotionalUsd` /
-  `_entryPrice` são estado interno de um mock de teste; o adapter real
-  emite os eventos da própria perp.
-- `unused-return` (1): o retorno de `settlePnl` em `_settle` não é usado
-  de propósito — o PnL já está refletido na fórmula do NAV
-  (`storedNavUsd = currentNavUsd()`); o que importa na chamada é a
-  movimentação de wBTC, não o valor devolvido.
+  `_entryPrice` are internal state of a test mock; the real adapter
+  emits the perp's own events.
+- `unused-return` (1): the return of `settlePnl` in `_settle` is not used
+  on purpose — the PnL is already reflected in the NAV formula
+  (`storedNavUsd = currentNavUsd()`); what matters in the call is the
+  wBTC movement, not the returned value.
 
-## Decisões adiadas (não inventadas aqui)
+## Deferred decisions (not invented here)
 
-Adapter real GMX/Hyperliquid, keeper descentralizado para o rebalanceamento,
-governança com timelock e auditoria. TWAP ou média de preço no oráculo
-também está adiado: hoje o vault usa o preço spot da fonte primária, com
-frescor de 1 hora e divergência máxima de 1% entre as duas fontes (ver
-`docs/RISKS.md` §4). Ver `docs/ROADMAP.md`.
+Real GMX/Hyperliquid adapter, decentralized keeper for rebalancing,
+governance with timelock and audit. TWAP or price averaging on the oracle
+is also deferred: today the vault uses the primary source's spot price, with
+1-hour freshness and maximum 1% divergence between the two sources (see
+`docs/RISKS.md` §4). See `docs/ROADMAP.md`.
