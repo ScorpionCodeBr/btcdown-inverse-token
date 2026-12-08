@@ -16,9 +16,9 @@ Thanks for helping build the first self-custodied inverse bitcoin token. This is
 ```bash
 git clone https://github.com/ScorpionCodeBr/btcdown-inverse-token.git
 cd btcdown-inverse-token
-python3 simulation/simulate.py   # no install needed, prints 5 scenarios
+python3 simulation/simulate.py   # no install needed, prints 7 scenarios
 forge install OpenZeppelin/openzeppelin-contracts@v5.0.2
-forge test                        # expect: 40 passed, 0 failed
+forge test                        # expect: 95 passed, 0 failed, 1 skipped (2 fork tests need ARBITRUM_RPC_URL; with it set, 97 passed)
 ```
 
 Requires Python 3 (stdlib only) and [Foundry](https://getfoundry.sh) (forge 1.10.1 or newer).
