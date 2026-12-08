@@ -52,10 +52,13 @@ O que mais falta, e onde sua ajuda muda o jogo:
 - **O adapter real (o maior gap):** hoje a GMX é só um stub. Implementar
   o adapter GMX v2 ou Hyperliquid é o passo que tira o projeto do papel.
 - **Rodar e endurecer os testes:** os testes Foundry foram executados
-  pela primeira vez em 2026-12-07 (Foundry 1.10.1): 40 testes, 0 falhas.
-  Falta ampliá-los, inclusive em fork da Arbitrum.
-- **Keeper de rebalanceamento:** um keeper descentralizado (Chainlink
-  Automation ou Gelato) para o rebalanceamento diário. A segunda fonte
+  pela primeira vez em 2026-12-07 (Foundry 1.10.1): 95 testes, 0 falhas,
+  mais 2 testes de fork na Arbitrum (wBTC real + preço real do Chainlink;
+  o segundo cobre o resgate após queda de 50% com wBTC real;
+  pulados sem `ARBITRUM_RPC_URL`, passam com ele).
+- **Keeper de rebalanceamento:** feito em 2026-12-08 — keeper descentralizado
+  (Chainlink Automation ou Gelato) via `setKeeper`, com gatilho de 1 dia ou
+  desvio de preço acima de 5%. A segunda fonte
   de preço (Pyth) já existe: o vault reverte se as fontes divergirem
   mais de 1%.
 - **Revisão de segurança:** ler o vault com olhar crítico, achar falha,
@@ -138,13 +141,15 @@ foundry.toml  .gitignore  LICENSE (MIT)
 python3 simulation/simulate.py
 ```
 
-Imprime os 5 cenários (queda de 50%, alta de 50%, lateral volátil, queda
-prolongada, alta prolongada) e salva `simulation/results.csv`. O script
-verifica no fim se os cenários 1 e 2 batem com o exemplo de referência.
+Imprime os 7 cenários (queda de 50%, alta de 50%, lateral volátil, queda
+prolongada, alta prolongada, alta de 100% em um dia — NAV zero, lateral volátil com funding de −10 bps/dia) e salva `simulation/results.csv`. O script
+verifica no fim se os cenários 1 e 2 batem com o exemplo de referência, se o cenário 6 zera o NAV, e se o cenário 7 termina abaixo do cenário 3 com os números esperados.
 
 Resultado verificado: queda de 50% => NAV US$ 135.000, DOWN US$ 150,
 resgate 3 BTC; alta de 50% => NAV US$ 45.000, DOWN US$ 50, resgate
-0,33 BTC; lateral volátil por 10 dias => NAV -8,77%.
+0,33 BTC; lateral volátil por 10 dias => NAV -8,77%; alta de 100% em um dia
+=> NAV US$ 0, DOWN US$ 0, resgate 0 BTC (vault terminal); lateral volátil com funding de -10 bps/dia
+=> NAV -10,60%, DOWN US$ 89,40, resgate 0,8940 BTC.
 
 ## Como rodar os testes (Foundry)
 
@@ -155,24 +160,28 @@ forge test
 
 Os testes cobrem mint (1 BTC => 900 DOWN), resgate após queda de 50%
 (3 BTC) e após alta de 50% (0,33 BTC), NAV após -50% e +50%,
-rebalanceamento, pausa e taxa de 0,10%, além de liquidação de PnL e
+rebalanceamento, pausa e taxa de 0,10% (taxa acima de 10 bps reverte `FeeTooHigh`, 10 bps exatos são aceitos e 0 é permitido — o piso de 0,05% é política, não é imposto em código), além de liquidação de PnL e
 funding em wBTC (inclusive funding liquidado em todo deposit e redeem),
 NAV após fechamento de emergência, resgate total e funding órfão, e a
 segunda fonte de preço (divergência acima de 1% reverte, 1% exato é
 aceito, fonte secundária obsoleta reverte, timestamp no futuro é tratado
-como obsoleto, preço zero de qualquer fonte reverte com `ZeroPrice`) e reconciliação do fundo de seguro quando o NAV zera.
+como obsoleto, preço zero de qualquer fonte reverte com `ZeroPrice`), as guardas do próprio oráculo (um feed com decimais diferentes de 8 reverte `WrongDecimals` no construtor, e uma resposta zero ou negativa reverte `InvalidAnswer` em vez de ser convertida para um uint256 enorme) e reconciliação do fundo de seguro quando o NAV zera, o resgate queimando DOWN direto do saldo de quem resgata (sem transferência nem allowance de DOWN para o vault), os limites de exposição (um depósito único acima de `maxDepositUsd` reverte `DepositTooLarge`, um depósito que levaria o NAV acima de `navCapUsd` reverte `NavCapExceeded`, os limites exatos são aceitos e baixar os tetos nunca bloqueia um resgate) e o keeper (só o owner ou o keeper definido com `setKeeper` pode rebalancear, `rebalanceNeeded()` é verdadeiro após 1 dia ou com desvio de preço acima de 5% — 5% exatos não bastam — `checkUpkeep` nunca reverte com preço obsoleto, e um depósito reseta o timer de 1 dia), o circuit-breaker (um depósito reverte `CircuitBreakerTripped` enquanto o preço se moveu mais de 15% da referência — 15% exatos não disparam — resgates nunca são bloqueados por ele, e um rebalanceamento limpa o gatilho), e um resgate que pagaria zero wBTC reverte `InsufficientOutput` em vez de queimar DOWN por nada, e as guardas de endereço zero (os construtores do vault e do oráculo revertem `ZeroAddress` com endereço zero, e sacar mais do que o fundo de seguro tem reverte `InsufficientInsuranceBalance`), e o controle de acesso do token (mint/burn só pelo vault revertem `OnlyVault`, `setVault` só pelo owner e revertendo `ZeroAddress` com endereço zero, e travado após o primeiro set — um segundo set reverte `VaultAlreadySet`).
 Executados pela primeira vez em 2026-12-07 com Foundry 1.10.1,
-OpenZeppelin 5.0.2 e forge-std 1.9.4: **40 testes, 0 falhas**.
+OpenZeppelin 5.0.2 e forge-std 1.9.4: **95 testes, 0 falhas, mais 2 testes
+de fork** (wBTC real + preço real do Chainlink na Arbitrum; o segundo cobre
+o resgate após queda de 50% com wBTC real — deposita 1 wBTC, o preço cai
+pela metade, resgata 3 BTC; pulados sem `ARBITRUM_RPC_URL`, passam com ele).
 Dependências em `lib/` (via `forge install`, ignoradas pelo git).
 
 ## Deploy (testnet/local, nunca mainnet)
 
 ```bash
 export WBTC=<endereco> ORACLE=<endereco> ORACLE_SECONDARY=<endereco>
+# Opcional: KEEPER=<endereco> MAX_DEPOSIT_USD=<US$ inteiros> NAV_CAP_USD=<US$ inteiros>
 forge script script/Deploy.s.sol --rpc-url <url> --broadcast
 ```
 
-Sem `PERP_ADAPTER`, o deploy usa o MockPerpAdapter.
+Sem `PERP_ADAPTER`, o deploy usa o MockPerpAdapter. Sem `KEEPER` / os limites, o deploy deixa o keeper sem definir (só o owner rebalanceia) e o vault sem teto — os valores de lançamento são decisão de governança, não default do script.
 
 ## Avisos de risco
 

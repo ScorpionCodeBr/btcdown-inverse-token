@@ -19,7 +19,7 @@ DOWN is an ERC-20 token that targets -1x the daily return of BTC. You buy it, ho
 git clone https://github.com/ScorpionCodeBr/btcdown-inverse-token.git
 cd btcdown-inverse-token
 
-# 1. See the math: 5 scenarios, no install needed
+# 1. See the math: 7 scenarios, no install needed
 python3 simulation/simulate.py
 
 # 2. Run the test suite (needs Foundry: https://getfoundry.sh)
@@ -27,7 +27,7 @@ forge install OpenZeppelin/openzeppelin-contracts@v5.0.2
 forge test
 ```
 
-Expected output: the simulation prints all 5 scenarios and saves `simulation/results.csv`; the tests report **40 passed, 0 failed** (last verified 2026-12-07, Foundry 1.10.1, OpenZeppelin 5.0.2, forge-std 1.9.4).
+Expected output: the simulation prints all 7 scenarios and saves `simulation/results.csv`; the tests report **95 passed, 0 failed, 1 skipped** (the skipped entry is the Arbitrum fork contract — 2 fork tests — which needs `ARBITRUM_RPC_URL`; with it set, 97 passed) (last verified 2026-12-08, Foundry 1.10.1, OpenZeppelin 5.0.2, forge-std 1.9.4).
 
 ## What it is
 
@@ -89,13 +89,16 @@ docs/
 contracts/
   BTCDown.sol              ERC-20 DOWN (mint/burn only by the vault)
   BTCDownVault.sol         core: deposit, redeem, NAV, rebalance, pause
+  ChainlinkOracle.sol      IOracle adapter over a Chainlink feed (+ L2 sequencer check)
   interfaces/              IOracle, IPerpAdapter
   adapters/
     MockPerpAdapter.sol    simulated perp, functional, for tests
     GMXAdapter.sol         STUB — all functions revert (TODO)
   mocks/                   MockOracle, MockWBTC (tests only)
 test/
-  BTCDownVault.t.sol       Foundry tests (40 tests)
+  BTCDownVault.t.sol       Foundry tests (83 tests)
+  ChainlinkOracle.t.sol    sequencer-uptime-feed tests (12 tests)
+  BTCDownVaultFork.t.sol   fork tests on Arbitrum (2 tests, skipped without ARBITRUM_RPC_URL)
 script/
   Deploy.s.sol             Foundry deploy (testnet/local)
 simulation/
@@ -111,9 +114,9 @@ foundry.toml  .gitignore  LICENSE (MIT)
 python3 simulation/simulate.py
 ```
 
-It prints the 5 scenarios (50% fall, 50% rise, volatile sideways, prolonged fall, prolonged rise) and saves `simulation/results.csv`. The script checks at the end whether scenarios 1 and 2 match the reference example.
+It prints the 7 scenarios (50% fall, 50% rise, volatile sideways, prolonged fall, prolonged rise, 100% rise in one day — NAV zero, volatile sideways with funding −10 bps/day) and saves `simulation/results.csv`. The script checks at the end whether scenarios 1 and 2 match the reference example, whether scenario 6 zeroes the NAV, and whether scenario 7 ends below scenario 3 with the expected numbers.
 
-Verified result: 50% fall ⇒ NAV US$ 135,000, DOWN US$ 150, redemption 3 BTC; 50% rise ⇒ NAV US$ 45,000, DOWN US$ 50, redemption 0.33 BTC; volatile sideways for 10 days ⇒ NAV −8.77%.
+Verified result: 50% fall ⇒ NAV US$ 135,000, DOWN US$ 150, redemption 3 BTC; 50% rise ⇒ NAV US$ 45,000, DOWN US$ 50, redemption 0.33 BTC; volatile sideways for 10 days ⇒ NAV −8.77%; 100% rise in one day ⇒ NAV US$ 0, DOWN US$ 0, redemption 0 BTC (terminal vault); volatile sideways with funding −10 bps/day ⇒ NAV −10.60%, DOWN US$ 89.40, redemption 0.8940 BTC.
 
 ## How to run the tests (Foundry)
 
@@ -122,17 +125,18 @@ forge install OpenZeppelin/openzeppelin-contracts@v5.0.2
 forge test
 ```
 
-The tests cover mint (1 BTC ⇒ 900 DOWN), redemption after a 50% fall (3 BTC) and after a 50% rise (0.33 BTC), NAV after −50% and +50%, rebalancing, pause and the 0.10% fee, plus PnL and funding settlement in wBTC (including funding settled on every deposit and redeem), NAV after emergency close, total redemption and orphan funding, insurance-fund reconciliation when the NAV zeroes, and the
-second price source (divergence above 1% reverts, exactly 1% is accepted, stale secondary source reverts, future timestamp is treated as stale, zero price from either source reverts with `ZeroPrice`). First run on 2026-12-07 with Foundry 1.10.1, OpenZeppelin 5.0.2 and forge-std 1.9.4: **40 tests, 0 failures**. Dependencies in `lib/` (via `forge install`, ignored by git).
+The tests cover mint (1 BTC ⇒ 900 DOWN), redemption after a 50% fall (3 BTC) and after a 50% rise (0.33 BTC), NAV after −50% and +50%, rebalancing, pause and the 0.10% fee (a fee above 10 bps reverts `FeeTooHigh`, exactly 10 bps is accepted, and 0 is allowed — the 0.05% floor is policy, not enforced), plus PnL and funding settlement in wBTC (including funding settled on every deposit and redeem), NAV after emergency close, total redemption and orphan funding, insurance-fund reconciliation when the NAV zeroes, redemption burning DOWN directly from the redeemer's balance (no DOWN transfer or allowance to the vault), and the
+second price source (divergence above 1% reverts, exactly 1% is accepted, stale secondary source reverts, future timestamp is treated as stale, zero price from either source reverts with `ZeroPrice`), the oracle's own guards (a feed with decimals other than 8 reverts `WrongDecimals` in the constructor, and a zero or negative answer reverts `InvalidAnswer` instead of being cast to a huge uint256), the L2 sequencer check (sequencer down or inside the 1-hour grace period after it recovers reverts `SequencerDown` / `GracePeriodNotOver`, including a future or zero `startedAt`), the exposure limits (a single deposit above `maxDepositUsd` reverts `DepositTooLarge`, a deposit that would take the NAV above `navCapUsd` reverts `NavCapExceeded`, the exact limits are accepted, and lowering the caps never blocks a redemption), and the keeper (only the owner or the keeper set with `setKeeper` can rebalance, `rebalanceNeeded()` is true after 1 day or on a price move above 5% — exactly 5% is not enough — `checkUpkeep` never reverts on a stale price, and a deposit resets the 1-day timer), the circuit breaker (a deposit reverts `CircuitBreakerTripped` while the price moved more than 15% from the reference — exactly 15% does not trip — redemptions are never blocked by it, and a rebalance clears it), and a redemption that would pay out zero wBTC reverts `InsufficientOutput` instead of burning DOWN for nothing, and the zero-address guards (the vault and oracle constructors revert `ZeroAddress` on a zero address, and withdrawing more than the insurance fund holds reverts `InsufficientInsuranceBalance`), and the token's access control (mint/burn only by the vault revert `OnlyVault`, `setVault` only by the owner and reverting `ZeroAddress` on a zero address, and locked after the first set — a second set reverts `VaultAlreadySet`). First run on 2026-12-07 with Foundry 1.10.1, OpenZeppelin 5.0.2 and forge-std 1.9.4: **95 tests, 0 failures, plus 2 fork tests** (real wBTC + real Chainlink price on Arbitrum; the second covers redemption after a 50% drop with real wBTC — deposit 1 wBTC, halve the price, redeem 3 BTC — skipped without `ARBITRUM_RPC_URL`, passes with it). Dependencies in `lib/` (via `forge install`, ignored by git).
 
 ## Deploy (testnet/local, never mainnet)
 
 ```bash
 export WBTC=<address> ORACLE=<address> ORACLE_SECONDARY=<address>
+# Optional: KEEPER=<address> MAX_DEPOSIT_USD=<whole USD> NAV_CAP_USD=<whole USD>
 forge script script/Deploy.s.sol --rpc-url <url> --broadcast
 ```
 
-Without `PERP_ADAPTER`, the deploy uses the MockPerpAdapter.
+Without `PERP_ADAPTER`, the deploy uses the MockPerpAdapter. Without `KEEPER` / the limits, the deploy leaves the keeper unset (only the owner rebalances) and the vault uncapped — the launch values are a governance decision, not a script default.
 
 ## Risk warnings
 
@@ -152,7 +156,7 @@ What's most missing, and where your help changes the game:
 
 - **The real adapter (the biggest gap):** today GMX is just a stub. Implementing the GMX v2 or Hyperliquid adapter is the step that takes the project off paper. This is a large task — see `docs/ROADMAP.md` Phase 2 and the TODOs in `contracts/adapters/GMXAdapter.sol`.
 - **Run and harden the tests:** the Foundry tests pass, but they still need expanding, including on an Arbitrum fork.
-- **Rebalancing keeper:** a decentralized keeper (Chainlink Automation or Gelato) for daily rebalancing. The second price source (Pyth) already exists: the vault reverts if the sources diverge by more than 1%.
+- **Rebalancing keeper:** done on 2026-12-08 — a decentralized keeper (Chainlink Automation or Gelato) via `setKeeper`, with a 1-day trigger or a price deviation above 5%. The second price source (Pyth) already exists: the vault reverts if the sources diverge by more than 1%.
 - **Security review:** read the vault with a critical eye, find a flaw, propose a fix. No external audit exists yet — your review counts. Please report vulnerabilities privately first; see [`SECURITY.md`](SECURITY.md).
 
 You don't need to be an expert in everything. Know Solidity, DeFi, oracles, testing or simulation? There's a task for you. Technical discussion is welcome, and criticism of the model too — if the math is wrong, it's better to discover it now, in public, than later.

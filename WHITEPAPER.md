@@ -192,9 +192,24 @@ source's. In production the oracle is never a manually set price; the
 `MockOracle` exists only for tests (in the tests, two instances of the mock
 play the role of the two sources).
 
+**L2 sequencer.** On Arbitrum the price feed stops updating while the
+sequencer is down, but its last price stays "fresh" for up to 1 hour — so
+the vault could mint and redeem at a stale price during an outage. The
+`ChainlinkOracle` adapter also reads the Chainlink L2 Sequencer Uptime Feed
+and reverts (`SequencerDown`) while the sequencer is down, and for 1 hour
+after it comes back up (`GracePeriodNotOver`, Chainlink's example grace
+period), so the vault cannot transact on a price frozen by an outage. Any
+non-zero answer from the uptime feed counts as down, and a `startedAt` of
+zero (feed never initialized) or in the future is not trusted either — the
+check is fail-closed, like the freshness check. On chains without a
+sequencer feed (e.g. Ethereum L1) the adapter is deployed with
+`address(0)` and no sequencer check runs.
+
 **Fees.** Mint: 0.10% (10 bps), charged in DOWN. Redemption: 0.10% (10 bps),
 charged in wBTC. Project range: 0.05% to 0.10%; the maximum allowed by the
-contract is 10 bps. There is no performance fee in the MVP. The fees exist
+contract is 10 bps — and only the maximum is enforced on-chain: the 0.05%
+floor is the intended operating range (governance policy), not a bound, and
+the owner can set fees down to 0 (a fee holiday). There is no performance fee in the MVP. The fees exist
 to pay for rebalancing and to make arbitrage against the oracle harder.
 
 **Funding.** Funding paid or received by the short is settled in wBTC on
@@ -245,9 +260,27 @@ Summary of the risks; the detail is in `docs/RISKS.md`.
 
 ## 11. Governance
 
-In the MVP, the owner (a single key) can pause, set fees, rebalance and
+In the MVP, the owner (a single key) can pause, set fees, set the exposure
+limits (`maxDepositUsd` per deposit and `navCapUsd` for the total NAV —
+both 0 = no limit by default, so the launch values are a governance
+decision, not baked into the contract), set the keeper, rebalance and
 manage the insurance fund. That is centralized and is recognized as a risk.
-The planned path is: multisig, then governance with timelock, with
+`rebalance()` is callable by the owner or by the keeper set with
+`setKeeper` (address(0) = no keeper; in production the Chainlink Automation
+registry or Gelato executor) — the keeper moves no value to itself, so it
+can only trigger extra rebalances, and rebalancing no longer depends on
+the owner being online. **Circuit breaker (decided 2026-12-08, implemented
+the same day):** while the BTC price moved more than 15% from the reference
+price (last settled price), deposits revert `CircuitBreakerTripped` — no new
+money enters at a possibly manipulated or flash-moved price. Redemptions
+are never blocked by it, and a rebalance resets the reference and clears
+it; exactly 15% does not trip. The terminal NAV-zero state outranks the
+breaker: with holders and BTC at or above 2x the reference, deposits revert
+`NavZero` instead. **Vault lock (decided 2026-12-08, implemented the same
+day):** `BTCDown.setVault` can only be called once — after the first set it
+reverts `VaultAlreadySet`, so the owner cannot redirect minting to another
+vault and mint unbacked DOWN; a vault upgrade means deploying a new token +
+vault pair. The planned path is: multisig, then governance with timelock, with
 parameters (fees, rebalancing cadence, limits) changeable only with
 an execution delay. No parameter change is made without announcement.
 The insurance fund is separate wBTC, with no DOWN minting, and can only be
@@ -263,7 +296,15 @@ what the vault holds (see `docs/ARCHITECTURE.md`).
 - **Phase 0 (this delivery):** whitepaper, contracts with a functional mock,
   tests, simulation and deploy script.
 - **Phase 1:** compile and test with Foundry, tests on an Arbitrum fork,
-  second price source, rebalancing keeper, exposure limits.
+  second price source, rebalancing keeper (done 2026-12-08: keeper role
+  with `setKeeper`, 1-day schedule and 5% deviation trigger via
+  `rebalanceNeeded()`, Chainlink Automation `checkUpkeep`/`performUpkeep`),
+  exposure limits (done 2026-12-08:
+  per-deposit cap and total NAV cap in the vault, enforced on deposit only —
+  redemptions are never limited; circuit-breaker decided 2026-12-08 and
+  implemented the same day: deposits revert `CircuitBreakerTripped` while
+  the price moved more than 15% from the reference, redemptions are never
+  blocked by it, and a rebalance resets the reference and clears it).
 - **Phase 2:** implement the real adapter (GMX v2 and/or Hyperliquid) and
   test it on a fork.
 - **Phase 3:** external audit, bug bounty, governance with timelock,
