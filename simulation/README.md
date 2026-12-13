@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 84 scenarios in the
-terminal (26 core scenarios computed here, 27–84 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 85 scenarios in the
+terminal (26 core scenarios computed here, 27–85 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1838,6 +1838,27 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    Decide with T39, T41 and the section-10 package. Full
    analysis in `teses-radicais/T71_hedge-cruzado-altcoin.md`;
    decision summary in `DECISOES_TESES_1_4_7.md` (Tese 71).
+
+85. T72 short-variance comparison (tese radical T72, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t72_variancia.py` /
+   `results_t72_variancia.csv` and printed as Scenario 85.
+   E[log DOWN factor] ~= -mu - sigma^2 per day: at mu=0 the
+   holder pays the full realized variance (exact 2-day
+   return-to-start cycles drag 3.92/23.87/91.75 bps/day at
+   +-2%/5%/10%, scenarios 18/23/3). Annual drag on
+   US$ 90,000: sigma=2%/day -> US$ 77,774.19 (-13.58%),
+   3% -> US$ 64,800.26 (-28.00%), 4% -> US$ 50,189.69
+   (-44.23%) — also the BTC fall needed just to break even.
+   Breakeven funding f*=sigma^2/2 (2.00/4.50/8.00 bps/day at
+   sigma=2%/3%/4%); +3 bps/day implies 2.45%/day vol,
+   +1.5 bps/day only 1.73%/day. At f=+3 bps/day, sigma=3%
+   closes US$ 80,665.39 (-10.37%); at f=+1.5, even sigma=2%
+   loses (-3.58%). Verdict: publish breakeven sigma sqrt(2f)
+   next to NAV; funding alone is not disclosure. Decide with
+   T15, T29 and the section-10 package. Full analysis in
+   `teses-radicais/T72_venda-de-variancia.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 72).
 
 ## Limitations
 

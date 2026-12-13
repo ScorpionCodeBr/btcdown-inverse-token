@@ -689,6 +689,8 @@ T70_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t70_dolar_sintetico.csv")
 T71_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t71_hedge_cruzado.csv")
+T72_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t72_variancia.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4472,6 +4474,61 @@ def print_t71_comparison():
     print("basis-risk table, never as altcoin insurance.")
     print("Decide with T39, T41, section-10 package.")
 
+def print_t72_comparison():
+    """Scenario 85 — T72 DOWN as a short-variance sale.
+
+    Numbers come from ``sim_t72_variancia.py`` (E[log DOWN
+    factor] ~= -mu - sigma^2 per day; at mu=0 the holder pays
+    the full realized variance: sigma=2%/day drags -13.58%/yr,
+    3% drags -28.00%, 4% drags -44.23%; breakeven funding
+    f*=sigma^2/2, so +3 bps/day is premium for 2.45%/day
+    implied vol and +1.5 bps/day for 1.73%/day; realized above
+    implied is the claim) and are read back from
+    ``results_t72_variancia.csv``. Full analysis in
+    ``teses-radicais/T72_venda-de-variancia.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 72).
+    """
+    print("\n== Scenario 85 — T72: DOWN as short variance ==")
+    print("Holder sells realized variance; funding is")
+    print("the premium, sigma^2/day is the claim.")
+    print("Source: sim_t72_variancia.py /")
+    print("results_t72_variancia.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T72_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t72_variancia.csv not found — run sim_t72_variancia.py to generate it.")
+        return
+    wanted = [
+        ("T72-A1", "+-2% cycle: DOWN factor 2d (extra=drag bps/day)"),
+        ("T72-B2", "sigma=2%/day mu=0: NAV 365d US$ (extra=drag frac)"),
+        ("T72-B3", "sigma=3%/day mu=0: NAV 365d US$ (extra=drag frac)"),
+        ("T72-C2", "sigma=3%: breakeven funding bps/day (extra=drag bps)"),
+        ("T72-C6", "funding +3 bps/day: implied sigma/day (extra=income bps)"),
+        ("T72-C5", "funding +1.5 bps/day: implied sigma/day (extra=income bps)"),
+        ("T72-C10", "sigma=3% f=+3bps: NAV 365d US$ (extra=ret)"),
+        ("T72-C12", "sigma=2% f=+1.5bps: NAV 365d US$ (extra=ret)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t72_variancia.csv: {', '.join(missing)} — re-run sim_t72_variancia.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: publish breakeven sigma sqrt(2f) next to")
+    print("NAV; funding alone is not disclosure.")
+    print("Decide with T15, T29, section-10 package.")
+
 
 def main():
     scenarios = []
@@ -5088,6 +5145,9 @@ def main():
 
     # Scenario 84 — T71 cross-hedge altcoin with DOWN (cross-referenced from sim_t71_hedge_cruzado.py)
     print_t71_comparison()
+
+    # Scenario 85 — T72 DOWN as short variance (cross-referenced from sim_t72_variancia.py)
+    print_t72_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

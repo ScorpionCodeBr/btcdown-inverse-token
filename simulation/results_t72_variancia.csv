@@ -1,0 +1,24 @@
+key,descricao,valor_usd,extra
+T72-A1,ciclo +-2% volta ao inicio: fator DOWN 2d (extra=arrasto bps/dia),0.9992,3.9231
+T72-A2,ciclo +-5% volta ao inicio: fator DOWN 2d (extra=arrasto bps/dia),0.9952,23.8664
+T72-A3,ciclo +-10% volta ao inicio: fator DOWN 2d (extra=arrasto bps/dia),0.9818,91.7457
+T72-B1,sigma=1.5%/dia mu=0: NAV apos 365d US$ (extra=arrasto anual),82904.1126,0.0788
+T72-B2,sigma=2.0%/dia mu=0: NAV apos 365d US$ (extra=arrasto anual),77774.1933,0.1358
+T72-B3,sigma=3.0%/dia mu=0: NAV apos 365d US$ (extra=arrasto anual),64800.2635,0.2800
+T72-B4,sigma=4.0%/dia mu=0: NAV apos 365d US$ (extra=arrasto anual),50189.6922,0.4423
+T72-C1,sigma=2%/dia: funding de equilibrio bps/dia (extra=arrasto bps/dia),2.0000,4.0000
+T72-C2,sigma=3%/dia: funding de equilibrio bps/dia (extra=arrasto bps/dia),4.5000,9.0000
+T72-C3,sigma=4%/dia: funding de equilibrio bps/dia (extra=arrasto bps/dia),8.0000,16.0000
+T72-C4,sigma=5%/dia: funding de equilibrio bps/dia (extra=arrasto bps/dia),12.5000,25.0000
+T72-C5,funding +1.5 bps/dia: sigma implicita/dia (extra=renda bps/dia s/ NAV),0.0173,3.0000
+T72-C6,funding +3.0 bps/dia: sigma implicita/dia (extra=renda bps/dia s/ NAV),0.0245,6.0000
+T72-C7,funding +10.0 bps/dia: sigma implicita/dia (extra=renda bps/dia s/ NAV),0.0447,20.0000
+T72-C9,sigma=2% funding +3.0 bps/dia: NAV 365d US$ (extra=retorno anual),96815.7483,0.0757
+T72-C10,sigma=3% funding +3.0 bps/dia: NAV 365d US$ (extra=retorno anual),80665.3948,-0.1037
+T72-C11,sigma=4% funding +3.0 bps/dia: NAV 365d US$ (extra=retorno anual),62477.6986,-0.3058
+T72-C12,sigma=2% funding +1.5 bps/dia: NAV 365d US$ (extra=retorno anual),86774.2285,-0.0358
+T72-D1,realizado sigma=2% vs implicito f=3bps: excesso var/dia (extra=efeito anual log),-0.0002,0.0730
+T72-D2,realizado sigma=3% vs implicito f=3bps: excesso var/dia (extra=efeito anual log),0.0003,-0.1095
+T72-D3,realizado sigma=4% vs implicito f=3bps: excesso var/dia (extra=efeito anual log),0.0010,-0.3650
+T72-E1,funding +1.5 bps/dia: sigma equilibrio/dia (extra=anualizada),0.0173,0.3309
+T72-E2,funding +3.0 bps/dia: sigma equilibrio/dia (extra=anualizada),0.0245,0.4680
