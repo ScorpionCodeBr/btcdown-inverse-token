@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 80 scenarios in the
-terminal (26 core scenarios computed here, 27–80 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 81 scenarios in the
+terminal (26 core scenarios computed here, 27–81 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1761,6 +1761,26 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    Decide with T58, the section-10 package and Phase 3. Full
    analysis in `teses-radicais/T67_governanca-supply-elastico.md`;
    decision summary in `DECISOES_TESES_1_4_7.md` (Tese 67).
+
+81. T68 DOWN as collateral / recursive loop comparison (tese
+   radical T68, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t68_down_colateral_loop.py` /
+   `results_t68_down_colateral_loop.csv` and printed as
+   Scenario 81. Minting DOWN, depositing it, borrowing BTC
+   against it and minting more turns -1x into -1/(1-lambda)x on
+   own capital (-2x to -4x at LTV 50-75%, US$ 360-720 of fees to
+   build and unwind), but because the debt is in BTC while the
+   collateral is inverse to BTC, a rally moves both legs against
+   the borrower: liquidation at +25.93% (LTV 50%), +13.33% (65%)
+   and +6.25% (75%), vs +41.18%/+23.53%/+11.76% with USD debt.
+   Surviving the +50% reference day caps LTV at 28.33% (-1.40x);
+   BTC -50% pays 2.50-4.50x, which is why the loop will exist;
+   two +10% days liquidate the 65% loop. Verdict: publish the
+   r*(lambda) frontier and the honest max LTV before any listing;
+   loop exposure is not the -1x promise. Decide with T40, T62,
+   T66 and the section-10 package. Full analysis in
+   `teses-radicais/T68_down-colateral-loop.md`; decision summary
+   in `DECISOES_TESES_1_4_7.md` (Tese 68).
 
 ## Limitations
 

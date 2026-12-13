@@ -1,0 +1,24 @@
+key,descricao,valor_usd,extra
+T68-A1,LTV 50%: DOWN bruto US$ (extra=exposicao x),180000.0000,-2.0000
+T68-A1b,LTV 50%: taxas mint+resgate do loop US$ (extra=divida),360.0000,90000.0000
+T68-A2,LTV 65%: DOWN bruto US$ (extra=exposicao x),257142.8571,-2.8571
+T68-A2b,LTV 65%: taxas mint+resgate do loop US$ (extra=divida),514.2857,167142.8571
+T68-A3,LTV 75%: DOWN bruto US$ (extra=exposicao x),360000.0000,-4.0000
+T68-A3b,LTV 75%: taxas mint+resgate do loop US$ (extra=divida),720.0000,270000.0000
+T68-B1,"LTV 50%: alta que liquida, divida BTC (extra=divida USD)",0.2593,0.4118
+T68-B2,"LTV 65%: alta que liquida, divida BTC (extra=divida USD)",0.1333,0.2353
+T68-B3,"LTV 75%: alta que liquida, divida BTC (extra=divida USD)",0.0625,0.1176
+T68-C1,LTV max p/ sobreviver a +50% (extra=exposicao x),0.2833,-1.3953
+T68-C2,LTV max p/ sobreviver a +90% (extra=exposicao x),0.0447,-1.0468
+T68-D1,LTV 50%: capital apos BTC -50% US$ (extra=multiplo),225000.0000,2.5000
+T68-D1b,LTV 50%: capital na liquidacao US$ (extra=perda frac),20000.0000,0.7778
+T68-D1c,LTV 50%: bonus liquidante 5% da divida US$ (extra=capital restante),5666.6667,14333.3333
+T68-D2,LTV 75%: capital apos BTC -50% US$ (extra=multiplo),405000.0000,4.5000
+T68-D2b,LTV 75%: capital na liquidacao US$ (extra=perda frac),50625.0000,0.4375
+T68-D2c,LTV 75%: bonus liquidante 5% da divida US$ (extra=capital restante),14343.7500,36281.2500
+T68-E1,LTV 50%: juros 5% aa sobre capital (extra=US$/ano),0.0500,4500.0000
+T68-E2,LTV 65%: juros 5% aa sobre capital (extra=US$/ano),0.0929,8357.1429
+T68-E3,LTV 75%: juros 5% aa sobre capital (extra=US$/ano),0.1500,13500.0000
+T68-F1,"NAV US$ 90mi, loopers 30%: empurrao no BTC (extra=compra cobertura)",0.0027,54000000.0000
+T68-F2,"NAV US$ 900mi, loopers 30%: empurrao no BTC (extra=compra cobertura)",0.0270,540000000.0000
+T68-G1,"LTV 65%, 2 dias de +10%: capital US$ (extra=LTV resultante)",6042.8571,0.9710

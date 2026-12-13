@@ -681,6 +681,8 @@ T66_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t66_realimentacao_fluxo.csv")
 T67_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t67_governanca_supply_elastico.csv")
+T68_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t68_down_colateral_loop.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4241,6 +4243,62 @@ def print_t67_comparison():
     print("for ~0.20% of NAV. Decide with T58, section-10 package,")
     print("Phase 3.")
 
+def print_t68_comparison():
+    """Scenario 81 — T68 DOWN as collateral (recursive loop).
+
+    Numbers come from ``sim_t68_down_colateral_loop.py`` (mint DOWN,
+    deposit it, borrow BTC against it, mint more: exposure becomes
+    -1/(1-lambda)x on own capital, and because the debt is in BTC
+    while the collateral is inverse to BTC, a rally moves both legs
+    against the borrower -- liquidation at +25.93% for LTV 50%,
+    +13.33% at 65%, +6.25% at 75%, vs +41.18%/+23.53%/+11.76% with
+    USD debt; surviving the +50% reference day caps LTV at 28.33%)
+    and are read back from ``results_t68_down_colateral_loop.csv``.
+    Full analysis in ``teses-radicais/T68_down-colateral-loop.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 68).
+    """
+    print("\n== Scenario 81 — T68: DOWN as collateral, the recursive loop ==")
+    print("Borrow BTC against DOWN and mint more: -2x to -4x on own")
+    print("capital, but debt and collateral both move against the")
+    print("borrower in a rally -- liquidation at +6.25% (LTV 75%).")
+    print("Source: sim_t68_down_colateral_loop.py /")
+    print("results_t68_down_colateral_loop.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T68_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t68_down_colateral_loop.csv not found — run sim_t68_down_colateral_loop.py to generate it.")
+        return
+    wanted = [
+        ("T68-A3", "LTV 75%: gross DOWN US$ (extra=exposure x)"),
+        ("T68-B1", "LTV 50%: liquidation rally, BTC debt (extra=USD debt)"),
+        ("T68-B2", "LTV 65%: liquidation rally, BTC debt (extra=USD debt)"),
+        ("T68-B3", "LTV 75%: liquidation rally, BTC debt (extra=USD debt)"),
+        ("T68-C1", "max LTV to survive +50% (extra=exposure x)"),
+        ("T68-D1", "LTV 50%: equity after BTC -50% US$ (extra=multiple)"),
+        ("T68-D1b", "LTV 50%: equity at liquidation US$ (extra=loss frac)"),
+        ("T68-G1", "LTV 65%, two +10% days: equity US$ (extra=LTV)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t68_down_colateral_loop.csv: {', '.join(missing)} — re-run sim_t68_down_colateral_loop.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: publish r*(lambda) and the honest max LTV (28.33%);")
+    print("loop exposure is not the -1x promise. Decide with T40,")
+    print("T62, T66, section-10 package.")
+
 
 def main():
     scenarios = []
@@ -4845,6 +4903,9 @@ def main():
 
     # Scenario 80 — T67 governance on an elastic supply (cross-referenced from sim_t67_governanca_supply_elastico.py)
     print_t67_comparison()
+
+    # Scenario 81 — T68 DOWN as collateral / recursive loop (cross-referenced from sim_t68_down_colateral_loop.py)
+    print_t68_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

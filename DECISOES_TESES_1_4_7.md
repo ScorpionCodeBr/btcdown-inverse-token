@@ -2239,6 +2239,64 @@ governança de vendidos votando taxa, seguro e limites.
 4. O viés de vendido dos holders é declarado e restringe quais
    parâmetros a governança pode mudar?
 
+## Tese 68 — DOWN como colateral: o loop recursivo e a dívida em BTC (tese radical, 2026-12-13)
+
+### O que é
+
+Nenhum documento diz o que acontece quando o DOWN vira colateral
+num mercado de empréstimo: mintar, depositar, tomar BTC
+emprestado, mintar mais — o loop recursivo transforma o −1x em
+−1/(1−λ)x sobre o capital próprio, fora do controle do vault. O
+agravante específico: a dívida é em BTC e o colateral é inverso ao
+BTC, então numa alta as duas pernas se movem contra o tomador ao
+mesmo tempo (colateral ×(1−r), dívida em USD ×(1+r)). Análise
+completa em `teses-radicais/T68_down-colateral-loop.md`; números
+de `simulation/sim_t68_down_colateral_loop.py` (self-checks OK),
+cenário 81 cruza os mesmos números. Nada aplicado ao contrato.
+
+### Os números já medidos
+
+E = US$ 90.000, limiar de liquidação 85% e demais grades
+ilustrativas sem fonte. LTV 50/65/75% dão DOWN bruto de
+US$ 180.000 / US$ 257.142,86 / US$ 360.000 (−2,00x / −2,86x /
+−4,00x), montar+desmontar por US$ 360–720 em taxas. A alta que
+liquida com dívida em BTC é **+25,93% / +13,33% / +6,25%**,
+contra +41,18% / +23,53% / +11,76% com dívida em USD — a dívida
+em BTC liquida com ~63% do movimento. Sobreviver ao dia de
+referência +50% exige LTV ≤ **28,33%** (−1,40x no máximo);
+sobreviver a +90%, LTV ≤ 4,47%. BTC −50% leva o capital a
+US$ 225.000 (2,50x) a LTV 50% e US$ 405.000 (4,50x) a 75% — é
+por isso que o loop vai existir. Na liquidação a LTV 50% restam
+US$ 20.000 (−77,78%), US$ 14.333,33 após o bônus de 5% na grade.
+Juros de 5%/ano sobre a dívida custam 5,00–15,00%/ano sobre o
+capital. Dois dias de +10% liquidam o loop de 65% (LTV 97,10%,
+capital US$ 6.042,86). Cascata: loopers a 30% do supply
+resgatando na liquidação fazem o vault recomprar 2x o resgate
+(T66) — empurrão de +0,27% no BTC a NAV US$ 90 mi e **+2,70%** a
+US$ 900 mi, suficiente para liquidar a faixa seguinte.
+
+### Trade-off
+
+O vault não controla mercados externos: DOWN líquido e
+transferível será listado como colateral com algum LTV, e a
+fronteira vira fato de mercado. Alavancas indiretas: publicar
+r*(λ) e o LTV máximo honesto como guia de listagem; declarar no
+whitepaper que loop além de −1x não é o produto e morre antes da
+fronteira do vault; contar loopers como resgate correlacionado na
+alta no livro de estresse. Restringir transferibilidade quebra
+composabilidade. Nada impede o loop — precifica e declara.
+
+### Recomendação: publicar a fronteira r*(λ) e o LTV máximo de 28,33% antes de qualquer listagem, e declarar o loop fora da promessa −1x
+
+### O que o responsável pelo projeto precisa decidir (Tese 68)
+
+1. Publicar r*(λ) e LTV máximo recomendado como guia de listagem,
+   ou silêncio?
+2. Whitepaper declara o loop como fora da promessa −1x?
+3. Transferibilidade irrestrita é premissa fechada?
+4. Livro de estresse conta resgate correlacionado de loopers
+   junto com a T66?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2304,6 +2362,7 @@ governança de vendidos votando taxa, seguro e limites.
 - [ ] **Tese 65 (vault zumbi/externalidade da saída):** o custo fixo por lote não encolhe com o resgate — a F = US$ 5/semana, saída de 99% deixa NAV de US$ 989,10 pagando 26,2865%/ano de fixo e zerando em 3,80 anos com BTC parado; a taxa retida de 10 bps pré-financia no máximo ~18 semanas; a recompensa do keeper de 0,1% para de cobrir F após saída de 94,54% (F = US$ 5) ou 44,49% (F = US$ 50); internalizar um ano de fixo exige taxa de saída de 29–58 bps, acima do teto; piso de wind-down (drag = 1,55%/ano) é NAV de US$ 16.774,19 a F = US$ 5. Wind-down declarado com prazo de cura, taxa internalizante, ou inanição declarada? Decidir junto com o pacote §10, a T30, a T35, a T42 e a T53.
 - [ ] **Tese 66 (realimentação do fluxo):** o delta do rebalanceamento é pró-cíclico e exato — |trade| = k·NAV·|r|, k = 4 no base e k = 2 no pacote §10; a η = 0,10/ADV US$ 2 bi, A = 1,0183 a NAV US$ 90 mi e 1,2195 a US$ 900 mi, rally exógeno de +82% já mata a US$ 900 mi, A² = 1,4872; teto A ≤ 1,01 é NAV US$ 49,5 mi (~US$ 29,8 mi p/ A ≤ 1,05 no estresse ADV/4, η = 0,20). Orçamento de amplificação no teto de mint, execução fatiada e delta-only no adapter? Decidir junto com o pacote §10, a T31, a T35 e a T43.
 - [ ] **Tese 67 (governança/supply elástico):** se DOWN votar, controle é alugável — mintar a maioria custa US$ 179,91 em taxas (flash loan US$ 260,91 na grade de 9 bps) contra US$ 45.000 da compra, que cai para US$ 22.500 após BTC +50%; timelock sozinho não defende, lock expõe ao −1x (US$ 9.000 num dia de +10%), poder ponderado limita o dia 1 a 3,23%, sem quorum turnout de 10% cai por US$ 18,19. Qual ativo vota (DOWN ponderado+quorum / token separado / multisig permanente)? Decidir junto com a T58, o pacote §10 e a Fase 3.
+- [ ] **Tese 68 (DOWN como colateral/loop):** loop recursivo leva a −2x a −4x, mas dívida em BTC + colateral inverso liquidam a +25,93% (LTV 50%), +13,33% (65%) e +6,25% (75%) — dívida em USD aguentaria +41,18/+23,53/+11,76%; sobreviver ao dia +50% exige LTV ≤ 28,33%; BTC −50% paga 2,50–4,50x; cascata de loopers a 30% do supply empurra o BTC +2,70% a NAV US$ 900 mi (T66). Publicar r*(λ)/LTV máximo e declarar o loop fora da promessa? Decidir junto com a T40, a T62, a T66 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2365,3 +2424,4 @@ governança de vendidos votando taxa, seguro e limites.
 - **Tese 65 (vault zumbi/externalidade da saída):** criada e integrada 2026-12-13 — números verificados rodando `sim_t65_vault_zumbi.py` (batem com `results_t65_vault_zumbi.csv`), cenário 78 cruza os mesmos números. Ressalvas: grades de F ilustrativas sem fonte (T53; medir é M4), recompensa do keeper de 0,1% é grade da T35 e não parâmetro do contrato, BTC parado isola o custo fixo, saída única instantânea (sequencial com mint no meio pode reverter), funding e custos proporcionais fora, wind-down/piso/taxa internalizante são desenho proposto, não implementado.
 - **Tese 66 (realimentação do fluxo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t66_realimentacao_fluxo.py` (batem com `results_t66_realimentacao_fluxo.csv`), cenário 79 cruza os mesmos números. Ressalvas: η/ADV grades ilustrativas sem fonte (medir é M4), impacto linear (raiz quadrada da T43 daria outra curva), um rebalanceamento só sem mint/resgate simultâneos, agregado de outros produtos fora, fatiamento entre decaimento total e impacto permanente sem medição, caminhos à mão sem série real (M9).
 - **Tese 67 (governança com supply elástico):** criada e integrada 2026-12-13 — números verificados rodando `sim_t67_governanca_supply_elastico.py` (batem com `results_t67_governanca_supply_elastico.csv`), cenário 80 cruza os mesmos números. Ressalvas: BTC parado no ida-e-volta (movimento é o caso do lock), compra de maioria ao NAV sem desconto T40/impacto/float (T62), taxa de flash loan é grade ilustrativa sem fonte, snapshot/checkpoint nas formas declaradas (implementação é desenho da Fase 3), hedge externo do lock não precificado, turnout de 10% é grade, laterais dos cenários 3 e 18 sem série real (M9).
+- **Tese 68 (DOWN como colateral/loop recursivo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t68_down_colateral_loop.py` (batem com `results_t68_down_colateral_loop.csv`), cenário 81 cruza os mesmos números. Ressalvas: LTV/limiar de liquidação/juros/bônus são grades ilustrativas sem fonte (medir é M4, venue nem existe para o DOWN), mint ao NAV sem desconto T40 nem impacto, liquidação instantânea sem leilão/slippage (T62), funding fora, cascata com impacto linear da T66 e fração de loopers hipotética, sem série real (M9).
