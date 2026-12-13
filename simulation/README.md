@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 86 scenarios in the
-terminal (26 core scenarios computed here, 27–86 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 87 scenarios in the
+terminal (26 core scenarios computed here, 27–87 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1882,6 +1882,31 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T70, T72 and the section-10 package. Full analysis in
    `teses-radicais/T73_tamanho-kelly.md`; decision summary
    in `DECISOES_TESES_1_4_7.md` (Tese 73).
+
+87. T74 anti-liquidation-reserve comparison (tese radical
+   T74, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t74_reserva_antiliquidacao.py` /
+   `results_t74_reserva_antiliquidacao.csv` and printed as
+   Scenario 87. Borrower with 1 BTC collateral at US$ 90,000,
+   US$ 45,000 debt, 75% liquidation threshold (liquidates at
+   US$ 60,000 with no reserve). An emergency reserve of
+   C = US$ 22,500 (half the debt) held in DOWN is worth the
+   whole debt if BTC goes to zero in a day, so the liquidation
+   price goes to US$ 0 — against US$ 30,000 for the same C in
+   cash and US$ 48,000 in extra BTC collateral. In a
+   -10%/day x10 crash equity closes at US$ 44,740.27 (DOWN
+   reserve) vs US$ 8,881.06 (cash). The premium is rally drag
+   (US$ 11,250 vs cash on a +50% day) and sideways decay
+   (reserve US$ 17,086.32 after 30 volatile days, top-ups
+   required), and a reserve outside the protocol does not
+   enter the LTV: losing the race to the liquidation bot costs
+   the bonus (US$ 2,250 in the grade). Verdict: nameable
+   product sized at L/2 with the resulting liquidation price
+   disclosed, but only with automatic deploy (LTV-triggered
+   escrow/keeper or DOWN as haircut collateral). Decide with
+   T15, T39, T68 and the section-10 package. Full analysis in
+   `teses-radicais/T74_reserva-antiliquidacao.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 74).
 
 ## Limitations
 

@@ -2508,7 +2508,52 @@ giro (banda/semanal corta). Em w=1 sem prêmio, P(lucro em
 
 Decidir junto com a T39, a T70, a T72 e o pacote §10.
 
+## Tese 74 — Reserva anti-liquidação de empréstimo com colateral BTC (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T74_reserva-antiliquidacao.md`; números
+de `simulation/sim_t74_reserva_antiliquidacao.py` (self-checks
+OK), cenário 87 cruza os mesmos números. Nada aplicado ao
+contrato.
+
+Tomador com 1 BTC a US$ 90.000 de colateral, dívida de
+US$ 45.000 (LTV 50%), limiar de liquidação de 75% (sem reserva
+liquida a US$ 60.000). Reserva de emergência C deployada no
+estresse: com C = US$ 22.500 (= L/2) em DOWN, a reserva vale a
+dívida inteira se o BTC zerar num dia — preço de liquidação
+US$ 0, contra US$ 30.000 do mesmo C em caixa e US$ 48.000 em
++BTC de colateral (a pior reserva: cai junto). C = US$ 18.000
+em DOWN liquida a US$ 16.363,64 (−81,8%). No crash de
+−10%/dia × 10, patrimônio de US$ 44.740,27 (reserva DOWN)
+contra US$ 8.881,06 (caixa) e liquidação no caminho (+BTC). O
+prêmio: alta de +50% num dia custa US$ 11.250 contra o caixa;
+lateral volátil de 30 dias derrete a reserva para
+US$ 17.086,32 (fator 0,7594) e, após choque de −50%, o LTV
+pós-repagamento já é 43,05% (90 dias de lateral: 67,16%) —
+top-up periódico é obrigatório, e juros de 8%/ano sobem o C
+necessário para US$ 24.300 em 1 ano. O furo: reserva fora do
+protocolo não entra no LTV — BTC −40% num dia liquida a LTV de
+83,33% apesar de a reserva valer US$ 31.500; perder a corrida
+para o bot custa o bônus (US$ 2.250 na grade de 5%) e a
+posição.
+
+### Recomendação: produto nomeável (reserva dimensionada em L/2 com top-up e preço de liquidação P\* divulgado), mas só com deploy automático — escrow com gatilho de LTV ou DOWN como colateral com haircut; reserva manual é a T39 com o furo da corrida aberto
+
+### O que o responsável pelo projeto precisa decidir (Tese 74)
+
+1. Reserva anti-liquidação entra como caso de uso nomeado
+   (dimensionamento L/2, top-up contra decay/juros, P\*
+   divulgado), ou fica só nas teses?
+2. A peça de execução é escrow/keeper com gatilho de LTV,
+   DOWN aceito como colateral com haircut (reabre a T68 pelo
+   lado do protocolo), ou nenhuma — e aí a promessa não se
+   faz?
+3. Comparar com put (T15) no mesmo dimensionamento antes de
+   qualquer promessa pública?
+
+Decidir junto com a T15, a T39, a T68 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
+
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
 - [ ] **Tese 1 ou Tese 2?** (Recomendação: Tese 1, se o pacote for recusado.)
@@ -2579,6 +2624,7 @@ Decidir junto com a T39, a T70, a T72 e o pacote §10.
 - [ ] **Tese 72 (venda de variância):** E[log DOWN] ≈ −mu − sigma²/dia; arrasto anual −13,58% a sigma=2%/dia e −28,00% a 3% (mu=0); equilíbrio f*=sigma²/2, +3 bps/dia implica vol de 2,45%/dia e +1,5 bps/dia só 1,73%/dia. Publicar sigma de equilíbrio sqrt(2f) ao lado do NAV? Gate da T29 vira funding vs variância realizada? Nomear venda de variância no whitepaper? Decidir junto com a T15, a T29 e o pacote §10.
 - [ ] **Tese 73 (tamanho/Kelly):** w\* = a/sigma²; com mu=0 só sigma=2%/f=+3bps justifica w=1, sigma=3%/f=+3 pede w\*=0,167 (+0,46%/ano contra −10,37% em w=1), sem prêmio w\*=0 em qualquer sigma, e 1 bp/dia de erro em mu move w\* de 0,25 a sigma=2%. Publicar w\* implícito ao lado do NAV? Invólucro de fração constante com banda? Nomear no whitepaper? Decidir junto com a T39, a T70, a T72 e o pacote §10.
 - [ ] **Tese 70 (dólar sintético 50/50):** BTC+DOWN rebalanceado diariamente é bruto-exato (US$ 90.000 a −50%, +50% e +100% num dia) com arrasto de taxas de 0,72%/ano a |r| = 2%, mas o carry líquido é o funding (+11,57%/ano a +3 bps/dia, −10,37%/ano a −3), as duas pernas são wBTC (depeg de 13% custa 13% cheios) e o produto morre no dia de +100%. Documentar como caixa sintético com tabela de funding, nunca como stablecoin? Decidir junto com a T39, a T54/T55 e o pacote §10.
+- [ ] **Tese 74 (reserva anti-liquidação):** C = L/2 em DOWN apaga o preço de liquidação (US$ 0 contra US$ 30.000 do caixa e US$ 48.000 do +BTC, dívida de US$ 45.000/LT 75%); crash −10%/dia × 10 fecha patrimônio de US$ 44.740,27 contra US$ 8.881,06 do caixa; prêmio é arrasto na alta (US$ 11.250 num dia de +50%) e decay (reserva US$ 17.086,32 após 30 dias de lateral; top-up obrigatório, juros sobem o C necessário); reserva fora do protocolo não entra no LTV e perder a corrida custa US$ 2.250 na grade. Produto nomeado com escrow/keeper ou colateral com haircut, ou só tese? Decidir junto com a T15, a T39, a T68 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2646,3 +2692,4 @@ Decidir junto com a T39, a T70, a T72 e o pacote §10.
 - **Tese 71 (hedge cruzado de altcoin):** criada e integrada 2026-12-13 — números verificados rodando `sim_t71_hedge_cruzado.py` (batem com `results_t71_hedge_cruzado.csv`), cenário 84 cruza os mesmos números. Ressalvas: beta/sigmas são grades sem fonte (beta real varia por ativo/janela/regime; medir é M9), eps não correlacionado no modelo de variância (cauda correlacionada piora os casos C/E), DOWN rende −r bruto (custos internos, funding, desconto T40/T62 fora), rebalanceamento de h não modelado, sem série real, impostos fora.
 - **Tese 72 (venda de variância):** criada e integrada 2026-12-13 — números verificados rodando `sim_t72_variancia.py` (batem com `results_t72_variancia.csv`), cenário 85 cruza os mesmos números. Ressalvas: Taylor de 2ª ordem (cauda/fronteira fora), mu=0 é grade não previsão, funding constante e não correlacionado nas grades (real é M8), custos internos/desconto T40/T62/impostos fora (o +7,57% bruto a sigma=2%/f=3bps some sob a pilha dos cenários 19/24), sem série real (M9).
 - **Tese 73 (tamanho/Kelly):** criada e integrada 2026-12-13 — números verificados rodando `sim_t73_kelly.py` (batem com `results_t73_kelly.csv`), cenário 86 cruza os mesmos números. Ressalvas: Taylor/normalidade (cauda e átomo em zero fora — Kelly real pede w menor), mu/sigma/funding são grades sem série real (M9) e mu é o parâmetro que ninguém conhece (w\* é teto otimista), funding constante/não correlacionado (M8), custos internos/desconto T40/T62/impostos fora (o +0,46%/ano bruto em w\* some sob a pilha dos cenários 19/24), caixa a rendimento zero, utilidade log não vale para quem segura como seguro (T39).
+- **Tese 74 (reserva anti-liquidação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t74_reserva_antiliquidacao.py` (batem com `results_t74_reserva_antiliquidacao.csv`), cenário 87 cruza os mesmos números. Ressalvas: LT/bônus/juros são grades ilustrativas sem fonte (M4), DOWN bruto (funding, custos internos, desconto T40/T62 na venda no estresse e taxas fora), deploy instantâneo ao preço do choque (gap/congestionamento piora a corrida), payoff linear do desenho base sem a fronteira de liquidação do short na alta, sem série real (M9), impostos fora.

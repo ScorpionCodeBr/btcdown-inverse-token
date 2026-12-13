@@ -693,6 +693,8 @@ T72_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t72_variancia.csv")
 T73_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t73_kelly.csv")
+T74_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t74_reserva_antiliquidacao.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4588,6 +4590,65 @@ def print_t73_comparison():
     print("Decide with T39, T70, T72, section-10 package.")
 
 
+def print_t74_comparison():
+    """Scenario 87 — T74 DOWN as anti-liquidation reserve.
+
+    Numbers come from ``sim_t74_reserva_antiliquidacao.py``
+    (borrower with 1 BTC collateral at US$ 90,000, US$ 45,000
+    debt, 75% liquidation threshold; emergency reserve C held
+    as cash, extra BTC collateral or DOWN sold in the stress
+    to repay: at C = US$ 22,500 = half the debt, the DOWN
+    reserve is worth the whole debt if BTC goes to zero in a
+    day, so the liquidation price goes to US$ 0, against
+    US$ 30,000 for cash and US$ 48,000 for extra BTC; the
+    premium is rally drag and sideways decay, and a reserve
+    outside the protocol does not enter the LTV) and are read
+    back from ``results_t74_reserva_antiliquidacao.csv``. Full
+    analysis in ``teses-radicais/T74_reserva-antiliquidacao.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 74).
+    """
+    print("\n== Scenario 87 — T74: anti-liquidation reserve ==")
+    print("Reserve of half the debt in DOWN erases the")
+    print("liquidation price; cash only halves the fall.")
+    print("Source: sim_t74_reserva_antiliquidacao.py /")
+    print("results_t74_reserva_antiliquidacao.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T74_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t74_reserva_antiliquidacao.csv not found — run sim_t74_reserva_antiliquidacao.py to generate it.")
+        return
+    wanted = [
+        ("T74-A3c", "C=22,500 DOWN: liquidation price US$ (extra=fall)"),
+        ("T74-A3", "C=22,500 cash: liquidation price US$ (extra=fall)"),
+        ("T74-A3b", "C=22,500 +BTC: liquidation price US$ (extra=fall)"),
+        ("T74-A2c", "C=18,000 DOWN: liquidation price US$ (extra=fall)"),
+        ("T74-B3", "crash -10%/d x10: equity DOWN reserve US$ (extra=factor)"),
+        ("T74-B3b", "crash -10%/d x10: equity cash reserve US$ (extra=BTC)"),
+        ("T74-C1b", "sideways 30d + -50%: debt after repay US$ (extra=LTV)"),
+        ("T74-E3", "BTC -40%: equity liquidated first US$ (extra=race cost)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t74_reserva_antiliquidacao.csv: {', '.join(missing)} — re-run sim_t74_reserva_antiliquidacao.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: size the reserve at L/2 with top-ups;")
+    print("escrow/keeper deploy or the race is lost.")
+    print("Decide with T15, T39, T68, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5209,6 +5270,9 @@ def main():
 
     # Scenario 86 — T73 Kelly position size (cross-referenced from sim_t73_kelly.py)
     print_t73_comparison()
+
+    # Scenario 87 — T74 anti-liquidation reserve (cross-referenced from sim_t74_reserva_antiliquidacao.py)
+    print_t74_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

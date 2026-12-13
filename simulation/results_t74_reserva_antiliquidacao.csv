@@ -1,0 +1,35 @@
+key,descricao,valor_usd,extra
+T74-A1,"C=US$11,250 caixa: preco liquidacao US$ (extra=queda %)",45000.0000,-0.5000
+T74-A1b,"C=US$11,250 +BTC colateral: preco liquidacao US$ (extra=queda %)",53333.3333,-0.4074
+T74-A1c,"C=US$11,250 DOWN: preco liquidacao US$ (extra=queda %)",36000.0000,-0.6000
+T74-A2,"C=US$18,000 caixa: preco liquidacao US$ (extra=queda %)",36000.0000,-0.6000
+T74-A2b,"C=US$18,000 +BTC colateral: preco liquidacao US$ (extra=queda %)",50000.0000,-0.4444
+T74-A2c,"C=US$18,000 DOWN: preco liquidacao US$ (extra=queda %)",16363.6364,-0.8182
+T74-A3,"C=US$22,500 caixa: preco liquidacao US$ (extra=queda %)",30000.0000,-0.6667
+T74-A3b,"C=US$22,500 +BTC colateral: preco liquidacao US$ (extra=queda %)",48000.0000,-0.4667
+T74-A3c,"C=US$22,500 DOWN: preco liquidacao US$ (extra=queda %)",0.0000,-1.0000
+T74-B1,queda -50% 1d: equity reserva DOWN US$ (extra=fator DOWN),33750.0000,1.5000
+T74-B1b,queda -50% 1d: equity reserva caixa US$ (extra=BTC final US$),22500.0000,45000.0000
+T74-B1c,queda -50% 1d: equity +BTC US$ (extra=BTC minimo US$),11250.0000,45000.0000
+T74-B2,alta +50% 1d: equity reserva DOWN US$ (extra=fator DOWN),101250.0000,0.5000
+T74-B2b,alta +50% 1d: equity reserva caixa US$ (extra=BTC final US$),112500.0000,135000.0000
+T74-B2c,alta +50% 1d: equity +BTC US$ (extra=BTC minimo US$),123750.0000,90000.0000
+T74-B3,crash -10%/d x10: equity reserva DOWN US$ (extra=fator DOWN),44740.2650,2.5937
+T74-B3b,crash -10%/d x10: equity reserva caixa US$ (extra=BTC final US$),8881.0596,31381.0596
+T74-B3c,crash -10%/d x10: equity +BTC US$ (extra=BTC minimo US$),-5773.6755,31381.0596
+T74-B4,rally +10%/d x10: equity reserva DOWN US$ (extra=fator DOWN),196282.0863,0.3487
+T74-B4b,rally +10%/d x10: equity reserva caixa US$ (extra=BTC final US$),210936.8214,233436.8214
+T74-B4c,rally +10%/d x10: equity +BTC US$ (extra=BTC minimo US$),246796.0268,90000.0000
+T74-B5,lateral volatil 30d: equity reserva DOWN US$ (extra=fator DOWN),62086.3215,0.7594
+T74-B5b,lateral volatil 30d: equity reserva caixa US$ (extra=BTC final US$),67500.0000,90000.0000
+T74-B5c,lateral volatil 30d: equity +BTC US$ (extra=BTC minimo US$),67500.0000,90000.0000
+T74-C1,lateral 30d: reserva DOWN US$ (extra=fator),17086.3215,0.7594
+T74-C1b,lateral 30d + choque -50%: divida apos repagar US$ (extra=LTV apos),19370.5178,0.4305
+T74-C2,lateral 90d: reserva DOWN US$ (extra=fator),9853.2768,0.4379
+T74-C2b,lateral 90d + choque -50%: divida apos repagar US$ (extra=LTV apos),30220.0848,0.6716
+T74-D1,divida apos 1 ano a 8% US$ (extra=C necessario = L/2 US$),48600.0000,24300.0000
+T74-D2,C=22.500 DOWN apos 1 ano de juros: preco liquidacao US$ (extra=queda %),7200.0000,-0.9200
+T74-D3,C=22.500 caixa apos 1 ano de juros: preco liquidacao US$ (extra=queda %),34800.0000,-0.6133
+T74-E1,BTC -40% 1d: LTV protocolo sem deploy (extra=reserva DOWN US$),0.8333,31500.0000
+T74-E2,BTC -40%: equity repagando antes US$ (extra=LTV apos repagar),40500.0000,0.2500
+T74-E3,BTC -40%: equity liquidado antes US$ (extra=custo da corrida US$),38250.0000,2250.0000
