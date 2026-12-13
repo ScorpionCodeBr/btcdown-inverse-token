@@ -1,0 +1,25 @@
+key,descricao,valor_usd,extra
+T71-A1,beta=0.8: DOWN necessario US$ (extra=capital total US$),72000.0000,162000.0000
+T71-A2,beta=1.0: DOWN necessario US$ (extra=capital total US$),90000.0000,180000.0000
+T71-A3,beta=1.2: DOWN necessario US$ (extra=capital total US$),108000.0000,198000.0000
+T71-A4,beta=1.5: DOWN necessario US$ (extra=capital total US$),135000.0000,225000.0000
+T71-A5,"beta=1.2, BTC -50%, eps=0: carteira US$ (extra=retorno s/ capital total)",198000.0000,-0.0000
+T71-B1,vol diaria alt sem hedge (extra=vol com hedge h=beta),0.0312,0.0200
+T71-B2,fracao da variancia removida (extra=correlacao implicita),0.5902,0.7682
+T71-B3,sigma_eps=1%: fracao variancia removida (extra=vol residual),0.8521,0.0100
+T71-B4,sigma_eps=3%: fracao variancia removida (extra=vol residual),0.3902,0.0300
+T71-C1,"BTC -50%, eps +0%: carteira US$ (extra=retorno s/ capital)",198000.0000,-0.0000
+T71-C2,"BTC -50%, eps -10%: carteira US$ (extra=retorno s/ capital)",189000.0000,-0.0455
+T71-C3,"BTC +0%, eps -30%: carteira US$ (extra=retorno s/ capital)",171000.0000,-0.1364
+T71-C4,"BTC +50%, eps +0%: carteira US$ (extra=retorno s/ capital)",198000.0000,-0.0000
+T71-C5,"BTC +50%, eps -30%: carteira US$ (extra=retorno s/ capital)",171000.0000,-0.1364
+T71-C6,"BTC +100%, eps +0%: carteira US$ (extra=retorno s/ capital)",198000.0000,0.0000
+T71-C7,"sem hedge BTC -50%, eps -10%: alt US$ (extra=retorno)",27000.0000,-0.7000
+T71-C8,"sem hedge BTC +50%, eps -30%: alt US$ (extra=retorno)",117000.0000,0.3000
+T71-D1,lateral +-10% 10d: carteira US$ (extra=perda s/ capital total),187554.8672,0.0528
+T71-D2,idem: perna alt US$ (extra=perna DOWN US$),89022.4568,98532.4104
+T71-D3,funding de equilibrio no lateral: bps/dia (extra=perda 10d US$),48.3571,10445.1328
+T71-D4,taxas ida e volta do hedge US$ (extra=bps s/ capital total),216.0000,10.9091
+T71-E1,"beta real 0.8, BTC -50%: carteira US$ (extra=exposicao liquida beta-h)",216000.0000,-0.4000
+T71-E2,"beta real 1.6, BTC -50%: carteira US$ (extra=exposicao liquida beta-h)",180000.0000,0.4000
+T71-E3,beta salta p/ 1.8 no crash BTC -50%: carteira US$ (extra=perda s/ capital),171000.0000,0.1364

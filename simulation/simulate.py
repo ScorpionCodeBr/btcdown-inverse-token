@@ -687,6 +687,8 @@ T69_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t69_hedge_receita.csv")
 T70_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t70_dolar_sintetico.csv")
+T71_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t71_hedge_cruzado.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4414,6 +4416,62 @@ def print_t70_comparison():
     print("table, never as a stablecoin. Decide with T39,")
     print("T54/T55, section-10 package.")
 
+def print_t71_comparison():
+    """Scenario 84 — T71 cross-hedge: DOWN hedging an altcoin.
+
+    Numbers come from ``sim_t71_hedge_cruzado.py`` (one-factor
+    grade r_alt = beta*r_btc + eps, beta=1.2: hedging US$ 90,000
+    of altcoin takes US$ 108,000 of DOWN, US$ 198,000 total
+    capital; only 59.02% of variance is removable at
+    sigma_btc=sigma_eps=2%/day; eps passes through whole; a
+    +-10% 10-day sideways bleeds 5.28% of total capital and
+    would need +48.36 bps/day funding to break even; beta
+    jumping to 1.8 in the crash leaves -13.64%) and are read
+    back from ``results_t71_hedge_cruzado.csv``. Full analysis
+    in ``teses-radicais/T71_hedge-cruzado-altcoin.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 71).
+    """
+    print("\n== Scenario 84 — T71: cross-hedge altcoin with DOWN ==")
+    print("Factor hedge exact, basis risk whole: capital")
+    print("2.2x the position, eps unprotected.")
+    print("Source: sim_t71_hedge_cruzado.py /")
+    print("results_t71_hedge_cruzado.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T71_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t71_hedge_cruzado.csv not found — run sim_t71_hedge_cruzado.py to generate it.")
+        return
+    wanted = [
+        ("T71-A3", "beta=1.2: DOWN needed US$ (extra=total capital)"),
+        ("T71-B2", "variance removed frac (extra=implied corr)"),
+        ("T71-C2", "BTC -50% eps -10%: portfolio US$ (extra=ret)"),
+        ("T71-C3", "BTC flat eps -30%: portfolio US$ (extra=ret)"),
+        ("T71-C5", "BTC +50% eps -30%: portfolio US$ (extra=ret)"),
+        ("T71-D1", "sideways +-10% 10d US$ (extra=loss frac)"),
+        ("T71-D3", "breakeven funding bps/day (extra=10d loss US$)"),
+        ("T71-E3", "beta jumps 1.8 in crash US$ (extra=loss frac)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t71_hedge_cruzado.csv: {', '.join(missing)} — re-run sim_t71_hedge_cruzado.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: document as BTC-factor hedge with the")
+    print("basis-risk table, never as altcoin insurance.")
+    print("Decide with T39, T41, section-10 package.")
+
 
 def main():
     scenarios = []
@@ -5027,6 +5085,9 @@ def main():
 
     # Scenario 83 — T70 BTC+DOWN 50/50 synthetic dollar (cross-referenced from sim_t70_dolar_sintetico.py)
     print_t70_comparison()
+
+    # Scenario 84 — T71 cross-hedge altcoin with DOWN (cross-referenced from sim_t71_hedge_cruzado.py)
+    print_t71_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

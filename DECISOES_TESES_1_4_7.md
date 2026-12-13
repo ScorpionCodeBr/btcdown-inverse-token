@@ -2389,6 +2389,55 @@ venda enganosa que a T39 recusou.
 
 Decidir junto com a T39, a T54/T55 e o pacote §10.
 
+## Tese 71 — Hedge cruzado: DOWN protegendo altcoin (tese radical, 2026-12-13)
+
+### O que é
+
+A T39/T69 protegiam BTC. Aqui o DOWN protege altcoin: modelo de um
+fator `r_alt = beta·r_btc + eps` (grade ilustrativa, beta = 1,2),
+US$ 90.000 em altcoin + h·US$ 90.000 em DOWN, capital total
+90.000·(1+h). Análise completa em
+`teses-radicais/T71_hedge-cruzado-altcoin.md`; números de
+`simulation/sim_t71_hedge_cruzado.py` (self-checks OK), cenário 84
+cruza os mesmos números. Nada aplicado ao contrato.
+
+### Os números já medidos
+
+h = beta zera o fator: **US$ 108.000 de DOWN para US$ 90.000 de
+altcoin, capital total US$ 198.000**; crash limpo (BTC −50%,
+eps = 0) fecha em US$ 198.000 exatos. Variância removível:
+**59,02%** a sigma_btc = sigma_eps = 2%/dia (vol 3,12% → 2,00%;
+39,02% se sigma_eps = 3%). O eps atravessa inteiro: BTC −50% com
+eps −10% fecha US$ 189.000 (−4,55%); alt caindo sozinha (eps −30%)
+ou ficando para trás na alta (BTC +50%, eps −30%) fecha
+US$ 171.000 (−13,64%). Lateral ±10% por 10 dias sangra
+**US$ 187.554,87 (−5,28% do capital total)**; funding de
+equilíbrio +48,36 bps/dia, fora de qualquer grade. Erro de beta:
+real 0,8 ganha p/ US$ 216.000 no crash, real 1,6 cai p/
+US$ 180.000, salto p/ 1,8 na cauda fecha US$ 171.000.
+
+### Trade-off
+
+Matemática de fator correta, promessa simples falsa: 2,2x o
+capital, ~41% da variância fora do alcance, choque próprio sem
+proteção, decay multiplicado por h e beta que salta na cauda.
+Pode ser o maior mercado endereçável do DOWN — documentado com a
+tabela de basis risk; vendido como "proteja seu ETH", engana.
+Produto irmão −1x por ativo resolve o basis e multiplica
+vault/venue/liquidez (T41).
+
+### Recomendação: documentar como hedge do fator BTC com tabela de basis risk, nunca como seguro de altcoin
+
+### O que o responsável pelo projeto precisa decidir (Tese 71)
+
+1. Documentar o uso hedge-cruzado, ou não mirar esse público?
+2. Medir beta/correlação reais (M9) antes de qualquer número
+   público, ou publicar só a grade declarada?
+3. Produto irmão −1x ETH (e outros) entra no mapa, ou DOWN é só
+   BTC e o basis é do usuário?
+
+Decidir junto com a T39, a T41 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2456,6 +2505,7 @@ Decidir junto com a T39, a T54/T55 e o pacote §10.
 - [ ] **Tese 67 (governança/supply elástico):** se DOWN votar, controle é alugável — mintar a maioria custa US$ 179,91 em taxas (flash loan US$ 260,91 na grade de 9 bps) contra US$ 45.000 da compra, que cai para US$ 22.500 após BTC +50%; timelock sozinho não defende, lock expõe ao −1x (US$ 9.000 num dia de +10%), poder ponderado limita o dia 1 a 3,23%, sem quorum turnout de 10% cai por US$ 18,19. Qual ativo vota (DOWN ponderado+quorum / token separado / multisig permanente)? Decidir junto com a T58, o pacote §10 e a Fase 3.
 - [ ] **Tese 68 (DOWN como colateral/loop):** loop recursivo leva a −2x a −4x, mas dívida em BTC + colateral inverso liquidam a +25,93% (LTV 50%), +13,33% (65%) e +6,25% (75%) — dívida em USD aguentaria +41,18/+23,53/+11,76%; sobreviver ao dia +50% exige LTV ≤ 28,33%; BTC −50% paga 2,50–4,50x; cascata de loopers a 30% do supply empurra o BTC +2,70% a NAV US$ 900 mi (T66). Publicar r*(λ)/LTV máximo e declarar o loop fora da promessa? Decidir junto com a T40, a T62, a T66 e o pacote §10.
 - [ ] **Tese 69 (hedge de receita futura):** trava 1 dia exato (US$ 90.000 a ±50%), mas é long gamma financiado com 100% do nocional — sangra US$ 7.889,66 em 10 dias laterais, custo de oportunidade de 4,00%/ano contra margem de perp na grade, e receber 0,5 BTC com hedge cheio deixa US$ 22.500 na alta de 50%. Documentar com dimensionamento pela receita mínima? Decidir junto com a T39, a T40 e o pacote §10.
+- [ ] **Tese 71 (hedge cruzado de altcoin):** h = beta zera o fator, mas são US$ 108.000 de DOWN p/ US$ 90.000 de altcoin (capital US$ 198.000), só 59,02% da variância é removível na grade central, eps −30% fecha −13,64% com ou sem crash, lateral ±10% 10d sangra −5,28% (equilíbrio +48,36 bps/dia de funding) e beta saltando p/ 1,8 na cauda fecha US$ 171.000. Documentar como hedge do fator BTC com tabela de basis risk? Medir beta real (M9) antes? Produto irmão −1x ETH? Decidir junto com a T39, a T41 e o pacote §10.
 - [ ] **Tese 70 (dólar sintético 50/50):** BTC+DOWN rebalanceado diariamente é bruto-exato (US$ 90.000 a −50%, +50% e +100% num dia) com arrasto de taxas de 0,72%/ano a |r| = 2%, mas o carry líquido é o funding (+11,57%/ano a +3 bps/dia, −10,37%/ano a −3), as duas pernas são wBTC (depeg de 13% custa 13% cheios) e o produto morre no dia de +100%. Documentar como caixa sintético com tabela de funding, nunca como stablecoin? Decidir junto com a T39, a T54/T55 e o pacote §10.
 
 ## O que este material não conseguiu verificar
@@ -2521,3 +2571,4 @@ Decidir junto com a T39, a T54/T55 e o pacote §10.
 - **Tese 68 (DOWN como colateral/loop recursivo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t68_down_colateral_loop.py` (batem com `results_t68_down_colateral_loop.csv`), cenário 81 cruza os mesmos números. Ressalvas: LTV/limiar de liquidação/juros/bônus são grades ilustrativas sem fonte (medir é M4, venue nem existe para o DOWN), mint ao NAV sem desconto T40 nem impacto, liquidação instantânea sem leilão/slippage (T62), funding fora, cascata com impacto linear da T66 e fração de loopers hipotética, sem série real (M9).
 - **Tese 69 (hedge de receita futura):** criada e integrada 2026-12-13 — números verificados rodando `sim_t69_hedge_receita.py` (batem com `results_t69_hedge_receita.csv`), cenário 82 cruza os mesmos números. Ressalvas: margem de perp e custo de oportunidade são grades sem fonte (M4), funding fora, desconto T40 fora, sem série real (M9), impostos/contabilidade fora.
 - **Tese 70 (dólar sintético 50/50):** criada e integrada 2026-12-13 — números verificados rodando `sim_t70_dolar_sintetico.py` (batem com `results_t70_dolar_sintetico.csv`), cenário 83 cruza os mesmos números. Ressalvas: perna DOWN rende −r bruto (custos internos do vault fora, funding só como sensibilidade constante — real é correlacionado, M8), taxa spot BTC de 10 bps é grade sem fonte (M4), ajuste no preço da âncora sem slippage/desconto T40/T62, depeg igual nas duas pernas sem amplificação T54, sem série real (M9), impostos do ajuste diário fora.
+- **Tese 71 (hedge cruzado de altcoin):** criada e integrada 2026-12-13 — números verificados rodando `sim_t71_hedge_cruzado.py` (batem com `results_t71_hedge_cruzado.csv`), cenário 84 cruza os mesmos números. Ressalvas: beta/sigmas são grades sem fonte (beta real varia por ativo/janela/regime; medir é M9), eps não correlacionado no modelo de variância (cauda correlacionada piora os casos C/E), DOWN rende −r bruto (custos internos, funding, desconto T40/T62 fora), rebalanceamento de h não modelado, sem série real, impostos fora.

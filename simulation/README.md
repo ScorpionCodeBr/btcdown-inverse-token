@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 83 scenarios in the
-terminal (26 core scenarios computed here, 27–83 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 84 scenarios in the
+terminal (26 core scenarios computed here, 27–84 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1818,6 +1818,26 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package. Full analysis in
    `teses-radicais/T70_dolar-sintetico.md`; decision summary
    in `DECISOES_TESES_1_4_7.md` (Tese 70).
+
+84. T71 cross-hedge comparison (tese radical T71, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t71_hedge_cruzado.py` /
+   `results_t71_hedge_cruzado.csv` and printed as Scenario 84.
+   One-factor grade r_alt = beta*r_btc + eps, beta=1.2:
+   hedging US$ 90,000 of altcoin takes h=beta, US$ 108,000 of
+   DOWN, US$ 198,000 total capital; a clean -50% BTC day
+   closes at exactly US$ 198,000. Only 59.02% of variance is
+   removable at sigma_btc=sigma_eps=2%/day (vol 3.12% ->
+   2.00%); eps passes through whole (eps -30% closes
+   US$ 171,000, -13.64%, with BTC flat or +50%). A +-10%
+   10-day sideways bleeds to US$ 187,554.87 (-5.28% of total
+   capital); breakeven funding +48.36 bps/day. Beta error is
+   direct net exposure; beta jumping to 1.8 in the crash
+   closes US$ 171,000. Verdict: document as BTC-factor hedge
+   with the basis-risk table, never as altcoin insurance.
+   Decide with T39, T41 and the section-10 package. Full
+   analysis in `teses-radicais/T71_hedge-cruzado-altcoin.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md` (Tese 71).
 
 ## Limitations
 
