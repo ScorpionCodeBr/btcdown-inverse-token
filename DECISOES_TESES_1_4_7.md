@@ -2064,6 +2064,60 @@ mantém o número lido sendo o do preço, não o do NAV.
    que zera o NAV — atraso e divergência máxima de quanto?
 4. Terceira fonte com mediana vale o custo?
 
+## Tese 65 — Vault zumbi: a saída em massa deixa quem fica pagando o custo fixo (tese radical, 2026-12-13)
+
+### O que é
+
+Todo custo proporcional encolhe quando detentores resgatam; o
+custo fixo por lote `F` (gás + mínimo do keeper, T53) não. Se uma
+fração `f` do supply resgata, quem fica herda o mesmo `F` sobre
+um NAV reduzido a `(1−f)` — externalidade da saída sem impairment
+nenhum. Análise completa em `teses-radicais/T65_vault-zumbi.md`;
+números de `simulation/sim_t65_vault_zumbi.py` (self-checks OK),
+cenário 78 cruza os mesmos números. Nada aplicado ao contrato.
+
+### Os números já medidos
+
+NAV0 = US$ 90.000, lote semanal, taxa de resgate de 10 bps retida
+no NAV, BTC parado. A F = US$ 5/semana o drag fixo vai de
+0,2889%/ano (ninguém sai) a 0,5772% (saída de 50%, NAV restante
+US$ 45.045), 2,8631% (90%, US$ 9.081), **26,2865% (99%,
+US$ 989,10 — zera em 3,80 anos com BTC parado)** e 144,5167%
+(99,9%, US$ 179,91 — 0,69 ano). A F = US$ 50, saída de 99% dá
+262,87%/ano e morte em 0,38 ano. A taxa retida pré-financia no
+máximo ~18 semanas de F = US$ 5 (US$ 89,10 a f = 99%): transferência
+única contra custo recorrente. A recompensa do keeper de 0,1% do
+NAV (grade T35) para de cobrir `F` após saída de **94,54% a
+F = US$ 5** e de **44,49% a F = US$ 50** — o zumbi também fica sem
+rebalanceamento. Internalizar um ano de F = US$ 5 via taxa de saída
+exige 57,78 bps (f = 50%) a 29,18 bps (f = 99%), 3–6x o teto de
+10 bps. O piso de wind-down onde o drag fixo iguala o custo
+proporcional do pacote (1,55%/ano) é NAV de **US$ 16.774,19 a
+F = US$ 5** (saída de 81,44%); a F = US$ 50 o piso (US$ 167.741,94)
+fica acima do NAV0 do modelo — o vault já nasce abaixo dele.
+
+### Trade-off
+
+Wind-down declarado (piso → encerramento pro-rata) protege quem
+fica mas força saída e cria penhasco que um detentor grande pode
+usar para matar o vault; taxa internalizante quebra o teto de
+10 bps; keeper com piso em dólar acelera a morte que evita; lote
+mensal adaptativo muda a promessa para quem ficou; declarar sem
+mudar deixa o encerramento por inanição.
+
+### Recomendação: NAV piso de wind-down declarado como função de F (medido no M4), com prazo de cura, junto do pacote §10
+
+### O que o responsável pelo projeto precisa decidir (Tese 65)
+
+1. NAV piso de wind-down com encerramento pro-rata, ou o vault pode
+   encolher até zero?
+2. Cruzar o piso encerra o produto de todos — quórum/prazo de cura
+   (mint novo reverte o wind-down)?
+3. Taxa de saída internalizante (29–58 bps nas grades) acima de
+   limiar de fluxo, ou teto de 10 bps inegociável?
+4. Keeper com piso em dólar pago pelo seguro, lote mensal
+   adaptativo, ou nenhum dos dois?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2126,6 +2180,7 @@ mantém o número lido sendo o do preço, não o do NAV.
 - [ ] **Tese 62 (liquidez secundária/AMM):** o LP fica short do inverso — IL de −2,02% (−US$ 2.272,96) a DOWN US$ 150 e −5,72% (−US$ 3.860,39) a DOWN US$ 50 num pool de US$ 90.000, −42,50% a DOWN US$ 10 (a deriva T60 impede o IL de se desfazer); só vendas até ~US$ 45 batem o resgate de 0,10%, saída de US$ 9.000 desconta 16,67% e exigiria pool 99,9x o NAV para custar ≤0,10%; equilíbrio do LP pede volume de 4,29–85,79x o pool por movimento de ±50%; POL do seguro queima 4,29% do fundo no dia +50%. Saída prometida é só o resgate, incentivo a LP orçado ou não, POL proibido por padrão? Decidir junto com o pacote §10, a T40, a T43 e a T53.
 - [ ] **Tese 63 (fatiamento da taxa):** a taxa de resgate com piso em sats era contornável — fatias de 999 sats pagavam zero a 10 bps, fatiar 1 BTC em 100.101 chamadas apagava US$ 90 de taxa; economia por chamada extra limitada a 1 sat (gas de equilíbrio US$ 0,000899/chamada). Correção aplicada nesta rodada: taxa com teto (ceil) nos dois lados, fatiamento passa a pagar 100.101 sats, resgate mínimo 2 sats brutos, teste novo (139 passed). Manter o ceil ou taxa em DOWN? Ticket mínimo além dos 2 sats? Lote pode fatiar? Poeira para quem? Decidir junto com o pacote §10, a T30, a T40 e a T43.
 - [ ] **Tese 64 (erro de oráculo dentro da banda):** a banda de 1% é calibrada em preço, não em NAV — amplificação `x/(2−x)`: 1% de preço vira 3% de NAV em x = 1,5, 19% em x = 1,9, 199% em x = 1,99; resgate f = 10% na borda extrai US$ 180 constantes (20,00% do NAV verdadeiro em x = 1,99), resgate total em x = 1,99 paga US$ 2.700 contra NAV de US$ 900, rebalance em x = 1,9 cristaliza −19,00%/+18,81% permanente, morte falsa a partir de x = 1,9802 (NAV verdadeiro US$ 1.782,18) e morte mascarada em x = 2 paga US$ 1.800 inexistentes; keeper pontual no desvio de 5% limita a amplificação a ~1,11x. Teto em erro de NAV com banda escalada por x + guarda de terminal, ou banda fixa declarada? Decidir junto com o pacote §10, a Tese 4, a T34, a T35 e a T49.
+- [ ] **Tese 65 (vault zumbi/externalidade da saída):** o custo fixo por lote não encolhe com o resgate — a F = US$ 5/semana, saída de 99% deixa NAV de US$ 989,10 pagando 26,2865%/ano de fixo e zerando em 3,80 anos com BTC parado; a taxa retida de 10 bps pré-financia no máximo ~18 semanas; a recompensa do keeper de 0,1% para de cobrir F após saída de 94,54% (F = US$ 5) ou 44,49% (F = US$ 50); internalizar um ano de fixo exige taxa de saída de 29–58 bps, acima do teto; piso de wind-down (drag = 1,55%/ano) é NAV de US$ 16.774,19 a F = US$ 5. Wind-down declarado com prazo de cura, taxa internalizante, ou inanição declarada? Decidir junto com o pacote §10, a T30, a T35, a T42 e a T53.
 
 ## O que este material não conseguiu verificar
 
@@ -2184,3 +2239,4 @@ mantém o número lido sendo o do preço, não o do NAV.
 - **Tese 62 (liquidez secundária/AMM):** criada e integrada 2026-12-13 — números verificados rodando `sim_t62_liquidez_amm.py` (batem com `results_t62_liquidez_amm.csv`), cenário 75 cruza os mesmos números. Ressalvas: produto constante sem taxas no IL, arbitragem instantânea ao NAV, pool do tamanho do NAV como escala, grades de taxa 0,05/0,30/1,00% sem fonte de venue, liquidez concentrada e MEV (T31) fora, caminhos à mão sem história real (M9).
 - **Tese 63 (fatiamento da taxa):** criada, integrada e corrigida no contrato 2026-12-13 — números verificados rodando `sim_t63_fatiamento_taxa.py` (batem com `results_t63_fatiamento_taxa.csv`), cenário 76 cruza os mesmos números, ceil aplicado em `BTCDownVault.sol` com teste novo (139 passed). Ressalvas: grades de gas sem fonte de venue, custo marginal de chamada interna não medido (M4/M9), BTC a US$ 90 mil como escala, MEV (T31) fora, caminhos à mão sem história real (M9).
 - **Tese 64 (erro de oráculo dentro da banda):** criada e integrada 2026-12-13 — números verificados rodando `sim_t64_erro_oraculo_fronteira.py` (batem com `results_t64_erro_oraculo_fronteira.csv`), cenário 77 cruza os mesmos números. Ressalvas: secundário tomado como verdade (erro comum aos dois feeds é a T49), grades de x à mão sem história real (M9), payout acima do lastro e recuperação da morte falsa dependem do adapter real (M4; mock liquida no preço lido com teto no saldo), funding fora, mint bruto de taxa, banda escalada/guarda de terminal/mediana são desenho proposto, não implementado.
+- **Tese 65 (vault zumbi/externalidade da saída):** criada e integrada 2026-12-13 — números verificados rodando `sim_t65_vault_zumbi.py` (batem com `results_t65_vault_zumbi.csv`), cenário 78 cruza os mesmos números. Ressalvas: grades de F ilustrativas sem fonte (T53; medir é M4), recompensa do keeper de 0,1% é grade da T35 e não parâmetro do contrato, BTC parado isola o custo fixo, saída única instantânea (sequencial com mint no meio pode reverter), funding e custos proporcionais fora, wind-down/piso/taxa internalizante são desenho proposto, não implementado.

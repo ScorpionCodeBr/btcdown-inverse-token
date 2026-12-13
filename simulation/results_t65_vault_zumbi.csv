@@ -1,0 +1,27 @@
+key,caso,valor_usd,extra
+T65-A1,"saida f=0.0: NAV restante US$ (extra=drag fixo %/ano, F=5 semanal)",90000.0,0.288889
+T65-A2,"saida f=0.5: NAV restante US$ (extra=drag fixo %/ano, F=5 semanal)",45045.0,0.577201
+T65-A3,"saida f=0.9: NAV restante US$ (extra=drag fixo %/ano, F=5 semanal)",9081.0,2.863121
+T65-A4,"saida f=0.99: NAV restante US$ (extra=drag fixo %/ano, F=5 semanal)",989.1,26.286523
+T65-A5,"saida f=0.999: NAV restante US$ (extra=drag fixo %/ano, F=5 semanal)",179.91,144.516703
+T65-B1,"saida f=0.0: anos p/ custo fixo zerar o NAV (F=5, extra=NAV restante)",346.153846,90000.0
+T65-B2,"saida f=0.5: anos p/ custo fixo zerar o NAV (F=5, extra=NAV restante)",173.25,45045.0
+T65-B3,"saida f=0.9: anos p/ custo fixo zerar o NAV (F=5, extra=NAV restante)",34.926923,9081.0
+T65-B4,"saida f=0.99: anos p/ custo fixo zerar o NAV (F=5, extra=NAV restante)",3.804231,989.1
+T65-B5,"saida f=0.999: anos p/ custo fixo zerar o NAV (F=5, extra=NAV restante)",0.691962,179.91
+T65-C1,saida f=0.5: taxa retida US$ (extra=semanas de F=5 pre-financiadas),45.0,9.0
+T65-C2,saida f=0.9: taxa retida US$ (extra=semanas de F=5 pre-financiadas),81.0,16.2
+T65-C3,saida f=0.99: taxa retida US$ (extra=semanas de F=5 pre-financiadas),89.1,17.82
+T65-C4,saida f=0.999: taxa retida US$ (extra=semanas de F=5 pre-financiadas),89.91,17.982
+T65-D1,"F=0.5: saida maxima p/ recompensa keeper 0,1% cobrir F (extra=NAV restante no limiar)",0.99544,500.0
+T65-D2,"F=5.0: saida maxima p/ recompensa keeper 0,1% cobrir F (extra=NAV restante no limiar)",0.94539,5000.0
+T65-D3,"F=50.0: saida maxima p/ recompensa keeper 0,1% cobrir F (extra=NAV restante no limiar)",0.444889,50000.0
+T65-E1,"saida f=0.5: taxa de saida internalizante bps (1 ano de F=5, extra=taxa atual bps)",57.777778,10.0
+T65-E2,"saida f=0.9: taxa de saida internalizante bps (1 ano de F=5, extra=taxa atual bps)",32.098765,10.0
+T65-E3,"saida f=0.99: taxa de saida internalizante bps (1 ano de F=5, extra=taxa atual bps)",29.180696,10.0
+T65-E4,"saida f=0.999: taxa de saida internalizante bps (1 ano de F=5, extra=taxa atual bps)",28.917807,10.0
+T65-F1,ultimo de 3 (f=2/3 saiu): drag %/ano F=5 (extra=drag se ninguem saisse),0.864937,0.288889
+T65-F2,"saida f=0,99 com F=50: drag %/ano (extra=anos p/ zerar, BTC parado)",262.865231,0.380423
+T65-G1,"F=0.5: NAV piso onde drag fixo = 1,55%/ano (extra=saida f que leva o NAV0 ao piso)",1677.419355,0.982344
+T65-G2,"F=5.0: NAV piso onde drag fixo = 1,55%/ano (extra=saida f que leva o NAV0 ao piso)",16774.193548,0.814435
+T65-G3,"F=50.0: NAV piso onde drag fixo = 1,55%/ano (extra=saida f que leva o NAV0 ao piso)",167741.935484,-0.864664

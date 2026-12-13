@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 77 scenarios in the
-terminal (26 core scenarios computed here, 27–77 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 78 scenarios in the
+terminal (26 core scenarios computed here, 27–78 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1687,6 +1687,28 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T49. Full analysis in
    `teses-radicais/T64_erro-oraculo-fronteira.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 64).
+
+78. T65 zombie-vault / mass-exit externality comparison (tese
+   radical T65, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t65_vault_zumbi.py` /
+   `results_t65_vault_zumbi.csv` and printed as Scenario 78. The
+   fixed batch cost F (gas + keeper minimum, T53) does not shrink
+   when holders redeem: exit fraction f multiplies the fixed drag
+   by ~1/(1-f) on whoever stays. At F=US$ 5/week a 99% exit leaves
+   NAV US$ 989.10 paying 26.2865%/yr of fixed cost, zeroing in
+   3.80 years with BTC flat (99.9% exit: US$ 179.91, 144.5167%/yr,
+   0.69 years); the retained 10 bps redeem fee pre-funds at most
+   ~18 weeks of F; the 0.1%-of-NAV keeper reward (T35 grade) stops
+   covering F after a 94.54% exit at F=5 and a 44.49% exit at
+   F=50, so the zombie is also unrebalanced; internalizing one
+   year of F=5 for the remainers needs a 29-58 bps exit fee, above
+   the 10 bps cap; the wind-down floor where fixed drag equals the
+   package's 1.55%/yr is NAV US$ 16,774.19 at F=5 (81.44% exit).
+   Verdict: declare a wind-down NAV floor with pro-rata closure,
+   or whoever stays pays for whoever left. Decide with the
+   section-10 package, T30, T35, T42, T53. Full analysis in
+   `teses-radicais/T65_vault-zumbi.md`; decision summary in
+   `DECISOES_TESES_1_4_7.md` (Tese 65).
 
 ## Limitations
 

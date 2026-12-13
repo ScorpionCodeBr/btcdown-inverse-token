@@ -675,6 +675,8 @@ T63_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t63_fatiamento_taxa.csv")
 T64_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t64_erro_oraculo_fronteira.csv")
+T65_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t65_vault_zumbi.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4047,6 +4049,69 @@ def print_t64_comparison():
     print("guard the terminal settle. Decide with section-10 package,")
     print("Tese 4, T34, T35, T49.")
 
+def print_t65_comparison():
+    """Scenario 78 — T65 zombie vault / mass-exit externality.
+
+    Numbers come from ``sim_t65_vault_zumbi.py`` (the fixed batch
+    cost F does not shrink when holders redeem: exit fraction f
+    multiplies the fixed drag by ~1/(1-f) on whoever stays; at
+    F=US$ 5/week a 99% exit leaves NAV US$ 989.10 paying
+    26.2865%/yr of fixed cost and zeroing in 3.80 years with BTC
+    flat; the retained 10 bps fee pre-funds at most ~18 weeks;
+    the 0.1%-of-NAV keeper reward stops covering F after a 94.54%
+    exit at F=5, 44.49% at F=50; internalizing one year of F=5
+    needs a 29-58 bps exit fee, above the 10 bps cap; the
+    wind-down floor where fixed drag equals the package's
+    1.55%/yr is NAV US$ 16,774.19 at F=5) and are read back from
+    ``results_t65_vault_zumbi.csv``. Full analysis in
+    ``teses-radicais/T65_vault-zumbi.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 65).
+    """
+    print("\n== Scenario 78 — T65: zombie vault (mass-exit externality) ==")
+    print("Fixed batch cost does not shrink when holders redeem:")
+    print("exit f multiplies fixed drag by ~1/(1-f) on who stays.")
+    print("F=US$ 5/week, 99% exit: NAV US$ 989.10, drag 26.2865%/yr,")
+    print("zero in 3.80 years with BTC flat; retained 10 bps fee")
+    print("pre-funds ~18 weeks max; keeper reward stops covering F")
+    print("after 94.54% exit (F=5) / 44.49% (F=50). Hand arithmetic.")
+    print("Source: sim_t65_vault_zumbi.py /")
+    print("results_t65_vault_zumbi.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T65_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t65_vault_zumbi.csv not found — run sim_t65_vault_zumbi.py to generate it.")
+        return
+    wanted = [
+        ("T65-A1", "exit f=0: remaining NAV (extra=drag %/yr F=5)"),
+        ("T65-A3", "exit f=90%: remaining NAV (extra=drag %/yr)"),
+        ("T65-A4", "exit f=99%: remaining NAV (extra=drag %/yr)"),
+        ("T65-B4", "exit f=99%: years to zero (extra=NAV)"),
+        ("T65-C3", "exit f=99%: retained fee (extra=weeks of F=5)"),
+        ("T65-D2", "F=5: max exit keeper reward covers (extra=NAV)"),
+        ("T65-E3", "exit f=99%: internalizing fee bps (extra=cap)"),
+        ("T65-G2", "F=5: wind-down floor NAV (extra=exit f to floor)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t65_vault_zumbi.csv: {', '.join(missing)} — re-run sim_t65_vault_zumbi.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare a wind-down NAV floor, or who stays pays")
+    print("for who left. Decide with section-10 package, T30, T35,")
+    print("T42, T53.")
+
 
 def main():
     scenarios = []
@@ -4642,6 +4707,9 @@ def main():
 
     # Scenario 77 — T64 oracle error inside the band (cross-referenced from sim_t64_erro_oraculo_fronteira.py)
     print_t64_comparison()
+
+    # Scenario 78 — T65 zombie vault (cross-referenced from sim_t65_vault_zumbi.py)
+    print_t65_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
