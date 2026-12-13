@@ -719,6 +719,8 @@ T85_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t85_down_straddle.csv")
 T86_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t86_down_strangle.csv")
+T87_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t87_down_strangle_vendido.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5339,6 +5341,65 @@ def print_t86_comparison():
     print("Decide with T15, T39, T69, T72, T73,")
     print("T81, T82, T83, T84, T85, section-10 package.")
 
+def print_t87_comparison():
+    """Scenario 100 — T87 DOWN + sold strangle (financing the
+    decay sells the crash).
+
+    Numbers come from ``sim_t87_down_strangle_vendido.py``
+    (selling T86's strangle, premium received US$ 4,904.97:
+    any one-day fall beyond -10% pays the same capped
+    US$ 13,904.97 vs +US$ 45,000 for DOWN alone in the -50%
+    crash, while the upside loses its floor -- +50% in a
+    day is -US$ 76,095.03, equity zero at +55%, +100% is
+    -US$ 166,095.03; the premium covers 4.66x the +-2%/day
+    sideways decay but only 22.65% of the +-10%/day decay;
+    net capital 94.55% of notional) and are read back from
+    ``results_t87_down_strangle_vendido.csv``. Full analysis
+    in ``teses-radicais/T87_down-mais-strangle-vendido.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 87).
+    """
+    print("\n== Scenario 100 — T87: DOWN + sold strangle ==")
+    print("Premium finances calm decay,")
+    print("caps the crash, uncaps the rally.")
+    print("Source: sim_t87_down_strangle_vendido.py /")
+    print("results_t87_down_strangle_vendido.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T87_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t87_down_strangle_vendido.csv not found — run sim_t87_down_strangle_vendido.py to generate it.")
+        return
+    wanted = [
+        ("T87-A1", "premium received US$ (extra=% notional)"),
+        ("T87-A2", "net capital combo US$ (extra=% notional)"),
+        ("T87-B1", "combo 1d crash -50% P&L US$ (extra=DOWN alone)"),
+        ("T87-B2", "combo 1d rally +50% P&L US$ (extra=DOWN alone)"),
+        ("T87-B4", "combo 1d rally +100% P&L US$ (extra=DOWN alone)"),
+        ("T87-D1", "combo fall -2%/d 30d P&L US$ (extra=DOWN alone)"),
+        ("T87-D2", "combo rise +2%/d 30d P&L US$ (extra=DOWN alone)"),
+        ("T87-D3", "combo sideways +-10% P&L US$ (extra=DOWN alone)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t87_down_strangle_vendido.csv: {', '.join(missing)} — re-run sim_t87_down_strangle_vendido.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: selling volatility on DOWN")
+    print("sells the crash itself.")
+    print("Decide with T15, T39, T69, T72, T73,")
+    print("T81, T82, T83, T84, T85, T86, section-10 package.")
+
 
 def main():
     scenarios = []
@@ -6000,6 +6061,9 @@ def main():
 
     # Scenario 99 — T86 DOWN + bought strangle (cross-referenced from sim_t86_down_strangle.py)
     print_t86_comparison()
+
+    # Scenario 100 — T87 DOWN + sold strangle (cross-referenced from sim_t87_down_strangle_vendido.py)
+    print_t87_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

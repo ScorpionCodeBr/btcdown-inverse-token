@@ -2990,6 +2990,47 @@ nocional) na grade.
 Decidir junto com a T15, T39, T69, T72, T73, T81, T82,
 T83, T84, T85 e o pacote §10.
 
+## Tese 87 — DOWN + strangle vendido: financiar o decay vende o crash (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T87_down-mais-strangle-vendido.md`;
+números de `simulation/sim_t87_down_strangle_vendido.py`
+(self-checks OK), cenário 100 cruza os mesmos números.
+Nada aplicado ao contrato.
+
+O espelho da T86: vender o strangle ±10% (call
+US$ 99.000, put US$ 81.000), receber US$ 4.904,97 de
+prêmio e financiar o decay do DOWN. No lateral calmo
+paga (±2%/dia: prêmio 4,66x o decay de US$ 1.053,03,
+combo +US$ 3.851,94); no lateral violento cobre só
+22,65% do decay (±10%/dia: −US$ 16.749,75 contra
+−US$ 21.654,71). O crash vira teto: qualquer queda de um
+dia além de −10% rende os mesmos US$ 13.904,97 (crash
+−50%: contra +US$ 45.000,00 do DOWN sozinho) e a alta
+perde o piso (+50% num dia: −US$ 76.095,03, patrimônio
+restante US$ 9.000,00; patrimônio zero a +55%; +100%:
+−US$ 166.095,03; tendência +2%/dia: −US$ 100.023,99).
+Equilíbrio a +5,45% de alta num dia, ganho máximo
+US$ 13.904,97, perda ilimitada; prêmio anualizado bruto
+65,40% do nocional antes de payoffs; capital líquido
+94,55% do nocional. Identidade: T87 + T86 = 2x o P&L do
+DOWN sozinho — vender volatilidade redistribui o retorno
+do token entre teto e cauda, não cria renda.
+
+### Recomendação: não mostrar venda de volatilidade como renda sobre o DOWN — ela capa o crash em 15,45% do nocional e descapa a perda de alta; material honesto mostra o teto e o patrimônio zero a +55% ao lado do prêmio
+
+### O que o responsável pelo projeto precisa decidir (Tese 87)
+
+1. Material de comparação (T81/T83/T84/T85/T86) mostra o
+   espelho vendido com teto de US$ 13.904,97 e cauda
+   ilimitada?
+2. Alguma série futura pode embutir venda de opções, ou
+   fica registrado que isso vende o próprio produto?
+3. Cotar strangle real com skew e margem (M4) antes de
+   usar a grade como régua?
+
+Decidir junto com a T15, T39, T69, T72, T73, T81, T82,
+T83, T84, T85, T86 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3076,6 +3117,7 @@ T83, T84, T85 e o pacote §10.
 - [ ] **Tese 84 (collar sobre o DOWN):** vender put não financia o teto — a put −10% paga 37,46% do prêmio da call e custo zero exige vender a put ATM, o que zera o payoff de um dia (crash −50%: P&L US$ 0,00) e deixa só a convexidade do reset (±2%/dia ×30: +US$ 32.116,13 nos dois sentidos; lateral ±10%/dia: −US$ 21.654,71); collar a 81.000 capa o crash em US$ 5.314,58 contra US$ 39.106,87 da T83 e a margem cash-secured leva o capital a 194,09% do nocional. Fechar a família de opções com esta régua? Série com teto cobra prêmio explícito? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83 e o pacote §10.
 - [ ] **Tese 85 (DOWN + straddle comprado):** num dia o combo é exatamente 2 puts por paridade (crash −50%: P&L US$ 78.213,74; alta +50%: −US$ 11.786,26, onde o straddle sozinho ganharia US$ 33.213,74) — o DOWN mata o lado de alta do straddle e dobra o de queda, equilíbrio −6,55% na queda contra +113,10% na alta; em 30 dias o reset soma a convexidade da T84 na tendência (+US$ 32.116,13 sobre as 2 puts) e subtrai o decay no lateral (−US$ 33.440,98 a ±10%/dia); capital 113,10% do nocional e rolagem de 157,15%/ano na grade. Mostrar como 2 puts com capital extra, não como volatilidade? Série de volatilidade nasce direcional? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84 e o pacote §10.
 - [ ] **Tese 86 (DOWN + strangle comprado):** strikes ±10% barateiam o prêmio 58,38% (US$ 4.904,97) mas criam zona morta de alta — entre +10% e +100% num dia o combo perde US$ 13.904,97 constantes, mais que os US$ 11.786,26 da T85, e o equilíbrio piora nos dois lados (−7,72%/+115,45%); a economia de US$ 6.881,30 só aparece onde as opções expiram sem valor (lateral ±10%/dia: −US$ 26.559,68 contra −US$ 33.440,98) e em tendência o combo fica US$ 2.118,70 atrás; capital 105,45% do nocional, rolagem 65,40%/ano na grade. Mostrar como aposta de lateral, não volatilidade barata? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85 e o pacote §10.
+- [ ] **Tese 87 (DOWN + strangle vendido):** vender o strangle da T86 recebe US$ 4.904,97 e financia o decay calmo (4,66x a ±2%/dia) mas só 22,65% do violento (±10%/dia), capa qualquer queda de um dia além de −10% em US$ 13.904,97 (crash −50%: contra +US$ 45.000,00 do DOWN sozinho) e descapa a alta (+50%: −US$ 76.095,03; patrimônio zero a +55%; +100%: −US$ 166.095,03); equilíbrio +5,45%, prêmio bruto 65,40%/ano antes de payoffs. Registrar que vender volatilidade vende o próprio produto? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3157,3 +3199,4 @@ T83, T84, T85 e o pacote §10.
 - **Tese 84 (collar sobre o DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t84_collar.py` (batem com `results_t84_collar.csv`), cenário 97 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (put real de BTC tem skew de queda, prêmio maior que o da grade — financiamento real melhor que 37,46% e custo zero abaixo do ATM; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83, opções exercidas só no vencimento sem venda de valor temporal nem ajuste de delta, margem cash-secured é o extremo conservador e a de portfólio é hipótese sem venue, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 85 (DOWN + straddle comprado):** criada e integrada 2026-12-13 — números verificados rodando `sim_t85_down_straddle.py` (batem com `results_t85_down_straddle.csv`), cenário 98 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (opções reais de BTC têm skew de queda: put mais cara que call, straddle real mais caro que a grade e paridade call = put não vale; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84, opções exercidas só no vencimento sem venda de valor temporal nem ajuste de delta, rolagem com prêmio ATM constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 86 (DOWN + strangle comprado):** criada e integrada 2026-12-13 — números verificados rodando `sim_t86_down_strangle.py` (batem com `results_t86_down_strangle.csv`), cenário 99 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (put real de US$ 81.000 mais cara e call de US$ 99.000 mais barata que a grade com skew de queda; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85, strikes fixos em ±10% sem varredura de distância, opções exercidas só no vencimento sem venda de valor temporal nem ajuste de delta, rolagem com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
+- **Tese 87 (DOWN + strangle vendido):** criada e integrada 2026-12-13 — números verificados rodando `sim_t87_down_strangle_vendido.py` (batem com `results_t87_down_strangle_vendido.csv`), cenário 100 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (com skew de queda a put real rende mais e a call menos que a grade; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85/T86, strikes fixos em ±10% sem varredura de distância, opções exercidas só no vencimento sem margem nem liquidação intradiária (a corretora corta a cauda antes do patrimônio negativo, encerrando no pior momento), sem venda de valor temporal nem ajuste de delta, prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.

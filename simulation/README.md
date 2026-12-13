@@ -2228,6 +2228,29 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T86_down-mais-strangle.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 86).
 
+100. T87 DOWN-plus-sold-strangle comparison (tese radical
+   T87, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t87_down_strangle_vendido.py`
+   / `results_t87_down_strangle_vendido.csv` and printed as
+   Scenario 100. The mirror of T86: selling the +-10%
+   strangle receives US$ 4,904.97 of premium to finance
+   DOWN's decay. Calm sideways it pays (premium 4.66x the
+   +-2%/day decay, combo +US$ 3,851.94); violent sideways
+   it covers only 22.65% (+-10%/day -US$ 16,749.75 vs
+   -US$ 21,654.71). The crash becomes a cap: any one-day
+   fall beyond -10% pays the same US$ 13,904.97 (crash
+   -50% vs +US$ 45,000 for DOWN alone) and the rally loses
+   its floor (+50% in a day -US$ 76,095.03, equity zero at
+   +55%, +100% -US$ 166,095.03; +2%/day trend
+   -US$ 100,023.99). Breakeven +5.45% up in a day, max gain
+   US$ 13,904.97, loss unlimited; gross premium 65.40% of
+   notional/year before payoffs; net capital 94.55%.
+   Verdict: selling volatility on DOWN sells the crash
+   itself. Decide with T15, T39, T69, T72, T73, T81, T82,
+   T83, T84, T85, T86 and the section-10 package. Full
+   analysis in `teses-radicais/T87_down-mais-strangle-vendido.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md` (Tese 87).
+
 ## Limitations
 
 The simulation doesn't model the 0.10% flow fee per operation, slippage or
