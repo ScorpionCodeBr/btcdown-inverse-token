@@ -1,0 +1,22 @@
+key,descricao,valor_usd,extra
+T91-A1,lateral ida-e-volta 30d NAV lambda=0.25,86157.9927,-0.0427
+T91-A2,lateral ida-e-volta 30d NAV lambda=0.5,81807.0906,-0.0910
+T91-A3,lateral ida-e-volta 30d NAV lambda=1.0,68345.2859,-0.2406
+T91-A0,lateral ida-e-volta 30d NAV lambda=0,90000.0000,0.0000
+T91-B1,"tendencia 30d NAV lambda=0,5 (B1)",159722.9190,163022.5426
+T91-B10,tendencia 30d NAV lambda=0 (B1),130906.4113,0.9798
+T91-B2,"tendencia 30d NAV lambda=0,5 (B2)",47891.8851,49093.5887
+T91-B20,tendencia 30d NAV lambda=0 (B2),16977.4574,0.9755
+T91-C1,"beta apos dia +10% lambda=0,5",1.1111,0.1000
+T91-C2,"beta apos dia -10% lambda=0,5",0.9091,-0.1000
+T91-C3,"beta apos dia +50% lambda=0,5",2.0000,0.5000
+T91-C4,"beta apos dia -50% lambda=0,5",0.6667,-0.5000
+T91-D0,crash -50% + recuperacao +100% NAV lambda=0.0,90000.0000,0.0000
+T91-D1,crash -50% + recuperacao +100% NAV lambda=0.5,45000.0000,0.5000
+T91-D2,crash -50% + recuperacao +100% NAV lambda=1.0,0.0000,1.0000
+T91-D3,alta suave +10%/dia: dia da morte lambda=0.0,8.0000,0.0000
+T91-D4,alta suave +10%/dia: dia da morte lambda=0.25,12.0000,0.2500
+T91-D5,"alta suave +10%/dia 30d NAV lambda=0,5 (extra=lambda=1)",1216.1052,3815.2042
+T91-E1,"giro lambda=0,5 / giro lambda=1 (E1)",0.3679,23.8998
+T91-E2,"giro lambda=0,5 / giro lambda=1 (E2)",0.9143,20.0283
+T91-E3,"giro lambda=0,5 / giro lambda=1 (E3)",1.0039,12.3195

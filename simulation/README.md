@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 103 scenarios in the
-terminal (26 core scenarios computed here, 27–103 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 104 scenarios in the
+terminal (26 core scenarios computed here, 27–104 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2340,6 +2340,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    the section-10 package. Full analysis in
    `teses-radicais/T90_frequencia-reset.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 90).
+
+104. T91 partial-reset comparison (tese radical T91, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t91_reset_parcial.py`
+   / `results_t91_reset_parcial.csv` and printed as
+   Scenario 104. Every reset moves only a fraction lambda
+   of the delta gap back to the -1x target (lambda=1 is
+   the base design, lambda=0 never rebalances). Sideways
+   round trip (+10% / -9.09%) for 30 days: lambda=1 ends
+   at US$ 68,345.29 (-24.06%), lambda=0.5 at
+   US$ 81,807.09 (-9.10%), lambda=0 flat at US$ 90,000.00
+   — the decay is the reset. Trend gives the compounding
+   back both ways: -2%/day lambda=0.5 US$ 159,722.92 vs
+   lambda=1 US$ 163,022.54; +2%/day US$ 47,891.89 vs
+   US$ 49,093.59; and the beta stops being -1x (after a
+   +10% day lambda=0.5 sits at beta 1.1111, after -10%
+   at 0.9091, after +50% at 2.0000) — a mean-reversion
+   bet inside the hedge. Frontier flips by path: crash
+   -50% then recovery +100% zeroes lambda=1 but leaves
+   lambda=0.5 at US$ 45,000.00, while a smooth +10%/day
+   rally kills lambda=0 on day 8 and lambda=0.25 on
+   day 12 (lambda=0.5 ends 30 days at US$ 1,216.11 vs
+   US$ 3,815.20); a single +100% gap zeroes every lambda.
+   Turnover does not fall with lambda in a trend (the
+   unclosed gap accumulates): lambda=0.5 turns over
+   91.43% of lambda=1 in the -2%/day fall and 100.39% in
+   the +2%/day rise, vs 36.79% sideways. Verdict: lambda
+   is a product parameter disguised as execution; declare
+   the lagged beta. Decide with T26, T36, T90 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T91_reset-parcial.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 91).
 
 ## Limitations
 

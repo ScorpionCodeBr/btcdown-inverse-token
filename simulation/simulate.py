@@ -727,6 +727,8 @@ T89_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t89_asas_assimetricas.csv")
 T90_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t90_frequencia_reset.csv")
+T91_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t91_reset_parcial.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5589,6 +5591,68 @@ def print_t90_comparison():
     print("variance, compounding and per-interval frontier.")
     print("Decide with T17, T26, T35, T61, section-10 package.")
 
+def print_t91_comparison():
+    """Scenario 104 — T91 partial reset (lambda fraction of the
+    delta gap per reset).
+
+    Numbers come from ``sim_t91_reset_parcial.py`` (sideways
+    round trip 30 days: lambda=1 NAV 68,345.29, lambda=0.5
+    81,807.09, lambda=0 flat 90,000 -- the decay is the reset;
+    trend -2%/day lambda=0.5 159,722.92 vs lambda=1
+    163,022.54 and +2%/day 47,891.89 vs 49,093.59, with beta
+    1.1111 after a +10% day at lambda=0.5 -- a mean-reversion
+    bet, not -1x; crash -50% + recovery +100% zeroes lambda=1
+    but leaves lambda=0.5 at 45,000, while smooth +10%/day
+    kills lambda=0.25 on day 12; turnover at lambda=0.5 is
+    91.43%/100.39% of lambda=1 in trend vs 36.79% sideways)
+    and are read back from ``results_t91_reset_parcial.csv``.
+    Full analysis in ``teses-radicais/T91_reset-parcial.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 91).
+    """
+    print("\n== Scenario 104 — T91: partial reset (lambda) ==")
+    print("Smoothing the reset cuts sideways decay but")
+    print("trades the -1x for a lagged, mean-reverting beta.")
+    print("Source: sim_t91_reset_parcial.py /")
+    print("results_t91_reset_parcial.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T91_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t91_reset_parcial.csv not found — run sim_t91_reset_parcial.py to generate it.")
+        return
+    wanted = [
+        ("T91-A2", "sideways 30d NAV lambda=0.5 US$ (extra=return)"),
+        ("T91-A3", "sideways 30d NAV lambda=1 US$ (extra=return)"),
+        ("T91-B1", "trend -2%/d NAV lambda=0.5 US$ (extra=lambda=1)"),
+        ("T91-B2", "trend +2%/d NAV lambda=0.5 US$ (extra=lambda=1)"),
+        ("T91-C1", "beta after +10% day lambda=0.5 (extra=return)"),
+        ("T91-C2", "beta after -10% day lambda=0.5 (extra=return)"),
+        ("T91-D1", "crash+recovery NAV lambda=0.5 US$ (extra=lambda)"),
+        ("T91-D2", "crash+recovery NAV lambda=1 US$ (extra=lambda)"),
+        ("T91-D4", "smooth +10%/d death day lambda=0.25 (extra=lambda)"),
+        ("T91-E2", "turnover ratio lambda=0.5/1 down-trend (extra=cost US$)"),
+        ("T91-E3", "turnover ratio lambda=0.5/1 up-trend (extra=cost US$)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t91_reset_parcial.csv: {', '.join(missing)} — re-run sim_t91_reset_parcial.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: lambda is a product parameter, not an")
+    print("execution discount; declare the lagged beta.")
+    print("Decide with T26, T36, T90, section-10 package.")
+
 
 def main():
     scenarios = []
@@ -6262,6 +6326,9 @@ def main():
 
     # Scenario 103 — T90 reset frequency (cross-referenced from sim_t90_frequencia_reset.py)
     print_t90_comparison()
+
+    # Scenario 104 — T91 partial reset (cross-referenced from sim_t91_reset_parcial.py)
+    print_t91_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
