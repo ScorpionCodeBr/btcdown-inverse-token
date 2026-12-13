@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 75 scenarios in the
-terminal (26 core scenarios computed here, 27–75 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 76 scenarios in the
+terminal (26 core scenarios computed here, 27–76 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1648,6 +1648,23 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package, T40, T43, T53. Full analysis in
    `teses-radicais/T62_liquidez-amm.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 62).
+
+76. T63 fee-splitting comparison (tese radical T63, added
+   2026-12-13): not computed by `simulate.py` — cross-referenced
+   from `sim_t63_fatiamento_taxa.py` /
+   `results_t63_fatiamento_taxa.csv` and printed as Scenario 76.
+   The redeem fee was charged in wBTC with floor division, so at
+   10 bps any redemption below 1,000 sats paid zero fee: splitting
+   1 BTC into 100,101 chunks of 999 sats erased the US$ 90 fee
+   (1,999-sat chunks: US$ 45.02). Saving per extra call is capped
+   at 1 sat, break-even gas US$ 0.000899/call. Fix applied the same
+   day: fees round up (ceil) on both sides, the split now pays
+   100,101 sats — more than the single fee — minimum redeemable
+   gross 2 sats, new test (139 passed). Verdict: keep ceil, declare
+   it in the section-10 package. Decide ticket minimum with the
+   section-10 package, T30, T40, T43. Full analysis in
+   `teses-radicais/T63_fatiamento-taxa.md`; decision summary in
+   `DECISOES_TESES_1_4_7.md` (Tese 63).
 
 ## Limitations
 

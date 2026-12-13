@@ -1,0 +1,14 @@
+key,caso,valor_usd,extra
+T63-A1,maior fatia sem taxa a 10 bps (sats / US$),0.8991,999
+T63-A2,maior fatia sem taxa a 5 bps (sats / US$),1.7991,1999
+T63-B1,taxa resgate unico de 1 BTC a 10 bps (US$),90.0,100000
+T63-B2,resgate 1 BTC em fatias de 999 sats: taxa total US$ (extra=n fatias),0.0,100101
+T63-B3,resgate 1 BTC em fatias de 1999 sats: taxa total US$ (extra=n fatias),45.0225,50026
+T63-C1,gas de equilibrio por chamada extra (US$),0.000899,100100
+T63-D1,custo de gas do fatiamento a US$ 0.0001/chamada,10.0101,79.9899
+T63-D2,custo de gas do fatiamento a US$ 0.001/chamada,100.101,-10.101
+T63-D3,custo de gas do fatiamento a US$ 0.01/chamada,1001.01,-911.01
+T63-E1,"deposito minimo 1 sat: DOWN bruto (extra=wei), taxa wei em valor US$",1e-06,9000000000000
+T63-F1,com teto (ceil): taxa da fatia de 999 sats (US$),0.0009,1
+T63-F2,com teto: taxa total do fatiamento de 1 BTC (US$),90.0909,100101
+T63-G1,"poeira de arredondamento, 100 mil resgates: maximo US$ (extra=media uniforme)",90.0,45.0

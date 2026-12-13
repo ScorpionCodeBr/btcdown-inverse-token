@@ -671,6 +671,8 @@ T61_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t61_fase_ancora.csv")
 T62_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t62_liquidez_amm.csv")
+T63_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t63_fatiamento_taxa.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -3924,6 +3926,66 @@ def print_t62_comparison():
     print("package, T40, T43, T53.")
 
 
+def print_t63_comparison():
+    """Scenario 76 — T63 fee splitting (redeem fee floor to zero).
+
+    Numbers come from ``sim_t63_fatiamento_taxa.py`` (the redeem fee
+    was charged in wBTC with floor division, so at 10 bps any
+    redemption below 1,000 sats paid zero fee and splitting 1 BTC
+    into 100,101 chunks of 999 sats erased the US$ 90 fee; the
+    saving per extra call is capped at 1 sat, break-even gas
+    US$ 0.000899/call; the ceil fix applied 2026-12-13 makes the
+    split pay 100,101 sats, more than the single fee) and are read
+    back from ``results_t63_fatiamento_taxa.csv``. Full analysis in
+    ``teses-radicais/T63_fatiamento-taxa.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 63).
+    """
+    print("\n== Scenario 76 — T63: fee splitting (999-sat chunks) ==")
+    print("Redeem fee in wBTC with floor division: below 1,000 sats")
+    print("gross the 10 bps fee was zero, so 100,101 chunks of 999")
+    print("sats redeemed 1 BTC fee-free (saving US$ 90). Saving per")
+    print("extra call is capped at 1 sat (US$ 0.0009 at BTC 90k):")
+    print("break-even gas US$ 0.000899/call. Ceil fix applied: the")
+    print("split now pays 100,101 sats, more than the single fee;")
+    print("minimum redeemable gross 2 sats. Hand arithmetic, M9.")
+    print("Source: sim_t63_fatiamento_taxa.py /")
+    print("results_t63_fatiamento_taxa.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T63_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t63_fatiamento_taxa.csv not found — run sim_t63_fatiamento_taxa.py to generate it.")
+        return
+    wanted = [
+        ("T63-A1", "largest fee-free chunk, 10 bps (US$)"),
+        ("T63-B1", "single 1 BTC redemption fee (US$)"),
+        ("T63-B2", "split 999-sat chunks: total fee (US$)"),
+        ("T63-B3", "split 1,999-sat chunks: total fee (US$)"),
+        ("T63-C1", "break-even gas per extra call (US$)"),
+        ("T63-F2", "ceil fix: split total fee (US$)"),
+        ("T63-G1", "rounding dust, 100k redemptions max (US$)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t63_fatiamento_taxa.csv: {', '.join(missing)} — re-run sim_t63_fatiamento_taxa.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: fees round up (ceil); splitting is now a penalty.")
+    print("Decide ticket minimum with section-10 package, T30,")
+    print("T40, T43.")
+
+
 def main():
     scenarios = []
 
@@ -4512,6 +4574,9 @@ def main():
 
     # Scenario 75 — T62 secondary liquidity (cross-referenced from sim_t62_liquidez_amm.py)
     print_t62_comparison()
+
+    # Scenario 76 — T63 fee splitting (cross-referenced from sim_t63_fatiamento_taxa.py)
+    print_t63_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

@@ -100,6 +100,19 @@ contract BTCDownVaultTest is Test {
         assertEq(minted, 899.1e18);
     }
 
+    /// @notice Tese 63: the fee rounds UP. With floor division a
+    ///         redemption grossing 999 sats paid zero fee at 10 bps, so
+    ///         splitting 1 BTC into 999-sat chunks erased the fee.
+    ///         0.008991 DOWN at US$ 100 with BTC at US$ 90,000 grosses
+    ///         exactly 999 sats; ceil charges 1 sat, paying out 998.
+    function testTaxaResgateArredondaParaCimaSemFatiaGratis() public {
+        _depositOneBtc(); // fees zeroed: 900 DOWN at US$ 100
+        vault.setFees(10, 10); // 0.10%
+        vm.prank(user);
+        uint256 out = vault.redeem(0.008991e18);
+        assertEq(out, 998, "999-sat gross redemption must pay a 1-sat fee");
+    }
+
     /// @notice Only the 10 bps fee ceiling is enforced on-chain: the 0.05%
     ///         floor in the whitepaper is the intended operating range
     ///         (governance policy), not a bound — the owner can set fees
@@ -1055,7 +1068,10 @@ contract BTCDownVaultTest is Test {
         _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC
         vm.prank(user);
         uint256 out = vault.redeem(899.1e18);
-        assertEq(out, 299_700_000, "full redemption = 2.997 BTC (0.10% fee = 0.003 BTC)");
+        // Gross is 299,999,999 sats (1 sat of price-per-DOWN rounding
+        // dust); the fee rounds UP to 300,000 sats (Tese 63), so the
+        // payout is 299,699,999, one sat below the old floor result.
+        assertEq(out, 299_699_999, "full redemption = 2.997 BTC minus 1 sat (ceil fee)");
         // Without the fix, storedNavUsd would stay at ~US$ 135 (the redemption fee)
         // with supply 0, and the next depositor would capture that value for
         // free by minting at a fixed US$ 100 (price/DOWN would go to US$ 100.40 with
@@ -1066,8 +1082,8 @@ contract BTCDownVaultTest is Test {
         assertEq(vault.storedNavUsd(), 0, "with no holders, there is no NAV");
         assertEq(vault.currentNavUsd(), 0);
         assertEq(adapter.shortNotionalUsd(), 0, "with no holders, there is no short");
-        assertEq(vault.insuranceFundWBTC(), 300_000, "orphaned fee 0.003 BTC goes to the insurance fund");
-        assertEq(wbtc.balanceOf(address(vault)), 300_000, "vault balance = only the insurance fund");
+        assertEq(vault.insuranceFundWBTC(), 300_001, "orphaned fee + 1 sat dust goes to the insurance fund");
+        assertEq(wbtc.balanceOf(address(vault)), 300_001, "vault balance = only the insurance fund");
 
         // A new cycle starts clean: 1 BTC at US$ 45k mints 449.55 DOWN at
         // US$ 100, NAV US$ 45,000 and price/DOWN US$ 100.10 (only the mint fee).

@@ -1957,6 +1957,52 @@ chamado.
 4. Faixa concentrada em torno do NAV ou produto constante simples,
    se houver pool oficial?
 
+## Tese 63 — Fatiamento da taxa: o resgate em fatias de 999 sats era grátis (tese radical, 2026-12-13)
+
+### O que é
+
+A taxa de mint é cobrada em DOWN (18 decimais) e a de resgate em
+wBTC (8 decimais), as duas com divisão com piso. A 10 bps, resgate
+com bruto abaixo de 1.000 sats pagava taxa zero: fatiar 1 BTC em
+100.101 pedaços de 999 sats apagava os US$ 90 de taxa. Análise
+completa em `teses-radicais/T63_fatiamento-taxa.md`; números de
+`simulation/sim_t63_fatiamento_taxa.py` (self-checks OK), cenário 76
+cruza os mesmos números. **Bug corrigido nesta rodada:** taxa com
+teto (ceil) nos dois lados + teste novo (suíte 139 passed).
+
+### Os números já medidos
+
+Maior fatia sem taxa: 999 sats (US$ 0,8991) a 10 bps, 1.999 sats
+(US$ 1,7991) a 5 bps; o mint não tinha o problema (depósito mínimo
+de 1 sat cunha 9×10¹² wei de DOWN bruto; fatiar mint economiza
+<1 wei/chamada). Fatiar 1 BTC: 100.101 chamadas a taxa zero, ou
+50.026 fatias de 1.999 sats pagando US$ 45,02, contra US$ 90 do
+resgate único. A economia por chamada extra é no máximo 1 sat —
+gas de equilíbrio US$ 0,000899/chamada: a US$ 0,0001/chamada lucra
+US$ 79,99, a US$ 0,001 já perde. Com o ceil aplicado, a fatia de
+999 sats paga 1 sat e o fatiamento de 1 BTC paga 100.101 sats,
+mais que o resgate único; resgate mínimo sobe de 1 para 2 sats
+brutos. Poeira de arredondamento: <1 sat/resgate, até US$ 90 em
+100 mil resgates a favor dos restantes.
+
+### Trade-off
+
+Ceil custa no máximo 1 sat por operação ao usuário honesto e fecha
+o fatiamento em qualquer custo de gas; taxa em DOWN seria simétrica
+mas muda a contabilidade; ticket mínimo exclui o pequeno; não
+corrigir deixava a receita do seguro opcional para quem fatiar via
+contrato se o custo marginal caísse abaixo de 1 sat.
+
+### Recomendação: manter o ceil aplicado e declarar no pacote §10 que taxas arredondam para cima, com resgate mínimo de 2 sats brutos explícito
+
+### O que o responsável pelo projeto precisa decidir (Tese 63)
+
+1. Ceil mantido, ou prefere taxa de resgate em DOWN?
+2. Ticket mínimo de resgate além dos 2 sats do ceil?
+3. Lote semanal pode fatiar resgates agregados? Quem fica com a
+   economia de arredondamento?
+4. Poeira de arredondamento acumulada: seguro ou detentores?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2017,6 +2063,7 @@ chamado.
 - [ ] **Tese 60 (denominação):** a unidade de US$ 100 deriva — BTC +1,0%/dia leva o DOWN a US$ 2,55 em um ano e a US$ 1 em 458 dias, BTC −1,0%/dia infla a US$ 3.778,34 em um ano, arrasto de 0,30%/dia chega a US$ 1 em 1.533 dias com BTC parado (pacote §10: US$ 98,45 após um ano), tick de US$ 0,01 é 10,00% do preço a US$ 0,10; corrigir depois é migração de token (fantasma T59), decidir antes é papel (cada 10x no preço inicial compra 229 dias a +1%/dia). Política declarada: nunca split, banda de redenominação com migração, ou preço inicial maior? Decidir junto com o pacote §10, a T38, a T40 e a T59.
 - [ ] **Tese 61 (fase da âncora):** o "dia" é escolha de relógio e a fase decide — ida e volta dentro do dia deixa US$ 100, spike +50% cortado no topo US$ 66,67, crash −50% cortado no fundo US$ 0 (morte com o BTC de volta ao início); fase uniforme de excursão 12h espera US$ 50,00 no crash; coortes defasadas 2/4/24 diluem para US$ 50,00/75,00/95,83 ao preço de N lotes (T53) e fragmentação (T40). Hora da âncora e critério, regra de atraso do keeper, coortes ou fase única, medição por fase no M9? Decidir junto com o pacote §10, a T31, a T34, a T35 e a T37.
 - [ ] **Tese 62 (liquidez secundária/AMM):** o LP fica short do inverso — IL de −2,02% (−US$ 2.272,96) a DOWN US$ 150 e −5,72% (−US$ 3.860,39) a DOWN US$ 50 num pool de US$ 90.000, −42,50% a DOWN US$ 10 (a deriva T60 impede o IL de se desfazer); só vendas até ~US$ 45 batem o resgate de 0,10%, saída de US$ 9.000 desconta 16,67% e exigiria pool 99,9x o NAV para custar ≤0,10%; equilíbrio do LP pede volume de 4,29–85,79x o pool por movimento de ±50%; POL do seguro queima 4,29% do fundo no dia +50%. Saída prometida é só o resgate, incentivo a LP orçado ou não, POL proibido por padrão? Decidir junto com o pacote §10, a T40, a T43 e a T53.
+- [ ] **Tese 63 (fatiamento da taxa):** a taxa de resgate com piso em sats era contornável — fatias de 999 sats pagavam zero a 10 bps, fatiar 1 BTC em 100.101 chamadas apagava US$ 90 de taxa; economia por chamada extra limitada a 1 sat (gas de equilíbrio US$ 0,000899/chamada). Correção aplicada nesta rodada: taxa com teto (ceil) nos dois lados, fatiamento passa a pagar 100.101 sats, resgate mínimo 2 sats brutos, teste novo (139 passed). Manter o ceil ou taxa em DOWN? Ticket mínimo além dos 2 sats? Lote pode fatiar? Poeira para quem? Decidir junto com o pacote §10, a T30, a T40 e a T43.
 
 ## O que este material não conseguiu verificar
 
@@ -2073,3 +2120,4 @@ chamado.
 - **Tese 60 (denominação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t60_denominacao.py` (batem com `results_t60_denominacao.csv`), cenário 73 cruza os mesmos números. Ressalvas mantidas: caminhos de retorno diário constante à mão sem história real (M9), arrasto de 0,18/0,30%/dia e pacote −1,55%/ano do repo, tick de US$ 0,01 ilustrativo sem fonte de venue, funding fora salvo onde o arrasto o resume, banda/migração/preço inicial são desenho proposto, não implementado.
 - **Tese 61 (fase da âncora):** criada e integrada 2026-12-13 — números verificados rodando `sim_t61_fase_ancora.py` (batem com `results_t61_fase_ancora.csv`), cenário 74 cruza os mesmos números. Ressalvas: caminhos à mão, fase uniforme e 1-de-N-cortada ilustrativos, sem história real (M9).
 - **Tese 62 (liquidez secundária/AMM):** criada e integrada 2026-12-13 — números verificados rodando `sim_t62_liquidez_amm.py` (batem com `results_t62_liquidez_amm.csv`), cenário 75 cruza os mesmos números. Ressalvas: produto constante sem taxas no IL, arbitragem instantânea ao NAV, pool do tamanho do NAV como escala, grades de taxa 0,05/0,30/1,00% sem fonte de venue, liquidez concentrada e MEV (T31) fora, caminhos à mão sem história real (M9).
+- **Tese 63 (fatiamento da taxa):** criada, integrada e corrigida no contrato 2026-12-13 — números verificados rodando `sim_t63_fatiamento_taxa.py` (batem com `results_t63_fatiamento_taxa.csv`), cenário 76 cruza os mesmos números, ceil aplicado em `BTCDownVault.sol` com teste novo (139 passed). Ressalvas: grades de gas sem fonte de venue, custo marginal de chamada interna não medido (M4/M9), BTC a US$ 90 mil como escala, MEV (T31) fora, caminhos à mão sem história real (M9).

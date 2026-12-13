@@ -7,7 +7,7 @@
   GMXAdapter as a stub, oracle and wBTC mocks.
 - Foundry tests covering mint, redemption, NAV after -50% and +50%,
   rebalancing, pause and fee.
-- Python simulation with the 26 scenarios (75 now, with the cross-referenced thesis scenarios 27–75), verified numbers.
+- Python simulation with the 26 scenarios (76 now, with the cross-referenced thesis scenarios 27–76), verified numbers.
 - Foundry deploy script (testnet/local, no mainnet).
 
 ## Phase 1 — Harden the MVP (before any public testnet)
@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-12): 138 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 140 with the RPC set.
+  Current suite (last verified 2026-12-13): 139 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 141 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%

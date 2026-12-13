@@ -513,7 +513,10 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         // zero) instead of reverting with a clear error.
         if (pricePerDown == 0) revert NavZero();
         uint256 grossDown = (usdValue * 1e18) / pricePerDown;
-        uint256 fee = (grossDown * mintFeeBps) / BPS_DENOMINATOR;
+        // Fee rounds UP (ceil): with floor division a redemption split
+        // into 999-sat chunks would pay zero fee at 10 bps (Tese 63).
+        // Ceil keeps a zero bps fee at zero (9999 / 10000 = 0).
+        uint256 fee = (grossDown * mintFeeBps + BPS_DENOMINATOR - 1) / BPS_DENOMINATOR;
         downMinted = grossDown - fee;
         if (downMinted == 0) revert InsufficientOutput();
 
@@ -540,7 +543,13 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         uint256 usdValue = (downAmount * pricePerDown) / 1e18;
         // wbtcOut (8 dec) = usdValue * 1e8 / price18
         uint256 grossWbtc = (usdValue * 1e8) / price18;
-        uint256 fee = (grossWbtc * redeemFeeBps) / BPS_DENOMINATOR;
+        // Fee rounds UP (ceil), never down: floor division made every
+        // redemption below 1,000 sats fee-free at 10 bps, so splitting
+        // 1 BTC into 100,101 chunks of 999 sats erased the whole
+        // US$ 90 fee (Tese 63). With ceil the split pays 100,101 sats,
+        // more than the 100,000-sat single-redemption fee; the minimum
+        // redeemable gross rises from 1 to 2 sats. Zero bps stays zero.
+        uint256 fee = (grossWbtc * redeemFeeBps + BPS_DENOMINATOR - 1) / BPS_DENOMINATOR;
         wbtcOut = grossWbtc - fee;
         if (wbtcOut == 0) revert InsufficientOutput();
 
