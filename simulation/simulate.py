@@ -691,6 +691,8 @@ T71_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t71_hedge_cruzado.csv")
 T72_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t72_variancia.csv")
+T73_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t73_kelly.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4530,6 +4532,62 @@ def print_t72_comparison():
     print("Decide with T15, T29, section-10 package.")
 
 
+def print_t73_comparison():
+    """Scenario 86 — T73 Kelly position size for DOWN.
+
+    Numbers come from ``sim_t73_kelly.py`` (constant fraction w
+    in DOWN, rest cash: g(w) = w*a - w^2*sigma^2/2 with
+    a = -mu - sigma^2/2 + 2f, so w* = a/sigma^2 and g(1)
+    reproduces T72; at mu=0, sigma=3%/day, f=+3 bps/day the
+    growth-maximizing size is w*=0.167 at +0.46%/yr gross
+    against -10.37%/yr fully invested, and with no funding
+    premium w* is zero at every sigma) and are read back from
+    ``results_t73_kelly.csv``. Full analysis in
+    ``teses-radicais/T73_tamanho-kelly.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 73).
+    """
+    print("\n== Scenario 86 — T73: Kelly size for DOWN ==")
+    print("Full position is rarely the growth-maximizing")
+    print("one; w* = a/sigma^2, half-Kelly keeps 75%.")
+    print("Source: sim_t73_kelly.py /")
+    print("results_t73_kelly.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T73_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t73_kelly.csv not found — run sim_t73_kelly.py to generate it.")
+        return
+    wanted = [
+        ("T73-A1", "mu=0 sigma=2% f=+3bps: w* (extra=g bps/day)"),
+        ("T73-A3", "mu=0 sigma=3% f=+3bps: w* (extra=g bps/day)"),
+        ("T73-A2", "mu=0 sigma=2% f=+1.5bps: w* (extra=g bps/day)"),
+        ("T73-A4", "mu=0 sigma=3% f=+1.5bps: w* (extra=g bps/day)"),
+        ("T73-B2", "sigma=3% f=+3: NAV 365d at w* US$ (extra=ret)"),
+        ("T73-B2b", "sigma=3% f=+3: NAV 365d at w=1 US$ (extra=ret)"),
+        ("T73-D1", "sigma=2%: 1bp/day mu error moves w* by"),
+        ("T73-F3", "w=1 sigma=3% 365d: P(profit) (extra=median)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t73_kelly.csv: {', '.join(missing)} — re-run sim_t73_kelly.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: publish implied w* next to NAV; DOWN is")
+    print("a tactical size, not a full allocation.")
+    print("Decide with T39, T70, T72, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5148,6 +5206,9 @@ def main():
 
     # Scenario 85 — T72 DOWN as short variance (cross-referenced from sim_t72_variancia.py)
     print_t72_comparison()
+
+    # Scenario 86 — T73 Kelly position size (cross-referenced from sim_t73_kelly.py)
+    print_t73_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

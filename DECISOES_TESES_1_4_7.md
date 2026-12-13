@@ -2472,6 +2472,42 @@ funding com variância realizada recente, não limiar fixo.
 
 Decidir junto com a T15, a T29 e o pacote §10.
 
+## Tese 73 — Tamanho da posição: a fração de Kelly (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T73_tamanho-kelly.md`; números de
+`simulation/sim_t73_kelly.py` (self-checks OK), cenário 86
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Fração constante w em DOWN (resto em caixa): g(w) = w·a −
+w²·sigma²/2, a = −mu − sigma²/2 + 2f, w\* = a/sigma²; g(1)
+reproduz a T72. Com mu=0, só sigma=2%/dia com f=+3 bps/dia
+justifica w\*=1,00 (+7,57%/ano bruto); sigma=3%/f=+3 pede
+w\*=0,167 (+0,46%/ano contra −10,37%/ano em w=1) e
+sigma=2%/f=+1,5 pede w\*=0,25 (+0,46% contra −3,58%). Sem
+prêmio de funding e sem visão bearish, w\* bruto é −0,5 em
+qualquer sigma — Kelly manda zero. Visão bearish libera
+devagar (mu=−5 bps/dia a sigma=3%/f=+1,5: w\*=0,389), e o
+erro de estimar mu domina: 1 bp/dia de erro move w\* de
+0,25 a sigma=2%; mu=+1,5 bp/dia zera o w\* da grade central.
+Meio-Kelly captura 75% do crescimento com metade da vol;
+manter w todo dia custa ~27% do g(w\*) central a 10 bps de
+giro (banda/semanal corta). Em w=1 sem prêmio, P(lucro em
+365d) é 35,12% a sigma=2% e 28,33% a sigma=3%.
+
+### Recomendação: publicar w\* implícito ao lado do NAV; DOWN é tamanho tático, não alocação cheia — invólucro de fração constante se quiser o detentor de longo prazo
+
+### O que o responsável pelo projeto precisa decidir (Tese 73)
+
+1. Publicar a fração w\* implicada pelo funding/sigma
+   correntes ao lado do NAV (junto da sigma de equilíbrio
+   da T72), ou manter só a promessa −1x?
+2. Produto de fração constante com banda de rebalanceamento
+   (primo da T70) entra no desenho, ou o token puro basta?
+3. Divulgação de tamanho (w\*=0 sem prêmio/visão) entra no
+   whitepaper como risco nomeado, ou fica nas teses?
+
+Decidir junto com a T39, a T70, a T72 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2541,6 +2577,7 @@ Decidir junto com a T15, a T29 e o pacote §10.
 - [ ] **Tese 69 (hedge de receita futura):** trava 1 dia exato (US$ 90.000 a ±50%), mas é long gamma financiado com 100% do nocional — sangra US$ 7.889,66 em 10 dias laterais, custo de oportunidade de 4,00%/ano contra margem de perp na grade, e receber 0,5 BTC com hedge cheio deixa US$ 22.500 na alta de 50%. Documentar com dimensionamento pela receita mínima? Decidir junto com a T39, a T40 e o pacote §10.
 - [ ] **Tese 71 (hedge cruzado de altcoin):** h = beta zera o fator, mas são US$ 108.000 de DOWN p/ US$ 90.000 de altcoin (capital US$ 198.000), só 59,02% da variância é removível na grade central, eps −30% fecha −13,64% com ou sem crash, lateral ±10% 10d sangra −5,28% (equilíbrio +48,36 bps/dia de funding) e beta saltando p/ 1,8 na cauda fecha US$ 171.000. Documentar como hedge do fator BTC com tabela de basis risk? Medir beta real (M9) antes? Produto irmão −1x ETH? Decidir junto com a T39, a T41 e o pacote §10.
 - [ ] **Tese 72 (venda de variância):** E[log DOWN] ≈ −mu − sigma²/dia; arrasto anual −13,58% a sigma=2%/dia e −28,00% a 3% (mu=0); equilíbrio f*=sigma²/2, +3 bps/dia implica vol de 2,45%/dia e +1,5 bps/dia só 1,73%/dia. Publicar sigma de equilíbrio sqrt(2f) ao lado do NAV? Gate da T29 vira funding vs variância realizada? Nomear venda de variância no whitepaper? Decidir junto com a T15, a T29 e o pacote §10.
+- [ ] **Tese 73 (tamanho/Kelly):** w\* = a/sigma²; com mu=0 só sigma=2%/f=+3bps justifica w=1, sigma=3%/f=+3 pede w\*=0,167 (+0,46%/ano contra −10,37% em w=1), sem prêmio w\*=0 em qualquer sigma, e 1 bp/dia de erro em mu move w\* de 0,25 a sigma=2%. Publicar w\* implícito ao lado do NAV? Invólucro de fração constante com banda? Nomear no whitepaper? Decidir junto com a T39, a T70, a T72 e o pacote §10.
 - [ ] **Tese 70 (dólar sintético 50/50):** BTC+DOWN rebalanceado diariamente é bruto-exato (US$ 90.000 a −50%, +50% e +100% num dia) com arrasto de taxas de 0,72%/ano a |r| = 2%, mas o carry líquido é o funding (+11,57%/ano a +3 bps/dia, −10,37%/ano a −3), as duas pernas são wBTC (depeg de 13% custa 13% cheios) e o produto morre no dia de +100%. Documentar como caixa sintético com tabela de funding, nunca como stablecoin? Decidir junto com a T39, a T54/T55 e o pacote §10.
 
 ## O que este material não conseguiu verificar
@@ -2608,3 +2645,4 @@ Decidir junto com a T15, a T29 e o pacote §10.
 - **Tese 70 (dólar sintético 50/50):** criada e integrada 2026-12-13 — números verificados rodando `sim_t70_dolar_sintetico.py` (batem com `results_t70_dolar_sintetico.csv`), cenário 83 cruza os mesmos números. Ressalvas: perna DOWN rende −r bruto (custos internos do vault fora, funding só como sensibilidade constante — real é correlacionado, M8), taxa spot BTC de 10 bps é grade sem fonte (M4), ajuste no preço da âncora sem slippage/desconto T40/T62, depeg igual nas duas pernas sem amplificação T54, sem série real (M9), impostos do ajuste diário fora.
 - **Tese 71 (hedge cruzado de altcoin):** criada e integrada 2026-12-13 — números verificados rodando `sim_t71_hedge_cruzado.py` (batem com `results_t71_hedge_cruzado.csv`), cenário 84 cruza os mesmos números. Ressalvas: beta/sigmas são grades sem fonte (beta real varia por ativo/janela/regime; medir é M9), eps não correlacionado no modelo de variância (cauda correlacionada piora os casos C/E), DOWN rende −r bruto (custos internos, funding, desconto T40/T62 fora), rebalanceamento de h não modelado, sem série real, impostos fora.
 - **Tese 72 (venda de variância):** criada e integrada 2026-12-13 — números verificados rodando `sim_t72_variancia.py` (batem com `results_t72_variancia.csv`), cenário 85 cruza os mesmos números. Ressalvas: Taylor de 2ª ordem (cauda/fronteira fora), mu=0 é grade não previsão, funding constante e não correlacionado nas grades (real é M8), custos internos/desconto T40/T62/impostos fora (o +7,57% bruto a sigma=2%/f=3bps some sob a pilha dos cenários 19/24), sem série real (M9).
+- **Tese 73 (tamanho/Kelly):** criada e integrada 2026-12-13 — números verificados rodando `sim_t73_kelly.py` (batem com `results_t73_kelly.csv`), cenário 86 cruza os mesmos números. Ressalvas: Taylor/normalidade (cauda e átomo em zero fora — Kelly real pede w menor), mu/sigma/funding são grades sem série real (M9) e mu é o parâmetro que ninguém conhece (w\* é teto otimista), funding constante/não correlacionado (M8), custos internos/desconto T40/T62/impostos fora (o +0,46%/ano bruto em w\* some sob a pilha dos cenários 19/24), caixa a rendimento zero, utilidade log não vale para quem segura como seguro (T39).

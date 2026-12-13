@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 85 scenarios in the
-terminal (26 core scenarios computed here, 27–85 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 86 scenarios in the
+terminal (26 core scenarios computed here, 27–86 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1859,6 +1859,29 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T15, T29 and the section-10 package. Full analysis in
    `teses-radicais/T72_venda-de-variancia.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 72).
+
+86. T73 Kelly-size comparison (tese radical T73, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t73_kelly.py` /
+   `results_t73_kelly.csv` and printed as Scenario 86.
+   Constant fraction w in DOWN (rest cash): g(w) =
+   w*a - w^2*sigma^2/2, a = -mu - sigma^2/2 + 2f,
+   w* = a/sigma^2, and g(1) reproduces T72. At mu=0 only
+   sigma=2%/day with f=+3 bps/day justifies w*=1.00
+   (+7.57%/yr gross); sigma=3%/f=+3 wants w*=0.167
+   (+0.46%/yr vs -10.37%/yr fully invested) and
+   sigma=2%/f=+1.5 wants w*=0.25 (+0.46% vs -3.58%).
+   With no funding premium and no bearish view raw w* is
+   -0.5 at every sigma — Kelly says hold none. A 1 bp/day
+   error in mu moves w* by 0.25 at sigma=2%, so w* is an
+   optimistic ceiling; half-Kelly keeps 75% of the growth
+   at half the volatility, and daily rebalancing to w
+   costs ~27% of the central g(w*) at 10 bps turnover.
+   Verdict: publish implied w* next to NAV; DOWN is a
+   tactical size, not a full allocation. Decide with T39,
+   T70, T72 and the section-10 package. Full analysis in
+   `teses-radicais/T73_tamanho-kelly.md`; decision summary
+   in `DECISOES_TESES_1_4_7.md` (Tese 73).
 
 ## Limitations
 
