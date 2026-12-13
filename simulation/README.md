@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 79 scenarios in the
-terminal (26 core scenarios computed here, 27–79 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 80 scenarios in the
+terminal (26 core scenarios computed here, 27–80 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1737,6 +1737,30 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    the section-10 package, T31, T35, T43. Full analysis in
    `teses-radicais/T66_realimentacao-fluxo.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 66).
+
+80. T67 governance on an elastic supply comparison (tese radical
+   T67, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t67_governanca_supply_elastico.py` /
+   `results_t67_governanca_supply_elastico.csv` and printed as
+   Scenario 80. Phase 3 plans governance with timelock but never
+   says which token votes; if DOWN votes, its elastic, redeemable
+   supply makes control rentable: minting 50% of the post-mint
+   supply needs a deposit equal to the whole NAV (US$ 90,000)
+   but costs only US$ 179.91 in round-trip fees at 10 bps/side
+   with BTC flat (US$ 260.91 via flash loan at an illustrative
+   9 bps grade), against US$ 45,000 to buy a majority at NAV —
+   which halves to US$ 22,500 after a +50% BTC day. Timelock
+   alone does not defend if redeem is free during the wait;
+   lock through execution exposes the attacker to -1x on the
+   deposit (US$ 9,000 on a +10% day; US$ 1,053.03 of sideways
+   drag over the scenario-18 path); time-weighted power caps a
+   day-1 mint-majority at 3.23%; with 10% turnout and no quorum,
+   minting 91 DOWN (US$ 18.19 of fees) wins any vote. Verdict:
+   decide the voting asset before Phase 3 — separate fixed-supply
+   token, time-weighted DOWN with quorum, or permanent multisig.
+   Decide with T58, the section-10 package and Phase 3. Full
+   analysis in `teses-radicais/T67_governanca-supply-elastico.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md` (Tese 67).
 
 ## Limitations
 

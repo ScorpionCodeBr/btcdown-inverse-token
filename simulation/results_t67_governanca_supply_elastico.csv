@@ -1,0 +1,20 @@
+key,caso,valor_usd,extra
+T67-A1,comprar maioria BTC -50% (NAV 135k) US$ (extra=NAV),67500.0,135000.0
+T67-A2,comprar maioria base (NAV 90k) US$ (extra=NAV),45000.0,90000.0
+T67-A3,comprar maioria BTC +50% (NAV 45k) US$ (extra=NAV),22500.0,45000.0
+T67-A4,comprar maioria BTC +90% (NAV 9k) US$ (extra=NAV),4500.0,9000.0
+T67-B1,mint p/ 10% do supply pos-mint: deposito US$ (extra=custo ida-e-volta 10bps/lado),10000.0,19.99
+T67-B2,mint p/ 25% do supply pos-mint: deposito US$ (extra=custo ida-e-volta 10bps/lado),30000.0,59.97
+T67-B3,mint p/ 50% do supply pos-mint: deposito US$ (extra=custo ida-e-volta 10bps/lado),90000.0,179.91
+T67-C1,maioria mint+resgate a 5bps/lado: custo US$ (extra=deposito),89.9775,90000.0
+T67-C2,maioria via flash loan (9bps grade): custo US$ (extra=deposito emprestado),260.91,90000.0
+T67-D1,"lock maioria, BTC +10% no lock: perda US$ (extra=% deposito)",9000.0,0.1
+T67-D2,"lock maioria, BTC -10% no lock: ganho US$ (extra=% deposito)",9000.0,0.1
+T67-D3,lock maioria 10d lateral +-10% (cen.3): perda US$ (extra=fator DOWN),7889.657989,0.912337
+T67-D4,lock maioria 30d lateral +-2% (cen.18): perda US$ (extra=fator DOWN),1053.030091,0.9883
+T67-E1,timelock 7d c/ resgate livre: custo maioria US$ (extra=dias),179.91,7.0
+T67-F1,poder ponderado dia 1: share do mint-majoritario (extra=DOWN p/ superar),0.032258,27000.0
+T67-F2,poder ponderado dia 7: share do mint-majoritario (extra=DOWN p/ superar),0.189189,3857.142857
+T67-F3,poder ponderado dia 30: share do mint-majoritario (extra=DOWN p/ superar),0.5,900.0
+T67-G1,"sem quorum, turnout 10%: mint 91 DOWN: deposito US$ (extra=custo i-e-v)",9100.0,18.1909
+T67-G2,quorum 20% supply: mint 225 DOWN: deposito US$ (extra=custo i-e-v),22500.0,44.9775

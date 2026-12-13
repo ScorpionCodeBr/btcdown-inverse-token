@@ -679,6 +679,8 @@ T65_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t65_vault_zumbi.csv")
 T66_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t66_realimentacao_fluxo.csv")
+T67_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t67_governanca_supply_elastico.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4177,6 +4179,69 @@ def print_t66_comparison():
     print("Decide with section-10 package, T31, T35, T43.")
 
 
+def print_t67_comparison():
+    """Scenario 80 — T67 governance on an elastic supply.
+
+    Numbers come from ``sim_t67_governanca_supply_elastico.py``
+    (if DOWN itself votes, voting power is rented, not bought:
+    minting a majority needs a deposit equal to the whole NAV but
+    costs only the round-trip fees -- US$ 179.91 at 10 bps/side on
+    NAV US$ 90,000, US$ 260.91 via flash loan at a 9 bps grade;
+    buying a majority at NAV costs US$ 45,000 and halves to
+    US$ 22,500 after a +50% BTC day; timelock alone does not
+    defend if redeem is free during the wait; lock through
+    execution exposes the attacker to -1x on the deposit;
+    time-weighted power caps a day-1 mint-majority at 3.23%) and
+    are read back from
+    ``results_t67_governanca_supply_elastico.csv``. Full analysis
+    in ``teses-radicais/T67_governanca-supply-elastico.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 67).
+    """
+    print("\n== Scenario 80 — T67: governance on an elastic supply ==")
+    print("If DOWN votes, power is rented: mint a majority with a")
+    print("deposit = NAV, vote, redeem -- cost US$ 179.91 at")
+    print("10 bps/side (flash loan US$ 260.91); buying the majority")
+    print("costs US$ 45,000 and halves after a +50% BTC day.")
+    print("Timelock alone does not defend; lock/time-weighting do.")
+    print("Source: sim_t67_governanca_supply_elastico.py /")
+    print("results_t67_governanca_supply_elastico.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T67_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t67_governanca_supply_elastico.csv not found — run sim_t67_governanca_supply_elastico.py to generate it.")
+        return
+    wanted = [
+        ("T67-A2", "buy majority base US$ (extra=NAV)"),
+        ("T67-A3", "buy majority after BTC +50% US$ (extra=NAV)"),
+        ("T67-B3", "mint 50% post-mint: deposit US$ (extra=fees)"),
+        ("T67-C2", "majority via flash loan: cost US$ (extra=deposit)"),
+        ("T67-D1", "lock majority, BTC +10%: loss US$ (extra=frac)"),
+        ("T67-D4", "lock 30d sideways +-2%: loss US$ (extra=factor)"),
+        ("T67-F1", "time-weighted day 1 share (extra=DOWN to beat)"),
+        ("T67-G1", "no quorum, 10% turnout: deposit US$ (extra=fees)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t67_governanca_supply_elastico.csv: {', '.join(missing)} — re-run sim_t67_governanca_supply_elastico.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: decide which asset votes -- DOWN rents control")
+    print("for ~0.20% of NAV. Decide with T58, section-10 package,")
+    print("Phase 3.")
+
+
 def main():
     scenarios = []
 
@@ -4777,6 +4842,9 @@ def main():
 
     # Scenario 79 — T66 rebalance-flow feedback (cross-referenced from sim_t66_realimentacao_fluxo.py)
     print_t66_comparison()
+
+    # Scenario 80 — T67 governance on an elastic supply (cross-referenced from sim_t67_governanca_supply_elastico.py)
+    print_t67_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

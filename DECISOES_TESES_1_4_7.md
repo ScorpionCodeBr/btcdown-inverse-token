@@ -2176,6 +2176,69 @@ sem aviso. O pacote §10 dobra todos os tetos (k = 2).
 4. Fluxo agregado de outros produtos entra no teto próprio, ou o
    vault declara que não controla o g total?
 
+## Tese 67 — Governança com supply elástico: o voto é alugável (tese radical, 2026-12-13)
+
+### O que é
+
+A Fase 3 planeja "governança com timelock" (whitepaper §11; T58
+precificou a chave owner), mas nenhum documento diz **qual token
+vota**. Se for o DOWN, o supply elástico e resgatável ao NAV faz o
+poder de voto ser **alugável**: deposita BTC, minta a maioria,
+vota, resgata — o capital volta e o custo é só a taxa de ida e
+volta. Análise completa em
+`teses-radicais/T67_governanca-supply-elastico.md`; números de
+`simulation/sim_t67_governanca_supply_elastico.py` (self-checks OK),
+cenário 80 cruza os mesmos números. Nada aplicado ao contrato.
+
+### Os números já medidos
+
+NAV0 = US$ 90.000, supply 900 DOWN a US$ 100, taxa 10 bps/lado.
+Comprar a maioria ao NAV custa US$ 45.000 na base, US$ 67.500 após
+BTC −50% e **US$ 22.500 após BTC +50%** (US$ 4.500 após +90%) —
+controle mais barato no estado de estresse. Mintar 50% do supply
+pós-mint exige depósito igual ao NAV (US$ 90.000, porque o mint
+dilui o atacante), mas o custo líquido com BTC parado é
+**US$ 179,91** (US$ 89,98 a 5 bps/lado); via flash loan, na grade
+ilustrativa de 9 bps, **US$ 260,91** sem capital próprio, se o
+snapshot lê saldo corrente. Timelock sozinho não defende: com
+resgate livre durante a espera, o custo é o mesmo US$ 179,91.
+Lock até a execução expõe o atacante ao −1x do depósito: BTC +10%
+custa US$ 9.000 (BTC −10% ganha US$ 9.000 — aposta, não custo
+certo); o lateral cobra sempre, US$ 7.889,66 em 10 dias a ±10%
+(cenário 3) e US$ 1.053,03 em 30 dias a ±2% (cenário 18). Poder
+ponderado por tempo (cap 30 dias) limita o mint-majoritário a
+**3,23%** do poder no dia 1 e 18,92% no dia 7; superar holders
+temperados no dia 7 exige depósito de US$ 385.714 (4,3x o NAV).
+Sem quorum e com turnout de 10%, mintar 91 DOWN (depósito
+US$ 9.100, custo US$ 18,19) vence qualquer votação; quorum de 20%
+sobe o piso para depósito de US$ 22.500, custo US$ 44,98.
+
+### Trade-off
+
+Token de governança separado de supply fixo precifica o controle
+em valor de mercado, sem mint nem flash, mas cria poder sem
+exposição ao produto e a distribuição inicial vira a decisão real.
+DOWN com poder ponderado + quorum mantém um token só e torna o
+ataque rápido caro em depósito, mas holder novo vota fraco por
+30 dias e o ataque paciente volta a ~0,20% do NAV mais arrasto.
+Lock até a execução é simples, mas simétrico e hedgeável por fora.
+Multisig permanente pode ser o ponto final honesto neste tamanho.
+E o viés de fundo: holder de DOWN lucra com BTC caindo — é
+governança de vendidos votando taxa, seguro e limites.
+
+### Recomendação: decidir o ativo votante antes da Fase 3 — se DOWN votar, poder ponderado por tempo + quorum declarados, nunca snapshot corrente puro
+
+### O que o responsável pelo projeto precisa decidir (Tese 67)
+
+1. Qual ativo vota — DOWN, token separado de supply fixo, ou
+   multisig permanente sem voto de holder?
+2. Se DOWN votar: cap da ponderação por tempo de quantos dias, e
+   quorum de quanto?
+3. Lock até a execução exigido, ou timelock só como atraso
+   declarado sem defesa contra aluguel?
+4. O viés de vendido dos holders é declarado e restringe quais
+   parâmetros a governança pode mudar?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2240,6 +2303,7 @@ sem aviso. O pacote §10 dobra todos os tetos (k = 2).
 - [ ] **Tese 64 (erro de oráculo dentro da banda):** a banda de 1% é calibrada em preço, não em NAV — amplificação `x/(2−x)`: 1% de preço vira 3% de NAV em x = 1,5, 19% em x = 1,9, 199% em x = 1,99; resgate f = 10% na borda extrai US$ 180 constantes (20,00% do NAV verdadeiro em x = 1,99), resgate total em x = 1,99 paga US$ 2.700 contra NAV de US$ 900, rebalance em x = 1,9 cristaliza −19,00%/+18,81% permanente, morte falsa a partir de x = 1,9802 (NAV verdadeiro US$ 1.782,18) e morte mascarada em x = 2 paga US$ 1.800 inexistentes; keeper pontual no desvio de 5% limita a amplificação a ~1,11x. Teto em erro de NAV com banda escalada por x + guarda de terminal, ou banda fixa declarada? Decidir junto com o pacote §10, a Tese 4, a T34, a T35 e a T49.
 - [ ] **Tese 65 (vault zumbi/externalidade da saída):** o custo fixo por lote não encolhe com o resgate — a F = US$ 5/semana, saída de 99% deixa NAV de US$ 989,10 pagando 26,2865%/ano de fixo e zerando em 3,80 anos com BTC parado; a taxa retida de 10 bps pré-financia no máximo ~18 semanas; a recompensa do keeper de 0,1% para de cobrir F após saída de 94,54% (F = US$ 5) ou 44,49% (F = US$ 50); internalizar um ano de fixo exige taxa de saída de 29–58 bps, acima do teto; piso de wind-down (drag = 1,55%/ano) é NAV de US$ 16.774,19 a F = US$ 5. Wind-down declarado com prazo de cura, taxa internalizante, ou inanição declarada? Decidir junto com o pacote §10, a T30, a T35, a T42 e a T53.
 - [ ] **Tese 66 (realimentação do fluxo):** o delta do rebalanceamento é pró-cíclico e exato — |trade| = k·NAV·|r|, k = 4 no base e k = 2 no pacote §10; a η = 0,10/ADV US$ 2 bi, A = 1,0183 a NAV US$ 90 mi e 1,2195 a US$ 900 mi, rally exógeno de +82% já mata a US$ 900 mi, A² = 1,4872; teto A ≤ 1,01 é NAV US$ 49,5 mi (~US$ 29,8 mi p/ A ≤ 1,05 no estresse ADV/4, η = 0,20). Orçamento de amplificação no teto de mint, execução fatiada e delta-only no adapter? Decidir junto com o pacote §10, a T31, a T35 e a T43.
+- [ ] **Tese 67 (governança/supply elástico):** se DOWN votar, controle é alugável — mintar a maioria custa US$ 179,91 em taxas (flash loan US$ 260,91 na grade de 9 bps) contra US$ 45.000 da compra, que cai para US$ 22.500 após BTC +50%; timelock sozinho não defende, lock expõe ao −1x (US$ 9.000 num dia de +10%), poder ponderado limita o dia 1 a 3,23%, sem quorum turnout de 10% cai por US$ 18,19. Qual ativo vota (DOWN ponderado+quorum / token separado / multisig permanente)? Decidir junto com a T58, o pacote §10 e a Fase 3.
 
 ## O que este material não conseguiu verificar
 
@@ -2300,3 +2364,4 @@ sem aviso. O pacote §10 dobra todos os tetos (k = 2).
 - **Tese 64 (erro de oráculo dentro da banda):** criada e integrada 2026-12-13 — números verificados rodando `sim_t64_erro_oraculo_fronteira.py` (batem com `results_t64_erro_oraculo_fronteira.csv`), cenário 77 cruza os mesmos números. Ressalvas: secundário tomado como verdade (erro comum aos dois feeds é a T49), grades de x à mão sem história real (M9), payout acima do lastro e recuperação da morte falsa dependem do adapter real (M4; mock liquida no preço lido com teto no saldo), funding fora, mint bruto de taxa, banda escalada/guarda de terminal/mediana são desenho proposto, não implementado.
 - **Tese 65 (vault zumbi/externalidade da saída):** criada e integrada 2026-12-13 — números verificados rodando `sim_t65_vault_zumbi.py` (batem com `results_t65_vault_zumbi.csv`), cenário 78 cruza os mesmos números. Ressalvas: grades de F ilustrativas sem fonte (T53; medir é M4), recompensa do keeper de 0,1% é grade da T35 e não parâmetro do contrato, BTC parado isola o custo fixo, saída única instantânea (sequencial com mint no meio pode reverter), funding e custos proporcionais fora, wind-down/piso/taxa internalizante são desenho proposto, não implementado.
 - **Tese 66 (realimentação do fluxo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t66_realimentacao_fluxo.py` (batem com `results_t66_realimentacao_fluxo.csv`), cenário 79 cruza os mesmos números. Ressalvas: η/ADV grades ilustrativas sem fonte (medir é M4), impacto linear (raiz quadrada da T43 daria outra curva), um rebalanceamento só sem mint/resgate simultâneos, agregado de outros produtos fora, fatiamento entre decaimento total e impacto permanente sem medição, caminhos à mão sem série real (M9).
+- **Tese 67 (governança com supply elástico):** criada e integrada 2026-12-13 — números verificados rodando `sim_t67_governanca_supply_elastico.py` (batem com `results_t67_governanca_supply_elastico.csv`), cenário 80 cruza os mesmos números. Ressalvas: BTC parado no ida-e-volta (movimento é o caso do lock), compra de maioria ao NAV sem desconto T40/impacto/float (T62), taxa de flash loan é grade ilustrativa sem fonte, snapshot/checkpoint nas formas declaradas (implementação é desenho da Fase 3), hedge externo do lock não precificado, turnout de 10% é grade, laterais dos cenários 3 e 18 sem série real (M9).
