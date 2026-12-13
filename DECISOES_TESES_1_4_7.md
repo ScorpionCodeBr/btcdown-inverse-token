@@ -2627,6 +2627,43 @@ mint pausado.
 
 Decidir junto com a T40, T62, T68, T72, T75 e o pacote §10.
 
+## Tese 77 — DCA em DOWN: o aporte periódico não conserta o decay (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T77_dca-down.md`; números de
+`simulation/sim_t77_dca_down.py` (self-checks OK), cenário 90
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Orçamento de US$ 90.000 em 30 dias: aporte único, 3 aportes ou
+30 aportes diários. Na tendência o DCA é só exposição parcial
+(idade média do lote 15,5 dias, 51,67% do orçamento exposto em
+média): queda de −2%/dia fecha único US$ 163.022,54 contra DCA
+US$ 124.138,32; alta de +2%/dia, US$ 49.093,59 contra
+US$ 66.813,81. O momento do choque decide: crash de −50% no
+dia 1 paga DCA US$ 91.500 contra US$ 135.000 do único; no
+dia 30, os dois recebem US$ 135.000 — hedge não se acumula por
+calendário (T69). No lateral a fase do calendário manda:
+±10% fecha DCA −8,57% numa fase e −16,99% na invertida
+(único −24,06% nas duas); a ±2%, +0,39% numa fase e −1,58%
+(pior que o único, −1,17%) na outra — é a fase da âncora da
+T61 no comprador. Custo médio de US$ 83,06 no lateral ±10%
+com preço final de US$ 75,94: comprar mais barato acompanha a
+deriva −mu − σ² + 2f (T72), não a vence. Custo fixo de US$ 5
+por aporte (grade) é 1,67% num DCA de US$ 9 mil no total.
+
+### Recomendação: se houver material de aportes programados, publicar a tabela honesta (crash cedo, fase, custo fixo) e avisar que DCA atrasa a chegada ao tamanho de Kelly (T73), sem mudar o retorno esperado por lote
+
+### O que o responsável pelo projeto precisa decidir (Tese 77)
+
+1. Material de aportes programados entra, com a tabela
+   honesta, ou o produto se apresenta só como posição
+   dimensionada (T69/T73)?
+2. Frequência sugerida (semanal/mensal) para diluir o custo
+   fixo por aporte (T53/T63), ou nenhuma sugestão?
+3. O aviso "hedge não se acumula por calendário" entra no
+   material de hedge (T39/T69)?
+
+Decidir junto com a T53, T61, T63, T69, T72, T73 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -2702,6 +2739,7 @@ Decidir junto com a T40, T62, T68, T72, T75 e o pacote §10.
 - [ ] **Tese 74 (reserva anti-liquidação):** C = L/2 em DOWN apaga o preço de liquidação (US$ 0 contra US$ 30.000 do caixa e US$ 48.000 do +BTC, dívida de US$ 45.000/LT 75%); crash −10%/dia × 10 fecha patrimônio de US$ 44.740,27 contra US$ 8.881,06 do caixa; prêmio é arrasto na alta (US$ 11.250 num dia de +50%) e decay (reserva US$ 17.086,32 após 30 dias de lateral; top-up obrigatório, juros sobem o C necessário); reserva fora do protocolo não entra no LTV e perder a corrida custa US$ 2.250 na grade. Produto nomeado com escrow/keeper ou colateral com haircut, ou só tese? Decidir junto com a T15, a T39, a T68 e o pacote §10.
 - [ ] **Tese 75 (DOWN como colateral de CDP):** espelho de um dia exato (liquida a BTC +33,33% contra −33,33% do CDP de BTC, dívida de US$ 45.000/LT 75%), mas o caminho quebra: rally +10%/dia liquida em 3,85 dias, lateral volátil liquida com BTC parado (44,19 dias a ±10%; 169,89 a ±5%), juros+decay liquidam em 673 dias, e a cascata compra BTC na alta acoplando ao estresse do vault; sobreviver 90 dias de lateral limita LTV inicial a 60,50%/32,84%. Apoiar listagem com haircut por horizonte, ou desencorajar? Decidir junto com a T40, T62, T66, T68, T70 e o pacote §10.
 - [ ] **Tese 76 (short de DOWN):** long alavancado que coleta o decay (+12,03% em 30 dias de lateral ±10% com BTC parado), autodesalavanca na alta (1,09x após +10%/dia × 10; US$ 334.464,70 contra US$ 557.256,28 do reset) e liquida na queda (LT 75% em 4,04 dias de −10%/dia); borrow de equilíbrio σ² − 2f é negativo a σ = 2% com funding de +3 bps/dia, e o squeeze só é limitado pelo mint enquanto ele estiver aberto. Publicar o borrow de equilíbrio e o aviso de deriva da alavancagem? Decidir junto com a T40, T62, T68, T72, T75 e o pacote §10.
+- [ ] **Tese 77 (DCA em DOWN):** aporte periódico é metade do relógio (51,67% de exposição média; queda −2%/dia: DCA US$ 124.138,32 contra US$ 163.022,54 do único), crash cedo paga US$ 91.500 contra US$ 135.000 do crash tarde, e no lateral a fase do calendário inverte o sinal (±2%: +0,39% numa fase, −1,58% na outra, único −1,17%). Publicar a tabela honesta se houver aportes programados? Frequência que dilua o custo fixo? Decidir junto com a T53, T61, T63, T69, T72, T73 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2772,3 +2810,4 @@ Decidir junto com a T40, T62, T68, T72, T75 e o pacote §10.
 - **Tese 74 (reserva anti-liquidação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t74_reserva_antiliquidacao.py` (batem com `results_t74_reserva_antiliquidacao.csv`), cenário 87 cruza os mesmos números. Ressalvas: LT/bônus/juros são grades ilustrativas sem fonte (M4), DOWN bruto (funding, custos internos, desconto T40/T62 na venda no estresse e taxas fora), deploy instantâneo ao preço do choque (gap/congestionamento piora a corrida), payoff linear do desenho base sem a fronteira de liquidação do short na alta, sem série real (M9), impostos fora.
 - **Tese 75 (DOWN como colateral de CDP):** criada e integrada 2026-12-13 — números verificados rodando `sim_t75_down_cdp.py` (batem com `results_t75_down_cdp.csv`), cenário 88 cruza os mesmos números. Ressalvas: LT/juros/impacto são grades ilustrativas sem fonte (M4), DOWN bruto (funding que pode compensar parte do decay, custos internos, desconto T40/T62 na venda forçada e taxas fora), payoff diário do desenho base sem a fronteira intradiária do short, sem série real (M9), impostos fora.
 - **Tese 76 (short de DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t76_short_down.py` (batem com `results_t76_short_down.csv`), cenário 89 cruza os mesmos números. Ressalvas: LT/taxa de mint/prêmio são grades ilustrativas sem fonte (M4), equilíbrio usa a aproximação da T72 com mu = 0 e funding constante (real é M8), DOWN bruto além do funding (custos internos, desconto T40/T62 na recompra forçada e impostos fora), payoff diário do desenho base sem a fronteira intradiária do short, sem série real (M9).
+- **Tese 77 (DCA em DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t77_dca_down.py` (batem com `results_t77_dca_down.csv`), cenário 90 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9; a fase do ciclo é construída), taxa de mint/custo fixo/funding são grades sem fonte (M4/M8), DOWN bruto além do funding onde dito (custos internos, desconto T40/T62, impostos e rendimento do caixa não aportado fora), payoff diário do desenho base sem a fronteira intradiária do short.

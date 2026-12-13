@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 89 scenarios in the
-terminal (26 core scenarios computed here, 27–89 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 90 scenarios in the
+terminal (26 core scenarios computed here, 27–90 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1960,6 +1960,32 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T40, T62, T68, T72, T75 and the section-10 package. Full
    analysis in `teses-radicais/T76_short-down.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 76).
+
+90. T77 DCA-into-DOWN comparison (tese radical T77, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t77_dca_down.py` /
+   `results_t77_dca_down.csv` and printed as Scenario 90.
+   US$ 90,000 budget over 30 days: lump sum, 3 deposits or 30
+   daily deposits. In a trend DCA is only partial exposure
+   (average lot age 15.5 days, 51.67% of the budget exposed on
+   average): -2%/day closes lump US$ 163,022.54 vs DCA
+   US$ 124,138.32; +2%/day US$ 49,093.59 vs US$ 66,813.81.
+   Shock timing decides: a -50% crash on day 1 pays DCA
+   US$ 91,500 vs US$ 135,000 lump; on day 30 both get
+   US$ 135,000 — a hedge is sized by notional, not accumulated
+   by calendar (T69). Sideways, the deposit-calendar phase
+   rules: +-10% closes DCA -8.57% in one phase and -16.99%
+   flipped (lump -24.06% either way); at +-2%, +0.39% vs
+   -1.58% (worse than lump -1.17%). Average cost US$ 83.06
+   with a final price of US$ 75.94 in the +-10% sideways:
+   buying cheaper follows the -mu - sigma^2 + 2f drift (T72),
+   it does not beat it. A US$ 5 fixed cost per deposit (grade)
+   is 1.67% of a US$ 9,000 total DCA. Verdict: publish the
+   honest DCA table if scheduled deposits are ever marketed;
+   DCA only delays arrival at the Kelly size (T73). Decide
+   with T53, T61, T63, T69, T72, T73 and the section-10
+   package. Full analysis in `teses-radicais/T77_dca-down.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md` (Tese 77).
 
 ## Limitations
 
