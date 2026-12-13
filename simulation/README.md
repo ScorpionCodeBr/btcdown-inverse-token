@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 76 scenarios in the
-terminal (26 core scenarios computed here, 27–76 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 77 scenarios in the
+terminal (26 core scenarios computed here, 27–77 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1665,6 +1665,28 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package, T30, T40, T43. Full analysis in
    `teses-radicais/T63_fatiamento-taxa.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 63).
+
+77. T64 oracle-error-inside-the-band comparison (tese radical T64,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t64_erro_oraculo_fronteira.py` /
+   `results_t64_erro_oraculo_fronteira.csv` and printed as
+   Scenario 77. The vault accepts the primary up to 1% from the
+   secondary and prices everything off the primary; NAV =
+   NAV0*(2-P/P0), so a 1% price error is a NAV error of x/(2-x)
+   percent (x=P/P0): 1% at the anchor, 3% at x=1.5, 19% at x=1.9,
+   199% at x=1.99. Redeeming 10% of supply at the band edge
+   extracts a constant US$ 180 (20.00% of the true NAV at x=1.99;
+   full redemption there pays US$ 2,700 against a true NAV of
+   US$ 900); a rebalance at x=1.9 crystallizes -19.00%/+18.81%
+   permanently; false terminal NAV=0 from x=1.9802 (true NAV
+   US$ 1,782.18), masked death at x=2 reads NAV US$ 1,782.18 and
+   pays US$ 1,800 that does not exist. A punctual keeper on the 5%
+   deviation caps amplification at ~1.11x. Verdict: declare the
+   cap in NAV error, scale the band by x, guard the terminal
+   settle. Decide with the section-10 package, Tese 4, T34, T35,
+   T49. Full analysis in
+   `teses-radicais/T64_erro-oraculo-fronteira.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 64).
 
 ## Limitations
 

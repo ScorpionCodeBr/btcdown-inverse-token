@@ -1,0 +1,25 @@
+key,caso,valor_usd,extra
+T64-A1,x=0.5: erro de NAV p/ erro de preco de 1% (extra=amplificacao x/(2-x)),450.0,0.333333
+T64-A2,x=1.0: erro de NAV p/ erro de preco de 1% (extra=amplificacao x/(2-x)),900.0,1.0
+T64-A3,x=1.05: erro de NAV p/ erro de preco de 1% (extra=amplificacao x/(2-x)),945.0,1.105263
+T64-A4,x=1.15: erro de NAV p/ erro de preco de 1% (extra=amplificacao x/(2-x)),1035.0,1.352941
+T64-A5,x=1.5: erro de NAV p/ erro de preco de 1% (extra=amplificacao x/(2-x)),1350.0,3.0
+T64-A6,x=1.75: erro de NAV p/ erro de preco de 1% (extra=amplificacao x/(2-x)),1575.0,7.0
+T64-A7,x=1.9: erro de NAV p/ erro de preco de 1% (extra=amplificacao x/(2-x)),1710.0,19.0
+T64-A8,x=1.99: erro de NAV p/ erro de preco de 1% (extra=amplificacao x/(2-x)),1791.0,199.0
+T64-B1,resgate f=10% em x=1.0: extracao US$ (extra=% do NAV verdadeiro),180.0,0.2
+T64-B2,resgate f=10% em x=1.5: extracao US$ (extra=% do NAV verdadeiro),180.0,0.4
+T64-B3,resgate f=10% em x=1.9: extracao US$ (extra=% do NAV verdadeiro),180.0,2.0
+T64-B4,resgate f=10% em x=1.99: extracao US$ (extra=% do NAV verdadeiro),180.0,20.0
+T64-C1,"resgate f=100% em x=1,99: valor verdadeiro pago (extra=NAV verdadeiro)",2700.0,900.0
+T64-D1,"taxa de resgate 10 bps sobre o payout x=1,5 f=10% (extra=extracao/taxa)",4.68,38.461538
+T64-E1,mint US$ 9.000 em x=1.0: lucro do depositante (extra=NAV lido),164.986251,89100.0
+T64-E2,mint US$ 9.000 em x=1.15: lucro do depositante (extra=NAV lido),191.591272,75465.0
+T64-F1,"rebalance em x=1,9 preco superestimado: NAV cristalizado (extra=erro vs verdadeiro)",7290.0,-1710.0
+T64-F2,"rebalance em x=1,9 preco subestimado: NAV cristalizado (extra=erro vs verdadeiro)",10693.069307,1693.069307
+T64-G1,morte falsa: x verdadeiro minimo p/ NAV lido zero (extra=NAV verdadeiro nesse x),1.980198,1782.178218
+T64-H1,morte mascarada x=2: NAV lido (extra=payout verdadeiro f=100%),1782.178218,1800.0
+T64-I1,"banda p/ erro de NAV <=1% em x=1.5 (% de divergencia, extra=banda atual/necessaria)",0.333333,3.0
+T64-I2,"banda p/ erro de NAV <=1% em x=1.75 (% de divergencia, extra=banda atual/necessaria)",0.142857,7.0
+T64-I3,"banda p/ erro de NAV <=1% em x=1.9 (% de divergencia, extra=banda atual/necessaria)",0.052632,19.0
+T64-I4,"banda p/ erro de NAV <=1% em x=1.99 (% de divergencia, extra=banda atual/necessaria)",0.005025,199.0

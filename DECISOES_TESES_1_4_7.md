@@ -2003,6 +2003,67 @@ contrato se o custo marginal caísse abaixo de 1 sat.
    economia de arredondamento?
 4. Poeira de arredondamento acumulada: seguro ou detentores?
 
+## Tese 64 — Erro de oráculo dentro da banda: 1% de preço vira 19% de NAV perto da fronteira (tese radical, 2026-12-13)
+
+### O que é
+
+O vault aceita o primário até 1% longe do secundário (limite
+estrito) e precifica mint, resgate e rebalanceamento pelo
+primário. A T49 mediu o preço parado; a T64 mede o erro dentro da
+banda aceita, sem pausa: como `NAV = NAV0·(2 − P/P0)`, o erro de
+NAV é o erro de preço vezes `x/(2−x)`, `x = P/P0`. Análise
+completa em `teses-radicais/T64_erro-oraculo-fronteira.md`;
+números de `simulation/sim_t64_erro_oraculo_fronteira.py`
+(self-checks OK), cenário 77 cruza os mesmos números. Nada
+aplicado ao contrato nesta rodada.
+
+### Os números já medidos
+
+Amplificação `x/(2−x)`: 0,33x em x = 0,5, 1,00x na âncora, 1,11x
+em x = 1,05, 1,35x em x = 1,15, 3,00x em x = 1,5, 7,00x em
+x = 1,75, 19,00x em x = 1,9, 199,00x em x = 1,99 — em dólar o
+erro quase não cai (US$ 900 na âncora, US$ 1.791 em x = 1,99).
+Resgate f = 10% na borda da banda extrai US$ 180 constantes em
+qualquer x (0,20% do NAV verdadeiro na âncora, 20,00% em
+x = 1,99); a taxa de 10 bps cobre 1/38 disso em x = 1,5. Resgate
+total em x = 1,99 paga US$ 2.700 contra NAV verdadeiro de US$ 900.
+Mint é limitado pelo circuit breaker (x ≲ 1,15): US$ 9.000 lucram
+US$ 191,59 em x = 1,15. Rebalanceamento cristaliza: em x = 1,9
+grava US$ 7.290 (−19,00%) ou US$ 10.693,07 (+18,81%) contra
+US$ 9.000 verdadeiros, permanente. Morte falsa: NAV lido zero a
+partir de x verdadeiro 1,9802 com NAV verdadeiro de US$ 1.782,18
+(mint `NavZero`, resgate `InsufficientOutput`, rebalance grava 0 e
+fecha o short — recuperação depende do adapter, M4; no mock o
+settle drena com teto no saldo). Morte mascarada: x = 2 lê NAV
+US$ 1.782,18 e o resgate total paga US$ 1.800 inexistentes. Com
+keeper pontual no desvio de 5%, x ≲ 1,05 e a amplificação ≲ 1,11x
+— a amplificação grande exige keeper atrasado (T35) ou salto
+rápido, correlacionado com print menos confiável. Banda para erro
+de NAV ≤ 1%: 0,333% em x = 1,5, 0,053% em x = 1,9 — a atual é
+3x–199x larga demais para esse teto.
+
+### Trade-off
+
+Banda escalada por x expressa o risco mas pausa o resgate perto
+da fronteira; preço conservador por operação protege quem fica
+mas separa os preços do `_settle`; guarda de terminal (segundo
+print para zerar o NAV) é barata e ataca só a morte
+falsa/mascarada; mediana de 3 fontes tira o preço do extremo da
+banda ao custo de uma terceira fonte (M4); declarar sem mudar
+mantém o número lido sendo o do preço, não o do NAV.
+
+### Recomendação: teto declarado em erro de NAV com banda escalada por x + guarda de terminal, junto do pacote §10
+
+### O que o responsável pelo projeto precisa decidir (Tese 64)
+
+1. Teto em erro de NAV com banda escalada por x, ou banda fixa de
+   preço com a amplificação declarada?
+2. Perto da fronteira (x > 1,5?): pausa fluxo, pausa só
+   rebalanceamento, ou preço conservador por operação?
+3. Guarda de terminal: segundo print confirmatório para settle
+   que zera o NAV — atraso e divergência máxima de quanto?
+4. Terceira fonte com mediana vale o custo?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2064,6 +2125,7 @@ contrato se o custo marginal caísse abaixo de 1 sat.
 - [ ] **Tese 61 (fase da âncora):** o "dia" é escolha de relógio e a fase decide — ida e volta dentro do dia deixa US$ 100, spike +50% cortado no topo US$ 66,67, crash −50% cortado no fundo US$ 0 (morte com o BTC de volta ao início); fase uniforme de excursão 12h espera US$ 50,00 no crash; coortes defasadas 2/4/24 diluem para US$ 50,00/75,00/95,83 ao preço de N lotes (T53) e fragmentação (T40). Hora da âncora e critério, regra de atraso do keeper, coortes ou fase única, medição por fase no M9? Decidir junto com o pacote §10, a T31, a T34, a T35 e a T37.
 - [ ] **Tese 62 (liquidez secundária/AMM):** o LP fica short do inverso — IL de −2,02% (−US$ 2.272,96) a DOWN US$ 150 e −5,72% (−US$ 3.860,39) a DOWN US$ 50 num pool de US$ 90.000, −42,50% a DOWN US$ 10 (a deriva T60 impede o IL de se desfazer); só vendas até ~US$ 45 batem o resgate de 0,10%, saída de US$ 9.000 desconta 16,67% e exigiria pool 99,9x o NAV para custar ≤0,10%; equilíbrio do LP pede volume de 4,29–85,79x o pool por movimento de ±50%; POL do seguro queima 4,29% do fundo no dia +50%. Saída prometida é só o resgate, incentivo a LP orçado ou não, POL proibido por padrão? Decidir junto com o pacote §10, a T40, a T43 e a T53.
 - [ ] **Tese 63 (fatiamento da taxa):** a taxa de resgate com piso em sats era contornável — fatias de 999 sats pagavam zero a 10 bps, fatiar 1 BTC em 100.101 chamadas apagava US$ 90 de taxa; economia por chamada extra limitada a 1 sat (gas de equilíbrio US$ 0,000899/chamada). Correção aplicada nesta rodada: taxa com teto (ceil) nos dois lados, fatiamento passa a pagar 100.101 sats, resgate mínimo 2 sats brutos, teste novo (139 passed). Manter o ceil ou taxa em DOWN? Ticket mínimo além dos 2 sats? Lote pode fatiar? Poeira para quem? Decidir junto com o pacote §10, a T30, a T40 e a T43.
+- [ ] **Tese 64 (erro de oráculo dentro da banda):** a banda de 1% é calibrada em preço, não em NAV — amplificação `x/(2−x)`: 1% de preço vira 3% de NAV em x = 1,5, 19% em x = 1,9, 199% em x = 1,99; resgate f = 10% na borda extrai US$ 180 constantes (20,00% do NAV verdadeiro em x = 1,99), resgate total em x = 1,99 paga US$ 2.700 contra NAV de US$ 900, rebalance em x = 1,9 cristaliza −19,00%/+18,81% permanente, morte falsa a partir de x = 1,9802 (NAV verdadeiro US$ 1.782,18) e morte mascarada em x = 2 paga US$ 1.800 inexistentes; keeper pontual no desvio de 5% limita a amplificação a ~1,11x. Teto em erro de NAV com banda escalada por x + guarda de terminal, ou banda fixa declarada? Decidir junto com o pacote §10, a Tese 4, a T34, a T35 e a T49.
 
 ## O que este material não conseguiu verificar
 
@@ -2121,3 +2183,4 @@ contrato se o custo marginal caísse abaixo de 1 sat.
 - **Tese 61 (fase da âncora):** criada e integrada 2026-12-13 — números verificados rodando `sim_t61_fase_ancora.py` (batem com `results_t61_fase_ancora.csv`), cenário 74 cruza os mesmos números. Ressalvas: caminhos à mão, fase uniforme e 1-de-N-cortada ilustrativos, sem história real (M9).
 - **Tese 62 (liquidez secundária/AMM):** criada e integrada 2026-12-13 — números verificados rodando `sim_t62_liquidez_amm.py` (batem com `results_t62_liquidez_amm.csv`), cenário 75 cruza os mesmos números. Ressalvas: produto constante sem taxas no IL, arbitragem instantânea ao NAV, pool do tamanho do NAV como escala, grades de taxa 0,05/0,30/1,00% sem fonte de venue, liquidez concentrada e MEV (T31) fora, caminhos à mão sem história real (M9).
 - **Tese 63 (fatiamento da taxa):** criada, integrada e corrigida no contrato 2026-12-13 — números verificados rodando `sim_t63_fatiamento_taxa.py` (batem com `results_t63_fatiamento_taxa.csv`), cenário 76 cruza os mesmos números, ceil aplicado em `BTCDownVault.sol` com teste novo (139 passed). Ressalvas: grades de gas sem fonte de venue, custo marginal de chamada interna não medido (M4/M9), BTC a US$ 90 mil como escala, MEV (T31) fora, caminhos à mão sem história real (M9).
+- **Tese 64 (erro de oráculo dentro da banda):** criada e integrada 2026-12-13 — números verificados rodando `sim_t64_erro_oraculo_fronteira.py` (batem com `results_t64_erro_oraculo_fronteira.csv`), cenário 77 cruza os mesmos números. Ressalvas: secundário tomado como verdade (erro comum aos dois feeds é a T49), grades de x à mão sem história real (M9), payout acima do lastro e recuperação da morte falsa dependem do adapter real (M4; mock liquida no preço lido com teto no saldo), funding fora, mint bruto de taxa, banda escalada/guarda de terminal/mediana são desenho proposto, não implementado.

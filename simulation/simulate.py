@@ -673,6 +673,8 @@ T62_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t62_liquidez_amm.csv")
 T63_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t63_fatiamento_taxa.csv")
+T64_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t64_erro_oraculo_fronteira.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -3985,6 +3987,66 @@ def print_t63_comparison():
     print("Decide ticket minimum with section-10 package, T30,")
     print("T40, T43.")
 
+def print_t64_comparison():
+    """Scenario 77 — T64 oracle error inside the 1% band.
+
+    Numbers come from ``sim_t64_erro_oraculo_fronteira.py`` (the
+    vault accepts the primary up to 1% from the secondary and prices
+    everything off the primary; NAV = NAV0*(2-P/P0), so a 1% price
+    error is a NAV error of x/(2-x) percent, x=P/P0: 1% at the
+    anchor, 3% at x=1.5, 19% at x=1.9; redeeming 10% of supply at
+    the band edge extracts a constant US$ 180, which is 20% of the
+    true NAV at x=1.99; false terminal NAV=0 from x=1.9802, masked
+    death at x=2 reads NAV US$ 1,782.18) and are read back from
+    ``results_t64_erro_oraculo_fronteira.csv``. Full analysis in
+    ``teses-radicais/T64_erro-oraculo-fronteira.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 64).
+    """
+    print("\n== Scenario 77 — T64: oracle error inside the 1% band ==")
+    print("Primary accepted up to 1% from the secondary, everything")
+    print("priced off the primary: NAV error = x/(2-x) percent per 1%")
+    print("of price error (x=P/P0) — 1% at the anchor, 19% at x=1.9.")
+    print("Redeem f=10% at the edge extracts a constant US$ 180")
+    print("(20% of true NAV at x=1.99); false terminal from x=1.9802;")
+    print("masked death at x=2 reads NAV US$ 1,782.18. Keeper on the")
+    print("5% deviation caps amplification at ~1.11x. Hand arithmetic, M9.")
+    print("Source: sim_t64_erro_oraculo_fronteira.py /")
+    print("results_t64_erro_oraculo_fronteira.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T64_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t64_erro_oraculo_fronteira.csv not found — run sim_t64_erro_oraculo_fronteira.py to generate it.")
+        return
+    wanted = [
+        ("T64-A2", "NAV error US$ at x=1.0 (extra=amplification)"),
+        ("T64-A5", "NAV error US$ at x=1.5 (extra=amplification)"),
+        ("T64-A7", "NAV error US$ at x=1.9 (extra=amplification)"),
+        ("T64-B4", "redeem f=10% extraction x=1.99 (extra=% true NAV)"),
+        ("T64-C1", "redeem f=100% payout x=1.99 (extra=true NAV)"),
+        ("T64-G1", "false terminal x (extra=true NAV there)"),
+        ("T64-H1", "masked death read NAV (extra=f=100% payout)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t64_erro_oraculo_fronteira.csv: {', '.join(missing)} — re-run sim_t64_erro_oraculo_fronteira.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare the cap in NAV error, scale the band by x,")
+    print("guard the terminal settle. Decide with section-10 package,")
+    print("Tese 4, T34, T35, T49.")
+
 
 def main():
     scenarios = []
@@ -4577,6 +4639,9 @@ def main():
 
     # Scenario 76 — T63 fee splitting (cross-referenced from sim_t63_fatiamento_taxa.py)
     print_t63_comparison()
+
+    # Scenario 77 — T64 oracle error inside the band (cross-referenced from sim_t64_erro_oraculo_fronteira.py)
+    print_t64_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
