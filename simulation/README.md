@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 98 scenarios in the
-terminal (26 core scenarios computed here, 27–98 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 99 scenarios in the
+terminal (26 core scenarios computed here, 27–99 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2202,6 +2202,31 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    and the section-10 package. Full analysis in
    `teses-radicais/T85_down-mais-straddle.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 85).
+
+99. T86 DOWN-plus-bought-strangle comparison (tese radical
+   T86, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t86_down_strangle.py` /
+   `results_t86_down_strangle.csv` and printed as
+   Scenario 99. The cheap version of T85: strangle strikes
+   +-10% (call 99,000 at US$ 2,697.25, put 81,000 at
+   US$ 2,207.71), premium US$ 4,904.97, 58.38% cheaper than
+   the straddle. The discount creates a dead zone: between
+   +10% and +100% in a day the combo loses a constant
+   US$ 13,904.97, more than T85's US$ 11,786.26, and
+   breakevens worsen both ways (-7.72% down vs -6.55%,
+   +115.45% up vs +113.10%; crash -50% pays US$ 76,095.03
+   vs US$ 78,213.74). Where options expire worthless the
+   US$ 6,881.30 premium saving shows up whole (sideways
+   +-10%/day -US$ 26,559.68 vs -US$ 33,440.98); in 30-day
+   trend the combo trails T85 by US$ 2,118.70 both ways.
+   Committed capital US$ 94,904.97 (105.45% of notional),
+   roll US$ 58,859.59/year (65.40%) on the grade. Verdict:
+   a cheaper sideways bet, not cheaper volatility; the
+   directional name from T85 still applies. Decide with
+   T15, T39, T69, T72, T73, T81, T82, T83, T84, T85 and
+   the section-10 package. Full analysis in
+   `teses-radicais/T86_down-mais-strangle.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 86).
 
 ## Limitations
 

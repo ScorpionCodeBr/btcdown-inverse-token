@@ -717,6 +717,8 @@ T84_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t84_collar.csv")
 T85_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t85_down_straddle.csv")
+T86_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t86_down_strangle.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5279,6 +5281,65 @@ def print_t85_comparison():
     print("T81, T82, T83, T84, section-10 package.")
 
 
+def print_t86_comparison():
+    """Scenario 99 — T86 DOWN + bought strangle (the discount
+    becomes a dead zone).
+
+    Numbers come from ``sim_t86_down_strangle.py`` (strangle
+    strikes +-10%, premium US$ 4,904.97, 58.38% cheaper than
+    T85's straddle -- but between +10% and +100% in a day the
+    combo loses a constant US$ 13,904.97, more than T85's
+    US$ 11,786.26, breakevens -7.72% / +115.45%; sideways the
+    US$ 6,881.30 premium saving shows up whole, in trend the
+    combo trails T85 by US$ 2,118.70 both ways; capital
+    105.45% of notional) and are read back from
+    ``results_t86_down_strangle.csv``. Full analysis in
+    ``teses-radicais/T86_down-mais-strangle.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 86).
+    """
+    print("\n== Scenario 99 — T86: DOWN + bought strangle ==")
+    print("Cheaper premium, dead zone:")
+    print("+10% to +100% loses more than T85.")
+    print("Source: sim_t86_down_strangle.py /")
+    print("results_t86_down_strangle.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T86_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t86_down_strangle.csv not found — run sim_t86_down_strangle.py to generate it.")
+        return
+    wanted = [
+        ("T86-A1", "strangle premium US$ (extra=% notional)"),
+        ("T86-A2", "committed capital combo US$ (extra=% notional)"),
+        ("T86-B1", "combo 1d crash -50% P&L US$ (extra=T85 combo P&L)"),
+        ("T86-B2", "combo 1d rally +50% P&L US$ (extra=T85 combo P&L)"),
+        ("T86-B3", "combo 1d flat P&L US$ (extra=T85 combo P&L)"),
+        ("T86-D1", "combo fall -2%/d 30d P&L US$ (extra=T85 combo P&L)"),
+        ("T86-D2", "combo rise +2%/d 30d P&L US$ (extra=T85 combo P&L)"),
+        ("T86-D3", "combo sideways +-10% P&L US$ (extra=T85 combo P&L)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t86_down_strangle.csv: {', '.join(missing)} — re-run sim_t86_down_strangle.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: the discount is a sideways bet,")
+    print("not cheaper volatility.")
+    print("Decide with T15, T39, T69, T72, T73,")
+    print("T81, T82, T83, T84, T85, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5936,6 +5997,9 @@ def main():
 
     # Scenario 98 — T85 DOWN + bought straddle (cross-referenced from sim_t85_down_straddle.py)
     print_t85_comparison()
+
+    # Scenario 99 — T86 DOWN + bought strangle (cross-referenced from sim_t86_down_strangle.py)
+    print_t86_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

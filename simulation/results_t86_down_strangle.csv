@@ -1,0 +1,17 @@
+key,descricao,valor_usd,extra
+T86-A1,premio strangle +-10% 30d sigma 3%/dia US$ (extra=% nocional),4904.9658,0.0545
+T86-A2,capital comprometido combo US$ (extra=% nocional),94904.9658,1.0545
+T86-A3,rolagem strangle 12x/ano US$ (extra=% nocional),58859.5901,0.6540
+T86-A4,premio call 99k US$ (extra=premio put 81k US$),2697.2544,2207.7115
+T86-B1,combo 1 dia BTC -50%: P&L US$ (extra=P&L combo T85 US$),76095.0342,78213.7380
+T86-B2,combo 1 dia BTC +50%: P&L US$ (extra=P&L combo T85 US$),-13904.9658,-11786.2620
+T86-B3,combo 1 dia BTC parado: P&L US$ (extra=P&L combo T85 US$),-4904.9658,-11786.2620
+T86-B4,combo 1 dia BTC +200%: P&L US$ (extra=P&L combo T85 US$),76095.0342,78213.7380
+T86-B5,strangle sozinho 1 dia BTC +50%: P&L US$ (extra=P&L combo US$),31095.0342,-13904.9658
+T86-C1,equilibrio lado queda: queda % (extra=equilibrio T85 %),-0.0772,-0.0655
+T86-C2,equilibrio lado alta: alta % (extra=equilibrio T85 %),1.1545,1.1310
+T86-C3,perda na zona morta +10% a +100% US$ (extra=perda combo T85 US$),-13904.9658,-11786.2620
+T86-D1,combo queda -2%/dia 30d: P&L US$ (extra=P&L combo T85 US$),100023.9880,102142.6918
+T86-D2,combo alta +2%/dia 30d: P&L US$ (extra=P&L combo T85 US$),18211.1655,20329.8693
+T86-D3,combo lateral +-10% 30d: P&L US$ (extra=P&L combo T85 US$),-26559.6800,-33440.9761
+T86-D4,combo lateral +-2% 30d: P&L US$ (extra=P&L combo T85 US$),-5957.9959,-12839.2921
