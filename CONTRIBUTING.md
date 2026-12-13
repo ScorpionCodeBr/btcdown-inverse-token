@@ -16,16 +16,16 @@ Thanks for helping build the first self-custodied inverse bitcoin token. This is
 ```bash
 git clone https://github.com/ScorpionCodeBr/btcdown-inverse-token.git
 cd btcdown-inverse-token
-python3 simulation/simulate.py   # no install needed, prints 7 scenarios
+python3 simulation/simulate.py   # no install needed, prints 26 scenarios
 forge install OpenZeppelin/openzeppelin-contracts@v5.0.2
-forge test                        # expect: 95 passed, 0 failed, 1 skipped (2 fork tests need ARBITRUM_RPC_URL; with it set, 97 passed)
+forge test                        # expect: 131 passed, 0 failed, 1 skipped (2 fork tests need ARBITRUM_RPC_URL; with it set, 133 passed)
 ```
 
 Requires Python 3 (stdlib only) and [Foundry](https://getfoundry.sh) (forge 1.10.1 or newer).
 
 ## Where to start
 
-- **New here?** Pick a task from [`GOOD_FIRST_ISSUES.md`](GOOD_FIRST_ISSUES.md). Each one lists acceptance criteria and the exact files involved.
+- **New here?** The starter tasks in [`GOOD_FIRST_ISSUES.md`](GOOD_FIRST_ISSUES.md) are all done — the file keeps them as a record, with their acceptance criteria. For new work, open an issue with what you found by running the tests, or propose a slice of the real GMX/Hyperliquid adapter (see [`docs/ROADMAP.md`](docs/ROADMAP.md) Phase 2).
 - **Bigger work?** Read [`docs/ROADMAP.md`](docs/ROADMAP.md) first. Phase 1 (harden the MVP) and Phase 2 (real GMX/Hyperliquid adapter) are where the project needs help most.
 - **Found a bug or a flaw in the math?** Open an issue first if the fix isn't obvious — a wrong-model discussion is more useful before code than after.
 
@@ -44,7 +44,14 @@ Requires Python 3 (stdlib only) and [Foundry](https://getfoundry.sh) (forge 1.10
 
 ## Tests
 
-- Tests live in `test/BTCDownVault.t.sol` (Foundry, forge-std).
+- Tests live in `test/` (Foundry, forge-std) — five files, not one:
+  `BTCDownVault.t.sol` (107 tests: vault, NAV, fees, funding, keeper,
+  limits, circuit breaker), `ChainlinkOracle.t.sol` (13 tests: sequencer
+  uptime feed), `BTCDownVaultFork.t.sol` (2 tests on an Arbitrum fork,
+  skipped without `ARBITRUM_RPC_URL`), `Deploy.t.sol` (1 test: deploy
+  script) and `GMXAdapter.t.sol` (10 tests: stub fail-closed). Total:
+  131 pass offline, 0 failures, 1 skipped; 133 with the RPC set
+  (last verified 2026-12-10).
 - Test function names are in Portuguese — that is intentional; leave them as they are.
 - New tests should follow the existing style: one behavior per test, explicit numbers in assertions (`assertEq` with a message explaining the expected value), and mocks from `contracts/mocks/` rather than real mainnet addresses.
 - Fork tests (Arbitrum, real wBTC/Chainlink) are welcome but must be opt-in: guard them so `forge test` still passes with no RPC URL set (skip when the env var is absent), and never commit an RPC URL or API key.

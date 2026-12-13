@@ -1,0 +1,16 @@
+key,caso,extracao_usd,perda_holder_usd,nav_restante_usd,extracao_pct_nav,perda_pct_nav
+T58-A,normal sem comprometimento,0,0,90000.0,0.0,0.0
+T58-B,drena seguro 1% do NAV,900.0,900.0,90000.0,1.0,1.0
+T58-C,drena seguro 5% do NAV,4500.0,4500.0,90000.0,5.0,5.0
+T58-D,drena seguro 10% do NAV,9000.0,9000.0,90000.0,10.0,10.0
+T58-E,setVault travado mint sem lastro,0,0,90000.0,0.0,0.0
+T58-F,taxa 10bps fim de jogo captura fee alheio,81.0,81.0,90000.0,0.09,0.09
+T58-G,pause compra 10% desconto 10%,891.0,900.0,81009.0,0.99,1.0
+T58-H,pause compra 10% desconto 25%,2241.0,2250.0,81009.0,2.49,2.5
+T58-I,pause+renounce trava NAV p/ sempre,0,81000.0,90000.0,0.0,90.0
+T58-J,emergencyClose BTC-50% delta morto,0,45000,90000.0,0.0,50.0
+T58-K,emergencyClose BTC+50% windfall,0,-45000,90000.0,0.0,-50.0
+T58-L,rebalance owner 10/dia 7d,0,13933.52,76066.48,0.0,15.4817
+T58-M,rebalance owner 1/dia 30d,0,6259.47,83740.53,0.0,6.955
+T58-N,timelock saque 7d holder sai antes,4500.0,90.0,0,5.0,0.1
+T58-O,multisig 2-de-3 uma chave so,0,0,90000.0,0.0,0.0

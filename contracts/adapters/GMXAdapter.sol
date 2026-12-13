@@ -43,6 +43,23 @@ import "../interfaces/IPerpAdapter.sol";
 ///              funding without touching the short notional needs its own
 ///              design (e.g.: minimal decrease with immediate reopen,
 ///              if the perp offers no standalone settlement).
+///      TODO 11: the short's profit and funding arrive in USDC, not wBTC —
+///              on GMX v2 the BTC-USDC market pays the short in the market's
+///              short token (USDC). `settlePnl` / `settleFunding` must swap
+///              USDC→wBTC before settling with the vault, because the
+///              interface promises settlement in wBTC (see IPerpAdapter and
+///              RELATORIO_VIABILIDADE.md §4.5). That swap is a third cost
+///              the simulation and the fee model do not include (swap fee +
+///              price impact, on top of the position fee), and a second
+///              async step after the decrease order: the swap can fail or
+///              execute at a worse price than the PnL was computed at, so
+///              the settled wBTC can be less than the USD PnL — the adapter
+///              must define what happens then (revert the settlement, settle
+///              the realized amount and book the difference, or hold the
+///              USDC until the swap succeeds) instead of silently settling
+///              a different value. Hyperliquid has the same shape (margin
+///              and PnL in USDC), so whichever adapter is built first
+///              carries this TODO.
 contract GMXAdapter is IPerpAdapter {
     error NotImplemented();
     error ZeroAddress();
@@ -55,14 +72,23 @@ contract GMXAdapter is IPerpAdapter {
         vault = vault_;
     }
 
-    function adjustShort(uint256 /* targetNotionalUsd */, uint256 /* currentPrice */)
+    function adjustShort(
+        uint256,
+        /* targetNotionalUsd */
+        uint256 /* currentPrice */
+    )
         external
         override
     {
         revert NotImplemented(); // TODO 2
     }
 
-    function closeAll(uint256 /* currentPrice */) external override {
+    function closeAll(
+        uint256 /* currentPrice */
+    )
+        external
+        override
+    {
         revert NotImplemented(); // TODO 3
     }
 
@@ -74,7 +100,9 @@ contract GMXAdapter is IPerpAdapter {
         revert NotImplemented(); // TODO 4
     }
 
-    function unrealizedPnlUsd(uint256 /* currentPrice */)
+    function unrealizedPnlUsd(
+        uint256 /* currentPrice */
+    )
         external
         view
         override
@@ -87,19 +115,23 @@ contract GMXAdapter is IPerpAdapter {
         revert NotImplemented(); // TODO 6
     }
 
-    function settlePnl(uint256 /* currentPrice */)
+    function settlePnl(
+        uint256 /* currentPrice */
+    )
         external
         override
         returns (int256)
     {
-        revert NotImplemented(); // TODO 9
+        revert NotImplemented(); // TODO 9 + TODO 11 (USDC→wBTC swap before settling)
     }
 
-    function settleFunding(uint256 /* currentPrice */)
+    function settleFunding(
+        uint256 /* currentPrice */
+    )
         external
         override
         returns (int256)
     {
-        revert NotImplemented(); // TODO 10
+        revert NotImplemented(); // TODO 10 + TODO 11 (USDC→wBTC swap before settling)
     }
 }

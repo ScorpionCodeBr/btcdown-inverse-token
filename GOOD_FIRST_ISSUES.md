@@ -1,6 +1,6 @@
 # Good First Issues
 
-Starter tasks for new contributors. Each one is small, well-scoped, and consistent with the project's status: an **educational MVP — no mainnet deploy, no real money**. Pick one, comment on the issue (or open one) saying you're on it, and open a PR when it's done. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow.
+Starter tasks for new contributors. Each one is small, well-scoped, and consistent with the project's status: an **educational MVP — no mainnet deploy, no real money**. All 7 tasks below are done (kept here as a record, with their acceptance criteria and the verification each one got). For new work, see "Bigger than a first issue?" at the end of this file, or open an issue with what you found. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow.
 
 > Test function names in `test/BTCDownVault.t.sol` are in Portuguese on purpose — leave them as they are, and name any new test the same way.
 

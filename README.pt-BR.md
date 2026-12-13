@@ -26,7 +26,7 @@ seja: usamos as quedas para aumentar o estoque de bitcoin.**
 | | Short na corretora | DOWN |
 |---|---|---|
 | Onde fica a posição | Conta na corretora | Sua carteira |
-| Quem pode congelar | A corretora | Ninguém, é um ERC-20 |
+| Quem pode congelar | A corretora | Ninguém congela o DOWN em si — mas o emissor do colateral pode imobilizar o lastro (T55) |
 | Margem e liquidação | Você gerencia | O vault gerencia |
 | Precisa de conta | Sim | Não, só uma carteira |
 | Transferível | Não | Sim, como qualquer token |
@@ -52,10 +52,11 @@ O que mais falta, e onde sua ajuda muda o jogo:
 - **O adapter real (o maior gap):** hoje a GMX é só um stub. Implementar
   o adapter GMX v2 ou Hyperliquid é o passo que tira o projeto do papel.
 - **Rodar e endurecer os testes:** os testes Foundry foram executados
-  pela primeira vez em 2026-12-07 (Foundry 1.10.1): 95 testes, 0 falhas,
-  mais 2 testes de fork na Arbitrum (wBTC real + preço real do Chainlink;
-  o segundo cobre o resgate após queda de 50% com wBTC real;
-  pulados sem `ARBITRUM_RPC_URL`, passam com ele).
+  pela primeira vez em 2026-12-07 (Foundry 1.10.1), com 28 testes e 0 falhas;
+  hoje são 138 testes passando offline, 0 falhas, 1 pulado (o contrato de
+  fork na Arbitrum — 2 testes com wBTC real + preço real do Chainlink;
+  o segundo cobre o resgate após queda de 50% com wBTC real; pulados sem
+  `ARBITRUM_RPC_URL`, passam com ele — com ele, 140 passam).
 - **Keeper de rebalanceamento:** feito em 2026-12-08 — keeper descentralizado
   (Chainlink Automation ou Gelato) via `setKeeper`, com gatilho de 1 dia ou
   desvio de preço acima de 5%. A segunda fonte
@@ -100,8 +101,7 @@ Depósito de 1 BTC a US$ 90.000 cunha 900 DOWN a US$ 100 (NAV de US$ 90.000).
 | US$ 45.000 (-50%) | US$ 135.000 | US$ 150 | 3 BTC |
 | US$ 135.000 (+50%) | US$ 45.000 | US$ 50 | 0,33 BTC |
 
-Se o BTC dobrasse num só período sem rebalanceamento, o NAV zeraria. Com
-rebalanceamento diário isso não acontece de uma vez, mas o token tem decay
+Se o BTC dobrasse num só período sem rebalanceamento, o NAV zeraria no modelo bruto. O rebalanceamento diário só reinicia essa janela a cada dia: uma alta espalhada por vários dias é sobrevivível, mas uma alta de 100% num só dia cruza o limite de liquidação de +50% e liquida o short, então o vault é terminal numa perp real (cenário 20 da simulação: um dia de +50% já liquida o short, NAV LIQ 0). O token também tem decay
 de volatilidade: com o BTC lateral e oscilando 10% por 10 dias, o NAV cai
 8,77% mesmo com o BTC terminando no mesmo preço. Detalhes e fórmulas em
 `WHITEPAPER.md` e `docs/ECONOMICS.md`.
@@ -119,13 +119,18 @@ docs/
 contracts/
   BTCDown.sol              ERC-20 DOWN (mint/burn só pelo vault)
   BTCDownVault.sol         núcleo: deposit, redeem, NAV, rebalance, pausa
+  ChainlinkOracle.sol      adaptador IOracle sobre um feed Chainlink (+ checagem do sequenciador L2)
   interfaces/              IOracle, IPerpAdapter
   adapters/
     MockPerpAdapter.sol    perp simulada, funcional, para testes
     GMXAdapter.sol         STUB — todas as funções revertem (TODO)
   mocks/                   MockOracle, MockWBTC (só para testes)
 test/
-  BTCDownVault.t.sol       testes Foundry
+  BTCDownVault.t.sol       testes Foundry (107 testes)
+  ChainlinkOracle.t.sol    testes do feed de uptime do sequenciador (13 testes)
+  BTCDownVaultFork.t.sol   testes de fork no Arbitrum (2 testes, pulados sem ARBITRUM_RPC_URL)
+  Deploy.t.sol             teste do script de deploy (1 teste)
+  GMXAdapter.t.sol         testes de fail-closed do stub (10 testes)
 script/
   Deploy.s.sol             deploy Foundry (testnet/local)
 simulation/
@@ -141,15 +146,17 @@ foundry.toml  .gitignore  LICENSE (MIT)
 python3 simulation/simulate.py
 ```
 
-Imprime os 7 cenários (queda de 50%, alta de 50%, lateral volátil, queda
-prolongada, alta prolongada, alta de 100% em um dia — NAV zero, lateral volátil com funding de −10 bps/dia) e salva `simulation/results.csv`. O script
-verifica no fim se os cenários 1 e 2 batem com o exemplo de referência, se o cenário 6 zera o NAV, e se o cenário 7 termina abaixo do cenário 3 com os números esperados.
+Imprime 72 cenários: os 26 cenários centrais (queda de 50%, alta de 50%, lateral volátil, queda
+prolongada, alta prolongada, alta de 100% em um dia — NAV zero, lateral volátil com funding de −10 bps/dia, lateral volátil LÍQUIDA da liquidação diária total a taxas taker da Hyperliquid, queda prolongada LÍQUIDA da mesma liquidação, lateral volátil LÍQUIDA da liquidação semanal a taxas maker da Hyperliquid, lateral volátil LÍQUIDA da liquidação diária às mesmas taxas maker, lateral volátil com funding de +3 bps/dia — baseline da Hyperliquid, o short recebe — lateral volátil com o mesmo funding LÍQUIDA da liquidação semanal às mesmas taxas maker, lateral volátil com o mesmo funding e a mesma liquidação semanal mais uma taxa de performance de 20% sobre o funding recebido, lateral volátil com o mesmo funding e a mesma liquidação semanal mais uma taxa anual de 1% sobre o NAV, queda de 50% com o short de apenas 0,8x — empréstimo spot com LTV de 80%, Tese 6 — e lateral volátil com o mesmo short de 0,8x, lateral de volatilidade realista por 30 dias (±2% ao dia) e o mesmo caminho LÍQUIDO da pilha completa de custos da liquidação diária (taker + borrow + impacto), o dia de alta de 50% com o short liquidado no limite de liquidação de +50% (NAV LIQ 0, cenário 20), o mesmo caminho de alta de 60% ao dia com o short liquidado no dia 1 (NAV LIQ 0, cenário 21) e o dia de alta de 45% logo abaixo do limite (NAV bruto e LIQ 49.500, cenário 22), o caminho lateral de volatilidade intermediária por 30 dias (±5% ao dia, cenário 23) e o mesmo caminho LÍQUIDO da pilha completa de custos da liquidação diária (cenário 24), o estresse de despeg do USDC (cenário 25: BTC parado, USDC a US$ 0,87 nos dias 2–8 — NAV PEG 78.300, DOWN 87, resgate 0,87 BTC — e de volta a US$ 1,00, NAV de volta a 90.000) e o estresse do swap de resgate (cenário 26: o caminho do cenário 4 com um swap de saída de 100 bps — resgate SWAP 7,3644 BTC em vez de 7,4388, haircut de 0,0744 BTC), mais 46 cenários de teses cruzados (27–72, T15–T59, documentados em `simulation/README.md`) e salva `simulation/results.csv`. O script
+verifica no fim se os cenários 1 e 2 batem com o exemplo de referência, se o cenário 6 zera o NAV, se o cenário 7 termina abaixo do cenário 3 com os números esperados, se os cenários 12–13 terminam acima do cenário 3 com os números esperados, se os cenários 14–15 terminam abaixo do cenário 13 e acima do cenário 10 com os números e as reservas esperados, se os cenários 16–17 mostram o hedge via empréstimo spot se movendo junto com o BTC em vez de contra ele (cenário 16: NAV 81.000 no dia de −50%; cenário 17: NAV 90.656,45 no caminho lateral), se os cenários 18–19 medem o decaimento com volatilidade realista (−1,17% em 30 dias a ±2% ao dia, contra −24,1% ao mês extrapolado dos ±10% do cenário 3) e a pilha completa de custos (0,30% do NAV por dia, −66,6% ao ano) com os números esperados, e se os cenários 20–22 medem o limite de liquidação (cenário 20: NAV bruto 45.000 com NAV LIQ 0; cenário 21: NAV bruto 36.000 e depois 14.400 com NAV LIQ 0 desde o dia 1; cenário 22: NAV bruto e LIQ 49.500, DOWN 55, resgate 0,3793 BTC), e se os cenários 23–24 completam a escada de volatilidade (cenário 23: NAV 83.781,36, −6,91% em 30 dias a ±5% ao dia, entre os −24,06% ao mês do cenário 3 a ±10% e os −1,17% do cenário 18 a ±2%; cenário 24: NAV líquido 76.535,21, −14,96%, abaixo do NAV líquido 81.276,09 do cenário 19 e do NAV líquido 80.624,06 do cenário 8), e se os cenários 25–26 quantificam o resto do M6 (cenário 25: NAV PEG 78.300 durante o despeg e 90.000 com o repeg; cenário 26: resgate SWAP 7,3644 BTC, haircut de 0,0744 BTC, 2,48x o haircut do resgate do cenário 1 aos mesmos 100 bps).
 
 Resultado verificado: queda de 50% => NAV US$ 135.000, DOWN US$ 150,
 resgate 3 BTC; alta de 50% => NAV US$ 45.000, DOWN US$ 50, resgate
 0,33 BTC; lateral volátil por 10 dias => NAV -8,77%; alta de 100% em um dia
 => NAV US$ 0, DOWN US$ 0, resgate 0 BTC (vault terminal); lateral volátil com funding de -10 bps/dia
-=> NAV -10,60%, DOWN US$ 89,40, resgate 0,8940 BTC.
+=> NAV -10,60%, DOWN US$ 89,40, resgate 0,8940 BTC; lateral volátil com funding de +3 bps/dia (baseline da Hyperliquid) => NAV -8,21%, DOWN US$ 91,79, resgate 0,9179 BTC; mesmo funding LÍQUIDO da liquidação semanal a taxas maker => NAV -8,27%, DOWN US$ 91,73, resgate 0,9173 BTC; mesmo funding e mesma liquidação semanal mais uma taxa de performance de 20% sobre o funding recebido => NAV -8,38%, DOWN US$ 91,62, resgate 0,9162 BTC, reserva US$ 99,13 (cerca de 1,9x o custo da liquidação semanal); o mesmo com uma taxa anual de 1% sobre o NAV no lugar => NAV -8,30%, DOWN US$ 91,70, resgate 0,9170 BTC, reserva US$ 22,64 (cerca de 44% do custo da liquidação semanal); queda de 50% com o short de apenas 0,8x — o maior short que um empréstimo spot financia com LTV de 80% (Tese 6) — => NAV -10,00%, DOWN US$ 90, resgate 1,8 BTC: o token perde na queda, não inverte; lateral volátil com o mesmo short de 0,8x => NAV +0,73%, DOWN US$ 100,73, resgate 1,0073 BTC — ele se comporta como um long de +0,2x, não como o DOWN; lateral de volatilidade realista por 30 dias (±2% ao dia) ⇒ NAV −1,17%, DOWN US$ 98,83, resgate 0,9883 BTC — contra −24,1% ao mês a ±10% ao dia; mesmo caminho LÍQUIDO da pilha completa de custos da liquidação diária (taker 0,045%/lado + borrow 2 bps/dia + impacto 2 bps) ⇒ NAV líquido −9,69%, DOWN líquido US$ 90,31, resgate líquido 0,9031 BTC (0,30% do NAV por dia, −66,6% ao ano); o dia de alta de 50% liquida o short numa perp real (NAV bruto US$ 45.000, NAV LIQ US$ 0 — cenário 20), o caminho de alta de 60% ao dia liquida no dia 1 (NAV LIQ 0 — cenário 21) e o dia de alta de 45% sobrevive logo abaixo do limite (NAV US$ 49.500, DOWN US$ 55, resgate 0,3793 BTC — cenário 22); lateral de volatilidade intermediária por 30 dias (±5% ao dia) ⇒ NAV −6,91%, DOWN US$ 93,09, resgate 0,9309 BTC — entre −24,06% ao mês a ±10% e −1,17% a ±2% (cenário 23); mesmo caminho LÍQUIDO da pilha completa de custos da liquidação diária ⇒ NAV líquido −14,96%, DOWN líquido US$ 85,04, resgate líquido 0,8504 BTC — abaixo do NAV líquido 81.276,09 do cenário 19 (cenário 24); estresse de despeg do USDC com BTC parado ⇒ NAV PEG US$ 78.300, DOWN US$ 87, resgate 0,87 BTC durante o despeg e de volta a US$ 90.000 com o repeg (cenário 25); estresse do swap de resgate no caminho do cenário 4 ⇒ resgate SWAP 7,3644 BTC em vez de 7,4388, haircut de 0,0744 BTC (US$ 2.334,37) — 2,48x o do cenário 1 (cenário 26).
+
+> **Nota (2026-12-10, M2 da revisão adversarial — baseline de funding é de 2025):** o funding de "+3 bps/dia (baseline da Hyperliquid)" dos cenários 12–15 é o baseline de **2025** (+21,9%/ano do NAV), não a taxa corrente — a taxa de 2026 até o fim de novembro é cerca de metade (5,6%/ano sobre o nocional, ≈ +11,2%/ano do NAV, ~+0,03%/dia). Os números dos cenários acima não mudam: são uma sensibilidade ao baseline de 2025, declarada como tal em `simulation/README.md`. Mas a conclusão que segue deles **não** é corrente: à taxa de 2026, a reserva do cenário 14 seria de ~US$ 50, cerca de **1,0x** o custo da liquidação semanal (US$ 51,29) — não 1,9x — então a taxa de performance de 20% sozinha **não** pagaria a liquidação semanal. A conclusão da taxa anual de 1% não muda (ela não depende do funding), e a recomendação da Tese 1 também não muda. Re-derivação completa em `RELATORIO_VIABILIDADE.md` (Teses 5 e 9) e `DECISOES_TESES_1_4_7.md`.
 
 ## Como rodar os testes (Foundry)
 
@@ -162,15 +169,21 @@ Os testes cobrem mint (1 BTC => 900 DOWN), resgate após queda de 50%
 (3 BTC) e após alta de 50% (0,33 BTC), NAV após -50% e +50%,
 rebalanceamento, pausa e taxa de 0,10% (taxa acima de 10 bps reverte `FeeTooHigh`, 10 bps exatos são aceitos e 0 é permitido — o piso de 0,05% é política, não é imposto em código), além de liquidação de PnL e
 funding em wBTC (inclusive funding liquidado em todo deposit e redeem),
-NAV após fechamento de emergência, resgate total e funding órfão, e a
-segunda fonte de preço (divergência acima de 1% reverte, 1% exato é
+as visões de entrada e PnL não realizado do adapter (`entryPrice()` é o
+último preço liquidado e `unrealizedPnlUsd()` o PnL linear do short desde
+a entrada — zero sem short, +US$ 90.000 a US$ 45 mil e −US$ 90.000 a US$
+135 mil num short de US$ 180.000, zero de novo após o rebalanceamento
+reancorar a entrada), NAV após fechamento de emergência, resgate total e funding órfão (incluindo funding órfão a pagar acima do fundo de seguro, que zera o fundo em vez de negativá-lo — e abaixo do fundo, que o drena parcialmente), e a
+segunda fonte de preço (divergência acima de 1% reverte nos dois sentidos — secundária acima ou abaixo da primária — 1% exato é
 aceito, fonte secundária obsoleta reverte, timestamp no futuro é tratado
-como obsoleto, preço zero de qualquer fonte reverte com `ZeroPrice`), as guardas do próprio oráculo (um feed com decimais diferentes de 8 reverte `WrongDecimals` no construtor, e uma resposta zero ou negativa reverte `InvalidAnswer` em vez de ser convertida para um uint256 enorme) e reconciliação do fundo de seguro quando o NAV zera, o resgate queimando DOWN direto do saldo de quem resgata (sem transferência nem allowance de DOWN para o vault), os limites de exposição (um depósito único acima de `maxDepositUsd` reverte `DepositTooLarge`, um depósito que levaria o NAV acima de `navCapUsd` reverte `NavCapExceeded`, os limites exatos são aceitos e baixar os tetos nunca bloqueia um resgate) e o keeper (só o owner ou o keeper definido com `setKeeper` pode rebalancear, `rebalanceNeeded()` é verdadeiro após 1 dia ou com desvio de preço acima de 5% — 5% exatos não bastam — `checkUpkeep` nunca reverte com preço obsoleto, e um depósito reseta o timer de 1 dia), o circuit-breaker (um depósito reverte `CircuitBreakerTripped` enquanto o preço se moveu mais de 15% da referência — 15% exatos não disparam — resgates nunca são bloqueados por ele, e um rebalanceamento limpa o gatilho), e um resgate que pagaria zero wBTC reverte `InsufficientOutput` em vez de queimar DOWN por nada, e as guardas de endereço zero (os construtores do vault e do oráculo revertem `ZeroAddress` com endereço zero, e sacar mais do que o fundo de seguro tem reverte `InsufficientInsuranceBalance`), e o controle de acesso do token (mint/burn só pelo vault revertem `OnlyVault`, `setVault` só pelo owner e revertendo `ZeroAddress` com endereço zero, e travado após o primeiro set — um segundo set reverte `VaultAlreadySet`).
+como obsoleto, preço zero de qualquer fonte reverte com `ZeroPrice`), as guardas do próprio oráculo (um feed com decimais diferentes de 8 reverte `WrongDecimals` no construtor, `decimals()` retorna 8 — igual ao do feed — e uma resposta zero ou negativa reverte `InvalidAnswer` em vez de ser convertida para um uint256 enorme) e o `isFresh` do oráculo mock (fresco dentro da idade máxima, exatamente no limite de 1 hora, obsoleto depois dele — o caso do timestamp no futuro está coberto no adapter real em `ChainlinkOracle.t.sol`) e reconciliação do fundo de seguro quando o NAV zera, o resgate queimando DOWN direto do saldo de quem resgata (sem transferência nem allowance de DOWN para o vault), os limites de exposição (um depósito único acima de `maxDepositUsd` reverte `DepositTooLarge`, um depósito que levaria o NAV acima de `navCapUsd` reverte `NavCapExceeded`, os limites exatos são aceitos e baixar os tetos nunca bloqueia um resgate) e o keeper (só o owner ou o keeper definido com `setKeeper` pode rebalancear, `rebalanceNeeded()` é verdadeiro após 1 dia ou com desvio de preço acima de 5% — 5% exatos não bastam — `checkUpkeep` nunca reverte com preço obsoleto, um depósito reseta o timer de 1 dia, e `rebalanceNeeded()` é falso com o vault pausado (então a Automação não chama `performUpkeep`)), o circuit-breaker (um depósito reverte `CircuitBreakerTripped` enquanto o preço se moveu mais de 15% do preço do último rebalanceamento — 15% exatos não disparam — resgates nunca são bloqueados por ele, e só um rebalanceamento limpa o gatilho, então um resgate de poeira não desbloqueia depósitos; com o short fechado após um fechamento de emergência, um preço acima de 2x o preço do fechamento aciona o breaker — US$ 110k, +22% da âncora de US$ 90k — não `NavZero`, porque o vault não é terminal nesse caso), e um resgate que pagaria zero wBTC reverte `InsufficientOutput` em vez de queimar DOWN por nada (inclusive o resgate de DOWN sem valor após o NAV zerar, não só o pó de arredondamento de 1 wei), e um depósito de 1 satoshi que cunharia 0 DOWN reverte `InsufficientOutput` também (só com o preço do BTC em pó — DOWN a ~US$ 200 após uma queda de ~100% — quando o depósito vale menos que 1 wei de DOWN), e funding devido acima do NAV zera o NAV em vez de negativá-lo, tornando o vault terminal (um depósito posterior reverte `NavZero` com o preço zero do DOWN), e as guardas de valor zero (`deposit(0)`, `redeem(0)` e `depositInsurance(0)` revertem `ZeroAmount`), e as guardas de endereço zero (os construtores do vault e do oráculo revertem `ZeroAddress` com endereço zero, o construtor do vault reverte `ZeroPrice` com preço de referência inicial zero — um preço zero dividiria todo cálculo de NAV por zero — e o construtor do vault reverte `WrongDecimals` com um token de colateral ou qualquer oráculo com decimais diferentes de 8 — um token de 18 decimais como o tBTC, e um oráculo de 6 decimais, ambos revertem, então um vault nunca é implantado precificando errado por ordens de magnitude — e sacar mais do que o fundo de seguro tem reverte `InsufficientInsuranceBalance`, e sacar o fundo de seguro para o endereço zero reverte `ZeroAddress` (a única transferência do vault para um endereço informado por quem chama — a checagem não depende do comportamento de endereço zero do próprio token de colateral)), e o controle de acesso do token (mint/burn só pelo vault revertem `OnlyVault`, `setVault` só pelo owner e revertendo `ZeroAddress` com endereço zero, e travado após o primeiro set — um segundo set reverte `VaultAlreadySet`), e as guardas do adapter mock (o construtor reverte `ZeroAddress` com endereço zero, as escritas revertem `OnlyVault` para quem não seja o vault, e uma perda do short maior que o saldo do vault é limitada ao saldo — a 3x o preço de referência a perda de US$ 360.000 vale 1,333... BTC contra 1 BTC de saldo, então o rebalance drena o vault e zera o NAV em vez de reverter), e o comportamento fail-closed do stub GMXAdapter (o construtor reverte `ZeroAddress` com endereço zero e as 8 funções revertem `NotImplemented`, então um vault ligado ao stub por engano falha ruidosamente em vez de se comportar mal em silêncio), e o script de deploy (a previsão do endereço do vault — a partir de `tx.origin`, a conta que de fato transmite os deploys, não `msg.sender` — o deploy padrão, o deploy com keeper/limites e o deploy com adapter externo, com um primeiro depósito pelo vault implantado: 1 BTC cunha 899,1 DOWN após a taxa padrão de 0,10%, e o preço do DOWN é US$ 100,1001... porque a taxa fica no vault).
 Executados pela primeira vez em 2026-12-07 com Foundry 1.10.1,
-OpenZeppelin 5.0.2 e forge-std 1.9.4: **95 testes, 0 falhas, mais 2 testes
-de fork** (wBTC real + preço real do Chainlink na Arbitrum; o segundo cobre
-o resgate após queda de 50% com wBTC real — deposita 1 wBTC, o preço cai
-pela metade, resgata 3 BTC; pulados sem `ARBITRUM_RPC_URL`, passam com ele).
+OpenZeppelin 5.0.2 e forge-std 1.9.4: 28 testes, 0 falhas. Suíte atual
+(última verificação em 2026-12-12): **138 testes passando offline, 0 falhas,
+1 pulado** (o pulado é o contrato de fork na Arbitrum — 2 testes com wBTC
+real + preço real do Chainlink; o segundo cobre o resgate após queda de 50%
+com wBTC real — deposita 1 wBTC, o preço cai pela metade, resgata 3 BTC;
+pulados sem `ARBITRUM_RPC_URL` — com ele, 140 passam).
 Dependências em `lib/` (via `forge install`, ignoradas pelo git).
 
 ## Deploy (testnet/local, nunca mainnet)
@@ -185,7 +198,7 @@ Sem `PERP_ADAPTER`, o deploy usa o MockPerpAdapter. Sem `KEEPER` / os limites, o
 
 ## Avisos de risco
 
-- O DOWN pode ir a zero se o BTC subir muito.
+- O DOWN pode ir a zero se o BTC subir muito: numa perp real o short é liquidado com uma alta de cerca de 50% em um período — a margem é em dólar (USDC) tanto na GMX v2 quanto na Hyperliquid, então um short de 2x perde toda a margem a +50% — e o rebalanço diário só reinicia essa janela a cada dia. A alta de 100% que zera o NAV no modelo é o piso do modelo, não a liquidação: o vault já é terminal a +50%.
 - Decay de volatilidade em mercado lateral: -8,77% em 10 dias no cenário
   simulado.
 - Funding negativo do perp corrói o NAV.

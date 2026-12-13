@@ -1,0 +1,12 @@
+key,cenario,doacao_btc,preco_down_usd,down_novo_deposito,doador_recupera_btc,holders_recuperam_btc,seguro_final_btc,doador_liquido_btc
+T52-A,Ataque inflacao (short aberto),10.0000,100.10,898.2009,0.0010,0.9990,10.0010,-10.0000
+T52-B,"Ataque inflacao (NAV por saldo, contrafactual)",10.0000,1001101.10,0.0898,9.9919,1.0081,0.0010,-0.0091
+T52-C,Transferencia enganada (operacao normal),1.0000,100.10,0.0000,0.0000,0.9990,1.0010,-1.0000
+T52-D,Doacao antes do 1o deposito,1.0000,100.00,899.1000,0.0000,0.9990,1.0010,-1.0000
+T52-E,Doacao pos-emergencyClose (short fechado),1.0000,200.20,449.1005,0.0000,2.9990,0.0010,-1.0000
+T52-F,Doacao a vault terminal (NAV zero),1.0000,0.00,0.0000,0.0000,0.0000,1.0000,-1.0000
+T52-G,Doacao como buffer involuntario (+150%),1.0000,0.00,0.0000,0.0000,0.0000,0.8000,-1.0000
+T52-H1,Sensibilidade doacao 0.1 BTC,0.1000,100.10,898.2009,0.0000,0.0000,0.0000,-0.1000
+T52-H2,Sensibilidade doacao 1 BTC,1.0000,100.10,898.2009,0.0000,0.0000,0.0000,-1.0000
+T52-H3,Sensibilidade doacao 10 BTC,10.0000,100.10,898.2009,0.0000,0.0000,0.0000,-10.0000
+T52-H4,Sensibilidade doacao 100 BTC,100.0000,100.10,898.2009,0.0000,0.0000,0.0000,-100.0000

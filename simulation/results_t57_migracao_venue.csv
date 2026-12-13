@@ -1,0 +1,20 @@
+key,caso,delta,btc_move_pct,nav_usd,nav_alvo_usd,erro_vs_alvo_usd,preco_down_usd,shortfall_bruto_usd
+T57-A,normal delta-1 BTC+10%,-1.0,10.0,81000.0,81000.0,0.0,90.0,0.0
+T57-B,fecha-antes gap delta0 BTC+10%,0.0,10.0,90000.0,81000.0,9000.0,100.0,0.0
+T57-C,fecha-antes gap delta0 BTC-10%,0.0,-10.0,90000.0,99000.0,-9000.0,100.0,0.0
+T57-D,abre-antes overlap delta-2 BTC+10%,-2.0,10.0,72000.0,81000.0,-9000.0,80.0,0.0
+T57-E,abre-antes overlap delta-2 BTC-10%,-2.0,-10.0,108000.0,99000.0,9000.0,120.0,0.0
+T57-F,overlap delta-2 BTC+50% fronteira,-2.0,50.0,0.0,45000.0,-45000.0,0.0,0.0
+T57-G,overlap delta-2 BTC+60%,-2.0,60.0,0.0,36000.0,-36000.0,0.0,18000.0
+T57-H,tranches k=10 fecha delta-0.9 BTC+10%,-0.9,10.0,81900.0,81000.0,900.0,91.0,0.0
+T57-I,tranches k=10 abre delta-1.1 BTC+10%,-1.1,10.0,80100.0,81000.0,-900.0,89.0,0.0
+T57-J,tranches k=4 fecha delta-0.75 BTC+10%,-0.75,10.0,83250.0,81000.0,2250.0,92.5,0.0
+T57-K,tranches k=4 abre delta-1.25 BTC+10%,-1.25,10.0,78750.0,81000.0,-2250.0,87.5,0.0
+T57-L,migracao meio-epoca taxa fecha+abre,-1.0,0.0,89946.0,90000.0,-54.0,99.94,0.0
+T57-M,migracao no settle semanal incremental,-1.0,0.0,90000.0,90000.0,0.0,100.0,0.0
+T57-N,gap 1d funding perdido,0.0,0.0,89986.19,90000.0,-13.81,99.9847,0.0
+T57-O,overlap 1d funding dobrado,-2.0,0.0,90013.81,90000.0,13.81,100.0153,0.0
+T57-P,gap preso 7d BTC-10%/dia,0.0,-52.1703,90000.0,136953.28,-46953.28,100.0,0.0
+T57-Q,overlap preso 4d BTC+10%/dia,-2.0,46.41,6462.0,48231.0,-41769.0,7.18,0.0
+T57-R,gap preso 4d BTC+10%/dia,0.0,46.41,90000.0,48231.0,41769.0,100.0,0.0
+T57-S,atomico fecha+abre BTC+10% (se viavel),-1.0,10.0,81000.0,81000.0,0.0,90.0,0.0

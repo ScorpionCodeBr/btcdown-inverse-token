@@ -1,0 +1,21 @@
+key,path,flat_stay_price,swing_stay_price,teto_stay_price,flat_proceeds,swing_proceeds,teto_proceeds,first_per_token,last_per_token
+T30-R10-calm,Redeem 10% calm k=1%,99.99,100.00,100.00,8991.00,8982.00,8982.00,,
+T30-R25-calm,Redeem 25% calm k=1%,99.92,100.00,100.00,22477.50,22421.25,22421.25,,
+T30-R50-calm,Redeem 50% calm k=1%,99.50,100.00,100.00,44955.00,44730.00,44730.00,,
+T30-R90-calm,Redeem 90% calm k=1%,91.90,100.00,100.00,80919.00,80190.00,80190.00,,
+T30-R10-stress,Redeem 10% stress k=5%,99.94,100.00,100.00,8991.00,8946.00,8946.00,,
+T30-R25-stress,Redeem 25% stress k=5%,99.58,100.00,99.88,22477.50,22196.25,22275.00,,
+T30-R50-stress,Redeem 50% stress k=5%,97.50,100.00,98.40,44955.00,43830.00,44550.00,,
+T30-R90-stress,Redeem 90% stress k=5%,59.50,100.00,67.60,80919.00,77274.00,80190.00,,
+T30-M50-calm,Mint +50% NAV calm k=1%,99.89,100.00,,450.00,448.05,,,
+T30-M100-calm,Mint +100% NAV calm k=1%,99.75,100.00,,900.00,894.60,,,
+T30-M200-calm,Mint +200% NAV calm k=1%,99.56,100.00,,1800.00,1786.20,,,
+T30-M50-stress,Mint +50% NAV stress k=5%,99.44,100.00,,450.00,442.05,,,
+T30-M100-stress,Mint +100% NAV stress k=5%,98.75,100.00,,900.00,876.60,,,
+T30-M200-stress,Mint +200% NAV stress k=5%,97.78,100.00,,1800.00,1738.20,,,
+T30-RUN-flat,Run 9x10% stress (flat),95.56,,,99.90,,,99.90,97.92
+T30-RUN-swing,Run 9x10% stress (swing),,100.00,,,99.40,,99.40,97.40
+T30-RUN-teto,Run 9x10% stress (teto),,,97.88,,,98.48,99.40,98.48
+T30-BLEED-calm,Bleed 5%/wk x52 calm k=1%,99.86,100.00,,83633.12,83624.52,,,
+T30-BLEED-stress,Bleed 5%/wk x52 stress k=5%,99.32,100.00,,83500.22,83457.02,,,
+T30-NET,"Redeem 50% + mint 50% same epoch, stress",,,,1965.00,0.00,,,

@@ -17,6 +17,15 @@ import "../contracts/adapters/MockPerpAdapter.sol";
 ///                         if either goes stale — see BTCDownVault)
 ///           PERP_ADAPTER  address of an already deployed adapter (optional;
 ///                         if empty, deploys the MockPerpAdapter)
+///           KEEPER        address allowed to call `rebalance()` besides the
+///                         owner (optional; if empty, no keeper is set and
+///                         only the owner can rebalance)
+///           MAX_DEPOSIT_USD / NAV_CAP_USD
+///                         exposure limits in whole USD (optional; 0 or empty
+///                         = no limit). Converted to 18 decimals inside the
+///                         script. The launch values are a governance decision
+///                         — the script sets no default; leave both unset for
+///                         an uncapped testnet deploy.
 ///           INITIAL_PRICE initial reference price, 8 decimals
 ///                         (default: 90_000 * 1e8 = BTC at US$ 90,000)
 ///         Run with:
@@ -27,10 +36,11 @@ contract Deploy is Script {
         address oracle = vm.envAddress("ORACLE");
         address secondaryOracle = vm.envAddress("ORACLE_SECONDARY");
         uint256 initialPrice = vm.envOr("INITIAL_PRICE", uint256(90_000 * 1e8));
+        address keeper_ = vm.envOr("KEEPER", address(0));
+        uint256 maxDepositUsd = vm.envOr("MAX_DEPOSIT_USD", uint256(0)) * 1e18;
+        uint256 navCapUsd = vm.envOr("NAV_CAP_USD", uint256(0)) * 1e18;
 
         vm.startBroadcast();
-
-        BTCDown down = new BTCDown();
 
         address adapterAddr = vm.envOr("PERP_ADAPTER", address(0));
 
@@ -38,23 +48,40 @@ contract Deploy is Script {
         // MVP order: predict the vault address, deploy the mock, then the vault.
         // Without an external adapter: DOWN (nonce N), mock (N+1), vault (N+2).
         // With an external adapter: DOWN (nonce N), vault (N+1).
+        // NOTE: the nonce is read BEFORE deploying DOWN — reading it after
+        // would already count DOWN's nonce and the prediction would be off
+        // by one (the script used to revert "vault address diverged").
+        // The prediction uses tx.origin, not msg.sender: msg.sender inside
+        // run() is whoever called the script contract, while the deploys
+        // below are broadcast as tx.origin — the account whose nonce
+        // actually advances. In `forge script` runs tx.origin is the
+        // --sender; in `forge test` runs it is the default broadcaster, so
+        // the same prediction works when the script is tested (see
+        // test/Deploy.t.sol). Predicting from msg.sender would only work
+        // when the caller happens to be the broadcaster.
         uint256 vaultNonceOffset = adapterAddr == address(0) ? 2 : 1;
-        address predictedVault = vm.computeCreateAddress(msg.sender, vm.getNonce(msg.sender) + vaultNonceOffset);
+        address predictedVault = vm.computeCreateAddress(tx.origin, vm.getNonce(tx.origin) + vaultNonceOffset);
+
+        BTCDown down = new BTCDown();
+
         if (adapterAddr == address(0)) {
             MockPerpAdapter mock = new MockPerpAdapter(predictedVault, wbtc);
             adapterAddr = address(mock);
         }
 
-        BTCDownVault vault = new BTCDownVault(
-            wbtc,
-            address(down),
-            oracle,
-            secondaryOracle,
-            adapterAddr,
-            initialPrice
-        );
+        BTCDownVault vault = new BTCDownVault(wbtc, address(down), oracle, secondaryOracle, adapterAddr, initialPrice);
         require(address(vault) == predictedVault, "vault address diverged from predicted");
         down.setVault(address(vault));
+
+        // Phase 1 admin wiring (optional, owner-only calls by the deployer).
+        // Skipped when unset, so a plain deploy keeps the previous behaviour:
+        // keeper unset (only the owner rebalances) and limits unset (uncapped).
+        if (keeper_ != address(0)) {
+            vault.setKeeper(keeper_);
+        }
+        if (maxDepositUsd != 0 || navCapUsd != 0) {
+            vault.setLimits(maxDepositUsd, navCapUsd);
+        }
 
         vm.stopBroadcast();
 
@@ -64,5 +91,8 @@ contract Deploy is Script {
         console.log("Primary oracle:", oracle);
         console.log("Secondary oracle:", secondaryOracle);
         console.log("Initial reference price (8 dec):", initialPrice);
+        console.log("Keeper:", keeper_);
+        console.log("Max deposit (USD, 18 dec):", maxDepositUsd);
+        console.log("NAV cap (USD, 18 dec):", navCapUsd);
     }
 }

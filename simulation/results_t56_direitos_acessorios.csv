@@ -1,0 +1,16 @@
+key,caso,windfall_usd,preco_publicado_usd,preco_real_quem_fica_usd,transferencia_fluxo_usd,equity_real_usd
+T56-A,sem windfall,0.0,100.0,100.0,0.0,90000.0
+T56-B,W=10% contado pro-rata,9000.0,110.0,110.0,0.0,99000.0
+T56-C,W=10% nao contado resgate 10%,9000.0,100.0,111.1111,-900.0,99000.0
+T56-D,W=10% nao contado resgate 50%,9000.0,100.0,120.0,-4500.0,99000.0
+T56-E,W=10% nao contado resgate 90%,9000.0,100.0,200.0,-8100.0,99000.0
+T56-F,mint 10% antes W fixo 10%,9000.0,100.0,109.0909,818.18,108000.0
+T56-G,mint 50% antes W fixo 10%,9000.0,100.0,106.6667,3000.0,144000.0
+T56-H,mint 10% antes snapshot W proporcional,9900.0,100.0,110.0,0.0,108900.0
+T56-I,W=10% face haircut 50% resgate 10%,9000.0,110.0,104.4444,450.0,94500.0
+T56-J,venue/custodiante fica com W=10%,9000.0,100.0,100.0,-9000.0,90000.0
+T56-K,W=10% p/ seguro (fronteira +110%),9000.0,100.0,100.0,0.0,99000.0
+T56-L,claim in-kind pro-rata W=10%,9000.0,100.0,110.0,0.0,99000.0
+T56-M,W=25% nao contado resgate 50%,22500.0,100.0,150.0,-11250.0,112500.0
+T56-N,mint 10% antes W fixo 1%,900.0,100.0,100.9091,81.82,99900.0
+T56-O,W=10% apos NAV zero (holders),9000.0,0.0,10.0,0.0,9000.0

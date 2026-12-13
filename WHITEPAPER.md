@@ -11,8 +11,11 @@ partnership. Not investment advice and promises no return.
 BTCDOWN Inverse is an ERC-20 token called DOWN that bets on bitcoin
 falling: it rises when BTC falls and falls when BTC rises, targeting -1x
 the daily return of BTC. DOWN is backed by bitcoin — the user deposits
-wBTC or tBTC into a vault and receives DOWN, and redemption is always in BTC: burn
-DOWN and receive NAV divided by the BTC price.
+wBTC into a vault and receives DOWN, and redemption is always in BTC: burn
+DOWN and receive NAV divided by the BTC price. Only 8-decimal collateral is
+accepted: the vault's constructor reverts `WrongDecimals` on any collateral
+token or oracle with other decimals, so tBTC — with 18 decimals — cannot be
+plugged in directly and needs an 8-decimal wrapper first.
 
 The initial reference price is US$ 100 per DOWN when BTC is at
 US$ 90,000. The supply is elastic: DOWN is only minted on deposit and only
@@ -76,7 +79,12 @@ NAV = P + 2*(P0 - P) = 2*P0 - P. At the example's scale, NAV0 = P0, so
 NAV(P) = NAV0 * (2 - P/P0).
 
 If P reaches 2*P0 in a single period, the NAV goes to zero. That is the limit of the linear
-model — see section 9. Once the NAV hits zero, the vault is terminal: new
+model — see section 9. But it is the model's limit, not the liquidation: on a real perp the
+short is liquidated at about +50% in one period, because the margin is in dollars (USDC) on
+both GMX v2 and Hyperliquid — a 2x short loses the whole margin at +50% — so the vault is
+already terminal long before +100%, and the +100% row of the table in section 5 is unreachable
+in practice (simulation scenarios 20–22: the +50% day ends at a LIQ NAV of zero, the +60%-a-day
+path liquidates on day 1, and a +45% day survives just below the boundary). Once the NAV hits zero, the vault is terminal: new
 deposits revert with an explicit error (`NavZero`) and DOWN never becomes worth
 anything again. There is no "revival" with new money — accepting a deposit
 after zero would make the old DOWN, which is worth zero, worth something again
@@ -97,7 +105,11 @@ fee the values would be slightly lower.
 
 In the 50% fall, DOWN gains 50% in dollars and the redemption triples in BTC,
 because the token is worth more in dollars and BTC is worth less. In the 50% rise, the
-process is the mirror image in reverse.
+process is the mirror image in reverse — in the model. On a real perp the +50% row is the
+model's number only: that day's rise liquidates the short (the margin is in USDC, so the 2x
+short loses the whole margin at +50%) and the LIQ NAV is zero, not US$ 45,000; the +100% row
+is unreachable in practice, because the vault is already terminal at +50% (simulation
+scenarios 20–22).
 
 ## 6. Mint and redemption
 
@@ -174,8 +186,11 @@ not -1x over the whole period. Simulation (`python3 simulation/simulate.py`):
   and redemption to 7.4388 BTC.
 - **Prolonged rise** (BTC +60% a day for 2 days, to US$ 230,400,
   +156%): the NAV falls 84% to US$ 14,400, DOWN goes to US$ 16 and redemption
-  to 0.0625 BTC. Without rebalancing the NAV would have zeroed; with it, it doesn't zero,
-  but the loss is large.
+  to 0.0625 BTC. Without rebalancing the NAV would have zeroed; with it, it doesn't zero
+  in the gross model, but the loss is large — and on a real perp the +60% day 1 already
+  crosses the +50% liquidation boundary, so the short is liquidated and the LIQ NAV is
+  zero from day 1 (simulation scenario 21): the real loss is −100% on day 1, not −84%
+  over 2 days.
 
 ## 8. Oracle, fees and funding
 
@@ -218,7 +233,9 @@ every vault operation — deposit, redeem, rebalance and emergency close
 added to the NAV, except with no holders (supply zero), when the funding goes to
 the insurance fund instead of the NAV, so it doesn't create orphan NAV that the next
 depositor would capture for free. Positive funding (short receives) helps
-DOWN; prolonged negative funding erodes the NAV even with BTC flat.
+DOWN; prolonged negative funding erodes the NAV even with BTC flat. If the
+funding owed exceeds the NAV, the NAV floors at zero (it cannot go negative)
+and the vault becomes terminal — no new deposit is accepted.
 
 ## 9. Honest limits
 
@@ -236,7 +253,7 @@ can lose everything if BTC rises a lot.
 
 Summary of the risks; the detail is in `docs/RISKS.md`.
 
-1. **Liquidation by a BTC rise:** a 100% rise in one period zeroes the NAV.
+1. **Liquidation by a BTC rise:** a rise of about 50% in one period liquidates the short and zeroes the NAV on a real perp — the margin is in dollars (USDC), so a 2x short loses the whole margin at +50%. The +100% zero is the model's floor, not the liquidation (simulation scenarios 20–22).
 2. **Volatility decay:** -8.77% over 10 sideways days in the simulated scenario.
 3. **Negative funding:** erodes the NAV even with BTC flat.
 4. **Oracle:** a wrong or stale price produces mint and redemption at the wrong price.
@@ -250,8 +267,34 @@ Summary of the risks; the detail is in `docs/RISKS.md`.
    including redemption, even with the short already closed and no market
    risk. Only after `unpause()` does the first deposit, redeem or rebalance
    record that NAV and reopen the short at 2x.
+   Two model-vs-real-perp gaps are documented in `docs/RISKS.md` §5 and are
+   in neither the simulation nor the fee model. First, settlement on a real
+   perp is not free: realizing PnL means closing and reopening (part of) the
+   position — on GMX v2 the position fee is 0.05–0.07% each way on the 2x NAV
+   notional, so one full settlement costs about 0.20–0.28% of the NAV, before
+   borrow fees, funding, price impact (up to ~50 bps on BTC), async execution
+   at a different price, and the fact that short profits are paid in USDC, not
+   wBTC, so they need a swap. The 0.10% mint/redemption fees do not fund
+   rebalance costs paid from the NAV, and the cost scales with the number of
+   operations — every deposit and redemption triggers a settlement too.
+   Second, async execution breaks the vault's core assumption: the NAV formula
+   assumes the short is exactly 2x the NAV the moment `adjustShort` returns,
+   but on GMX v2 the vault's call only creates the order — a keeper executes
+   it later, at a different price, or never. Between the call and the execution
+   the vault is mis-hedged while already pricing mints and redemptions as if
+   hedged; a failed order fails silently, so the vault can stay under- or
+   over-hedged with nothing in the accounting flagging it; and a second
+   operation with an order pending can double-adjust the short. The mock
+   settles synchronously, so no test catches this. How to close either gap —
+   lazy or partial settlement vs. pricing full-turnover costs into the model,
+   and synchronous execution vs. reconciling the real notional vs. holding new
+   operations until the pending order settles — is an open decision that gates
+   Phase 2, not decided here (see §12 and `docs/ROADMAP.md`).
 6. **wBTC custody:** dependence on a custodian; tBTC is the alternative
-   under evaluation.
+   under evaluation — and it cannot be plugged in directly: tBTC has
+   18 decimals and the vault only accepts 8-decimal collateral (the
+   constructor reverts `WrongDecimals` otherwise), so it needs an
+   8-decimal wrapper first.
 7. **Smart contract:** unaudited code, centralized owner in the MVP.
 8. **Liquidity and redemption:** a large redemption can fail if the vault doesn't have
    enough wBTC; the insurance fund is limited.
@@ -267,16 +310,34 @@ decision, not baked into the contract), set the keeper, rebalance and
 manage the insurance fund. That is centralized and is recognized as a risk.
 `rebalance()` is callable by the owner or by the keeper set with
 `setKeeper` (address(0) = no keeper; in production the Chainlink Automation
-registry or Gelato executor) — the keeper moves no value to itself, so it
-can only trigger extra rebalances, and rebalancing no longer depends on
-the owner being online. **Circuit breaker (decided 2026-12-08, implemented
-the same day):** while the BTC price moved more than 15% from the reference
-price (last settled price), deposits revert `CircuitBreakerTripped` — no new
+registry or Gelato executor) — the keeper moves no value to itself and
+cannot extract funds, and rebalancing no longer depends on the owner being
+online. But extra rebalances are not free to the vault: each call settles
+PnL — paid from the NAV on a real adapter, up to ~0.20–0.28% of NAV per
+full settlement on GMX under the project's cost model (zero on the mock,
+so the cost itself is untested). Keeper guard (2026-12-12, local
+hardening of the previously documented keeper gap; 7 regression tests):
+a non-owner keeper may call `rebalance()` only while `rebalanceNeeded()`
+is true (otherwise `UpkeepNotNeeded`, the check `performUpkeep` always
+made), so a compromised keeper cannot force repeated settlements; and a
+keeper rebalance does not re-anchor a tripped circuit breaker — only an
+owner rebalance clears it, while the keeper still settles and resizes
+the hedge during the move. The owner may rebalance at any time. **Circuit breaker (decided 2026-12-08, implemented
+the same day; anchor fixed 2026-12-09):** while the BTC price moved more than 15% from the
+price at the last rebalance, deposits revert `CircuitBreakerTripped` — no new
 money enters at a possibly manipulated or flash-moved price. Redemptions
-are never blocked by it, and a rebalance resets the reference and clears
-it; exactly 15% does not trip. The terminal NAV-zero state outranks the
-breaker: with holders and BTC at or above 2x the reference, deposits revert
-`NavZero` instead. **Vault lock (decided 2026-12-08, implemented the same
+are never blocked by it, and only an owner rebalance re-anchors a tripped
+breaker and clears it (a keeper rebalance re-anchors only while it is not
+tripped, as part of the normal cadence) — a redemption, even a dust one, does not (before the 2026-12-09 fix the
+breaker was anchored on the NAV reference, which every operation resets, so
+a dust redemption cleared it). Exactly 15% does not trip. The terminal NAV-zero state outranks the
+breaker: with holders and a zero live NAV, deposits revert `NavZero`
+instead. The NAV is read live, not inferred from the price alone: with the
+short closed (after an emergency close and `unpause()`), the NAV is the
+wBTC balance times the price, so a price above 2x the close price does not
+mean terminal there — the breaker handles that case (US$ 110k, +22% from the
+US$ 90k anchor), and a rebalance
+re-anchors it. **Vault lock (decided 2026-12-08, implemented the same
 day):** `BTCDown.setVault` can only be called once — after the first set it
 reverts `VaultAlreadySet`, so the owner cannot redirect minting to another
 vault and mint unbacked DOWN; a vault upgrade means deploying a new token +
@@ -306,7 +367,12 @@ what the vault holds (see `docs/ARCHITECTURE.md`).
   the price moved more than 15% from the reference, redemptions are never
   blocked by it, and a rebalance resets the reference and clears it).
 - **Phase 2:** implement the real adapter (GMX v2 and/or Hyperliquid) and
-  test it on a fork.
+  test it on a fork. **Gate:** Phase 2 does not start until the project owner
+  decides the §10 out-of-the-box package (USDC collateral + weekly batch +
+  Hyperliquid maker) first, then Teses 1, 4 and 7 — in that order — and the
+  venue order is not settled either (GMX first means full async execution;
+  Hyperliquid first shrinks it to ~1 block). See `docs/ROADMAP.md` and the
+  local decision material `DECISOES_TESES_1_4_7.md`.
 - **Phase 3:** external audit, bug bounty, governance with timelock,
   public proof of reserves.
 - **Phase 4:** public testnet with small amounts, observation, and only then

@@ -21,12 +21,550 @@ current price and the short is readjusted to 2x the current NAV. This prevents
 an accumulated BTC rise from zeroing the NAV, but creates volatility decay: in a
 sideways, volatile market the NAV falls even with BTC ending at the same price.
 
+Execution costs (scenarios 8-9, net return): the gross model above settles PnL
+for free, like the mock adapter. On a real perp, realizing PnL means closing
+and reopening (part of) the position, paying a position fee per side on the 2x
+notional, plus borrow fees and price impact. The ``costs`` parameter models a
+full daily settlement at Hyperliquid taker fees by default (0.045% per side,
+i.e. 0.18% of the NAV per day) and can also price borrow and impact. Net NAV
+is tracked alongside gross NAV so the same price path can be read both ways.
+See simulation/README.md ("Execution costs").
+
+Settlement frequency (scenarios 10-11, Tese 3): the same cost model, but the
+settlement happens only every ``settle_every_n_days`` days, at Hyperliquid
+maker fees (0.015% per side, i.e. 0.06% of the NAV per settlement). The gross
+NAV is still marked to market daily — only the realization (and its cost)
+is less frequent. Weekly maker settlement compounds to about -3.1% per year
+and daily maker settlement to about -19.7% per year; the scenarios check
+both numbers against the viability report's claims.
+
+Positive funding (scenarios 12-13, Tese 5): the same sideways path, but the
+short RECEIVES funding at the Hyperliquid baseline — +3 bps/day on the 2x
+notional, i.e. +0.06% of the NAV per day, +21.9% per year simple
+((1.0006)**365 - 1 = +24.5% compounded). That baseline is the report's
+rounded-up version of the observed 2025 figure (+21.2%/year = 0.058%/day of
+the NAV = 2.90 bps/day on the notional). Scenario 13 combines it with the
+weekly maker settlement of scenario 10 — the report's combined account
+(Teses 3+5): funding +0.06%/day minus a weekly 0.06% charge amortized over
+7 days (+0.051%/day before decay). On a settlement day the two cancel
+exactly, because both are 0.06% of the NAV at the start of the day.
+
+Explicit rebalance fee (scenarios 14-15, Tese 9): the fee that pays for
+the settlement costs left over after Teses 1 and 3, instead of pretending
+the 0.10% flow fee covers the rebalance (it does not). Two forms, both
+charged on the NET track only — the gross NAV is still the free-settlement
+model, so the fee's drag is visible as the gap between gross and net:
+an annual fee on the NAV (``annual_fee_bps`` per year, charged daily as
+NAV_at_start_of_day * bps / 10_000 / 365) and a performance fee on
+positive funding received (``funding_perf_fee_pct`` percent of the
+funding credited that day, diverted to the reserve instead of the NAV).
+Both are collected in ``reserve_usd``, the running total of what the fee
+took — the money that would pay the settlement costs. Scenario 14 takes
+20% of the funding received: 20% of the +21.9%/year simple baseline is
++4.38%/year into the reserve, against a weekly maker cost of -3.1%/year,
+so the fee more than funds the rebalance. Scenario 15 charges a 1%/year
+NAV fee on top of the same funding + weekly settlement: 1%/year funds
+only about a third of the -3.1%/year weekly maker cost, so without funding
+revenue the fee would have to be about 3.1%/year to fully pay for the
+rebalance — the honest sizing of Tese 9.
+
+Spot-loan hedge limit (scenarios 16-17, Tese 6): the same model with a
+smaller short — ``short_multiple`` (default 2.0) is the short notional as
+a multiple of the NAV, with BTC collateral: NAV(P) = NAV0 * (s + (1 - s)
+* P / P0), so the net exposure is 1 - s. The -1x target needs s = 2
+(collateral +1, short -2). A spot loan can only borrow up to the venue's
+LTV — about 80% on Aave — so the biggest short it can fund is s = 0.8
+and the net exposure stays +0.2x: the token still moves WITH BTC, it
+does not invert. Scenario 16 is the -50% day with s = 0.8 (the token
+LOSES 10% on a BTC crash); scenario 17 is the same sideways path as
+scenario 3 with s = 0.8 (the token GAINS 0.73% on volatility, like a
++0.2x long). Both are gross — no costs, funding or fees — because the
+point is the exposure sign, not the cost. The funding and settlement
+costs also scale with ``short_multiple`` (the notional is s * NAV), so
+the parameter is threaded through ``nav_after`` and
+``daily_settlement_cost_usd``; with the default s = 2.0 every earlier
+scenario is bit-identical.
+
 Reference example (must match):
     BTC 90,000 -> 45,000 (-50%): NAV 90,000 -> 135,000, DOWN 100 -> 150,
     redemption of 1 deposited BTC = 135,000 / 45,000 = 3 BTC.
     BTC 90,000 -> 135,000 (+50%): NAV 90,000 -> 45,000, DOWN 100 -> 50,
     redemption = 45,000 / 135,000 = 0.33 BTC.
+
+Realistic volatility and the full cost stack (scenarios 18-19): scenario 3's
+sideways path swings +-10% every day — a high-volatility regime, not a
+typical month — so its -8.77% in 10 days, and the -24.1% a month
+extrapolated from it, overstate the decay a holder should expect in
+ordinary conditions. At +-2% a day (stylized realistic daily moves: BTC
+realized volatility of roughly 40-60% a year is about 2-3% a day) the same
+30-day sideways window costs only about -1.17%. The decay is real — it is
+the model, not the execution — but its size scales with the square of the
+daily move, so the volatility regime matters more than the horizon.
+Scenario 19 prices the full cost stack on that path: the taker fee plus a
+borrow fee of 2 bps/day plus price impact of 2 bps (illustrative
+sensitivity parameters, not venue quotes — the point is that the model now
+prices them, where scenarios 8-9 priced only the position fee): 0.30% of
+the NAV per day, -66.6% a year if settled in full every day, worse than
+the -48.2% taker-only figure.
+
+Intermediate volatility (scenarios 23-24): scenarios 3, 18 and 23 are the
+same 30-day sideways idea at three daily moves — +-10%, +-2% and +-5% —
+so the decay's square law is now measured at three points, not two: the
+monthly decay is -1.17% at +-2%, -6.91% at +-5% and -24.06% at +-10%
+(each 2-day cycle multiplies the NAV by (2 - 1.05) x (2 - 1/1.05) =
+0.99524 at +-5%). Scenario 24 is the +-5% path NET of the same full
+daily settlement stack as scenario 19: the decay is heavier than at +-2%
+(-6.91% vs -1.17% gross), so the NET NAV ends below scenario 19's
+(76,535.21 vs 81,276.09) — the full stack costs the same 0.30% of the NAV
+per day on both paths, and the extra decay is pure volatility. Over its
+30 days the +-5% path NET of the full stack loses -14.96%, more than the
++-10% path lost NET of taker-only costs in 10 days (-10.42%, scenario 8):
+the longer horizon and the heavier stack outweigh the lighter decay.
+
+Liquidation boundary (scenarios 20-22, adversarial review finding C1):
+the gross model zeroes the NAV at +100% in one period — that is the
+model's floor, not the liquidation. On a real perp the short is liquidated
+much earlier, at about +50% in one period, because the margin is in
+dollars: the short loses 2x the move, so at +50% the loss equals the whole
+margin. The margin cannot be in wBTC to dodge this — on GMX v2 a short
+takes stablecoin collateral (wBTC posted as margin is swapped to USDC)
+and on Hyperliquid the margin asset is USDC as well, so on both candidate
+venues the margin is fixed in dollars and does not appreciate with BTC.
+(An earlier note in RELATORIO_VIABILIDADE.md argued the boundary was
+~+98% by pricing the liquidation with wBTC margin via the GMX v2 SDK
+formula; that premise does not apply to a short on GMX v2, so the note
+was corrected — see the Adendo.) The boundary is per rebalance period:
+a slower rise spread over days survives as long as no single period
+exceeds it (a +60% rise over two days at +25.2% then +27.8% — 1.252 x
+1.278 = +60.01% in total — leaves the
+NAV at 48,605.04). The model uses +50% as the optimistic boundary;
+maintenance margin and liquidation fees pull it slightly below. The LIQ
+track in scenarios 20-22 applies the boundary to the gross model: once a
+period's rise reaches it, the short is liquidated and the NAV is zero
+from that day on, terminal.
+
+USDC depeg and redemption-swap stress (scenarios 25-26, adversarial
+review finding M6, Tese 11): the remaining M6 stress cases, both for the
+USDC-collateral design — under it the whole NAV is in USDC, so a depeg
+cuts the NAV by the depeg itself whatever BTC does (USDC traded at
+$0.87 in March 2023: -13%), and redeeming in BTC means market-buying
+wBTC with USDC at exit, so the swap cost scales with the redemption
+multiple — in the +159% scenario the vault must buy 7.44x the deposited
+BTC in a crash, when liquidity is thinnest. Scenario 25 holds BTC flat
+and moves only the peg (1.00, then 0.87 for seven days, then 1.00
+again): the PEG NAV falls to 78,300 and recovers in full — the loss is
+only realized by redeeming during the depeg. Scenario 26 is scenario
+4's path with a 100 bps stress impact on the exit swap: the SWAP
+redemption is 7.3644 BTC instead of 7.4388, a 0.0744 BTC haircut
+(US$ 2,334.37), 2.48x what the same 100 bps costs on scenario 1's
+3 BTC redemption. The 100 bps is an illustrative stress assumption,
+not a venue quote (10 bps costs 0.0074 BTC, 500 bps 0.3719 BTC).
+
+T15 put vault (scenario 27, tese radical T15, integrated 2026-12-11):
+the numbers are NOT computed by this script — they come from
+``sim_t15_puts.py`` (Black-Scholes, deep in-the-money puts, strike
+1.33x spot at roll, 30-day expiry, IV 60%, spread 50 bps on premium)
+and are read back from its ``results_t15_puts.csv`` by
+``print_t15_comparison()`` below. The put vault replaces the 2x perp
+short with bought puts (delta -1x): it survives the +50% day (NAV
+US$ 68,740, -23.62%, instead of the perp's LIQ zero) and the +100%
+day (NAV US$ 85,592, -4.90%), but it stops being -1x on large
+rallies — the convexity that saves the vault is the tracking error.
+On a realistic sideways year it costs -20.65%/yr (theta -7.86%,
+gamma +3.21%, execution -4.81%), far cheaper than daily perp
+settlement (-54.20%/yr) but far dearer than the USDC weekly package
+(~-7.6%/yr). Full table in ``teses-radicais/T15_opcoes-puts.md``.
+
+T16 DLC vault (scenario 28, tese radical T16, integrated 2026-12-11):
+the numbers are NOT computed by this script — they come from
+``sim_t16_dlc.py`` (peer-to-peer Discreet Log Contract on Bitcoin L1:
+vault locks 1 BTC, hedge provider locks C_p BTC, 7-day legs, payout
+NAV(P)/P capped to the locked total, 5-of-7 FROST oracle set) and are
+read back from its ``results_t16_dlc.csv`` by ``print_t16_comparison()``
+below. The DLC replaces the 2x perp short with a pre-signed payout
+contract: it survives the +50% day that liquidates the perp (NAV
+US$ 45,000, exactly the model) and keeps the -1x promise exactly
+inside the covered range, but the crash gain is capped by the locked
+funds and compounds only weekly (S4: US$ 164,137 vs model
+US$ 233,437), and at the SATD-default 3% APY premium it costs
+-6.58%/yr of NAV. Full table in ``teses-radicais/T16_dlc-p2p.md``.
+
+T17 monthly target (scenario 29, tese radical T17, integrated
+2026-12-11): the numbers are NOT computed by this script — they come
+from ``sim_t17_mensal.py`` (same NAV formula, NAV(P) = NAV0 * (2 -
+P/P0), but re-anchored once per 30 days instead of every day, or at a
++-20% band in the M8 variant) and are read back from its
+``results_t17_mensal.csv`` by ``print_t17_comparison()`` below. The
+monthly target cuts execution drag to -0.72%/yr at maker (2x short),
+cheaper than the USDC weekly package (-1.55%/yr), and kills intra-month
+volatility decay entirely (sideways months end exactly flat, where the
+daily token loses -1.17% at +-2% and -24.06% at +-10%) — but the
+effective daily leverage drifts: -1.50x at +20% month-to-date, -0.375x
+at -45%, and the +50% liquidation boundary becomes per month, not per
+day, so a steady +2%/day rally liquidates the 2x vault on day 21
+(M5). The 20% band variant (M8) survives the same rally at
+US$ 42,875 with 3 settlements. Full table in
+``teses-radicais/T17_alvo-mensal.md``.
+
+T18 signal-based rebalancing (scenario 30, tese radical T18, integrated
+2026-12-11): the numbers are NOT computed by this script — they come
+from ``sim_t18_sinal.py`` (same NAV formula, but the vault re-anchors
+only when 7-day BTC momentum crosses 5% — 10% in the strict variant —
+with a 14-day backstop, instead of on a calendar) and are read back
+from its ``results_t18_sinal.csv`` by ``print_t18_comparison()`` below.
+In quiet sideways markets the signal sits still and avoids decay
+(30 days at +-2%: NAV -0.06% vs -2.06% daily), but the 5% threshold
+fires 136-146 times a year on the seeded paths (-4.00% to -4.29%/yr
+execution drag vs the weekly package's -1.55%/yr); the strict 10%
+variant beats weekly on cost in one seeded year (-1.16%/yr) and not
+the other (-2.46%/yr). It does not move the C1 liquidation boundary:
+a +45% single-day jump leaves NAV US$ 49,500 with or without the
+signal. Full table in ``teses-radicais/T18_rebalanceamento-por-sinal.md``.
+
+Path-correlated funding (scenario 31, M8 of the adversarial review,
+disposed 2026-12-11): scenarios 7 and 12-15 charge funding as a
+constant bps/day, but real funding follows the perp-spot premium,
+which follows market direction — in a rally funding goes positive
+and the short RECEIVES while losing; in a crash it goes negative
+and the short PAYS while winning. Funding is a partial hedge of the
+directional PnL. Scenario 31 models funding_bps/day = 1.53 + 300*r
+(r = the day's BTC return; 1.53 bps/day is the 2026 baseline on the
+notional, 300 bps per unit return is an illustrative sensitivity,
+NOT calibrated — calibrating it is part of the M9 real-history
+backtest) on three paths, against funding zero and the constant
++3 bps/day of scenarios 12-15. Crash -10%/day x10: correlated
+funding takes US$ 7,947.60 back, NAV US$ 221,630.90 vs US$ 233,436.82
+at zero and US$ 234,713.24 at constant +3 — the constant overstates
+the crash gain. Rally +5%/day x10: correlated funding adds
+US$ 2,422.03, NAV US$ 55,791.21 vs US$ 53,886.32 at zero — the short
+is more resilient than the constant model says. Sideways scenario-3
+path: US$ 83,039.95, above constant +3 (US$ 82,611.21), because the
++10% days pay +31.53 bps while the -9.09% days charge only
+-25.74 bps. The funding baseline is a distribution, not a constant:
+2026 mean 5.6%/yr on the notional with 20.1% of hours negative.
+
+T19 paired UP/DOWN vault (scenario 32, tese radical T19, added
+2026-12-11): the numbers are NOT computed by this script — they come
+from ``sim_t19_pareado.py`` (a second token, UP, deposits on the long
+side of the same vault; NAV_DOWN = NAV0*(2 - P/P0) per 7-day epoch,
+NAV_UP = 2*NAV0 - NAV_DOWN in the stable 1:1 variant, or a 3 BTC pool
+with a +2x UP in the BTC 1:2 variant) and are read back from its
+``results_t19_pareado.csv`` by ``print_t19_comparison()`` below. No
+external short: no venue, funding, margin, bridge (M7) or async
+execution (Tese 4). Against the weekly USDC perp package the paired
+vault saves only the maker drag (-1.55%/yr) and forfeits positive
+funding (flat 28d: paired US$ 90,000 vs perp+funding US$ 90,277.94)
+while avoiding negative funding in a crash (-10%/day x14: paired
+US$ 208,402.23 vs perp+funding US$ 201,541.00). The binding constraint
+is demand for the other side, and re-pairing is pro-cyclical: after a
+-50% epoch only 33.3% of the DOWN pool re-pairs without new UP money.
+Full analysis in ``teses-radicais/T19_vault-pareado-up-down.md``.
+
+Dated futures instead of perp (scenario 33, tese radical T20,
+quantifying Tese 13): cross-referenced from ``sim_t20_futuros.py`` /
+``results_t20_futuros.csv`` by ``print_t20_comparison()`` below.
+USDC collateral, 1x short, weekly steps over 52 weeks: the weekly
+perp package (full settle 0.03% NAV + funding +5.6%/yr, the 2026
+baseline) against a quarterly future with weekly delta adjustment
+(maker 0.015% on the delta only, quarterly roll 0.03%, basis locked
+at entry instead of floating funding) and the same future held
+unadjusted for the quarter. At a neutral basis of +5.6%/yr the
+delta-adjusted future ends the flat year at US$ 95,094.49 vs the
+perp's US$ 93,708.98, with a break-even basis of +4.13%/yr — but
+that gap is the full-settle fee the delta adjustment avoids, and a
+perp can delta-adjust too, so the measured advantage is an artifact
+of the package's cost model, not of futures. What futures really
+buy is carry locked per quarter, paid with centralized-venue
+custody. Full analysis in ``teses-radicais/T20_futuros-datados.md``.
+
+Volatility-target leverage (scenario 34, tese radical T21):
+cross-referenced from ``sim_t21_vol.py`` / ``results_t21_vol.csv``
+by ``print_t21_comparison()`` below. Questions the fixed -1x target:
+L = clip(3.5%/RMS(last 4 weekly returns), 0.25, 1.0) on the weekly
+USDC package, against fixed L=1 and fixed L=0.5. Adapt wins only the
+sustained violent sideways (US$ 79,088.18 vs 58,200.46 fixed-1 and
+76,880.63 fixed-0.5) and pays with the crash (US$ 185,750.88 vs
+323,097.62), dies on the week-1 +100% ambush like fixed-1 (fixed-0.5
+survives with US$ 45,942.78) and is blind to a calm +2%/week trend
+(L stays 1, US$ 32,812.03). The rule is symmetric — it cannot tell
+good volatility (crash) from bad (sideways). Full analysis in
+``teses-radicais/T21_alavancagem-por-volatilidade.md``.
+
+Collateral yield (scenario 35, tese radical T22): cross-referenced
+from ``sim_t22_yield.py`` / ``results_t22_yield.csv`` by
+``print_t22_comparison()`` below. Questions idle collateral: the
+collateral is the short's margin, so earning yield outside the venue
+means segregating a fraction f, shrinking margin to (1-f)*NAV,
+lowering the weekly liquidation boundary to +(1-f) and leaving a
+floor of f*NAV after liquidation. At an illustrative y=4%/yr (not a
+quote), SEG-0.5 ends the flat year at US$ 95,600.17 vs 93,708.98
+base, but the break-even yield to zero the sideways year is
+16.67%/yr on the segregated half (86.42%/yr volatile sideways) —
+yield does not fix decay. The big effect is the floor: +100% week 1
+leaves SEG-0.5 at US$ 47,767.02 while base and on-margin yield zero.
+Full analysis in ``teses-radicais/T22_rendimento-do-colateral.md``.
+
+Staggered tranches (scenario 36, tese radical T23): cross-referenced
+from ``sim_t23_escalonado.py`` / ``results_t23_escalonado.csv`` by
+``print_t23_comparison()`` below. Questions the single weekly anchor
+of the section-10 package: split the vault into 7 tranches, each
+rebalancing on a different weekday. Each tranche still settles once
+a week (same proportional maker cost, 0.03% of NAV/week), but the
+aggregate NAV exists daily, so mint/redeem can be daily instead of
+the T+7 batch wait. Daily partial compounding wins in trends (crash
+-3%/day x14: US$ 134,576.50 vs 133,082.89 weekly block; fast rally
++10%/day x7: 24,080.81 vs 4,900.21) and ties flat/sideways, but a
++100% one-day gap zeroes all 7 tranches together, phase luck is not
+diversified (10-day cycle amplitude 7,594.33 vs 7,117.16), the
+entrant buys average exposure (L_eff != 1) and fixed keeper/gas cost
+is paid 7x per week. Full analysis in
+``teses-radicais/T23_tranches-escalonadas.md``.
+
+Numeraire (scenario 37, tese radical T24): cross-referenced from
+``sim_t24_numerario.py`` / ``results_t24_numerario.csv`` by
+``print_t24_comparison()`` below. Questions which numeraire the -1x
+target is measured in: the package is -1x in USD but about -2x in
+BTC near the anchor (a -10% BTC week redeems +22.22% in BTC, a +10%
+week -18.18%). Anchoring redemption at exactly -1x in BTC makes the
+weekly USD factor 1-r^2 (never gains in USD: -50% and +50% both end
+at US$ 67,500) — a linear BTC accumulator, not a USD inverse token.
+Its concave payoff cannot be held statically (delta zero at the
+anchor); daily delta hedging super-replicates (discrete error
+-0.5*V''*dP^2 > 0) and dies on a second +60% jump in the same week.
+Full analysis in ``teses-radicais/T24_numerario-btc.md``.
+
+Smoothing reserve (scenario 38, tese radical T25): cross-referenced
+from ``sim_t25_reserva.py`` / ``results_t25_reserva.csv`` by
+``print_t25_comparison()`` below. Retain part of good weeks' gains in
+a cash reserve and spend it on bad weeks (SUAVE 30%/50%, FORTE
+50%/100%) on the weekly package. Smoothing creates no money — totals
+differ only by cash drag (volatile sideways US$ 62,373.44 vs
+58,200.46; crash US$ 279,922.07 vs 323,097.62) — and the insurance
+only exists for whoever already gained (week-1 +100% zeroes
+everything; crash-then-ambush leaves US$ 54,971.93). Path order
+matters at identical package results: that gap is cohort transfer.
+Full analysis in ``teses-radicais/T25_reserva-suavizacao.md``.
+
+Price band (scenario 39, tese radical T26): cross-referenced from
+``sim_t26_banda.py`` / ``results_t26_banda.csv`` by
+``print_t26_comparison()`` below. Re-anchor when BTC moves +/-band
+from the anchor instead of by calendar (daily paths, 364 days).
+Narrow bands are a regime bet and lose badly: +/-7% daily oscillation
+makes BANDA-5 fire daily (US$ 15,996.94 vs package 73,799.63) and
++/-12% does the same to BANDA-10 (US$ 745.64 vs 47,654.81). A wide
+band with the 7-day cap is a circuit breaker instead: BANDA-25 is
+identical to the package on 11 of 14 paths and saves the fast
+intraweek rally (+10%/day x7: US$ 37,745.54 vs 4,901.34). No age cap
+never re-anchors in oscillation (US$ 95,013.00, 1 epoch) — the T17
+extreme. A +100% gap zeroes every variant. Full analysis in
+``teses-radicais/T26_banda-de-preco.md``.
+
+Multi-venue split (scenario 40, tese radical T27): cross-referenced
+from ``sim_t27_multivenue.py`` / ``results_t27_multivenue.csv`` by
+``print_t27_comparison()`` below. Questions the single-venue premise
+of the section-10 package: split the short 50/50 or 4x25% across
+independent venues with segregated margin. Splitting buys severity,
+not mean — expected loss is p of NAV for any split (linearity), and
+with an illustrative fixed cost per venue the mean is strictly worse
+(US$ 265.22/yr per extra venue at this NAV); P(total loss) falls
+from p to p^2 (DIV-50) while P(any loss) rises from p to ~2p. A
+one-venue failure zeroes UNICA and leaves DIV-50 at US$ 46,854.49
+(flat) or US$ 161,548.81 (after the crash); systemic failure zeroes
+every split; a 4-week halt in the double ambush kills the frozen
+slice only. Full analysis in ``teses-radicais/T27_short-multivenue.md``.
+
+Lending-loop short (scenario 41, tese radical T28): cross-referenced
+from ``sim_t28_emprestimo.py`` / ``results_t28_emprestimo.csv`` by
+``print_t28_comparison()`` below. Reopens Tese 6 under the section-10
+package: with USDC collateral the short is 1x NAV, so borrowing BTC,
+selling it and supplying the proceeds (the loop) reaches -1x — the
+loop cap is E*LTV/(1-LTV), 4x NAV at illustrative LTV 80%. What bites
+is the liquidation boundary (+60% per epoch for EMP-1.0 at
+illustrative LT 80%, vs +100% for the perp package) and carry with
+the sign flipped (net 2*y_s - y_b = +1%/yr illustrative vs +5.6%/yr
+funding; flat EMP-1.0 US$ 89,497.38 vs package US$ 93,708.98).
+Liquidation leaves a floor (the +70% ambush closes at US$ 28,800.00);
+a +100% gap zeroes both. Full analysis in
+``teses-radicais/T28_emprestimo-com-loop.md``.
+
+Funding-gated exposure (scenario 42, tese radical T29): cross-referenced
+from ``sim_t29_funding_gate.py`` / ``results_t29_funding_gate.csv`` by
+``print_t29_comparison()`` below. Questions the always-on -1x premise
+(the Tese 5 monitor, quantified): switch exposure off (GATE-0/GATE-10)
+or halve it (MEIA) when trailing 4-week funding is negative. Flat with
+-20%/yr funding the gate saves a lot (US$ 89,599.96 vs package
+US$ 72,512.68), but funding is negative typically in the crash (M8) —
+there the gate switches the hedge off (crash -10%/wk x13 at -20%
+funding: gate0 US$ 101,280.89 vs package US$ 304,807.91; slow slide
+gate0 US$ 93,199.22 vs US$ 224,928.53). It only wins in the perverse
+regime (rally with negative funding) and loses whipsaw to its own lag
+(13 toggles). Full analysis in ``teses-radicais/T29_funding-gate.md``.
+
+Swing pricing / anti-dilution levy (scenario 43, tese radical T30):
+cross-referenced from ``sim_t30_swing.py`` /
+``results_t30_swing.csv`` by ``print_t30_comparison()`` below.
+Questions the flat 0.05%-0.1% mint/redeem fee: unwinding a fraction
+q of the vault costs claim*(s + k*q) (k illustrative), and under the
+flat fee the part beyond the fee is socialised to whoever stays.
+Small flows barely matter (10% stress redemption leaves stayers at
+US$ 99.94/token; a 5%/week bleed for 52 weeks at US$ 99.32), but a
+90% stress redemption leaves stayers at US$ 59.50 under flat vs
+US$ 100.00 under swing (cap 1%: US$ 67.60), a 9x10% run leaves
+US$ 95.56 vs US$ 100.00, and netting offsetting 50% mint/redeem in
+the weekly batch saves the full US$ 1,965.00 gross cost. Swing
+protects stayers but not the first-mover premium (99.40 vs
+97.40/token in the run). Full analysis in
+``teses-radicais/T30_swing-pricing.md``.
+
+Front-running the rebalance (scenario 44, tese radical T31):
+cross-referenced from ``sim_t31_frontrun.py`` /
+``results_t31_frontrun.csv`` by ``print_t31_comparison()`` below.
+Questions the predictable weekly batch: the delta trade is
+deterministic (2*|r| of anchor NAV, NAV and price public), so cost
+is modelled as N*(s + (i+f)*q) with s = 0.015% maker and i = f = 1%
+illustrative (M4 decides; nothing bites at US$ 90k). Predictability
+costs where the delta is large (volatile fixo US$ 56,846.91 vs
+no-front-run ruler US$ 59,044.05, extraction US$ 1,301.53/yr;
++60% ambush single trade costs US$ 2,607.06), not where the clock is
+exact (flat: all variants within US$ 5). Delayed defences
+(aleat/twap7) beat even the ruler in volatile sideways
+(US$ 61,684.55/US$ 62,818.53) and lose to fixo in every trend —
+delay is a regime bet, not execution. Immediate defences buy what
+they promise: privado between fixo and ruler everywhere, leilao
+(RFQ, 0.10% illustrative spread) best at large q (ambush
+US$ 38,041.87) and worst at small q (small sideways US$ 93,075.26,
+below fixo). Full analysis in
+``teses-radicais/T31_frontrun-rebalanceamento.md``.
+
+Inverse contract, BTC margin (scenario 45, tese radical T32):
+cross-referenced from ``sim_t32_inverso.py`` /
+``results_t32_inverso.csv`` by ``print_t32_comparison()`` below.
+Questions whether the +50% liquidation frontier (C1) is a property
+of the design or of the margin currency: with a coin-margined
+inverse perp (2x short, contracts in dollars, margin in BTC) the
+equity in BTC is 2*P0/P - 1, whose dollar value is exactly the
+model NAV 2*P0 - P, but it only zeroes at +100% (+98% at 1%
+maintenance), not +50% -- the frontier doubles without switching
+collateral to USDC. Without liquidation linear and inverse are the
+same number (flat 97,567.75 both, same illustrative grades; inverse
+funding is a different market, not quoted); a +60% ambush or
+intra-week spike zeroes linear2 and leaves inverso2 at 39,152.99 /
+97,567.75 (package 37,544.09 / 93,708.98); the USDC depeg path
+hits only the package (81,526.81). Liquid inverse perps are mostly
+centralised (custodial BTC margin) and none is quoted. Full
+analysis in ``teses-radicais/T32_contrato-inverso.md``.
+
+Contingent recapitalisation (scenario 46, tese radical T33):
+cross-referenced from ``sim_t33_recap.py`` /
+``results_t33_recap.csv`` by ``print_t33_comparison()`` below.
+Questions whether the package frontier (+100% in a week = zero,
+terminal) needs to be terminal: standby capital pre-committed in
+escrow injects cash margin when equity falls to 25% of the weekly
+anchor (+75% week), restoring equity to the anchor for newly
+minted DOWN, WITHOUT resizing the short until the next weekly
+batch -- the frontier extends to +175% and the original delta is
+preserved, at 1.75x temporary leverage. Metric is the original
+holder's 900 DOWN, not total NAV (fair injection dilutes the
+fraction, not the price). Honest ruler is banda75 (re-anchor at
++75%, T26 family, no new capital). Grades illustrative: cap
+US$ 90k, commitment fee 2%/yr on the cap, issuance discount
+0%/20%. Without a trigger recap is pure drag (flat 91,872.85 vs
+package/band 93,708.98); in every continuation the band beats
+recap (+120%: band 17,479.99 vs recap fair 12,437.30, package
+zero); recap only wins the spike that reverts (+120% intra-week,
+flat close: fair 40,519.74, desc20 34,121.88, band 33,522.29);
++200% exhausts the cap and recap dies like the package while
+the band survives. The standby buys distressed DOWN (a reversal
+bet), it does not sell neutral insurance, and no provider is
+quoted. Full analysis in
+``teses-radicais/T33_recapitalizacao-contingente.md``.
+
+Anchor reference price (scenario 47, tese radical T34):
+cross-referenced from ``sim_t34_ancora.py`` /
+``results_t34_ancora.csv`` by ``print_t34_comparison()`` below.
+Questions whether the weekly anchor must be an instantaneous price:
+the short notional is q = E/A, so an anchor error e = A/P0 - 1
+(wick at the batch instant, illiquid hour) makes the whole week's
+leverage L = 1/(1+e) -- under-hedge if e > 0, frontier +100%*(1+e)
+instead of +100% if e < 0. Variants: spot, TWAP24, mediana24 and
+clamp2 (spot clamped to +-2% around TWAP24). Without a wick clamp2
+equals spot to the cent on every path, while TWAP/mediana charge a
+trend lag (crash 320,433.30/320,436.62 vs spot 323,097.62) and gain
+in volatile (60,187.73 vs 58,200.46) -- a mean-reversion bet, not
+precision. A -30% wick before a +80% ambush kills spot (frontier
++70%) and leaves clamp2 at 16,330.64; a +30% wick before +90% makes
+spot best (28,880.07) by accidental deleveraging. Wicks are stress
+grades, not measurements; measure the real anchor error with M9 and
+reconcile the 2% clamp with the 1% divergence pause (Tese 4). Full
+analysis in ``teses-radicais/T34_ancora-twap-clamp.md``.
+
+Keeper liveness (scenario 48, tese radical T35): cross-referenced
+from ``sim_t35_keeper.py`` / ``results_t35_keeper.csv`` by
+``print_t35_comparison()`` below. Questions whether the weekly batch
+must happen on time: if the keeper misses, q freezes and leverage
+drifts L = (1+r)/(1-r) from the anchor (+50% -> 3x), so the +100%
+frontier is reached by compounding ordinary weeks (+50%/+50% kills
+miss1, weekly keeps 23,477.69). Variants semanal / miss1 / flat1
+(dead-man close) / bounty (permissionless rescue at an illustrative
+0.1% of NAV) / atraso2 / atraso4 (chronic slip). Bounty is the only
+defence preserving -1x; flat1 survives the ambush (84,257.40) by
+being out of the market and loses in the crash; chronic slip is a
+fortnightly/monthly product in disguise (volatile 94,703.54 vs
+58,200.46). Failure probability not estimated -- conditional cost,
+not expected risk. Full analysis in
+``teses-radicais/T35_liveness-keeper.md``.
+
+Asymmetric re-anchor (scenario 49, tese radical T36): cross-referenced
+from ``sim_t36_assimetrica.py`` / ``results_t36_assimetrica.csv`` by
+``print_t36_comparison()`` below. Questions whether the weekly batch
+must re-anchor both ways: re-anchoring after a loss keeps the +100%
+frontier, re-anchoring after a gain compounds it and exposes the
+whole NAV to the rebound (frozen q after -50% leaves L = 0.333x,
+frontier +300%). Variants simetrico / so_alta (re-anchor only after
+BTC up weeks) / so_queda (only after down weeks) / alta_ou_4sem
+(so_alta with a 4-week cap) / limiar (+5%/-8%, no time cap).
+So_alta erases most decay (volatile 92,498.78 vs 58,200.46) and
+halves the crash (158,806.90 vs 323,097.62) -- smaller exposure,
+not efficiency; so_queda and limiar die in the slow +2%/wk rally
+by compounding, like the chronic keeper miss of T35. Full analysis
+in ``teses-radicais/T36_reancora-assimetrica.md``.
+
+Transient cohorts (scenario 50, tese radical T37): cross-referenced
+from ``sim_t37_coortes.py`` / ``results_t37_coortes.csv`` by
+``print_t37_comparison()`` below. Questions whether a mid-epoch
+entrant buys -1x: in the single fungible token they buy the drifted
+leverage L_eff (entry after +50% -> 1.667x; after -50% -> 0.6x) and
+dilute the incumbent toward 1x unasked. Variants fungivel /
+transitoria (own anchor, merges into the fungible token at the next
+re-anchor) / lote (wait for the batch, section-10 package) / vintage
+(permanent cohort, costless ceiling). Continuation after +50%:
+fungivel 15,757.18 vs transitoria 46,851.83; rebound after -50%:
+fungivel 43,086.77 vs transitoria 9,450.95 -- dilution transfers
+both ways. Full analysis in
+``teses-radicais/T37_coortes-transitorias.md``.
+
+Composability loop (scenario 51, tese radical T38): cross-referenced
+from ``sim_t38_loop.py`` / ``results_t38_loop.csv`` by
+``print_t38_comparison()`` below. Questions whether DOWN is a
+terminal holding: a transferable ERC-20 can be looped as lending
+collateral (borrow USDC, buy more DOWN), so the holder's frontier
+collapses even though the vault's stays +100%/week -- at LTV 75%
+(exposure -4x) liquidation triggers on a +11.76% BTC week, and
+volatility decay alone takes loop75 to 445.45 in the volatile year
+without any liquidation. Full analysis in
+``teses-radicais/T38_loop-composabilidade.md``.
+
+Portfolio hedge (scenario 52, tese radical T39): cross-referenced
+from ``sim_t39_hedge.py`` / ``results_t39_hedge.csv`` by
+``print_t39_comparison()`` below. Questions evaluating DOWN alone:
+for a BTC holder who will not sell, the static hedge is a convex
+bet (crash portfolio 345,974.42 on 180,000; rebound 99,687.39),
+while the weekly-rebalanced full hedge reproduces selling
+(181,059.08 in the crash) -- and needs cash buffer beyond the
+hedge notional to buy back after rallies. Full analysis in
+``teses-radicais/T39_hedge-carteira.md``.
 """
+
 
 import csv
 import os
@@ -37,41 +575,3149 @@ SUPPLY = 900.0          # 1 deposited BTC generates 900 DOWN at US$ 100 each
 DOWN0 = NAV0 / SUPPLY  # US$ 100
 
 RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results.csv")
+T15_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t15_puts.csv")
+T16_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t16_dlc.csv")
+T17_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t17_mensal.csv")
+T18_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t18_sinal.csv")
+T19_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t19_pareado.csv")
+T20_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t20_futuros.csv")
+T21_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t21_vol.csv")
+T22_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t22_yield.csv")
+T23_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t23_escalonado.csv")
+T24_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t24_numerario.csv")
+T25_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t25_reserva.csv")
+T26_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t26_banda.csv")
+T27_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t27_multivenue.csv")
+T28_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t28_emprestimo.csv")
+T29_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t29_funding_gate.csv")
+T30_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t30_swing.csv")
+T31_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t31_frontrun.csv")
+T32_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t32_inverso.csv")
+T33_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t33_recap.csv")
+T34_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t34_ancora.csv")
+T35_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t35_keeper.csv")
+T36_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t36_assimetrica.csv")
+T37_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t37_coortes.csv")
+T38_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t38_loop.csv")
+T39_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t39_hedge.csv")
+T40_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t40_desconto.csv")
+T41_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t41_cesta.csv")
+T42_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t42_corrida.csv")
+T43_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t43_capacidade.csv")
+T44_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t44_adl.csv")
+T45_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t45_colateral_misto.csv")
+T46_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t46_tranche_junior.csv")
+T47_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t47_basis_mark.csv")
+T48_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t48_prova_hedge.csv")
+T49_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t49_oraculo_parado.csv")
+T50_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t50_ponte_margem.csv")
+T51_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t51_margem_manutencao.csv")
+T52_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t52_doacao_direta.csv")
+T53_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t53_custo_fixo_keeper.csv")
+T54_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t54_depeg_colateral.csv")
+T55_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t55_congelamento_emissor.csv")
+T56_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t56_direitos_acessorios.csv")
+T57_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t57_migracao_venue.csv")
+T58_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t58_chave_owner.csv")
+T59_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t59_down_perdido.csv")
 
 
-def nav_after(nav, p_prev, p_new):
+def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
+                              borrow_bps_per_day=0.0, price_impact_bps=0.0,
+                              short_multiple=2.0):
+    """Cost of one full daily settlement, in USD, on a real perp.
+
+    Realizing the day's PnL means closing the short and reopening it:
+    two trades, each on the full short notional, each paying the position fee
+    per side and price impact, plus the borrow fee accrued on the notional
+    for the day. With Hyperliquid taker fees (0.045% per side, the default)
+    and no borrow or impact, that is 2 * 2 * 0.045% = 0.18% of the NAV per
+    day — (1 - 0.0018) ** 365 - 1 = -48.2% per year if settled in full every
+    day. GMX v2 (0.05-0.07% per side) is 0.20-0.28% of the NAV per day
+    (-51.8% to -64.1% per year). Maker fees (0.015% per side on Hyperliquid)
+    are 0.06% of the NAV per day. The USDC->wBTC swap on realized short
+    profit and the keeper fee are NOT in this model (see README.md
+    "Limitations") — they are extra cost, not zero. ``short_multiple``
+    (default 2.0) is the short notional as a multiple of the NAV — the
+    -1x design; a smaller short (Tese 6, spot loan at 80% LTV: 0.8) pays
+    proportionally less, because the notional it settles is smaller.
+    """
+    if nav_start <= 0.0:
+        return 0.0
+    notional = short_multiple * nav_start
+    per_trade_bps = 2.0 * position_fee_bps_per_side + 2.0 * price_impact_bps
+    return notional * per_trade_bps / 10_000.0 + notional * borrow_bps_per_day / 10_000.0
+
+
+def nav_after(nav, p_prev, p_new, funding_bps_per_day=0.0, costs=None, fees=None,
+              short_multiple=2.0):
     """NAV after 1 period, with rebalancing at the start of the period.
 
-    NAV return = -BTC return. If BTC rises more than 100% in a period,
-    the NAV goes to zero (floor at 0) — that is the period's liquidation.
+    NAV return = (1 - short_multiple) * BTC return. With the default
+    short_multiple = 2.0 (BTC collateral, short of 2x the NAV) that is
+    -1x: if BTC rises more than 100% in a period, the NAV goes to zero
+    (floor at 0) — that is the model's floor, NOT the liquidation. On a
+    real perp the short is liquidated at about +50% in a period (see
+    scenarios 20-22 and the module docstring): the margin is in dollars
+    (USDC) on both GMX v2 and Hyperliquid, so the short's loss of 2x the
+    move equals the whole margin at +50%. The formula below is only valid
+    while the short is alive, i.e. while the period's rise stays below
+    that boundary. A smaller short
+    (Tese 6: a spot loan at 80% LTV funds at most 0.8x) leaves a net LONG
+    exposure of 1 - 0.8 = +0.2x — the token moves with BTC, it does not
+    invert. The NAV factor is s + (1 - s) * p_new / p_prev, which is
+    2 - p_new / p_prev at s = 2.0.
+
+    Returns (new_nav, fee_usd): ``fee_usd`` is what the explicit rebalance
+    fee (Tese 9, ``fees``) took that day — the annual NAV fee plus the
+    performance-fee slice of positive funding — and goes to the reserve,
+    not to holders. Without ``fees`` it is 0.0.
+
+    Funding (optional, in basis points per day, default 0): the short
+    notional is 2x the NAV at the start of the day, so the funding settled
+    that day is ``funding_bps_per_day / 10_000 * 2 * nav``. Positive rate =
+    the short receives funding (NAV up); negative rate = the short pays
+    (NAV down) — the same sign convention as the vault's ``settleFunding``,
+    where funding > 0 adds to the NAV. Funding paid that exceeds the NAV
+    zeroes it (floor at 0), like in the vault. If the NAV is already zero
+    (terminal vault), funding no longer touches it: in the vault, realized
+    funding with no holders goes to the insurance fund instead. When
+    ``fees`` carries ``funding_perf_fee_pct``, that percent of POSITIVE
+    funding is diverted to the reserve instead of being credited to the
+    NAV — negative funding (the short pays) is never sliced, because
+    there is nothing to take a performance fee from.
+
+    ``costs`` (optional dict, see ``daily_settlement_cost_usd``): when given,
+    the full daily settlement cost is deducted after the price move and the
+    funding, on the NAV at the start of the day. Costs that exceed the NAV
+    zero it (floor at 0), like funding. The cost is charged on the gross
+    NAV — it is the price of realizing that day's PnL, whether the day
+    ended up or down.
+
+    ``fees`` (optional dict, Tese 9): ``annual_fee_bps`` is an annual fee
+    on the NAV, charged daily as ``nav * bps / 10_000 / 365`` after the
+    price move, the funding and the settlement cost, on the NAV at the
+    start of the day; ``funding_perf_fee_pct`` diverts that percent of
+    positive funding to the reserve (see above). Both are floored at zero
+    like funding and costs, and neither is charged on a terminal (zero)
+    NAV.
     """
     if p_prev <= 0 or p_new < 0:
         raise ValueError("prices must be positive")
-    factor = 2.0 - p_new / p_prev
-    return max(0.0, nav * factor)
+    factor = short_multiple + (1.0 - short_multiple) * p_new / p_prev
+    new_nav = max(0.0, nav * factor)
+    fee_usd = 0.0
+    if funding_bps_per_day and new_nav > 0.0:
+        funding_usd = funding_bps_per_day / 10_000.0 * short_multiple * nav
+        if fees and fees.get("funding_perf_fee_pct") and funding_usd > 0.0:
+            diverted = funding_usd * fees["funding_perf_fee_pct"] / 100.0
+            funding_usd -= diverted
+            fee_usd += diverted
+        new_nav = max(0.0, new_nav + funding_usd)
+    if costs and new_nav > 0.0:
+        new_nav = max(0.0, new_nav - daily_settlement_cost_usd(
+            nav, short_multiple=short_multiple, **costs))
+    if fees and fees.get("annual_fee_bps") and new_nav > 0.0:
+        annual = nav * fees["annual_fee_bps"] / 10_000.0 / 365.0
+        charged = min(annual, new_nav)
+        new_nav -= charged
+        fee_usd += charged
+    return new_nav, fee_usd
 
 
-def run_series(name, prices):
-    """Runs a price series. Returns a list of (day, price, nav, down, redeem_btc)."""
-    rows = [(0, prices[0], NAV0, DOWN0, NAV0 / prices[0])]
+def run_series(name, prices, funding_bps_per_day=0.0, costs=None,
+               settle_every_n_days=1, fees=None, short_multiple=2.0,
+               liquidation_boundary=None, peg=None,
+               redemption_swap_bps=0.0):
+    """Runs a price series. Returns (name, rows, funding_bps_per_day, costs,
+    settle_every_n_days, fees, short_multiple, liquidation_boundary, peg,
+    redemption_swap_bps).
+
+    Rows are (day, price, nav, down, redeem_btc, net_nav, net_down,
+    net_redeem_btc, reserve_usd, liq_nav, peg_nav, swap_nav). ``nav``/``down``/``redeem_btc`` are the gross model
+    (free settlement, like the mock); ``net_*`` is the same price path with
+    the settlement cost deducted (see ``nav_after``). Without ``costs`` the
+    net columns equal the gross ones. ``settle_every_n_days`` (default 1)
+    charges the settlement cost only on days that are multiples of it —
+    the gross NAV is still marked to market every day; only the realization
+    of PnL (and its cost) is less frequent. Day 0 never settles.
+    ``fees`` (optional dict, Tese 9, see ``nav_after``) is charged on the
+    NET track only, every day — the gross NAV never pays it, so the fee's
+    drag is the gap between the gross and net columns. ``reserve_usd`` is
+    the running total of what the fee took (0.0 without ``fees``): the
+    money that would pay the settlement costs. ``short_multiple`` (default
+    2.0) is the short notional as a multiple of the NAV — the -1x design;
+    a smaller short (Tese 6, spot loan at 80% LTV: 0.8) changes the NAV
+    itself, because the net exposure becomes 1 - short_multiple.
+    ``liquidation_boundary`` (optional, C1 — see the module docstring) is
+    the largest rise in one period, as a fraction (0.50 = +50%), that the
+    short survives: the short loses ``short_multiple`` times the move, so
+    at a rise of ``1 / short_multiple`` the loss equals the whole margin
+    and the position is liquidated. ``liq_nav`` is the gross model with
+    that boundary applied — once a period's rise reaches it, the short is
+    liquidated and ``liq_nav`` is zero from that day on, terminal. Without
+    a boundary ``liq_nav`` equals the gross NAV.
+    ``peg`` (optional, M6 — see the module docstring) is the USDC price in
+    USD, one value per day (same length as ``prices``): under the Tese 11
+    USDC-collateral design the whole NAV is in USDC, so its true USD
+    value is the gross NAV times the peg. ``peg_nav`` is that value
+    (without a peg it equals the gross NAV). ``redemption_swap_bps``
+    (optional, M6, default 0.0) is the market impact of the exit swap in
+    basis points: under Tese 11, redeeming in BTC means the vault
+    market-buys wBTC with USDC at exit, so the swap takes that fraction
+    of the NAV. ``swap_nav`` is the gross NAV after that haircut (without
+    a swap it equals the gross NAV).
+    """
+    if peg is not None and len(peg) != len(prices):
+        raise ValueError("peg must have one value per day, like prices")
+    pegs = peg if peg is not None else [1.0] * len(prices)
+    swap_factor = 1.0 - redemption_swap_bps / 10_000.0
+    rows = [(0, prices[0], NAV0, DOWN0, NAV0 / prices[0], NAV0, DOWN0, NAV0 / prices[0], 0.0, NAV0, NAV0 * pegs[0], NAV0 * swap_factor)]
     nav = NAV0
+    net_nav = NAV0
+    liq_nav = NAV0
+    liquidated = False
+    reserve = 0.0
     for day in range(1, len(prices)):
-        nav = nav_after(nav, prices[day - 1], prices[day])
-        rows.append((day, prices[day], nav, nav / SUPPLY, nav / prices[day] if prices[day] else 0.0))
-    return name, rows
+        nav, _ = nav_after(nav, prices[day - 1], prices[day], funding_bps_per_day,
+                           short_multiple=short_multiple)
+        day_costs = costs if (costs and day % settle_every_n_days == 0) else None
+        net_nav, day_fee = nav_after(net_nav, prices[day - 1], prices[day],
+                                     funding_bps_per_day, day_costs, fees,
+                                     short_multiple=short_multiple)
+        reserve += day_fee
+        if liquidation_boundary is not None:
+            if liquidated or prices[day] / prices[day - 1] >= 1.0 + liquidation_boundary:
+                liquidated = True
+                liq_nav = 0.0
+            else:
+                liq_nav, _ = nav_after(liq_nav, prices[day - 1], prices[day],
+                                       short_multiple=short_multiple)
+        rows.append((day, prices[day], nav, nav / SUPPLY,
+                     nav / prices[day] if prices[day] else 0.0,
+                     net_nav, net_nav / SUPPLY,
+                     net_nav / prices[day] if prices[day] else 0.0,
+                     reserve, liq_nav, nav * pegs[day], nav * swap_factor))
+    return name, rows, funding_bps_per_day, costs, settle_every_n_days, fees, short_multiple, liquidation_boundary, peg, redemption_swap_bps
 
 
-def print_scenario(name, rows):
+def print_scenario(name, rows, funding_bps_per_day=0.0, costs=None,
+                   settle_every_n_days=1, fees=None, short_multiple=2.0,
+                   liquidation_boundary=None, peg=None,
+                   redemption_swap_bps=0.0):
     print(f"\n== {name} ==")
-    print(f"{'day':>3} | {'BTC (US$)':>12} | {'NAV (US$)':>12} | {'DOWN (US$)':>11} | {'redemption (BTC)':>13}")
-    print("-" * 63)
-    for day, price, nav, down, redeem in rows:
-        print(f"{day:>3} | {price:>12,.2f} | {nav:>12,.2f} | {down:>11,.2f} | {redeem:>13,.4f}")
+    if short_multiple != 2.0:
+        print(f"Short: {short_multiple:.1f}x the NAV (spot-loan hedge, Tese 6) — "
+              f"net exposure {1.0 - short_multiple:+.1f}x, NOT inverse")
+    if funding_bps_per_day:
+        print(f"Funding: {funding_bps_per_day:+.2f} bps/day on the 2x short notional "
+              f"({'+' if funding_bps_per_day > 0 else ''}means the short "
+              f"{'receives' if funding_bps_per_day > 0 else 'pays'} funding)")
+    if fees:
+        parts = []
+        if fees.get("annual_fee_bps"):
+            parts.append(f"annual fee {fees['annual_fee_bps'] / 100:.2f}%/year on the NAV "
+                         f"({fees['annual_fee_bps'] / 365:.4f} bps/day)")
+        if fees.get("funding_perf_fee_pct"):
+            parts.append(f"performance fee {fees['funding_perf_fee_pct']:.0f}% of positive funding received")
+        print(f"Explicit rebalance fee (Tese 9): {'; '.join(parts)} — diverted to the reserve, not to holders")
+    if costs:
+        daily_cost = daily_settlement_cost_usd(NAV0, **costs)
+        cost_frac = daily_cost / NAV0
+        if settle_every_n_days == 1:
+            freq = "every day"
+        else:
+            freq = f"every {settle_every_n_days} days"
+        print(f"Execution costs: settlement {freq}, "
+              f"{costs.get('position_fee_bps_per_side', 4.5) / 100:.3f}% position fee per side"
+              f"{', borrow ' + str(costs['borrow_bps_per_day']) + ' bps/day' if costs.get('borrow_bps_per_day') else ''}"
+              f"{', price impact ' + str(costs['price_impact_bps']) + ' bps' if costs.get('price_impact_bps') else ''}"
+              f" — {cost_frac * 100:.2f}% of the NAV per settlement, "
+              f"{((1 - cost_frac) ** (365 / settle_every_n_days) - 1) * 100:+.1f}% per year at this frequency")
+    if liquidation_boundary is not None:
+        print(f"Liquidation boundary (C1): a rise of {liquidation_boundary * 100:.0f}% in one "
+              f"period liquidates the short — the margin is in USDC, so a "
+              f"{short_multiple:.0f}x short loses the whole margin at "
+              f"+{100 / short_multiple:.0f}%. LIQ NAV is the gross NAV with that boundary applied")
+    if peg is not None:
+        print("USDC peg (Tese 11, M6): the whole NAV is in USDC, so its true USD value "
+              "is NAV x peg — USDC traded at $0.87 in March 2023. PEG NAV is the "
+              "gross NAV with the peg applied")
+    if redemption_swap_bps:
+        print(f"Redemption swap (Tese 11, M6): redeeming in BTC means the vault "
+              f"market-buys wBTC with USDC at exit — {redemption_swap_bps:.0f} bps of "
+              f"the NAV, an illustrative stress impact, not a venue quote. SWAP NAV "
+              f"is the gross NAV after that haircut")
+    print(f"{'day':>3} | {'BTC (US$)':>12} | {'NAV (US$)':>12} | {'DOWN (US$)':>11} | {'redemption (BTC)':>13}", end="")
+    if costs:
+        print(f" | {'NET NAV (US$)':>12} | {'NET DOWN (US$)':>11} | {'NET redemption':>13}", end="")
+    if fees:
+        print(f" | {'reserve (US$)':>12}", end="")
+    if liquidation_boundary is not None:
+        print(f" | {'LIQ NAV (US$)':>12} | {'LIQ DOWN (US$)':>11} | {'LIQ redemption':>13}", end="")
+    if peg is not None:
+        print(f" | {'PEG NAV (US$)':>12} | {'PEG DOWN (US$)':>11} | {'PEG redemption':>13}", end="")
+    if redemption_swap_bps:
+        print(f" | {'SWAP NAV (US$)':>12} | {'SWAP DOWN (US$)':>11} | {'SWAP redemption':>13}", end="")
+    print()
+    print("-" * (63 + (47 if costs else 0) + (15 if fees else 0) + (47 if liquidation_boundary is not None else 0) + (47 if peg is not None else 0) + (47 if redemption_swap_bps else 0)))
+    for day, price, nav, down, redeem, net_nav, net_down, net_redeem, reserve, liq_nav, peg_nav, swap_nav in rows:
+        print(f"{day:>3} | {price:>12,.2f} | {nav:>12,.2f} | {down:>11,.2f} | {redeem:>13,.4f}", end="")
+        if costs:
+            print(f" | {net_nav:>12,.2f} | {net_down:>11,.2f} | {net_redeem:>13,.4f}", end="")
+        if fees:
+            print(f" | {reserve:>12,.2f}", end="")
+        if liquidation_boundary is not None:
+            print(f" | {liq_nav:>12,.2f} | {liq_nav / SUPPLY:>11,.2f} | {(liq_nav / price if price else 0.0):>13,.4f}", end="")
+        if peg is not None:
+            print(f" | {peg_nav:>12,.2f} | {peg_nav / SUPPLY:>11,.2f} | {(peg_nav / price if price else 0.0):>13,.4f}", end="")
+        if redemption_swap_bps:
+            print(f" | {swap_nav:>12,.2f} | {swap_nav / SUPPLY:>11,.2f} | {(swap_nav / price if price else 0.0):>13,.4f}", end="")
+        print()
     first = rows[0]
     last = rows[-1]
     print(f"BTC change: {(last[1] / first[1] - 1) * 100:+.2f}% | "
           f"NAV/DOWN change: {(last[2] / first[2] - 1) * 100:+.2f}% | "
           f"Final redemption: {last[4]:.4f} BTC per 1 deposited BTC")
+    if costs:
+        print(f"NET (after execution costs): NAV/DOWN change: "
+              f"{(last[5] / first[5] - 1) * 100:+.2f}% | "
+              f"Final redemption: {last[7]:.4f} BTC per 1 deposited BTC")
+    if fees:
+        print(f"Reserve (explicit rebalance fee collected): US$ {last[8]:,.2f} "
+              f"({last[8] / first[2] * 100:.2f}% of the initial NAV)")
+    if liquidation_boundary is not None:
+        print(f"LIQ (after the liquidation boundary): NAV/DOWN change: "
+              f"{(last[9] / first[9] - 1) * 100:+.2f}% | "
+              f"Final redemption: {(last[9] / last[1] if last[1] else 0.0):.4f} BTC per 1 deposited BTC")
+        if last[9] == 0.0 and last[2] > 0.0:
+            print("LIQ NAV is zero — the short was liquidated in this period: the gross NAV "
+                  "is the model's number only; on a real perp the vault is terminal here.")
+    if peg is not None:
+        print(f"PEG (true USD value at the USDC peg): NAV/DOWN change: "
+              f"{(last[10] / first[10] - 1) * 100:+.2f}% | "
+              f"Final redemption: {(last[10] / last[1] if last[1] else 0.0):.4f} BTC per 1 deposited BTC")
+    if redemption_swap_bps:
+        print(f"SWAP (after the exit swap): NAV/DOWN change: "
+              f"{(last[11] / first[11] - 1) * 100:+.2f}% | "
+              f"Final redemption: {(last[11] / last[1] if last[1] else 0.0):.4f} BTC per 1 deposited BTC")
+        print(f"Exit-swap haircut: {last[4] - last[11] / last[1]:.4f} BTC per 1 deposited BTC "
+              f"(US$ {last[2] - last[11]:,.2f}, {redemption_swap_bps:.0f} bps of the NAV)")
+    if last[2] == 0.0:
+        print("NAV is zero — the vault is terminal: DOWN is worthless, "
+              "redemption is 0 BTC, and no later rebalance can recover it.")
+
+
+def print_t15_comparison():
+    """Scenario 27 — T15 put vault vs the perp, cross-referenced.
+
+    The T15 numbers are NOT computed here: they come from
+    ``sim_t15_puts.py`` (Black-Scholes deep ITM puts, strike 1.33x
+    spot at roll, 30-day expiry, IV 60%, spread 50 bps on premium)
+    and are read back from its ``results_t15_puts.csv``. If that file
+    is absent (the T15 script was never run) print a note and return
+    — the perp scenarios above are unaffected. Full analysis in
+    ``teses-radicais/T15_opcoes-puts.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 15).
+    """
+    print("\n== Scenario 27 — T15: inverse via bought BTC puts instead of a 2x perp short ==")
+    print("Put vault (T15-B, deep ITM puts) vs the perp on the same paths. Source:")
+    print("sim_t15_puts.py / results_t15_puts.csv — cross-referenced here, not recomputed.")
+    try:
+        with open(T15_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {r["scenario"].split(" — ")[0]: r for r in csv.DictReader(f)}
+    except FileNotFoundError:
+        print("results_t15_puts.csv not found — run sim_t15_puts.py to generate it.")
+        return
+    wanted = [
+        ("T15-B-1", "BTC -50% in 1 day"),
+        ("T15-B-2", "BTC +50% in 1 day"),
+        ("T15-B-6", "BTC +100% in 1 day"),
+        ("T15-B-S365", "Sideways +-2%, 365 days"),
+        ("T15-B-F365", "Flat, 365 days (pure theta + rolls)"),
+        ("T15-A-S365", "ATM puts, sideways 365 days (REJECTED variant)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t15_puts.csv: {', '.join(missing)} — re-run sim_t15_puts.py.")
+        return
+    print(f"{'path':<38} | {'T15 NAV':>12} | {'perp gross':>12} | {'perp net':>12} | {'T15 redeem':>10}")
+    print("-" * 100)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | {float(r['final_nav_usd']):>12,.2f} | "
+              f"{float(r['perp_gross_usd']):>12,.2f} | {float(r['perp_net_usd']):>12,.2f} | "
+              f"{float(r['final_redeem_btc']):>10.4f}")
+    s365 = rows["T15-B-S365"]
+    print(f"Sideways-year cost split (T15-B-S365): theta US$ {float(s365['cum_theta_usd']):,.2f}, "
+          f"gamma US$ {float(s365['cum_gamma_usd']):+,.2f}, execution US$ "
+          f"{float(s365['cum_costs_usd']):,.2f} — net hedge P&L "
+          f"US$ {float(s365['cum_theta_usd']) + float(s365['cum_gamma_usd']) - float(s365['cum_costs_usd']):,.2f}.")
+    print("Read it as asymmetry: the put vault survives every rally that liquidates the perp,")
+    print("and that survival IS the tracking error — -23.62% instead of -50% on the +50% day,")
+    print("-4.90% instead of -100% on the +100% day. It is -1x on crashes and small moves only.")
+
+
+def print_t16_comparison():
+    """Scenario 28 — T16 DLC vault vs the perp, cross-referenced.
+
+    The T16 numbers are NOT computed here: they come from
+    ``sim_t16_dlc.py`` (peer-to-peer Discreet Log Contract on Bitcoin
+    L1: vault locks 1 BTC, provider locks C_p BTC, 7-day legs, payout
+    NAV(P)/P capped to the locked total, 5-of-7 FROST oracle set over a
+    1-hour TWAP) and are read back from the first section of its
+    ``results_t16_dlc.csv`` (price paths). The file has later sections
+    with different headers, so reading stops at the first row that is
+    not a price path. If the file is absent print a note and return —
+    the perp scenarios above are unaffected. Full analysis in
+    ``teses-radicais/T16_dlc-p2p.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 16).
+    """
+    print("\n== Scenario 28 — T16: inverse via a peer-to-peer DLC instead of a 2x perp short ==")
+    print("DLC vault (T16, C_p = 2 BTC, 7-day legs) vs the model and the perp LIQ on the same")
+    print("paths. Source: sim_t16_dlc.py / results_t16_dlc.csv — cross-referenced here, not recomputed.")
+    try:
+        with open(T16_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("scenario") or "").strip()
+                if not key or key.startswith("provider_collateral"):
+                    break
+                rows[key.split(" ")[0]] = r
+    except FileNotFoundError:
+        print("results_t16_dlc.csv not found — run sim_t16_dlc.py to generate it.")
+        return
+    wanted = [
+        ("S1", "BTC -50% in 1 day"),
+        ("S2", "BTC +50% in 1 day"),
+        ("S3", "Sideways +-10%, 10 days"),
+        ("S4", "BTC -10%/day x10 (crash)"),
+        ("S5", "BTC +60%/day x2"),
+        ("S6", "BTC +100% in 1 day"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t16_dlc.csv: {', '.join(missing)} — re-run sim_t16_dlc.py.")
+        return
+    print(f"{'path':<28} | {'model NAV':>12} | {'DLC (2x)':>12} | {'DLC (2.2x)':>12} | {'perp LIQ':>12}")
+    print("-" * 90)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | {float(r['model_nav_usd']):>12,.2f} | "
+              f"{float(r['dlc_nav_cp2_usd']):>12,.2f} | {float(r['dlc_nav_cp2.2_usd']):>12,.2f} | "
+              f"{float(r['perp_liq_nav_usd']):>12,.2f}")
+    print("Read it as a trade, not a free win: the DLC survives the +50% day (S2, NAV US$ 45,000)")
+    print("that liquidates the perp and keeps -1x exact inside the covered range, but the crash")
+    print("gain is capped and compounds only weekly (S4: US$ 164,137 vs model US$ 233,437), and")
+    print("two +60% days inside one leg still zero it (S5). At the SATD-default 3% APY premium")
+    print("the DLC costs -6.58%/yr of NAV (premium 6.00% + on-chain 0.58%); the breakeven premium")
+    print("vs the section-10 package is -5.11% APY — the provider would have to PAY the vault.")
+
+
+def print_t17_comparison():
+    """Scenario 29 — T17 monthly -1x target vs the daily-rebalanced token.
+
+    The T17 numbers are NOT computed here: they come from
+    ``sim_t17_mensal.py`` (same NAV formula, NAV(P) = NAV0 * (2 - P/P0),
+    re-anchored once per 30 days instead of every day; M8 re-anchors at
+    a +-20% band; M5-1x is the same rally with a 1x short on USDC
+    collateral, boundary +100%/month; M9 adds 2026 funding at +1.53
+    bps/day) and are read back from its ``results_t17_mensal.csv``.
+    If the file is absent print a note and return — the perp scenarios
+    above are unaffected. Full analysis in
+    ``teses-radicais/T17_alvo-mensal.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 17).
+    """
+    print("\n== Scenario 29 — T17: monthly -1x target instead of daily (rebalance 1x/month) ==")
+    print("Monthly-target NAV (T17) vs the daily-rebalanced token on the same 30-day paths.")
+    print("Source: sim_t17_mensal.py / results_t17_mensal.csv — cross-referenced here, not recomputed.")
+    try:
+        with open(T17_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("scenario") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t17_mensal.csv not found — run sim_t17_mensal.py to generate it.")
+        return
+    wanted = [
+        ("M1", "Sideways +-2%, 30 days"),
+        ("M2", "Sideways +-5%, 30 days"),
+        ("M3", "Sideways +-10%, 30 days"),
+        ("M4", "BTC -2%/day x30 (crash)"),
+        ("M5", "BTC +2%/day x30 (rally, 2x)"),
+        ("M5-1x", "Same rally, 1x short (USDC)"),
+        ("M6", "V-shape -30%, back flat"),
+        ("M7", "BTC +1.25%/day x30 (+45%)"),
+        ("M8", "Rally + 20% band (3 settles)"),
+        ("M9", "Sideways +-2% + funding 2026"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t17_mensal.csv: {', '.join(missing)} — re-run sim_t17_mensal.py.")
+        return
+    print(f"{'path':<30} | {'BTC':>7} | {'monthly NAV':>12} | {'daily NAV':>12} | {'LIQ monthly':>12} | {'days out':>8}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        liq = f"{float(r['liq_nav_usd']):>12,.2f}"
+        if r["liquidated"] == "1":
+            liq += f" (LIQ d{r['liq_day']})"
+        print(f"{label:<30} | {float(r['btc_change_pct']):>+6.2f}% | "
+              f"{float(r['monthly_nav_usd']):>12,.2f} | {float(r['daily_nav_usd']):>12,.2f} | "
+              f"{liq} | {r['days_outside']:>8}")
+    print("Execution drag (maker): monthly 2x -0.72%/yr, monthly 1x (USDC) -0.36%/yr — cheaper")
+    print("than the USDC weekly package (-1.55%/yr). But the promise drifts: the monthly token is")
+    print("-1x only at month-end (M4 pays +45.45% where daily compounding pays +81.14%; M7 loses")
+    print("-45.16% where daily loses -31.43%), and a steady +2%/day rally liquidates the 2x vault")
+    print("on day 21 (M5) — the +50% boundary is per month, not per day. The 20% band (M8)")
+    print("survives at US$ 42,875 with 3 settlements. Borrow is time-based and is NOT saved by")
+    print("monthly rebalancing (2 bps/day = -13.59%/yr on its own); funding at the 2026 rate pays")
+    print("for the monthly settlement ~15x over (M9: +US$ 826.20 funding, NET US$ 90,772.20).")
+
+
+def print_t18_comparison():
+    """Scenario 30 — T18 signal-based rebalancing vs calendar schemes.
+
+    The T18 numbers are NOT computed here: they come from
+    ``sim_t18_sinal.py`` (same NAV formula, NAV(P) = NAV0 * (2 - P/P0),
+    but re-anchored only when |7-day momentum| >= 5% — 10% in the
+    strict T18-S variant — with a 14-day backstop; USDC maker cost
+    0.03%/settlement, funding zero) and are read back from its
+    ``results_t18_sinal.csv``. If the file is absent print a note and
+    return — the perp scenarios above are unaffected. Full analysis in
+    ``teses-radicais/T18_rebalanceamento-por-sinal.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 18).
+    """
+    print("\n== Scenario 30 — T18: signal-based rebalancing (7d momentum) vs calendar ==")
+    print("Signal NAV (T18 5% / T18-S 10%) vs daily and weekly on the same paths.")
+    print("Source: sim_t18_sinal.py / results_t18_sinal.csv — cross-referenced here, not recomputed.")
+    try:
+        with open(T18_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("path") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t18_sinal.csv not found — run sim_t18_sinal.py to generate it.")
+        return
+    wanted = [
+        ("T18-A", "Sideways +-10%, 10 days"),
+        ("T18-B", "Sideways +-2%, 30 days"),
+        ("T18-C", "Sideways +-5%, 30 days"),
+        ("T18-D", "Crash -10%/day, 10 days"),
+        ("T18-E", "Whipsaw spike +8%, back"),
+        ("T18-F", "Slow rally +3%/day x5"),
+        ("T18-G", "Ambush +45% in 1 day"),
+        ("T18-H", "Seeded year, sigma 2%/day"),
+        ("T18-I", "Seeded year, regimes"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t18_sinal.csv: {', '.join(missing)} — re-run sim_t18_sinal.py.")
+        return
+    print(f"{'path':<28} | {'daily NAV':>12} | {'weekly NAV':>12} | {'T18 NAV (reb)':>18} | {'T18-S NAV (reb)':>18}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | {float(r['daily_nav_usd']):>12,.2f} | "
+              f"{float(r['weekly_nav_usd']):>12,.2f} | "
+              f"{float(r['t18_nav_usd']):>12,.2f} ({r['t18_reb']:>3}) | "
+              f"{float(r['t18s_nav_usd']):>12,.2f} ({r['t18s_reb']:>3})")
+    print("Read it as regime-dependent: in quiet sideways the signal sits still and wins")
+    print("(T18-B: -0.06% in 30 days vs -2.06% daily, 2 settlements), and in trends it")
+    print("tracks better than weekly (crash +102.31% vs +93.35%; regime year -8.44% vs")
+    print("-37.46%). But the 5% threshold fires 136-146x/year on the seeded paths")
+    print("(-4.00% to -4.29%/yr drag vs weekly -1.55%/yr); strict 10% beats weekly on")
+    print("cost in one seeded year (-1.16%/yr, 39 fires) and not the other (-2.46%/yr,")
+    print("83 fires). Structural limits: 11 of 12 fires whipsawed at +-5% sideways,")
+    print("blind for the first 6 days of a trend (-21.79% behind daily on crash day 7),")
+    print("and a +45% jump day leaves NAV US$ 49,500 with or without the signal — the")
+    print("C1 liquidation boundary does not move. Verdict in the thesis: do not adopt")
+    print("as written; the real-history backtest (M9) decides the strict variant.")
+
+
+def print_m8_correlated_funding():
+    """Scenario 31 — path-correlated funding (M8, adversarial review).
+
+    Funding_bps/day = 1.53 + 300*r, r = the day's BTC return. The
+    1.53 bps/day intercept is the 2026 baseline on the notional
+    (5.6%/yr, 20.1% of hours negative — a distribution, not a
+    constant); the 300 bps-per-unit-return slope is an illustrative
+    sensitivity, not calibrated (that is M9 backtest work). Compared
+    against funding zero and the constant +3 bps/day of scenarios
+    12-15 on the crash, rally and sideways paths. Gross of execution
+    costs, like scenarios 3-4.
+    """
+    def run(prices, mode):
+        nav, total_funding = NAV0, 0.0
+        for day in range(1, len(prices)):
+            r = prices[day] / prices[day - 1] - 1.0
+            bps = {"zero": 0.0, "const": 3.0, "corr": 1.53 + 300.0 * r}[mode]
+            if nav > 0.0:
+                total_funding += bps / 10_000.0 * 2.0 * nav
+            nav, _ = nav_after(nav, prices[day - 1], prices[day], bps)
+        return nav, total_funding
+
+    sideways = [P0]
+    for day in range(10):
+        sideways.append(sideways[-1] * (1.10 if day % 2 == 0 else 1.0 / 1.10))
+    paths = [
+        ("Crash -10%/day x10 (scen. 4)", [P0 * 0.9 ** d for d in range(11)]),
+        ("Rally +5%/day x10", [P0 * 1.05 ** d for d in range(11)]),
+        ("Sideways +-10% x10 (scen. 3)", sideways),
+    ]
+    print("\n== Scenario 31 — path-correlated funding (M8): funding = 1.53 + 300*r bps/day ==")
+    print("Real funding follows the perp premium: positive in rallies (short receives")
+    print("while losing), negative in crashes (short pays while winning) — a partial")
+    print("hedge of the directional PnL that constant-funding scenarios 7/12-15 miss.")
+    print("Intercept 1.53 bps/day = 2026 baseline on the notional (5.6%/yr, 20.1% of")
+    print("hours negative); slope 300 bps per unit return is illustrative, NOT")
+    print("calibrated — calibrating it belongs to the M9 real-history backtest.")
+    print(f"{'path':<32} | {'funding 0':>12} | {'const +3bps':>12} | {'correlated':>12} | {'corr. funding $':>15}")
+    print("-" * 96)
+    expected = [(233_436.82, 234_713.24, 221_630.90, -7_947.60),
+                (53_886.32, 54_227.63, 55_791.21, 2_422.03),
+                (82_110.34, 82_611.21, 83_039.95, 714.73)]
+    for (label, prices), exp in zip(paths, expected):
+        zero, _ = run(prices, "zero")
+        const, _ = run(prices, "const")
+        corr, corr_funding = run(prices, "corr")
+        assert abs(zero - exp[0]) < 0.01, f"M8 {label} zero: {zero}"
+        assert abs(const - exp[1]) < 0.01, f"M8 {label} const: {const}"
+        assert abs(corr - exp[2]) < 0.01, f"M8 {label} corr: {corr}"
+        assert abs(corr_funding - exp[3]) < 0.01, f"M8 {label} funding: {corr_funding}"
+        print(f"{label:<32} | {zero:>12,.2f} | {const:>12,.2f} | {corr:>12,.2f} | {corr_funding:>15,.2f}")
+    print("Read: constant +3 bps/day overstates the crash (US$ 234,713.24 vs correlated")
+    print("US$ 221,630.90 — the short pays US$ 7,947.60 of funding while winning) and")
+    print("understates rally resilience (US$ 54,227.63 vs US$ 55,791.21). Neither tail")
+    print("changes the Tese 1/4/7 recommendations; both say funding numbers quoted")
+    print("without the path are incomplete.")
+
+
+def print_t19_comparison():
+    """Scenario 32 — T19 paired UP/DOWN vault vs weekly perp package.
+
+    The T19 numbers are NOT computed here: they come from
+    ``sim_t19_pareado.py`` (UP deposits on the long side of the same
+    vault, 7-day epochs, NAV_DOWN = NAV0*(2 - P/P0); perp track is the
+    weekly USDC package at maker 0.03%/settle, perp+funding adds the
+    scenario-31 correlated funding on the 1x notional) and are read
+    back from its ``results_t19_pareado.csv``. If the file is absent
+    print a note and return — the perp scenarios above are unaffected.
+    Full analysis in ``teses-radicais/T19_vault-pareado-up-down.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 19).
+    """
+    print("\n== Scenario 32 — T19: paired UP/DOWN vault (no external short) ==")
+    print("Paired NAV (gross payoff, no execution cost, no funding; assumes full")
+    print("re-pairing each 7d epoch) vs weekly USDC perp, with/without funding.")
+    print("Source: sim_t19_pareado.py / results_t19_pareado.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T19_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("path") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t19_pareado.csv not found — run sim_t19_pareado.py to generate it.")
+        return
+    wanted = [
+        ("T19-A", "Flat 28d"),
+        ("T19-B", "Sideways +-5% 28d"),
+        ("T19-C", "Crash -10%/day x14"),
+        ("T19-D", "Rally +5%/day x14"),
+        ("T19-E", "Ambush +50% d1, flat"),
+        ("T19-F", "Drop -50% d1, flat"),
+        ("T19-G", "+100% in epoch, flat"),
+        ("T19-H", "-90% in epoch, flat"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t19_pareado.csv: {', '.join(missing)} — re-run sim_t19_pareado.py.")
+        return
+    print(f"{'path':<24} | {'paired':>12} | {'perp':>12} | {'perp+fund':>12} | {'funding $':>11}")
+    print("-" * 84)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<24} | {float(r['paired_nav_usd']):>12,.2f} | "
+              f"{float(r['perp_nav_usd']):>12,.2f} | "
+              f"{float(r['perp_funding_nav_usd']):>12,.2f} | "
+              f"{float(r['funding_usd']):>11,.2f}")
+    print("Read: the paired vault saves only the maker drag (-1.55%/yr) against")
+    print("the perp and forfeits positive funding (flat 28d: US$ 90,000 vs")
+    print("perp+funding US$ 90,277.94), but pays no negative funding in a crash")
+    print("(US$ 208,402.23 vs US$ 201,541.00) and needs no venue, bridge, margin")
+    print("or keeper. The constraint is demand for UP, and re-pairing is")
+    print("pro-cyclical: after a -50% epoch only 33.3% of the DOWN pool re-pairs")
+    print("without US$ 90,000 of new UP money — capacity shrinks in the crash,")
+    print("when DOWN is worth most. Verdict in the thesis: hybrid layer")
+    print("candidate, not a perp replacement; decide with the section-10 package.")
+
+
+def print_t20_comparison():
+    """Scenario 33 — T20 dated quarterly futures vs weekly perp package.
+
+    The T20 numbers are NOT computed here: they come from
+    ``sim_t20_futuros.py`` (USDC collateral, 1x short, weekly steps,
+    52 weeks; perp = weekly full settle 0.03% NAV + funding
+    +5.6%/yr; fut-adj = quarterly future, weekly delta adjustment at
+    maker 0.015% on the delta, quarterly roll 0.03%, basis +5.6%/yr
+    locked per quarter; fut-hold = same future unadjusted) and are
+    read back from its ``results_t20_futuros.csv``. If the file is
+    absent print a note and return — the perp scenarios above are
+    unaffected. Full analysis in ``teses-radicais/T20_futuros-datados.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 20).
+    """
+    print("\n== Scenario 33 — T20: dated quarterly futures (basis, no funding) ==")
+    print("Weekly USDC perp package vs quarterly future with weekly delta")
+    print("adjustment and the same future held unadjusted. Basis +5.6%/yr")
+    print("(neutral: equal to the 2026 funding baseline). Source:")
+    print("sim_t20_futuros.py / results_t20_futuros.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T20_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("path") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t20_futuros.csv not found — run sim_t20_futuros.py to generate it.")
+        return
+    wanted = [
+        ("T20-A", "Flat 52w"),
+        ("T20-B", "Sideways +5%/-4.76% 52w"),
+        ("T20-C", "Crash -10%/wk x13, flat"),
+        ("T20-D", "Rally +5%/wk x13, flat"),
+        ("T20-E", "Ambush +50% wk1, flat"),
+        ("T20-F", "Drop -50% wk1, flat"),
+        ("T20-G", "+100% wk1, flat"),
+        ("T20-H", "Rally +2%/wk x52"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t20_futuros.csv: {', '.join(missing)} — re-run sim_t20_futuros.py.")
+        return
+    print(f"{'path':<26} | {'perp':>12} | {'fut-adj':>12} | {'fut-hold':>12}")
+    print("-" * 72)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<26} | {float(r['perp_nav_usd']):>12,.2f} | "
+              f"{float(r['fut_adj_nav_usd']):>12,.2f} | "
+              f"{float(r['fut_hold_nav_usd']):>12,.2f}")
+    print("Read: at a neutral basis the delta-adjusted future beats the perp")
+    print("on the flat year (US$ 95,094.49 vs US$ 93,708.98; break-even basis")
+    print("+4.13%/yr vs funding +5.6%/yr) — but the gap is the weekly")
+    print("full-settle fee the delta adjustment avoids, and a perp can")
+    print("delta-adjust too: the advantage is an artifact of the package")
+    print("cost model. What futures really buy is carry locked per quarter,")
+    print("paid with centralized-venue custody; backwardation at -10%/yr")
+    print("costs ~US$ 8,647 on the flat year. Fut-hold is T17 with a quarter:")
+    print("wins sideways (US$ 94,176.61), loses in trends. Verdict in the")
+    print("thesis: not a main path; its value is forcing the delta-adjustment")
+    print("question on the package itself. Decide with the section-10 package.")
+
+
+
+def print_t21_comparison():
+    """Scenario 34 — T21 volatility-target leverage vs fixed -1x/-0.5x.
+
+    The T21 numbers are NOT computed here: they come from
+    ``sim_t21_vol.py`` (USDC collateral, weekly steps, 52 weeks;
+    fixo-1 = weekly package, fixo-0.5 = honest -0.5x, adapt =
+    L = clip(3.5%/RMS(last 4 weekly returns), 0.25, 1.0), first
+    4 weeks L=1; settle 0.03% of notional, funding +5.6%/yr on
+    notional) and are read back from ``results_t21_vol.csv``. If the
+    file is absent print a note and return. Full analysis in
+    ``teses-radicais/T21_alavancagem-por-volatilidade.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 21).
+    """
+    print("\n== Scenario 34 — T21: volatility-target leverage ==")
+    print("Fixed -1x (weekly USDC package) vs fixed -0.5x vs adaptive")
+    print("L = clip(3.5%/RMS(last 4 weekly returns), 0.25, 1.0). Source:")
+    print("sim_t21_vol.py / results_t21_vol.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T21_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("path") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t21_vol.csv not found — run sim_t21_vol.py to generate it.")
+        return
+    wanted = [
+        ("T21-A", "Flat 52w"),
+        ("T21-B", "Sideways +5%/-4.76% 52w"),
+        ("T21-C", "Volatile +10%/-9.09% 52w"),
+        ("T21-D", "Crash -10%/wk x13, flat"),
+        ("T21-E", "Rally +5%/wk x13, flat"),
+        ("T21-F", "Ambush +50% wk1, flat"),
+        ("T21-G", "Drop -50% wk1, flat"),
+        ("T21-H", "+100% wk1, flat"),
+        ("T21-I", "Rally +2%/wk x52"),
+        ("T21-J", "Calm 26w, then volatile"),
+        ("T21-K", "Volatile 26w, then crash"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t21_vol.csv: {', '.join(missing)} — re-run sim_t21_vol.py.")
+        return
+    print(f"{'path':<28} | {'fixo-1':>12} | {'fixo-0.5':>12} | {'adapt':>12}")
+    print("-" * 76)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | {float(r['fixo1_nav_usd']):>12,.2f} | "
+              f"{float(r['fixo05_nav_usd']):>12,.2f} | "
+              f"{float(r['adapt_nav_usd']):>12,.2f}")
+    print("Read: adapt wins only the sustained violent sideways")
+    print("(US$ 79,088.18 vs 58,200.46 fixed-1) and pays with the crash")
+    print("(US$ 185,750.88 vs 323,097.62 — 42% of the gain given up),")
+    print("dies on the week-1 +100% like fixed-1 (fixed-0.5 survives")
+    print("with US$ 45,942.78) and is blind to a calm +2%/week trend")
+    print("(L stays 1: US$ 32,812.03). The rule is symmetric: it cannot")
+    print("tell good volatility (crash) from bad (sideways). If a lower-")
+    print("leverage series ever exists, fixed -0.5x is its honest form;")
+    print("the asymmetric version is Tese 7. Decide with the section-10")
+    print("package and Tese 7.")
+
+
+def print_t22_comparison():
+    """Scenario 35 — T22 collateral yield vs section-10 package.
+
+    Numbers come from ``sim_t22_yield.py`` (USDC, weekly, 52 weeks;
+    base = package, SEG-f = fraction f segregated earning an
+    illustrative y=4%/yr with margin (1-f) and liquidation boundary
+    +(1-f)/week, margem-y = yield on 100% of margin) and are read
+    back from ``results_t22_yield.csv``. Full analysis in
+    ``teses-radicais/T22_rendimento-do-colateral.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 22).
+    """
+    print("\n== Scenario 35 — T22: collateral yield ==")
+    print("Collateral is the margin: segregating f to earn yield")
+    print("(illustrative y=4%/yr, not a quote) lowers the weekly")
+    print("liquidation boundary to +(1-f) and leaves a floor f*NAV.")
+    print("Source: sim_t22_yield.py / results_t22_yield.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T22_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t22_yield.csv not found — run sim_t22_yield.py to generate it.")
+        return
+    wanted = [
+        ("T22-A", "Flat 52w"), ("T22-B", "Sideways +5%/-4.76% 52w"),
+        ("T22-C", "Volatile +10%/-9.09% 52w"),
+        ("T22-D", "Crash -10%/wk x13, flat"),
+        ("T22-E", "Rally +5%/wk x13, flat"),
+        ("T22-F", "Ambush +60% wk1, flat"),
+        ("T22-G", "Ambush +100% wk1, flat"),
+        ("T22-H", "Rally +30%/wk x4, flat"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t22_yield.csv: {', '.join(missing)} — re-run sim_t22_yield.py.")
+        return
+    print(f"{'path':<28} | {'base':>12} | {'seg-0.25':>12} | "
+          f"{'seg-0.5':>12} | {'seg-0.75':>12} | {'margem-y':>12}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | {float(r['base']):>12,.2f} | "
+              f"{float(r['seg_0.25']):>12,.2f} | "
+              f"{float(r['seg_0.5']):>12,.2f} | "
+              f"{float(r['seg_0.75']):>12,.2f} | "
+              f"{float(r['margem_y']):>12,.2f}")
+    print("Read: yield is f*y per year and does not fix sideways decay")
+    print("(break-even 16.67%/yr on the segregated half, 86.42%/yr")
+    print("volatile). The real effect is the floor: +100% week 1 leaves")
+    print("SEG-0.5 at US$ 47,767.02 while base zeroes — a knock-out with")
+    print("floor, bought with a lower boundary, intraday whipsaw and")
+    print("third-party risk on the collateral. Decide with the")
+    print("section-10 package and Tese 7.")
+
+
+
+def print_t23_comparison():
+    """Scenario 36 — T23 staggered tranches vs section-10 package.
+
+    Numbers come from ``sim_t23_escalonado.py`` (USDC, daily steps,
+    364 days; semanal = one weekly tranche, esc-7 = seven tranches
+    each rebalancing on a different weekday, diario = daily
+    settlement ruler) and are read back from
+    ``results_t23_escalonado.csv``. Full analysis in
+    ``teses-radicais/T23_tranches-escalonadas.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 23).
+    """
+    print("\n== Scenario 36 — T23: staggered tranches (ESC-7) ==")
+    print("Seven tranches, each rebalancing on a different weekday:")
+    print("same proportional maker cost as the weekly package, but")
+    print("aggregate NAV exists daily (daily mint/redeem, no T+7).")
+    print("Source: sim_t23_escalonado.py / results_t23_escalonado.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T23_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t23_escalonado.csv not found — run sim_t23_escalonado.py to generate it.")
+        return
+    wanted = [
+        ("T23-A", "Flat 364d"),
+        ("T23-B", "Sideways +2%/-1.96% 364d"),
+        ("T23-C", "Crash -3%/d x14, flat"),
+        ("T23-D", "Rally +3%/d x14, flat"),
+        ("T23-E", "Rally +10%/d x7, flat"),
+        ("T23-F", "Ambush +60% day100"),
+        ("T23-G", "Ambush +100% day100"),
+        ("T23-H", "Drop -50% day100"),
+        ("T23-I", "Weekly net-zero cycle"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t23_escalonado.csv: {', '.join(missing)} — re-run sim_t23_escalonado.py.")
+        return
+    print(f"{'path':<28} | {'semanal':>12} | {'esc-7':>12} | {'diario':>12}")
+    print("-" * 76)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | {float(r['semanal']):>12,.2f} | "
+              f"{float(r['esc7']):>12,.2f} | {float(r['diario']):>12,.2f}")
+    print("Read: same proportional cost, daily partial compounding —")
+    print("ESC-7 ties flat/sideways, wins the crash (134,576.50 vs")
+    print("133,082.89) and survives the fast rally far better")
+    print("(24,080.81 vs 4,900.21), with daily mint/redeem instead of")
+    print("the T+7 batch. But a +100% one-day gap zeroes all seven")
+    print("tranches, phase luck is not diversified, the entrant buys")
+    print("average exposure (L_eff != 1) and fixed keeper/gas cost is")
+    print("paid 7x per week. Decide with the section-10 package.")
+
+
+def print_t24_comparison():
+    """Scenario 37 — T24 numeraire: -1x in USD vs -1x in BTC.
+
+    Numbers come from ``sim_t24_numerario.py`` (weekly, 52 weeks;
+    pacote = section-10 package, alvo = exact BTC-anchored redemption
+    at zero cost, hedge = daily delta hedge of the alvo) and are read
+    back from ``results_t24_numerario.csv``. Full analysis in
+    ``teses-radicais/T24_numerario-btc.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 24).
+    """
+    print("\n== Scenario 37 — T24: the numeraire (-1x in USD or in BTC?) ==")
+    print("The package is -1x in USD but about -2x in BTC near the")
+    print("anchor (-10% BTC week redeems +22.22% in BTC). Anchoring")
+    print("redemption at -1x in BTC makes the USD factor 1-r^2.")
+    print("Source: sim_t24_numerario.py / results_t24_numerario.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T24_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t24_numerario.csv not found — run sim_t24_numerario.py to generate it.")
+        return
+    wanted = [
+        ("T24-A", "Flat 52w"),
+        ("T24-B", "Sideways +5%/-4.76% 52w"),
+        ("T24-C", "Volatile +10%/-9.09% 52w"),
+        ("T24-D", "Crash -10%/wk x13, flat"),
+        ("T24-E", "Rally +5%/wk x13, flat"),
+        ("T24-F", "Ambush +60% wk1 (1d), flat"),
+        ("T24-G", "Ambush +100% wk1 (1d), flat"),
+        ("T24-H", "Drop -50% wk1 (1d), flat"),
+        ("T24-I", "Rally +2%/wk x52"),
+        ("T24-J", "Slide -2%/wk x52"),
+        ("T24-K", "Wide sideways +20%/-16.67% 52w"),
+        ("T24-L", "Intraweek whipsaw, wk flat"),
+        ("T24-M", "Double jump +60%+60% wk1"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t24_numerario.csv: {', '.join(missing)} — re-run sim_t24_numerario.py.")
+        return
+    print(f"{'path':<30} | {'pacote US$':>12} {'pac BTC':>8} | "
+          f"{'alvo US$':>12} {'alvo BTC':>8} | {'hedge US$':>12} {'hed BTC':>8}")
+    print("-" * 110)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<30} | {float(r['pacote_usd']):>12,.2f} "
+              f"{float(r['pacote_btc']):>8.4f} | {float(r['alvo_usd']):>12,.2f} "
+              f"{float(r['alvo_btc']):>8.4f} | {float(r['hedge_usd']):>12,.2f} "
+              f"{float(r['hedge_btc']):>8.4f}")
+    print("Read: in BTC the package is the strong product (crash")
+    print("14.1234 BTC vs alvo 3.4523) and the alvo is the exact one")
+    print("(rally +2%/wk and slide -2%/wk both end at US$ 88,146.97 —")
+    print("USD factor 1-r^2). The daily delta hedge super-replicates")
+    print("the concave alvo (whipsaw 2.1637 BTC, +100% jump leaves")
+    print("US$ 90,277.40) and dies on the second +60% jump. Name the")
+    print("numeraire; decide any BTC series against T15, with the")
+    print("section-10 package.")
+
+
+def print_t25_comparison():
+    """Scenario 38 — T25 smoothing reserve (self-funded insurance?).
+
+    Numbers come from ``sim_t25_reserva.py`` (weekly, 52 weeks;
+    SUAVE retains 30% of gains / covers 50% of losses, FORTE
+    50%/100%; reserve in cash) and are read back from
+    ``results_t25_reserva.csv``. Full analysis in
+    ``teses-radicais/T25_reserva-suavizacao.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 25).
+    """
+    print("\n== Scenario 38 — T25: smoothing reserve (self-funded insurance?) ==")
+    print("Retain part of good weeks' gains in a cash reserve, spend")
+    print("it on bad weeks (SUAVE 30%/50%, FORTE 50%/100%).")
+    print("Source: sim_t25_reserva.py / results_t25_reserva.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T25_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t25_reserva.csv not found — run sim_t25_reserva.py to generate it.")
+        return
+    wanted = [
+        ("T25-A", "Flat 52w"),
+        ("T25-B", "Sideways +5%/-4.76% 52w"),
+        ("T25-C", "Volatile +10%/-9.09% 52w"),
+        ("T25-D", "Crash -10%/wk x13, flat"),
+        ("T25-E", "Rally +5%/wk x13, flat"),
+        ("T25-F", "Ambush +60% wk1, flat"),
+        ("T25-G", "Ambush +100% wk1, flat"),
+        ("T25-H", "Crash then ambush +100%"),
+        ("T25-I", "Rally +2%/wk x52"),
+        ("T25-J", "Slide -2%/wk x52"),
+        ("T25-K", "Wide sideways +20%/-16.67% 52w"),
+        ("T25-L", "Crash first, rally after"),
+        ("T25-M", "Rally first, crash after"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t25_reserva.csv: {', '.join(missing)} — re-run sim_t25_reserva.py.")
+        return
+    print(f"{'path':<34} | {'pacote':>12} | {'suave total':>12} {'R':>10} | "
+          f"{'forte total':>12} {'R':>10}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<34} | {float(r['pacote_usd']):>12,.2f} | "
+              f"{float(r['suave_total']):>12,.2f} {float(r['suave_r']):>10,.2f} | "
+              f"{float(r['forte_total']):>12,.2f} {float(r['forte_r']):>10,.2f}")
+    print("Read: smoothing creates no money — totals differ only by")
+    print("cash drag (volatile 62,373.44 vs 58,200.46; crash")
+    print("279,922.07 vs 323,097.62). The insurance only exists for")
+    print("whoever already gained: week-1 +100% zeroes everything,")
+    print("crash-then-ambush leaves 54,971.93. Order matters")
+    print("(crash-first vs rally-first differ by 11,550.99 at the")
+    print("same package result) — that gap is cohort transfer.")
+    print("Decide with the section-10 package, Tese 7 and T22.")
+
+
+def print_t26_comparison():
+    """Scenario 39 — T26 price-band rebalancing (calendar or price?).
+
+    Numbers come from ``sim_t26_banda.py`` (daily, 364 days; band
+    checked at the daily close, 7-day age cap unless stated) and are
+    read back from ``results_t26_banda.csv``. Full analysis in
+    ``teses-radicais/T26_banda-de-preco.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 26).
+    """
+    print("\n== Scenario 39 — T26: price-band rebalancing ==")
+    print("Re-anchor on +/-band from the anchor instead of calendar")
+    print("(banda5/10/25 with 7d cap, b10 s/teto without).")
+    print("Source: sim_t26_banda.py / results_t26_banda.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T26_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t26_banda.csv not found — run sim_t26_banda.py to generate it.")
+        return
+    wanted = [
+        ("T26-A", "Flat 364d"),
+        ("T26-C", "Volatile osc +3%/-2.91% 364d"),
+        ("T26-D", "Wide osc +7%/-6.54% 364d"),
+        ("T26-N", "Extreme osc +12%/-10.71% 364d"),
+        ("T26-E", "Crash -2%/d x14, flat"),
+        ("T26-F", "Rally +2%/d x14, flat"),
+        ("T26-G", "Fast rally +10%/d x7, flat"),
+        ("T26-I", "Slow slide -0.3%/d 364d"),
+        ("T26-J", "Ambush +60% d1, flat"),
+        ("T26-K", "Ambush +100% d1, flat"),
+        ("T26-L", "Stair crash -10% wk jumps x13"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t26_banda.csv: {', '.join(missing)} — re-run sim_t26_banda.py.")
+        return
+    print(f"{'path':<34} | {'pacote':>11} | {'banda5':>11} | {'banda10':>11} | "
+          f"{'b10 s/teto':>11} | {'banda25':>11}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<34} | {float(r['pacote_usd']):>11,.2f} | "
+              f"{float(r['banda5_usd']):>11,.2f} | {float(r['banda10_usd']):>11,.2f} | "
+              f"{float(r['banda10_st_usd']):>11,.2f} | {float(r['banda25_usd']):>11,.2f}")
+    print("Read: narrow bands are a regime bet — wide oscillation makes")
+    print("them fire daily (banda5 15,996.94 and banda10 745.64 vs")
+    print("package 73,799.63 / 47,654.81). A wide band with the 7d cap")
+    print("is a circuit breaker: banda25 ties the package on 11 of 14")
+    print("paths and saves the fast rally (37,745.54 vs 4,901.34).")
+    print("No cap never re-anchors in oscillation (95,013.00, 1 epoch)")
+    print("— the T17 extreme. +100% gap zeroes every variant.")
+    print("Decide with the section-10 package and T23.")
+
+
+def print_t27_comparison():
+    """Scenario 40 — T27 multi-venue split (single-venue premise?).
+
+    Numbers come from ``sim_t27_multivenue.py`` (weekly, 52 weeks;
+    DIV-50/DIV-4 split the short across independent venues, _c adds
+    an illustrative US$ 5/venue/week fixed cost) and are read back
+    from ``results_t27_multivenue.csv``. Full analysis in
+    ``teses-radicais/T27_short-multivenue.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 27).
+    """
+    print("\n== Scenario 40 — T27: multi-venue split ==")
+    print("Split the short across 2 or 4 venues instead of one")
+    print("(div50_c/div4_c add illustrative fixed cost per venue).")
+    print("Source: sim_t27_multivenue.py / results_t27_multivenue.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T27_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t27_multivenue.csv not found — run sim_t27_multivenue.py to generate it.")
+        return
+    wanted = [
+        ("T27-A", "Flat 52w"),
+        ("T27-C", "Crash -10%/wk x13, flat"),
+        ("T27-E", "Flat, 1 venue fails wk27"),
+        ("T27-G", "Flat, 1 venue 50% recovery wk27"),
+        ("T27-H", "Crash, 1 venue fails wk14"),
+        ("T27-J", "Flat, systemic failure wk27"),
+        ("T27-K", "Halt 4w in rally +10%/wk"),
+        ("T27-M", "Halt, ambush +60%+60%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t27_multivenue.csv: {', '.join(missing)} — re-run sim_t27_multivenue.py.")
+        return
+    print(f"{'path':<38} | {'unica':>11} | {'div50':>11} | {'div4':>11} | "
+          f"{'div50_c':>11} | {'div4_c':>11}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | {float(r['unica_usd']):>11,.2f} | "
+              f"{float(r['div50_usd']):>11,.2f} | {float(r['div4_usd']):>11,.2f} | "
+              f"{float(r['div50_c_usd']):>11,.2f} | {float(r['div4_c_usd']):>11,.2f}")
+    print("Read: splitting buys severity, not mean — expected loss is")
+    print("p of NAV for any split, and fixed cost makes the mean worse")
+    print("(flat div50_c 93,178.54 vs unica 93,708.98). One venue")
+    print("failing zeroes unica, leaves div50 at 46,854.49 flat and")
+    print("161,548.81 after the crash; systemic failure zeroes all.")
+    print("Decide with the section-10 package and Tese 4.")
+
+
+def print_t28_comparison():
+    """Scenario 41 — T28 lending-loop short (Tese 6 reopened?).
+
+    Numbers come from ``sim_t28_emprestimo.py`` (weekly, 52 weeks;
+    EMP-b borrows b x NAV in BTC against USDC collateral with the
+    loop, illustrative borrow 5%/yr, supply 3%/yr, LT 80%) and are
+    read back from ``results_t28_emprestimo.csv``. Full analysis in
+    ``teses-radicais/T28_emprestimo-com-loop.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 28).
+    """
+    print("\n== Scenario 41 — T28: lending-loop short ==")
+    print("Borrow BTC against USDC collateral, sell, supply proceeds")
+    print("(emp10_s0 zeroes supply yield; boundaries +60/+80/+140%).")
+    print("Source: sim_t28_emprestimo.py / results_t28_emprestimo.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T28_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t28_emprestimo.csv not found — run sim_t28_emprestimo.py to generate it.")
+        return
+    wanted = [
+        ("T28-A", "Flat 52w"),
+        ("T28-B", "Volatile +10%/-9.09% 52w"),
+        ("T28-C", "Crash -10%/wk x13, flat"),
+        ("T28-E", "Ambush +70% wk1, flat"),
+        ("T28-F", "Ambush +100% wk1, flat"),
+        ("T28-H", "Flat, borrow spike 30% wk1-4"),
+        ("T28-J", "Rally +2%/wk x52"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t28_emprestimo.csv: {', '.join(missing)} — re-run sim_t28_emprestimo.py.")
+        return
+    print(f"{'path':<38} | {'pacote':>11} | {'emp10':>11} | "
+          f"{'emp10_s0':>11} | {'emp08':>11} | {'emp05':>11}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | {float(r['pacote_usd']):>11,.2f} | "
+              f"{float(r['emp10_usd']):>11,.2f} | {float(r['emp10_s0_usd']):>11,.2f} | "
+              f"{float(r['emp08_usd']):>11,.2f} | {float(r['emp05_usd']):>11,.2f}")
+    print("Read: the loop reaches -1x (Tese 6 died of BTC collateral,")
+    print("not of borrowing), but EMP-1.0 liquidates at +60%/epoch vs")
+    print("+100% for the package and carry has the sign flipped")
+    print("(flat 89,497.38 vs 93,708.98). Liquidation leaves a floor:")
+    print("+70% ambush closes at 28,800.00; +100% gap zeroes both.")
+    print("Decide with the section-10 package, Tese 4 and T27.")
+
+
+def print_t29_comparison():
+    """Scenario 42 — T29 funding-gated exposure (always-on -1x?).
+
+    Numbers come from ``sim_t29_funding_gate.py`` (weekly, 52 weeks;
+    GATE-0/GATE-10 switch off and MEIA halves exposure when trailing
+    4-week funding is below the threshold; regime funding grades are
+    illustrative) and are read back from
+    ``results_t29_funding_gate.csv``. Full analysis in
+    ``teses-radicais/T29_funding-gate.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 29).
+    """
+    print("\n== Scenario 42 — T29: funding-gated exposure ==")
+    print("Switch off / halve exposure when trailing funding < 0")
+    print("(regime funding grades illustrative, not measurements).")
+    print("Source: sim_t29_funding_gate.py / results_t29_funding_gate.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T29_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t29_funding_gate.csv not found — run sim_t29_funding_gate.py to generate it.")
+        return
+    wanted = [
+        ("T29-A", "Flat, funding +5.6% 52w"),
+        ("T29-B", "Flat, funding -20% 52w"),
+        ("T29-D", "Flat, funding -20/+20% 4w blocks"),
+        ("T29-E", "Crash -10%/wk x13, funding -20%"),
+        ("T29-G", "Rally +2%/wk x52, funding -10%"),
+        ("T29-H", "Slide -2%/wk x52, funding -10%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t29_funding_gate.csv: {', '.join(missing)} — re-run sim_t29_funding_gate.py.")
+        return
+    print(f"{'path':<38} | {'pacote':>11} | {'gate0':>11} | "
+          f"{'gate10':>11} | {'meia':>11}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | {float(r['pacote_usd']):>11,.2f} | "
+              f"{float(r['gate0_usd']):>11,.2f} | {float(r['gate10_usd']):>11,.2f} | "
+              f"{float(r['meia_usd']):>11,.2f}")
+    print("Read: flat at -20% funding the gate saves (89,599.96 vs")
+    print("72,512.68), but negative funding comes with the crash (M8):")
+    print("gate0 switches the hedge off (101,280.89 vs 304,807.91;")
+    print("slow slide 93,199.22 vs 224,928.53). It only wins the")
+    print("perverse rally-with-negative-funding regime and loses")
+    print("whipsaw to its own lag. Decide with the section-10")
+    print("package, Tese 5 and T27.")
+
+
+def print_t30_comparison():
+    """Scenario 43 — T30 swing pricing / anti-dilution levy.
+
+    Numbers come from ``sim_t30_swing.py`` (event arithmetic, BTC
+    price flat to isolate flows; impact coefficient k illustrative,
+    not a quote) and are read back from ``results_t30_swing.csv``.
+    Full analysis in ``teses-radicais/T30_swing-pricing.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 30).
+    """
+    print("\n== Scenario 43 — T30: swing pricing (who pays for flows?) ==")
+    print("Flat fee socialises unwind cost to stayers; swing charges")
+    print("the flow (impact k illustrative, BTC price flat).")
+    print("Source: sim_t30_swing.py / results_t30_swing.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T30_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t30_swing.csv not found — run sim_t30_swing.py to generate it.")
+        return
+    wanted = [
+        ("T30-R10-stress", "Redeem 10% stress, stayer price"),
+        ("T30-R50-stress", "Redeem 50% stress, stayer price"),
+        ("T30-R90-stress", "Redeem 90% stress, stayer price"),
+        ("T30-M200-stress", "Mint +200% NAV stress, stayer price"),
+        ("T30-BLEED-stress", "Bleed 5%/wk x52 stress, stayer price"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t30_swing.csv: {', '.join(missing)} — re-run sim_t30_swing.py.")
+        return
+    print(f"{'path':<38} | {'flat':>11} | {'swing':>11} | {'teto':>11}")
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        teto = f"{float(r['teto_stay_price']):>11,.2f}" if r['teto_stay_price'] else f"{'—':>11}"
+        print(f"{label:<38} | {float(r['flat_stay_price']):>11,.2f} | "
+              f"{float(r['swing_stay_price']):>11,.2f} | {teto}")
+    print("Read: small flows barely dilute (10% stress: 99.94 flat;")
+    print("52-week bleed: 99.32), but a 90% stress redemption leaves")
+    print("stayers at 59.50 under the flat fee vs 100.00 under swing")
+    print("(1% cap: 67.60) — a transfer, not a fee. Netting offsetting")
+    print("50% mint/redeem in the batch saves the full 1,965.00 gross")
+    print("cost for free. Decide with the section-10 package and Tese 4.")
+
+
+def print_t31_comparison():
+    """Scenario 44 — T31 front-running the rebalance.
+
+    Numbers come from ``sim_t31_frontrun.py`` (daily engine, weekly
+    delta trades, impact/front-run grades illustrative, not quotes)
+    and are read back from ``results_t31_frontrun.csv``. Full
+    analysis in ``teses-radicais/T31_frontrun-rebalanceamento.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 31).
+    """
+    print("\n== Scenario 44 — T31: front-running the rebalance ==")
+    print("Predictable weekly delta trade: fixo vs privado/aleat/")
+    print("twap7/leilao (i = f = 1% illustrative, M4 decides).")
+    print("Source: sim_t31_frontrun.py / results_t31_frontrun.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T31_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t31_frontrun.csv not found — run sim_t31_frontrun.py to generate it.")
+        return
+    wanted = [
+        ("T31-A", "Flat 52w"),
+        ("T31-B", "Volatile +10%/-9.09% wk"),
+        ("T31-C", "Small sideways +-2% wk"),
+        ("T31-D", "Crash -10%/wk x13"),
+        ("T31-G", "Rally fast +10%/wk x7"),
+        ("T31-H", "Ambush +60% wk1"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t31_frontrun.csv: {', '.join(missing)} — re-run sim_t31_frontrun.py.")
+        return
+    cols = ["sem_fr", "fixo", "privado", "aleat", "twap7", "leilao"]
+    print(f"{'path':<28} | " + " | ".join(f"{c:>11}" for c in cols))
+    print("-" * 104)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | " + " | ".join(
+            f"{float(r[c + '_usd']):>11,.2f}" for c in cols))
+    print("Read: flat, all variants within US$ 5; volatile fixo")
+    print("56,846.91 vs ruler 59,044.05 (extraction 1,301.53/yr),")
+    print("ambush single predictable trade costs 2,607.06. Delayed")
+    print("aleat/twap7 beat the ruler in volatile (61,684.55 /")
+    print("62,818.53) and lose to fixo in every trend — delay is a")
+    print("regime bet, not execution. Leilao best at large q")
+    print("(ambush 38,041.87), worst at small q (93,075.26).")
+    print("Decide with the section-10 package and Tese 4.")
+
+
+def print_t32_comparison():
+    """Scenario 45 — T32 inverse contract (BTC margin).
+
+    Numbers come from ``sim_t32_inverso.py`` (weekly engine, same
+    illustrative grades for linear/inverse; no inverse venue quoted)
+    and are read back from ``results_t32_inverso.csv``. Full
+    analysis in ``teses-radicais/T32_contrato-inverso.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 32).
+    """
+    print("\n== Scenario 45 — T32: inverse contract (BTC margin) ==")
+    print("Is the +50% frontier (C1) the design or the margin")
+    print("currency? Coin-margined 2x short: equity BTC = 2*P0/P - 1,")
+    print("frontier ~+100% (+98% at 1% maintenance), BTC collateral.")
+    print("Source: sim_t32_inverso.py / results_t32_inverso.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T32_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t32_inverso.csv not found — run sim_t32_inverso.py to generate it.")
+        return
+    wanted = [
+        ("T32-A", "Flat 52w"),
+        ("T32-B", "Volatile +10%/-9.09% wk"),
+        ("T32-C", "Crash -10%/wk x13"),
+        ("T32-E", "Ambush +60% wk1"),
+        ("T32-G", "Ambush +99% wk1"),
+        ("T32-I", "Spike +60% intra-wk, revert"),
+        ("T32-K", "Flat, funding -20%"),
+        ("T32-L", "Flat, USDC depeg -13% wk1"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t32_inverso.csv: {', '.join(missing)} — re-run sim_t32_inverso.py.")
+        return
+    cols = ["linear2", "inverso2", "inverso_mm1", "pacote"]
+    print(f"{'path':<28} | " + " | ".join(f"{c:>11}" for c in cols))
+    print("-" * 82)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | " + " | ".join(
+            f"{float(r[c + '_usd']):>11,.2f}" for c in cols))
+    print("Read: without liquidation linear == inverse to the cent")
+    print("(flat 97,567.75 both, same illustrative grades — inverse")
+    print("funding is another market, not quoted). The frontier is")
+    print("the difference: +60% ambush/spike zeroes linear2, leaves")
+    print("inverso2 at 39,152.99 / 97,567.75; depeg hits only the")
+    print("package (81,526.81). Liquid inverse perps are mostly")
+    print("centralised (custodial BTC margin), none quoted. Decide")
+    print("with the section-10 package and Tese 4.")
+
+
+def print_t33_comparison():
+    """Scenario 46 — T33 contingent recapitalisation (standby).
+
+    Numbers come from ``sim_t33_recap.py`` (weekly engine, value
+    of the original holder's 900 DOWN; cap/fee/discount are
+    illustrative grades, no standby provider quoted) and are
+    read back from ``results_t33_recap.csv``. Full analysis in
+    ``teses-radicais/T33_recapitalizacao-contingente.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 33).
+    """
+    print("\n== Scenario 46 — T33: contingent recapitalisation ==")
+    print("Must the +100%/week frontier be terminal? Standby escrow")
+    print("injects margin at equity 25% of anchor (+75% week),")
+    print("short untouched: frontier +175%, delta preserved,")
+    print("1.75x until the next batch. Value of original 900 DOWN.")
+    print("Source: sim_t33_recap.py / results_t33_recap.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T33_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t33_recap.csv not found — run sim_t33_recap.py to generate it.")
+        return
+    wanted = [
+        ("T33-A", "Flat 52w"),
+        ("T33-F", "Ambush +90% wk1"),
+        ("T33-G", "Ambush +120% wk1"),
+        ("T33-H", "Ambush +200% wk1"),
+        ("T33-I", "Spike +120% intra-wk, revert"),
+        ("T33-K", "Ambush +90% x2 wk"),
+        ("T33-L", "Ambush +90%, then crash"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t33_recap.csv: {', '.join(missing)} — re-run sim_t33_recap.py.")
+        return
+    cols = ["pacote", "banda75", "recap_justo", "recap_desc20"]
+    print(f"{'path':<30} | " + " | ".join(f"{c:>12}" for c in cols))
+    print("-" * 86)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<30} | " + " | ".join(
+            f"{float(r[c + '_usd']):>12,.2f}" for c in cols))
+    print("Read: no trigger = pure fee drag (flat 91,872.85 vs")
+    print("93,708.98). Band beats recap in every continuation")
+    print("(+120%: 17,479.99 vs 12,437.30); recap only wins the")
+    print("spike that reverts (40,519.74 vs band 33,522.29).")
+    print("+200% exhausts the US$ 90k cap: recap dies, band lives.")
+    print("Standby buys distressed DOWN — reversal bet, not")
+    print("neutral insurance; no provider quoted. Decide with")
+    print("the section-10 package, T26 and Tese 7.")
+
+
+
+def print_t34_comparison():
+    """Scenario 47 — T34 anchor reference price (spot/TWAP/clamp).
+
+    Numbers come from ``sim_t34_ancora.py`` (weekly engine, anchor
+    error e sets leverage L = 1/(1+e); wicks are stress grades, not
+    measurements) and are read back from ``results_t34_ancora.csv``.
+    Full analysis in ``teses-radicais/T34_ancora-twap-clamp.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 34).
+    """
+    print("\n== Scenario 47 — T34: anchor reference price ==")
+    print("Must the weekly anchor be an instantaneous price? Anchor")
+    print("error e makes the week's leverage L = 1/(1+e). Spot vs")
+    print("TWAP24/mediana24/clamp2 (spot within +-2% of TWAP24).")
+    print("Source: sim_t34_ancora.py / results_t34_ancora.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T34_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t34_ancora.csv not found — run sim_t34_ancora.py to generate it.")
+        return
+    wanted = [
+        ("T34-A", "Flat 52w"),
+        ("T34-B", "Volatile +10%/-9.09% wk"),
+        ("T34-C", "Crash -10%/wk x13"),
+        ("T34-E", "Wick +10% wk1, crash"),
+        ("T34-F", "Wick -10% wk1, rally"),
+        ("T34-G", "Wick +30% wk1, ambush +90%"),
+        ("T34-H", "Wick -30% wk1, ambush +80%"),
+        ("T34-J", "Wick -10% every wk, volatile"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t34_ancora.csv: {', '.join(missing)} — re-run sim_t34_ancora.py.")
+        return
+    cols = ["spot", "twap24", "mediana24", "clamp2"]
+    print(f"{'path':<30} | " + " | ".join(f"{c:>12}" for c in cols))
+    print("-" * 86)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<30} | " + " | ".join(
+            f"{float(r[c + '_usd']):>12,.2f}" for c in cols))
+    print("Read: no wick, clamp2 = spot to the cent everywhere;")
+    print("TWAP/mediana charge trend lag (crash 320,433.30 vs")
+    print("323,097.62) and gain in volatile (60,187.73 vs")
+    print("58,200.46) — mean-reversion bet. Wick -30% + ambush")
+    print("+80% kills spot, clamp2 keeps 16,330.64; wick +30%")
+    print("makes spot best by accidental deleveraging. Measure")
+    print("real anchor error with M9; reconcile with Tese 4 pause.")
+
+
+def print_t35_comparison():
+    """Scenario 48 — T35 keeper liveness (missed weekly batch).
+
+    Numbers come from ``sim_t35_keeper.py`` (weekly engine, frozen q
+    drifts leverage L = (1+r)/(1-r); bounty 0.1% is an illustrative
+    grade, failure probability not estimated) and are read back from
+    ``results_t35_keeper.csv``. Full analysis in
+    ``teses-radicais/T35_liveness-keeper.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 35).
+    """
+    print("\n== Scenario 48 — T35: keeper liveness ==")
+    print("Must the weekly batch happen on time? A missed batch")
+    print("freezes q and drifts leverage L = (1+r)/(1-r). Miss1 vs")
+    print("dead-man flat1 vs permissionless bounty vs chronic slip.")
+    print("Source: sim_t35_keeper.py / results_t35_keeper.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T35_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t35_keeper.csv not found — run sim_t35_keeper.py to generate it.")
+        return
+    wanted = [
+        ("T35-A", "Flat 52w"),
+        ("T35-B", "Volatile +10%/-9.09% wk"),
+        ("T35-C", "Crash -10%/wk x13"),
+        ("T35-E", "+50% x2 wk (miss wk1)"),
+        ("T35-F", "-50% x2 wk (miss wk1)"),
+        ("T35-G", "+50% then -33.3% revert"),
+        ("T35-H", "-50% then +90% rebound"),
+        ("T35-I", "+10% then ambush +90%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t35_keeper.csv: {', '.join(missing)} — re-run sim_t35_keeper.py.")
+        return
+    cols = ["semanal", "miss1", "flat1", "bounty", "atraso2"]
+    print(f"{'path':<28} | " + " | ".join(f"{c:>11}" for c in cols))
+    print("-" * 96)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | " + " | ".join(
+            f"{float(r[c + '_usd']):>11,.2f}" for c in cols))
+    print("Read: one calm miss is cheap (flat miss1 93,736.96);")
+    print("continuation kills (+50%/+50% miss1 zero vs weekly")
+    print("23,477.69), reversal rewards the miss (93,787.34 vs")
+    print("62,523.05). Bounty preserves -1x for ~0.1% once; flat1")
+    print("survives by being out and loses in the crash; chronic")
+    print("slip is another product (volatile 94,703.54). Decide")
+    print("with the section-10 package and Tese 4.")
+
+
+def print_t36_comparison():
+    """Scenario 49 — T36 asymmetric re-anchor (one-way weekly batch).
+
+    Numbers come from ``sim_t36_assimetrica.py`` (weekly engine;
+    so_alta re-anchors only after BTC up weeks, so_queda only after
+    down weeks, alta_ou_4sem caps the drift at 4 weeks, limiar is
+    +5%/-8% with no time cap) and are read back from
+    ``results_t36_assimetrica.csv``. Full analysis in
+    ``teses-radicais/T36_reancora-assimetrica.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 36).
+    """
+    print("\n== Scenario 49 — T36: asymmetric re-anchor ==")
+    print("Must the batch re-anchor both ways? so_alta only")
+    print("de-levers (L decays after gains), so_queda only")
+    print("re-levers, alta_ou_4sem caps drift, limiar has no clock.")
+    print("Source: sim_t36_assimetrica.py /")
+    print("results_t36_assimetrica.csv — cross-referenced here,")
+    print("not recomputed.")
+    try:
+        with open(T36_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t36_assimetrica.csv not found — run sim_t36_assimetrica.py to generate it.")
+        return
+    wanted = [
+        ("T36-A", "Flat 52w"),
+        ("T36-B", "Volatile +10%/-9.09% wk"),
+        ("T36-C", "Crash -10%/wk x13"),
+        ("T36-E", "+50% x2 wk"),
+        ("T36-G", "+50% then -33.3% revert"),
+        ("T36-H", "-50% then +90% rebound"),
+        ("T36-J", "Slow rally +2%/wk x52"),
+        ("T36-K", "Slow fall -2%/wk x52"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t36_assimetrica.csv: {', '.join(missing)} — re-run sim_t36_assimetrica.py.")
+        return
+    cols = ["simetrico", "so_alta", "so_queda", "alta_ou_4sem", "limiar"]
+    print(f"{'path':<28} | " + " | ".join(f"{c:>11}" for c in cols))
+    print("-" * 96)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | " + " | ".join(
+            f"{float(r[c + '_usd']):>11,.2f}" for c in cols))
+    print("Read: so_alta erases decay (volatile 92,498.78 vs")
+    print("58,200.46) and halves the crash (158,806.90 vs")
+    print("323,097.62) — smaller exposure after gains, not")
+    print("efficiency; rebound -50%/+90% keeps 99,711.77 vs")
+    print("14,187.39. so_queda/limiar die in the slow rally")
+    print("(never re-anchor upward). alta_ou_4sem buys back")
+    print("crash (251,768.07). Decide with section-10/T17/Tese 7.")
+
+
+def print_t37_comparison():
+    """Scenario 50 — T37 transient cohorts (mid-epoch entry).
+
+    Numbers come from ``sim_t37_coortes.py`` (entrant puts in
+    US$ 90,000 after the epoch move r1, then r2 to epoch end, then
+    50 flat weeks; fungivel = continuous mint in the single token,
+    transitoria = own anchor merging at the next re-anchor, lote =
+    wait for the batch, vintage = permanent cohort ceiling) and are
+    read back from ``results_t37_coortes.csv``. Full analysis in
+    ``teses-radicais/T37_coortes-transitorias.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 37).
+    """
+    print("\n== Scenario 50 — T37: transient cohorts ==")
+    print("Does a mid-epoch entrant buy -1x? In the fungible")
+    print("token they buy drifted L_eff (after +50%: 1.667x;")
+    print("after -50%: 0.6x) and dilute the incumbent.")
+    print("Source: sim_t37_coortes.py / results_t37_coortes.csv")
+    print("— cross-referenced here, not recomputed.")
+    try:
+        with open(T37_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t37_coortes.csv not found — run sim_t37_coortes.py to generate it.")
+        return
+    wanted = [
+        ("T37-A", "Enter flat, then -10%"),
+        ("T37-B", "Enter after +50%, +50% more"),
+        ("T37-C", "Enter after +50%, revert -33.3%"),
+        ("T37-D", "Enter after -50%, -50% more"),
+        ("T37-E", "Enter after -50%, rebound +90%"),
+        ("T37-F", "Enter after +10%, ambush +90%"),
+        ("T37-G", "Enter after -10%, -10% more"),
+        ("T37-H", "Enter after +10%, revert -9.09%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t37_coortes.csv: {', '.join(missing)} — re-run sim_t37_coortes.py.")
+        return
+    cols = ["fungivel", "transitoria", "lote", "vintage"]
+    print(f"{'path (entrant US$ 90k)':<32} | " + " | ".join(f"{c:>11}" for c in cols) + f" | {'L_eff':>6}")
+    print("-" * 96)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c + '_usd']):>11,.2f}" for c in cols)
+            + f" | {float(r['l_eff']):>6.3f}")
+    print("Read: after +50% continuation fungivel keeps")
+    print("15,757.18 vs transitoria 46,851.83 (the promised")
+    print("-1x); after -50% rebound dilution protects the")
+    print("entrant (43,086.77 vs 9,450.95) and rescues/hurts")
+    print("the incumbent unasked. Lote is honest but waits.")
+    print("Decide with section-10, T23 and Tese 4.")
+
+
+def print_t38_comparison():
+    """Scenario 51 — T38 composability loop (DOWN as collateral).
+
+    Numbers come from ``sim_t38_loop.py`` (holder equity US$ 90,000,
+    52 weeks; sem_loop = -1x package, loop50/67/75 = lending loop
+    at target LTV 50% / 2/3 / 75%, debt at illustrative 8%/yr,
+    liquidation at 85% LTV with 2% discount) and are read back
+    from ``results_t38_loop.csv``. Full analysis in
+    ``teses-radicais/T38_loop-composabilidade.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 38).
+    """
+    print("\n== Scenario 51 — T38: composability loop ==")
+    print("Is DOWN a terminal holding? Looped as lending")
+    print("collateral, holder exposure is -1/(1-LTV) and")
+    print("liquidation triggers at +41.18%/+21.57%/+11.76%")
+    print("BTC weeks (LTV 50/67/75), though the vault's")
+    print("frontier stays +100%/week.")
+    print("Source: sim_t38_loop.py / results_t38_loop.csv")
+    print("— cross-referenced here, not recomputed.")
+    try:
+        with open(T38_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t38_loop.csv not found — run sim_t38_loop.py to generate it.")
+        return
+    wanted = [
+        ("T38-A", "Flat 52w"),
+        ("T38-B", "Volatile +10%/-9.09% wk"),
+        ("T38-C", "Crash -10%/wk x13"),
+        ("T38-D", "+50% x2 wk"),
+        ("T38-F", "+50% then -33.3% revert"),
+        ("T38-G", "-50% then +90% rebound"),
+        ("T38-I", "Slow rally +2%/wk x52"),
+        ("T38-K", "+15% 1 wk, then flat"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t38_loop.csv: {', '.join(missing)} — re-run sim_t38_loop.py.")
+        return
+    cols = ["sem_loop", "loop50", "loop67", "loop75"]
+    print(f"{'path (equity US$ 90k)':<32} | " + " | ".join(f"{c:>11}" for c in cols))
+    print("-" * 88)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c + '_usd']):>11,.2f}" for c in cols))
+    print("Read: volatile year liquidates nobody yet loop75")
+    print("decays to 445.45 (sem_loop 58,200.46); +15% week")
+    print("liquidates loop75 (41,294.12 vs sem_loop")
+    print("79,667.76); crash amplification is an arithmetic")
+    print("ceiling needing borrowing/mint capacity. Decide")
+    print("with section-10 and Tese 4.")
+
+
+def print_t39_comparison():
+    """Scenario 52 — T39 DOWN as a portfolio hedge.
+
+    Numbers come from ``sim_t39_hedge.py`` (portfolio US$ 180,000
+    = 1 BTC + US$ 90,000 cash, 52 weeks; sem_hedge / vender rulers,
+    h50/h100 static vs weekly-rebalanced hedge ratio, 0.10%
+    illustrative adjustment fee) and are read back from
+    ``results_t39_hedge.csv``. Full analysis in
+    ``teses-radicais/T39_hedge-carteira.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 39).
+    """
+    print("\n== Scenario 52 — T39: DOWN as portfolio hedge ==")
+    print("For a BTC holder who will not sell, is DOWN")
+    print("protection? Static h100 is a convex bet (crash")
+    print("345,974.42, rebound 99,687.39 on 180,000); the")
+    print("rebalanced h100 reproduces selling (crash")
+    print("181,059.08) but cannot buy back after rallies")
+    print("without a cash buffer beyond the hedge.")
+    print("Source: sim_t39_hedge.py / results_t39_hedge.csv")
+    print("— cross-referenced here, not recomputed.")
+    try:
+        with open(T39_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t39_hedge.csv not found — run sim_t39_hedge.py to generate it.")
+        return
+    wanted = [
+        ("T39-A", "Flat 52w"),
+        ("T39-B", "Volatile +10%/-9.09% wk"),
+        ("T39-C", "Crash -10%/wk x13"),
+        ("T39-D", "+50% x2 wk"),
+        ("T39-F", "+50% then -33.3% revert"),
+        ("T39-G", "-50% then +90% rebound"),
+        ("T39-I", "Slow rally +2%/wk x52"),
+        ("T39-J", "Slow fall -2%/wk x52"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t39_hedge.csv: {', '.join(missing)} — re-run sim_t39_hedge.py.")
+        return
+    cols = ["sem_hedge", "vender", "h50_estatico", "h100_estatico",
+            "h50_rebal", "h100_rebal"]
+    print(f"{'path (portfolio US$ 180k)':<32} | " + " | ".join(f"{c:>12}" for c in cols))
+    print("-" * 118)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c + '_usd']):>12,.2f}" for c in cols))
+    print("Read: static hedge over-hedges the crash and")
+    print("bleeds the rebound/volatile year (148,200.46);")
+    print("h50_rebal harvests volatility (181,440.88);")
+    print("h100_rebal equals static when the path starts")
+    print("up (no cash to buy back). Decide with")
+    print("section-10 and T23.")
+
+
+def print_t40_comparison():
+    """Scenario 53 — T40 secondary discount / arbitrage band.
+
+    Numbers come from ``sim_t40_desconto.py`` (US$ 90,000 position
+    at the anchor; exit mid-epoch after r1, rest-of-epoch r2;
+    esperar_lote vs vender at 1/3/5% discount, vender_mm at an
+    illustrative 0.35%, resgate_continuo counterfactual) and are
+    read back from ``results_t40_desconto.csv``. Full analysis in
+    ``teses-radicais/T40_desconto-secundario.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 40).
+    """
+    print("\n== Scenario 53 — T40: secondary discount / arbitrage band ==")
+    print("Exit between weekly batches has no mechanical anchor")
+    print("to NAV: breakeven r2* ~= d/L is +1.63% after +50%")
+    print("(L=3x) but +14.71% after -50% (L=0.333x) at d=5% —")
+    print("the discount is dear exactly when DOWN is winning.")
+    print("Source: sim_t40_desconto.py / results_t40_desconto.csv")
+    print("— cross-referenced here, not recomputed.")
+    try:
+        with open(T40_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t40_desconto.csv not found — run sim_t40_desconto.py to generate it.")
+        return
+    wanted = [
+        ("T40-A", "Anchor, rest flat"),
+        ("T40-B", "Anchor, rest +10%"),
+        ("T40-E", "After +50%, rest +10%"),
+        ("T40-F", "After +50%, revert -33.3%"),
+        ("T40-G", "After -50%, rest flat"),
+        ("T40-H", "After -50%, rebound +90%"),
+        ("T40-J", "After +10%, ambush +90%"),
+        ("T40-L", "After +30%, rest +30%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t40_desconto.csv: {', '.join(missing)} — re-run sim_t40_desconto.py.")
+        return
+    cols = ["esperar_lote", "vender_1", "vender_3", "vender_5",
+            "vender_mm", "resgate_continuo"]
+    print(f"{'path (exit proceeds)':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 142)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c + '_usd']):>16,.2f}" for c in cols))
+    print("Read: after -50% flat, vender_5 keeps 128,250.00 vs")
+    print("esperar 134,865.00; after +10% ambush esperar is zero")
+    print("vs vender_5 76,950.00. A narrow band needs a committed")
+    print("MM or continuous redemption, not hope. Decide with")
+    print("section-10, T23 and T37.")
+
+def print_t41_comparison():
+    """Scenario 54 — T41 multi-asset basket.
+
+    Numbers come from ``sim_t41_cesta.py`` (US$ 90,000 position,
+    52 weeks; BTC/ETH sleeves of the section-10 package; btc100 /
+    eth100 rulers, cesta_estatica, cesta_rebal, cesta_75_25) and
+    are read back from ``results_t41_cesta.csv``. Full analysis in
+    ``teses-radicais/T41_cesta-multiativo.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 41).
+    """
+    print("\n== Scenario 54 — T41: multi-asset basket ==")
+    print("A 50/50 BTC/ETH basket diversifies the +100% frontier")
+    print("only idiosyncratically: synchronized, it equals pure")
+    print("BTC to the cent (volatile US$ 58,200.46 everywhere);")
+    print("BTC +100% / ETH +20% zeroes btc100, basket keeps")
+    print("US$ 37,493.67 — at half the BTC-only crash payoff.")
+    print("Source: sim_t41_cesta.py / results_t41_cesta.csv")
+    print("— cross-referenced here, not recomputed.")
+    try:
+        with open(T41_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t41_cesta.csv not found — run sim_t41_cesta.py to generate it.")
+        return
+    wanted = [
+        ("T41-B", "Volatile synchronized"),
+        ("T41-C", "Volatile desynchronized"),
+        ("T41-D", "Joint crash BTC-10 ETH-15"),
+        ("T41-E", "BTC-only crash"),
+        ("T41-F", "ETH-only crash"),
+        ("T41-G", "BTC +100%, ETH +20%"),
+        ("T41-H", "Ambush BTC, ETH milder"),
+        ("T41-I", "Slow rise BTC+2 ETH+3"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t41_cesta.csv: {', '.join(missing)} — re-run sim_t41_cesta.py.")
+        return
+    cols = ["btc100", "eth100", "cesta_estatica", "cesta_rebal",
+            "cesta_75_25"]
+    print(f"{'path (final US$)':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 124)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c + '_usd']):>16,.2f}" for c in cols))
+    print("Read: basket = crypto hedge, not -1x BTC (ETH-only")
+    print("crash pays 208,403.30 with BTC flat). Separate series")
+    print("at most; decide with section-10 and T26.")
+
+
+def print_t42_comparison():
+    """Scenario 55 — T42 run under unrecognized impairment.
+
+    Numbers come from ``sim_t42_corrida.py`` (published NAV
+    US$ 90,000, 900 DOWN at US$ 100; haircut h on real assets
+    not yet in the NAV; q = supply fraction redeeming) and are
+    read back from ``results_t42_corrida.csv``. Full analysis
+    in ``teses-radicais/T42_corrida-impairment.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 42).
+    """
+    print("\n== Scenario 55 — T42: run under unrecognized impairment ==")
+    print("Redeeming at a stale published NAV transfers the whole")
+    print("haircut to whoever stays: h=20%, q=50% pays runners 100")
+    print("and leaves stayers 60 (pro-rata: 80 for everyone);")
+    print("at q = 1-h stayers are zeroed on assets worth 80/token.")
+    print("Source: sim_t42_corrida.py / results_t42_corrida.csv")
+    print("— cross-referenced here, not recomputed.")
+    try:
+        with open(T42_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t42_corrida.csv not found — run sim_t42_corrida.py to generate it.")
+        return
+    wanted = [
+        ("T42-B", "h=10% q=25%"),
+        ("T42-E", "h=20% q=50%"),
+        ("T42-F", "h=20% q=80% (threshold)"),
+        ("T42-G", "h=20% q=90%"),
+        ("T42-H", "h=50% q=25%"),
+        ("T42-J", "h=20% q=50% recov. 50%"),
+        ("T42-K", "h=20% pause, BTC +10%"),
+        ("T42-M", "Mint +50% NAV, h=20%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t42_corrida.csv: {', '.join(missing)} — re-run sim_t42_corrida.py.")
+        return
+    cols = ["fifo_primeiro", "fifo_fica", "prorata_todos",
+            "gate25_fica", "pausa_todos"]
+    print(f"{'case (US$/token)':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 124)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c + '_usd']):>16,.2f}" for c in cols))
+    print("Read: the weekly batch is the pro-rata mechanism only")
+    print("if the haircut is marked before pricing it; a gate")
+    print("without recognition only schedules the same run.")
+    print("Decide with section-10, Tese 4 and T30/T40.")
+
+def print_t43_comparison():
+    """Scenario 56 — T43 capacity / mint cap.
+
+    Numbers come from ``sim_t43_capacidade.py`` (weekly full
+    settlement trades the whole 1x notional twice; impact
+    A*sqrt(trade/ADV), grades A=50 bps, ADV=US$ 2bn/day, M4;
+    US$ 90,000 holder, flat year) and are read back from
+    ``results_t43_capacidade.csv``. Full analysis in
+    ``teses-radicais/T43_capacidade-teto-mint.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 43).
+    """
+    print("\n== Scenario 56 — T43: capacity / mint cap ==")
+    print("Full weekly settlement does not scale: impact drag")
+    print("equals the +5.6%/yr funding at NAV ~US$ 24.5m (grade);")
+    print("at US$ 90m the flat-year holder ends at 83,910.55.")
+    print("Delta-only adjustment cuts the drag ~31.6x.")
+    print("Source: sim_t43_capacidade.py / results_t43_capacidade.csv")
+    print("— cross-referenced here, not recomputed.")
+    try:
+        with open(T43_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t43_capacidade.csv not found — run sim_t43_capacidade.py to generate it.")
+        return
+    wanted = [
+        ("T43-A", "NAV US$ 90k (reference)"),
+        ("T43-C", "NAV US$ 9m"),
+        ("T43-D", "NAV US$ 25m"),
+        ("T43-E", "NAV US$ 90m (demand)"),
+        ("T43-F", "NAV US$ 900m"),
+        ("T43-TETO_25M", "Cap US$ 25m, demand 90m"),
+        ("T43-TETO_10M", "Cap US$ 10m, demand 90m"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t43_capacidade.csv: {', '.join(missing)} — re-run sim_t43_capacidade.py.")
+        return
+    cols = ["arrasto_impacto_ano_pct", "holder_ano_plano_usd",
+            "holder_ano_plano_delta_usd", "holder_crash50_usd"]
+    print(f"{'case':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 124)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c]):>16,.2f}" for c in cols))
+    print("Read: capacity is a carry bleed (104 full trades/yr),")
+    print("not a crash event; cap or delta-only before scaling.")
+    print("Decide with section-10, T20 and T30; measure A/ADV (M4).")
+
+
+def print_t44_comparison():
+    """Scenario 57 — T44 ADL forced close of the profitable short.
+
+    Numbers come from ``sim_t44_adl.py`` (section-10 package,
+    US$ 90,000 vault, 1 BTC short; ADL closes fraction f at Pa,
+    grades without source, M4) and are read back from
+    ``results_t44_adl.csv``. Full analysis in
+    ``teses-radicais/T44_adl-fechamento-forcado.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 44).
+    """
+    print("\n== Scenario 57 — T44: ADL forced close ==")
+    print("The venue can force-close the profitable short in the")
+    print("crash: ADL 50% at -30% cuts the -50% payoff 135,000 ->")
+    print("126,000; ADL 100% early at -10% leaves only 99,000.")
+    print("Immediate rehedge restores it for US$ 4.73 of fees.")
+    print("Source: sim_t44_adl.py / results_t44_adl.csv")
+    print("— cross-referenced here, not recomputed.")
+    try:
+        with open(T44_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t44_adl.csv not found — run sim_t44_adl.py to generate it.")
+        return
+    wanted = [
+        ("T44-A", "crash -50%, ADL 50% at -30%"),
+        ("T44-B", "crash -50%, ADL 25% at -30%"),
+        ("T44-C", "crash -50%, ADL 100% at -10%"),
+        ("T44-D", "crash -75%, ADL 50% at -30%"),
+        ("T44-E", "crash -50%, rebound 90k"),
+        ("T44-F", "wick -10%, back to 90k"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t44_adl.csv: {', '.join(missing)} — re-run sim_t44_adl.py.")
+        return
+    cols = ["sem_adl_usd", "adl_sem_rehedge_usd",
+            "adl_com_rehedge_usd", "duas_venues_usd", "haircut20_usd"]
+    print(f"{'case':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 124)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c]):>16,.2f}" for c in cols))
+    print("Read: timing dominates fraction; detection + rehedge")
+    print("outside the batch is the cheap defence, if it executes.")
+    print("Decide with section-10, Tese 4, T27 and T35; measure ADL (M4).")
+
+
+def print_t45_comparison():
+    """Scenario 58 — T45 mixed collateral (alpha wBTC / USDC).
+
+    Numbers come from ``sim_t45_colateral_misto.py`` (US$ 90,000
+    vault; alpha=1 is the current design, alpha=0 the section-10
+    package; gross payoff 180,000-P for every alpha, frontier
+    1/(1+alpha); USDC depeg -13% scenario 25, wBTC discount
+    -10% grade, M4) and are read back from
+    ``results_t45_colateral_misto.csv``. Full analysis in
+    ``teses-radicais/T45_colateral-misto.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 45).
+    """
+    print("\n== Scenario 58 — T45: mixed collateral ==")
+    print("Collateral as a dial: alpha in wBTC, (1-alpha) in USDC,")
+    print("short L=1+alpha. Gross payoff identical for every alpha;")
+    print("alpha=0.5 frontier +66.67% survives the +60% rally")
+    print("(36,000) where alpha=1 dies; minimax alpha=13/23 caps")
+    print("the worst single depeg at 84,913.04 (-5.65% of NAV).")
+    print("Source: sim_t45_colateral_misto.py /")
+    print("results_t45_colateral_misto.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T45_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t45_colateral_misto.csv not found — run sim_t45_colateral_misto.py to generate it.")
+        return
+    wanted = [
+        ("T45-a0.0000", "alpha=0 (section-10 package)"),
+        ("T45-a0.2500", "alpha=0.25"),
+        ("T45-a0.5000", "alpha=0.50"),
+        ("T45-a0.5652", "alpha=0.5652 (minimax)"),
+        ("T45-a0.7500", "alpha=0.75"),
+        ("T45-a1.0000", "alpha=1 (current design)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t45_colateral_misto.csv: {', '.join(missing)} — re-run sim_t45_colateral_misto.py.")
+        return
+    cols = ["fronteira_alta_pct", "crash_menos50_usd",
+            "alta_mais60_usd", "alta_mais70_usd",
+            "pior_despeg_usd", "ambos_despegs_usd"]
+    print(f"{'case':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 124)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c]):>16,.2f}" for c in cols))
+    print("Read: alpha buys frontier without changing exposure;")
+    print("no alpha wins frontier and depeg-minimax at once.")
+    print("Decide with section-10 and Tese 7; measure wBTC (M4).")
+
+
+def print_t46_comparison():
+    """Scenario 59 — T46 junior first-loss tranche.
+
+    Numbers come from ``sim_t46_tranche_junior.py`` (senior NAV
+    US$ 90,000, external junior J=b*S inside the margin, short
+    notional S, junior absorbs the first weekly loss, senior
+    pays a premium grade on J) and are read back from
+    ``results_t46_tranche_junior.csv``. Full analysis in
+    ``teses-radicais/T46_tranche-junior.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 46).
+    """
+    print("\n== Scenario 59 — T46: junior first-loss tranche ==")
+    print("External junior capital absorbs the first weekly loss;")
+    print("junior25 without top-up survives the +100% jump")
+    print("(23,453.32 vs zero, frontier +125%) for a flat-year")
+    print("premium of 2,363.96. With weekly top-up at a fixed")
+    print("premium the junior absorbs 859,815.87 in the volatile")
+    print("year — a weekly put spread sold far too cheap (T15).")
+    print("Source: sim_t46_tranche_junior.py /")
+    print("results_t46_tranche_junior.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T46_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t46_tranche_junior.csv not found — run sim_t46_tranche_junior.py to generate it.")
+        return
+    wanted = [
+        ("T46-A", "flat 52w"),
+        ("T46-B", "volatile +10%/-9.09%"),
+        ("T46-C", "crash -10% x13"),
+        ("T46-D", "slow rally +2% x52"),
+        ("T46-F", "ambush +10%/+90%"),
+        ("T46-G", "jump +100%"),
+        ("T46-H", "jump +125%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t46_tranche_junior.csv: {', '.join(missing)} — re-run sim_t46_tranche_junior.py.")
+        return
+    cols = ["pacote_senior_usd", "junior25_sem_reposicao_senior_usd",
+            "junior25_com_reposicao_senior_usd",
+            "junior50_com_reposicao_senior_usd",
+            "junior25_junior_liquido_usd"]
+    print(f"{'case':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 124)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c]):>16,.2f}" for c in cols))
+    print("Read: no-top-up is single-event insurance priced as")
+    print("an option; fixed-premium top-up is arbitrage vs junior.")
+    print("Decide with section-10, T15, T25 and T33; quote M4.")
+
+
+def print_t47_comparison():
+    """Scenario 60 — T47 mark/index basis.
+
+    Numbers come from ``sim_t47_basis_mark.py`` (package USDC +
+    1x perp short, PnL/liquidation marked at the venue mark
+    price, mint/redeem NAV at the oracle index; basis
+    b = mark/index - 1, weekly mark return
+    (1+r)*(1+b1)/(1+b0) - 1) and are read back from
+    ``results_t47_basis_mark.csv``. Full analysis in
+    ``teses-radicais/T47_basis-mark-index.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 47).
+    """
+    print("\n== Scenario 60 — T47: mark/index basis ==")
+    print("The basis level does not matter (fixed +2% basis =")
+    print("package to the cent); its weekly change does. With")
+    print("beta+10 (mark overshoots index) the liquidation")
+    print("frontier in index terms falls from +100% to +84.43%:")
+    print("the +85% jump leaves 14,142.06 in the package and")
+    print("zero under beta+10, and the ambush/rebound paths die")
+    print("too. The week-1 oracle-vs-venue NAV gap on a +50%")
+    print("week is 6,750.00 (7.5% of NAV) — the M5 free option.")
+    print("Source: sim_t47_basis_mark.py /")
+    print("results_t47_basis_mark.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T47_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t47_basis_mark.csv not found — run sim_t47_basis_mark.py to generate it.")
+        return
+    wanted = [
+        ("T47-A", "flat 52w"),
+        ("T47-B", "volatile +10%/-9.09%"),
+        ("T47-C", "crash -10% x13"),
+        ("T47-E", "rally +50% x2"),
+        ("T47-F", "ambush +10%/+90%"),
+        ("T47-G", "jump +100%"),
+        ("T47-H", "jump +85%"),
+        ("T47-I", "rebound -50%/+90%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t47_basis_mark.csv: {', '.join(missing)} — re-run sim_t47_basis_mark.py.")
+        return
+    cols = ["pacote_usd", "basis_fixo_2pct_usd", "beta_mais10_usd",
+            "beta_menos10_usd", "alarga_2pp_sem1_usd",
+            "beta_mais10_gap_sem1_usd"]
+    print(f"{'case':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 124)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c]):>16,.2f}" for c in cols))
+    print("Read: frontier and NAV live at the venue mark, not")
+    print("the oracle; measure delta-b/beta in M4/M9 first.")
+    print("Decide with section-10, Tese 1, T34 and T42.")
+
+
+def print_t48_comparison():
+    """Scenario 61 — T48 proof of hedge.
+
+    Numbers come from ``sim_t48_prova_hedge.py`` (package USDC +
+    1x perp short; published NAV assumes the full hedge, real
+    equity runs with fraction h of the target short; detection
+    after L weeks re-anchors published to real) and are read
+    back from ``results_t48_prova_hedge.csv``. Full analysis in
+    ``teses-radicais/T48_prova-do-hedge.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 48).
+    """
+    print("\n== Scenario 61 — T48: proof of hedge ==")
+    print("The published NAV assumes a short nobody checked. With")
+    print("no hedge, real equity is idle cash (90,000.00 on every")
+    print("path) while the published NAV travels alone: flat BTC")
+    print("still grows a 3,708.98 phantom-funding gap in 52 weeks,")
+    print("and the crash publishes 323,097.62 over 90,000.00 real")
+    print("(27.86 cents per published dollar — the first 27.86% of")
+    print("supply redeeming at published NAV drains everything).")
+    print("Detection lag is a risk parameter: in the crash, proof")
+    print("in 1 week ends at 293,525.80, in 4 weeks at 220,081.66.")
+    print("Skipping the hedge even beats the package sideways")
+    print("(90,000.00 vs 58,200.46 published) — the holder pays")
+    print("the crash tail. Source: sim_t48_prova_hedge.py /")
+    print("results_t48_prova_hedge.csv — cross-referenced here,")
+    print("not recomputed.")
+    try:
+        with open(T48_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t48_prova_hedge.csv not found — run sim_t48_prova_hedge.py to generate it.")
+        return
+    wanted = [
+        ("T48-A", "flat 52w"),
+        ("T48-B", "volatile +10%/-9.09%"),
+        ("T48-C", "crash -10% x13"),
+        ("T48-E", "rally +50% x2"),
+        ("T48-G", "jump +100%"),
+        ("T48-I", "rebound -50%/+90%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t48_prova_hedge.csv: {', '.join(missing)} — re-run sim_t48_prova_hedge.py.")
+        return
+    cols = ["integro_usd", "sem_hedge_nunca_usd",
+            "meio_hedge_nunca_usd", "sem_hedge_detecta_1sem_usd",
+            "sem_hedge_detecta_4sem_usd", "sem_hedge_gap_max_usd",
+            "sem_hedge_gap_min_usd"]
+    print(f"{'case':<32} | " + " | ".join(f"{c:>16}" for c in cols))
+    print("-" * 140)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<32} | " + " | ".join(
+            f"{float(r[c]):>16,.2f}" for c in cols))
+    print("Read: proof frequency caps silent impairment; declare")
+    print("L and the residual rule. Decide with section-10,")
+    print("Tese 4, T42 and T43.")
+
+def print_t49_comparison():
+    """Scenario 62 — T49 stale oracle (preco velho).
+
+    Numbers come from ``sim_t49_oraculo_parado.py`` (published
+    NAV 90,000 at the stale print, true equity 90,000*(1-r);
+    mint/redeem at the stale price is a free option against
+    whoever stays; the 1% divergence pause cannot see both
+    feeds frozen together) and are read back from
+    ``results_t49_oraculo_parado.csv``. Full analysis in
+    ``teses-radicais/T49_oraculo-parado.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 49).
+    """
+    print("\n== Scenario 62 — T49: stale oracle ==")
+    print("Divergence measures one feed against the other, not")
+    print("against the market: both frozen together means zero")
+    print("divergence and no pause, while flow at the stale price")
+    print("extracts 1,800.00 at +20% real and 4,500.00 at +50%")
+    print("(f=10%). Pausing only mint leaves the bigger leak")
+    print("open — stale redeem has no denominator and drains:")
+    print("at +90% real, redeeming 10% of supply at the stale")
+    print("price takes the whole 9,000.00 true equity. With one")
+    print("feed alive the 1% trigger caps extraction at 90.00;")
+    print("the 0.1% flow fee covers 9.00 of it. Source:")
+    print("sim_t49_oraculo_parado.py /")
+    print("results_t49_oraculo_parado.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T49_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t49_oraculo_parado.csv not found — run sim_t49_oraculo_parado.py to generate it.")
+        return
+    wanted = [
+        ("T49-A", "real 0% (control)"),
+        ("T49-D", "real -5%"),
+        ("T49-E", "real +5%"),
+        ("T49-F", "real -20%"),
+        ("T49-G", "real +20%"),
+        ("T49-I", "real +50%"),
+        ("T49-J", "real +90%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t49_oraculo_parado.csv: {', '.join(missing)} — re-run sim_t49_oraculo_parado.py.")
+        return
+    cols = ["equity_verdadeira_usd", "sem_pausa_usd",
+            "pausa_so_mint_usd", "pausa_so_resgate_usd",
+            "gatilho_1pct_observavel_usd", "ambos_congelados_usd",
+            "preco_quem_fica_usd"]
+    print(f"{'case':<22} | " + " | ".join(f"{c:>24}" for c in cols))
+    print("-" * 196)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<22} | " + " | ".join(
+            f"{float(r[c]):>24,.2f}" for c in cols))
+    print("Read: declare print freshness (max age) next to the")
+    print("1% divergence pause; stale redeem is the draining")
+    print("side. Decide with section-10, Tese 4, T34, T40, T42.")
+
+def print_t50_comparison():
+    """Scenario 63 — T50 bridge / trapped margin (ponte).
+
+    Numbers come from ``sim_t50_ponte_margem.py`` (local buffer
+    b that never crosses the bridge; payoff identical for every
+    b while the short lives, frontier 1-b, floor b*NAV only if
+    margin is non-recourse) and are read back from
+    ``results_t50_ponte_margem.csv``. Full analysis in
+    ``teses-radicais/T50_ponte-margem-presa.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 50).
+    """
+    print("\n== Scenario 63 — T50: bridge / trapped margin ==")
+    print("Margin on another chain has three unpriced states:")
+    print("in transit (unhedged), trapped (bridge halted,")
+    print("redemption queued) and lost. A local buffer b costs")
+    print("no drag on normal paths (flat/volatile/crash are")
+    print("identical for every b) — it costs frontier: margin")
+    print("zeroes at +100%*(1-b). The floor is real only if")
+    print("margin is non-recourse: at +100% buffer20 keeps")
+    print("18,727.25 and buffer50 46,818.11 where the package")
+    print("zeroes; with recourse every column collapses to the")
+    print("package. Bridge halted, 50% redeeming: buffer20 pays")
+    print("18,000.00 now, 27,000.00 queues; b=0 pays nothing.")
+    print("Source: sim_t50_ponte_margem.py /")
+    print("results_t50_ponte_margem.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T50_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t50_ponte_margem.csv not found — run sim_t50_ponte_margem.py to generate it.")
+        return
+    wanted = [
+        ("T50-A", "flat 52w"),
+        ("T50-B", "volatile +10%/-9.09%"),
+        ("T50-C", "crash -10% x13"),
+        ("T50-D", "ambush +10%/+90%"),
+        ("T50-E", "jump +85%"),
+        ("T50-F", "jump +100%"),
+        ("T50-G", "rally +50% x2"),
+        ("T50-H", "reversal +60%/-50%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t50_ponte_margem.csv: {', '.join(missing)} — re-run sim_t50_ponte_margem.py.")
+        return
+    cols = ["pacote_b0_usd", "buffer10_usd", "buffer20_usd",
+            "buffer50_usd", "buffer20_sem_rehedge_usd"]
+    print(f"{'case':<28} | " + " | ".join(f"{c:>24}" for c in cols))
+    print("-" * 158)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | " + " | ".join(
+            f"{float(r[c]):>24,.2f}" for c in cols))
+    print("Read: buffer trades frontier for a floor that exists")
+    print("only without recourse; measure recourse/maintenance/")
+    print("bridge latency in M4/M7. Decide with section-10,")
+    print("Tese 4, T27, T40, T42.")
+
+def print_t51_comparison():
+    """Scenario 64 — T51 maintenance margin (margem de manutencao).
+
+    Numbers come from ``sim_t51_margem_manutencao.py`` (the
+    package frontier +100% assumes maintenance margin mm=0;
+    liquidation fires at r*=(1-mm)/(1+mm), residual
+    E*2mm/(1+mm) if execution is at the limit, zero in a gap)
+    and are read back from
+    ``results_t51_margem_manutencao.csv``. Full analysis in
+    ``teses-radicais/T51_margem-de-manutencao.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 51).
+    """
+    print("\n== Scenario 64 — T51: maintenance margin ==")
+    print("The published +100% frontier assumes mm=0. Real")
+    print("venues liquidate at r*=(1-mm)/(1+mm): mm=5% ->")
+    print("+90.48%, mm=10% -> +81.82%, mm=25% -> +60.00%.")
+    print("mm costs no drag on flat/volatile/crash paths; it")
+    print("costs frontier and truncates: at +100% mm10 keeps")
+    print("17,024.77 and mm25 37,454.49 where the package")
+    print("zeroes — but mm10 in a gap zeroes too, so the")
+    print("floor is execution, not a rule. Liquidation looks")
+    print("at the intraweek peak, not the weekly close:")
+    print("+90%/-50% closes -5% (package 98,389.38) yet mm10")
+    print("liquidates at the peak and ends at 17,024.77.")
+    print("Source: sim_t51_margem_manutencao.py /")
+    print("results_t51_margem_manutencao.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T51_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t51_margem_manutencao.csv not found — run sim_t51_margem_manutencao.py to generate it.")
+        return
+    wanted = [
+        ("T51-A", "flat 52w"),
+        ("T51-B", "volatile +10%/-9.09%"),
+        ("T51-C", "crash -10% x13"),
+        ("T51-D", "ambush +10%/+90%"),
+        ("T51-E", "jump +85%"),
+        ("T51-F", "jump +100%"),
+        ("T51-G", "rally +50% x2"),
+        ("T51-H", "reversal +60%/-50%"),
+        ("T51-I", "intra +60%/-50% close -20%"),
+        ("T51-J", "intra +90%/-50% close -5%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t51_margem_manutencao.csv: {', '.join(missing)} — re-run sim_t51_margem_manutencao.py.")
+        return
+    cols = ["pacote_mm0_usd", "mm1_usd", "mm5_usd",
+            "mm10_usd", "mm25_usd", "mm10_gap_usd"]
+    print(f"{'case':<28} | " + " | ".join(f"{c:>24}" for c in cols))
+    print("-" * 184)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<28} | " + " | ".join(
+            f"{float(r[c]):>24,.2f}" for c in cols))
+    print("Read: publish the frontier as a function of the")
+    print("venue mm; measure mm table/tiers/hikes in M4.")
+    print("Decide with section-10, Tese 7, T32, T43, T44, T50.")
+
+
+def print_t52_comparison():
+    """Scenario 65 — T52 direct wBTC transfer / donation (doacao direta).
+
+    Numbers come from ``sim_t52_doacao_direta.py`` (the vault NAV is
+    stored-NAV accounting while the short is open, so a direct
+    transfer does not move the DOWN price; the balance only enters
+    the NAV with the short closed or in the full-redemption sweep
+    to insurance) and are read back from
+    ``results_t52_doacao_direta.csv``. Full analysis in
+    ``teses-radicais/T52_doacao-direta.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 52).
+    """
+    print("\n== Scenario 65 — T52: direct transfer / donation ==")
+    print("With the short open the NAV is stored-NAV accounting,")
+    print("not balance-based: donating 10 BTC after a 0.001 BTC")
+    print("deposit leaves the DOWN price at 100.10 and the next")
+    print("1 BTC deposit mints a normal 898.2009 DOWN — the")
+    print("inflation attack loses the full 10 BTC to the")
+    print("insurance sweep. Even balance-based (ERC-4626")
+    print("counterfactual, price 1,001,101.10) 18-decimal DOWN")
+    print("kills the rounding leg: attacker net -0.0091 BTC.")
+    print("The real risk is the fat-finger: a direct 1 BTC")
+    print("transfer mints 0, moves nothing, and only surfaces")
+    print("as 1.0010 BTC of insurance at full redemption — no")
+    print("automatic way back. State decides the destination:")
+    print("after emergencyClose the NAV turns balance-based,")
+    print("the same 1 BTC doubles the price to 200.20 and")
+    print("incumbent holders capture it (next deposit mints")
+    print("449.1005 instead of 899.1000 DOWN); in a terminal")
+    print("vault it cannot revive the NAV, and in a +150% jump")
+    print("it covers the 0.2 BTC shortfall for venue/insurance,")
+    print("never for holders (0.8000 BTC insurance remains).")
+    print("Source: sim_t52_doacao_direta.py /")
+    print("results_t52_doacao_direta.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T52_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t52_doacao_direta.csv not found — run sim_t52_doacao_direta.py to generate it.")
+        return
+    wanted = [
+        ("T52-A", "inflation attack, short open"),
+        ("T52-B", "attack, balance-NAV counterfactual"),
+        ("T52-C", "fat-finger, normal operation"),
+        ("T52-D", "donation before 1st deposit"),
+        ("T52-E", "donation after emergencyClose"),
+        ("T52-F", "donation to terminal vault"),
+        ("T52-G", "donation as buffer, +150% jump"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t52_doacao_direta.csv: {', '.join(missing)} — re-run sim_t52_doacao_direta.py.")
+        return
+    cols = ["doacao_btc", "preco_down_usd", "down_novo_deposito",
+            "doador_liquido_btc", "seguro_final_btc"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 158)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: document direct transfer = donation to")
+    print("insurance; sweep the excess visibly. No new")
+    print("arbitrary-withdrawal power without demand.")
+    print("Decide with section-10 package and T42.")
+
+
+def print_t53_comparison():
+    """Scenario 66 — T53 fixed cost per lot / minimum NAV.
+
+    Numbers come from ``sim_t53_custo_fixo_keeper.py`` (drag =
+    lots/year * F / NAV, F grades US$ 0.50/5/50/500 per lot with no
+    source in repo, flat BTC) and are read back from
+    ``results_t53_custo_fixo_keeper.csv``. Full analysis in
+    ``teses-radicais/T53_custo-fixo-keeper.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 53).
+    """
+    print("\n== Scenario 66 — T53: fixed cost per lot / minimum NAV ==")
+    print("Every cost priced so far is proportional; the fixed")
+    print("gas+keeper cost per settlement lot was unmodeled.")
+    print("At the model NAV (US$ 90k) the weekly package at")
+    print("F=US$ 50/lot adds 2.8889%/year of fixed drag — almost")
+    print("triple its proportional cost (-1.55%/year); at F=5 it")
+    print("adds 0.2889%/year. Daily at F=5 costs 2.0278%/year")
+    print("fixed, and T23 tranches (364 lots/year) pay 1.73pp/year")
+    print("more than the single weekly lot at F=5. Keeper reward")
+    print("of 0.1% of NAV/lot is US$ 90 at US$ 90k — covers F=50,")
+    print("not F=500; flat BTC at F=500 weekly zeroes the vault")
+    print("in 3.46 years. Minimum NAV for drag <= 0.10%/year:")
+    print("US$ 260k at weekly F=5, US$ 2.6M at F=50.")
+    print("Source: sim_t53_custo_fixo_keeper.py /")
+    print("results_t53_custo_fixo_keeper.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T53_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t53_custo_fixo_keeper.csv not found — run sim_t53_custo_fixo_keeper.py to generate it.")
+        return
+    wanted = [
+        ("T53-B", "weekly F=5 NAV=90k"),
+        ("T53-C", "weekly F=50 NAV=90k"),
+        ("T53-D", "weekly F=500 NAV=90k"),
+        ("T53-E", "daily F=5 NAV=90k"),
+        ("T53-G", "tranches x7 F=5 NAV=90k"),
+        ("T53-H", "monthly F=50 NAV=90k"),
+        ("T53-J", "weekly F=50 NAV=9M"),
+        ("T53-L", "user round-trip F=5 ticket=100"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t53_custo_fixo_keeper.csv: {', '.join(missing)} — re-run sim_t53_custo_fixo_keeper.py.")
+        return
+    cols = ["lotes_ano", "custo_fixo_usd", "custo_anual_usd",
+            "drag_anual_pct", "nav_min_drag_0_1pct_usd"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 158)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: measure F in M4; declare minimum NAV as a")
+    print("function of F. Decide with section-10 package,")
+    print("T17, T23, T35, T43.")
+
+
+
+def print_t54_comparison():
+    """Scenario 67 — T54 collateral depeg x BTC move.
+
+    Numbers come from ``sim_t54_depeg_colateral.py`` (shortfall =
+    d*P: a 10% wBTC discount is 3.33% of published NAV after a -50%
+    crash and 30.00% after a +50% rally; death boundary falls from
+    +100% to +81.82%; the redemption run extraction f*d*(P-NAV_pub)
+    flips sign with the BTC direction) and are read back from
+    ``results_t54_depeg_colateral.csv``. Full analysis in
+    ``teses-radicais/T54_depeg-colateral.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 54).
+    """
+    print("\n== Scenario 67 — T54: collateral depeg x BTC move ==")
+    print("RISKS section 6 says wBTC can depeg; T45 priced 10% with")
+    print("BTC flat. The interaction: shortfall = d*P, so the same")
+    print("10% discount is 3.33% of published NAV after a -50% crash")
+    print("(real US$ 130,500) and 30.00% after a +50% rally (real")
+    print("US$ 31,500); at +90% published NAV is US$ 9,000 over real")
+    print("equity of -US$ 8,100. Death boundary: +81.82% at d=10%,")
+    print("+60.00% at d=25%, not +100%. Redemption extraction flips")
+    print("sign with BTC direction (+US$ 900 rally / -US$ 900 crash")
+    print("for a 10% flow); mint-and-sell at published extracts")
+    print("US$ 891 net. The BTC/USD oracle cannot see the wBTC/BTC")
+    print("basis: divergence is zero, the >1% pause never trips.")
+    print("Source: sim_t54_depeg_colateral.py /")
+    print("results_t54_depeg_colateral.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T54_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t54_depeg_colateral.csv not found — run sim_t54_depeg_colateral.py to generate it.")
+        return
+    wanted = [
+        ("T54-B", "wBTC d=10% BTC flat"),
+        ("T54-C", "wBTC d=10% BTC -50%"),
+        ("T54-D", "wBTC d=10% BTC +50%"),
+        ("T54-E", "wBTC d=10% BTC +90%"),
+        ("T54-H", "wBTC d=25% BTC flat"),
+        ("T54-I", "redeem 10% d=10% BTC +50%"),
+        ("T54-J", "redeem 10% d=10% BTC -50%"),
+        ("T54-L", "mint 10% d=10% sell at pub"),
+        ("T54-M", "USDC package d=10% BTC +50%"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t54_depeg_colateral.csv: {', '.join(missing)} — re-run sim_t54_depeg_colateral.py.")
+        return
+    cols = ["nav_publicado_usd", "equity_real_usd",
+            "shortfall_pct_nav_pub", "fronteira_morte_pct",
+            "extracao_fluxo_usd"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 158)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: measure the wBTC/BTC basis in M4/M9; if a pause,")
+    print("mint-only on the basis. Decide with section-10 package,")
+    print("T40, T42, T45, T51.")
+
+
+def print_t55_comparison():
+    """Scenario 68 — T55 issuer freeze of the collateral.
+
+    Numbers come from ``sim_t55_congelamento_emissor.py`` (README
+    says nobody can freeze DOWN; true of the token, but the backing
+    is an issued asset -- if its issuer freezes the vault address,
+    DOWN stays transferable and redemption pays zero: published
+    US$ 90,000, liquid US$ 0 at phi=100%. Split balances cap phi
+    only if uncorrelated, and the redemption race still zeroes
+    stayers at rho=0 for any phi) and are read back from
+    ``results_t55_congelamento_emissor.csv``. Full analysis in
+    ``teses-radicais/T55_congelamento-emissor.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 55).
+    """
+    print("\n== Scenario 68 — T55: issuer freeze of collateral ==")
+    print("Nobody can freeze DOWN itself; the backing is issued.")
+    print("Phi=100% (single vault address): published US$ 90,000,")
+    print("liquid US$ 0 -- and a -50% crash only raises the trapped")
+    print("published NAV to US$ 135,000. Split balances cap phi if")
+    print("the freeze is uncorrelated, but the redemption race at")
+    print("published price still extracts (1-phi)*phi*(1-rho)*NAV")
+    print("(US$ 22,500 at phi=50%, US$ 8,100 at phi=10%, rho=0) and")
+    print("leaves stayers at US$ 0. Full recovery (rho=100%) makes")
+    print("it a pure liquidity race. Mint open during the freeze")
+    print("subsidises incumbents by US$ 4,090.91 on a 10% flow")
+    print("(phi=50%, rho=0); full pause and pro-rata in-kind both")
+    print("zero the extraction. Phi/rho grades have no source;")
+    print("which collateral assets expose an issuer freeze is M4.")
+    print("Source: sim_t55_congelamento_emissor.py /")
+    print("results_t55_congelamento_emissor.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T55_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t55_congelamento_emissor.csv not found — run sim_t55_congelamento_emissor.py to generate it.")
+        return
+    wanted = [
+        ("T55-B", "phi=100% rho=0 single address"),
+        ("T55-C", "phi=100% rho=100% delay only"),
+        ("T55-D", "phi=50% rho=0 max race"),
+        ("T55-F", "phi=10% rho=0 max race"),
+        ("T55-G", "phi=50% rho=50% max race"),
+        ("T55-I", "mint 10% phi=50% rho=0"),
+        ("T55-J", "pro-rata in-kind phi=50% rho=0"),
+        ("T55-L", "phi=100% BTC -50% post-settle"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t55_congelamento_emissor.csv: {', '.join(missing)} — re-run sim_t55_congelamento_emissor.py.")
+        return
+    cols = ["nav_publicado_usd", "liquido_usd", "equity_real_usd",
+            "extracao_corrida_usd", "preco_quem_fica_usd"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 158)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: verify issuer-freeze power per collateral asset")
+    print("in M4; declare the redemption rule under freeze with")
+    print("T42. Decide with section-10 package, T27, T42, T45, T54.")
+
+
+def print_t56_comparison():
+    """Scenario 69 — T56 ancillary rights on the backing.
+
+    Numbers come from ``sim_t56_direitos_acessorios.py`` (losses on
+    the backing are priced by T42/T54/T55 and deliberate yield by
+    T22, but an accidental gain -- fork, airdrop, points -- has no
+    ownership rule: uncounted, redeeming at 100 donates the
+    windfall to stayers; minting before a fixed W is counted
+    dilutes incumbents; counted at face with a haircut it recreates
+    T42's run) and are read back from
+    ``results_t56_direitos_acessorios.csv``. Full analysis in
+    ``teses-radicais/T56_direitos-acessorios.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 56).
+    """
+    print("\n== Scenario 69 — T56: ancillary rights (fork/airdrop) ==")
+    print("Losses on the backing are priced; an accidental gain")
+    print("has no ownership rule. W=10% of NAV uncounted: redeem")
+    print("50% at published 100 (fair 110) transfers US$ 4,500 to")
+    print("stayers (price 120); redeem 90% leaves stayers at 200.")
+    print("Mint 10% before a FIXED W is counted extracts US$ 818.18")
+    print("(price 109.09); mint before the snapshot with W")
+    print("proportional to the balance dilutes nobody (110).")
+    print("Counted at face with 50% haircut (published 110, true")
+    print("105), redeem 10% extracts US$ 450 -- T42 in reverse.")
+    print("Venue/custodian keeping W costs holders the full")
+    print("US$ 9,000; W to insurance keeps price 100 and extends")
+    print("the frontier to +110%; in-kind claim zeroes the race.")
+    print("W grades illustrative, no source; pass-through terms")
+    print("per collateral/venue are M4 verification.")
+    print("Source: sim_t56_direitos_acessorios.py /")
+    print("results_t56_direitos_acessorios.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T56_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t56_direitos_acessorios.csv not found — run sim_t56_direitos_acessorios.py to generate it.")
+        return
+    wanted = [
+        ("T56-B", "W=10% counted pro-rata"),
+        ("T56-D", "W=10% uncounted redeem 50%"),
+        ("T56-E", "W=10% uncounted redeem 90%"),
+        ("T56-F", "mint 10% before fixed W=10%"),
+        ("T56-H", "mint 10% W proportional"),
+        ("T56-I", "W face haircut 50% redeem 10%"),
+        ("T56-J", "venue/custodian keeps W=10%"),
+        ("T56-K", "W=10% to insurance (+110%)"),
+        ("T56-O", "W=10% after NAV zero"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t56_direitos_acessorios.csv: {', '.join(missing)} — re-run sim_t56_direitos_acessorios.py.")
+        return
+    cols = ["windfall_usd", "preco_publicado_usd",
+            "preco_real_quem_fica_usd", "transferencia_fluxo_usd",
+            "equity_real_usd"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 158)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: verify fork/airdrop pass-through per collateral")
+    print("and venue in M4; declare ownership/counting rule with")
+    print("T42/T55. Decide with section-10 package, T22, T40, T42,")
+    print("T55.")
+
+
+def print_t57_comparison():
+    """Scenario 70 — T57 venue migration window (delta 0 or -2).
+
+    Numbers come from ``sim_t57_migracao_venue.py`` (T27 splits the
+    short and T50 prices trapped margin, but moving the short
+    between venues/adapters while live was never priced:
+    close-first leaves delta 0, open-first delta -2 with the death
+    frontier halved to +50%) and are read back from
+    ``results_t57_migracao_venue.csv``. Full analysis in
+    ``teses-radicais/T57_migracao-venue.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 57).
+    """
+    print("\n== Scenario 70 — T57: venue migration window ==")
+    print("Moving the short while live: close-first = delta 0,")
+    print("open-first = delta -2. BTC +10% in the window errs")
+    print("US$ 9,000 vs target either way, but only overlap")
+    print("kills: frontier halves to +50% (NAV 0 vs target")
+    print("45,000; +60% raw shortfall 18,000) and needs a")
+    print("second margin (pre-positioned capital or 45/45")
+    print("split, each leg 2x). Tranches divide the error by k")
+    print("(k=10: US$ 900 at +10%); migrating at the weekly")
+    print("settlement makes the fee incremental-zero vs US$ 54")
+    print("mid-epoch. Stuck window dominates: 7d gap at")
+    print("-10%/day delivers 90,000 vs 136,953.28 target; 4d")
+    print("overlap at +10%/day leaves 6,462 vs 48,231. Atomic")
+    print("close+open would zero the error if a venue pair")
+    print("allows it -- unverified, M4. Move grades illustrative.")
+    print("Source: sim_t57_migracao_venue.py /")
+    print("results_t57_migracao_venue.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T57_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t57_migracao_venue.csv not found — run sim_t57_migracao_venue.py to generate it.")
+        return
+    wanted = [
+        ("T57-B", "close-first gap delta0 BTC+10%"),
+        ("T57-C", "close-first gap delta0 BTC-10%"),
+        ("T57-D", "open-first overlap delta-2 BTC+10%"),
+        ("T57-F", "overlap delta-2 BTC+50% frontier"),
+        ("T57-G", "overlap delta-2 BTC+60%"),
+        ("T57-H", "tranches k=10 close BTC+10%"),
+        ("T57-L", "mid-epoch migration fee"),
+        ("T57-M", "at weekly settlement incremental"),
+        ("T57-P", "stuck gap 7d BTC-10%/day"),
+        ("T57-Q", "stuck overlap 4d BTC+10%/day"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t57_migracao_venue.csv: {', '.join(missing)} — re-run sim_t57_migracao_venue.py.")
+        return
+    cols = ["delta", "btc_move_pct", "nav_usd", "nav_alvo_usd",
+            "erro_vs_alvo_usd"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 158)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare default sequence/max window in the")
+    print("section-10 package; measure atomicity, overlap margin")
+    print("and per-leg wall time in M4. Decide with section-10")
+    print("package, Tese 4, T23, T27, T35, T50.")
+
+
+def print_t58_comparison():
+    """Scenario 71 — T58 compromised owner key (extraction vs
+    destruction ceilings).
+
+    Numbers come from ``sim_t58_chave_owner.py`` (WHITEPAPER
+    section 11 lists the single-key owner's powers but never
+    prices a compromised key: extraction is capped low --
+    setVault locked, 10 bps fee cap, only withdrawInsurance
+    drains directly -- while destruction is uncapped: pause +
+    renounce locks the NAV, emergencyClose kills the delta,
+    owner rebalance is unguarded) and are read back from
+    ``results_t58_chave_owner.csv``. Full analysis in
+    ``teses-radicais/T58_chave-owner-comprometida.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 58).
+    """
+    print("\n== Scenario 71 — T58: compromised owner key ==")
+    print("Extraction ceiling is low: setVault locked (unbacked")
+    print("mint 0), fee endgame captures 81, direct drain is")
+    print("withdrawInsurance only (900/4,500/9,000 at insurance")
+    print("1/5/10% of NAV, published NAV unmoved); pause + buy")
+    print("10% at -25% secondary discount nets 2,241. Destruction")
+    print("ceiling is not: pause + renounce locks 90,000 (loss")
+    print("81,000 at 10% recovery grade), emergencyClose at")
+    print("BTC -50% delivers 90,000 vs 135,000 target, owner")
+    print("rebalance burn 10/day x 7d leaves 76,066.48 if each")
+    print("call re-settles in full (M4-conditional). Timelock on")
+    print("the insurance withdrawal protects holders (exit fee")
+    print("90), not the fund; multisig 2-of-3 zeroes one key.")
+    print("Grades illustrative, no source.")
+    print("Source: sim_t58_chave_owner.py /")
+    print("results_t58_chave_owner.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T58_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t58_chave_owner.csv not found — run sim_t58_chave_owner.py to generate it.")
+        return
+    wanted = [
+        ("T58-C", "drain insurance 5% of NAV"),
+        ("T58-E", "setVault locked unbacked mint"),
+        ("T58-F", "fee 10bps endgame capture"),
+        ("T58-H", "pause buy 10% at -25% discount"),
+        ("T58-I", "pause+renounce locks NAV forever"),
+        ("T58-J", "emergencyClose BTC-50% delta dead"),
+        ("T58-L", "owner rebalance 10/day 7d burn"),
+        ("T58-N", "timelock withdrawal holders exit"),
+        ("T58-O", "multisig 2-of-3 single key"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t58_chave_owner.csv: {', '.join(missing)} — re-run sim_t58_chave_owner.py.")
+        return
+    cols = ["extracao_usd", "perda_holder_usd", "nav_restante_usd",
+            "perda_pct_nav"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 136)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare the power-by-layer matrix in the")
+    print("section-10 package (value = multisig + timelock;")
+    print("pause = single key with auto-expiry); verify repeat-")
+    print("rebalance settlement in M4. Decide with section-10")
+    print("package, T35, T40, T57.")
+
+
+def print_t59_comparison():
+    """Scenario 72 — T59 lost DOWN / ghost supply (trapped NAV).
+
+    Numbers come from ``sim_t59_down_perdido.py`` (no thesis prices
+    the holder losing the DOWN itself: unlike lost BTC, lost DOWN
+    benefits nobody -- the ghost stays in totalSupply so the price
+    does not move, and mint-at-NAV caps any scarcity premium; the
+    trapped share follows the NAV and blocks the full-redemption
+    orphan sweep forever) and are read back from
+    ``results_t59_down_perdido.csv``. Full analysis in
+    ``teses-radicais/T59_down-perdido.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 59).
+    """
+    print("\n== Scenario 72 — T59: lost DOWN (ghost supply) ==")
+    print("Lost DOWN benefits nobody: at 10% of supply lost, 9,000")
+    print("of NAV is trapped, price unmoved at 100.00, scarcity")
+    print("premium capped at 100.10 (mint + 10 bps). Trapped value")
+    print("follows the NAV (13,500 at BTC -50%, 4,500 at +50%) and")
+    print("blocks the orphan sweep (needs totalSupply == 0): active")
+    print("holders all redeeming leaves a ghost vault, short 2x the")
+    print("trapped 9,000, keeper fixed cost 260/yr at F=5/week,")
+    print("2,600/yr at F=50/week. Loss of 1.0%/yr for 10 years is")
+    print("9.5618% ghost (8,605.61 at flat NAV). Inactivity sweep")
+    print("to remaining holders jumps price to 111.1111 and hands")
+    print("them the 9,000 -- or confiscates the dormant cold")
+    print("wallet; liveness-proof gas of 5 is 5% of a 100 balance,")
+    print("0.05% of 10,000. Grades illustrative, no source; the")
+    print("true lost share is unobservable on-chain.")
+    print("Source: sim_t59_down_perdido.py /")
+    print("results_t59_down_perdido.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T59_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t59_down_perdido.csv not found — run sim_t59_down_perdido.py to generate it.")
+        return
+    wanted = [
+        ("T59-D", "lost 10% of supply"),
+        ("T59-E", "lost 25% of supply"),
+        ("T59-F", "lost 10% BTC-50%"),
+        ("T59-G", "lost 10% BTC+50%"),
+        ("T59-H", "scarcity premium cap mint+fee"),
+        ("T59-I", "active redeem all ghost stays"),
+        ("T59-K", "ghost vault keeper F=50/week"),
+        ("T59-N", "loss 1.0%/yr for 10 years"),
+        ("T59-O", "inactivity sweep to remaining 10%"),
+        ("T59-Q", "dormant alive swept loses all"),
+        ("T59-R", "liveness proof F=5 balance 100 pct"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t59_down_perdido.csv: {', '.join(missing)} — re-run sim_t59_down_perdido.py.")
+        return
+    cols = ["nav_preso_usd", "float_ativo_usd", "preco_down_usd",
+            "extra_usd"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 136)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare the fate of lost DOWN in the section-10")
+    print("package (trapped forever vs sweep vs ghost wind-down")
+    print("with redemption from insurance); decide with section-10")
+    print("package, T38, T40, T43, T53.")
 
 
 def main():
@@ -111,39 +3757,981 @@ def main():
 
     # Scenario 5 — rise that would zero out without rebalancing, but does not zero with it
     # BTC +60% in one day and +60% in the next: without rebalancing, NAV = 2*90,000 - 230,400 < 0.
-    # With daily rebalancing: day 1 NAV *0.40; day 2 NAV *0.40 again.
+    # With daily rebalancing: day 1 NAV *0.40; day 2 NAV *0.40 again. That is the
+    # GROSS model only: on a real perp the +60% day 1 already crosses the +50%
+    # liquidation boundary (C1) and the short is liquidated — see scenario 21,
+    # where the same path ends at a LIQ NAV of zero on day 1 instead of 14,400.
     scenarios.append(run_series(
         "Scenario 5 — BTC +60% per day for 2 days (more than doubles past 2x)",
         [90_000.0, 144_000.0, 230_400.0],
     ))
 
-    for name, rows in scenarios:
-        print_scenario(name, rows)
+    # Scenario 6 — terminal case: BTC +100% in one day, no rebalance before the move.
+    # NAV = 90,000 * (2 - 180,000/90,000) = 0. This is the documented terminal-vault
+    # case from docs/RISKS.md §1: once the NAV zeroes, the vault cannot recover,
+    # even if BTC falls back afterwards. Note the +100% is the model's floor:
+    # on a real perp the short is liquidated at about +50% in one period (C1),
+    # so the vault is already terminal long before +100% — see scenario 20.
+    scenarios.append(run_series(
+        "Scenario 6 — BTC 90,000 -> 180,000 (+100% in 1 day, NAV zero)",
+        [90_000.0, 180_000.0],
+    ))
+
+    # Scenario 7 — same sideways prices as scenario 3, but the short pays
+    # funding of 10 bps/day. Funding is charged on the 2x short notional,
+    # so each day it costs 0.20% of the NAV at the start of the day — on top
+    # of the volatility decay scenario 3 already shows.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 7 — volatile sideways BTC for 10 days, funding -10 bps/day",
+        prices,
+        funding_bps_per_day=-10.0,
+    ))
+
+    # Scenario 8 — same volatile sideways prices as scenario 3, but now the
+    # full daily settlement is priced at Hyperliquid taker fees (0.045% per
+    # side on the 2x notional = 0.18% of the NAV per day). The gross NAV is
+    # unchanged (scenario 3); the NET NAV shows what the holder keeps after
+    # paying to realize each day's PnL on a real perp.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 8 — volatile sideways BTC for 10 days, NET of full daily "
+        "settlement at Hyperliquid taker fees (0.045%/side)",
+        prices,
+        costs={"position_fee_bps_per_side": 4.5},
+    ))
+
+    # Scenario 9 — same prolonged drop as scenario 4, NET of the same full
+    # daily settlement. The drop is so large that the trade stays very
+    # profitable net — the point is the comparison: the gross +159.37%
+    # overstates the holder's return by the settlement cost paid each day.
+    prices = [90_000.0]
+    for _ in range(10):
+        prices.append(prices[-1] * 0.90)
+    scenarios.append(run_series(
+        "Scenario 9 — BTC falls 10% per day for 10 days, NET of full daily "
+        "settlement at Hyperliquid taker fees (0.045%/side)",
+        prices,
+        costs={"position_fee_bps_per_side": 4.5},
+    ))
+
+    # Scenario 10 — same volatile sideways prices as scenarios 3 and 8,
+    # but the settlement is weekly (every 7 days) at Hyperliquid maker fees
+    # (0.015% per side on the 2x notional = 0.06% of the NAV per settlement).
+    # This is the Tese 3 side of the viability report: rebalance by
+    # deviation / less often, with limit orders, instead of settling in full
+    # every day at taker fees. Over 10 days only day 7 settles, so the drag
+    # is one 0.06% charge instead of ten 0.18% charges. Note the 10-day
+    # window only contains one weekly settlement — the annualized drag
+    # (-3.1%/year) is the extrapolation of the per-settlement cost, checked
+    # in the asserts below, not something the 10 days measure directly.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 10 — volatile sideways BTC for 10 days, NET of weekly "
+        "settlement at Hyperliquid maker fees (0.015%/side)",
+        prices,
+        costs={"position_fee_bps_per_side": 1.5},
+        settle_every_n_days=7,
+    ))
+
+    # Scenario 11 — same prices and maker fees as scenario 10, but settled
+    # every day. The comparison isolates the frequency effect at the same
+    # fee level: daily maker settlement compounds to about -19.7% per year,
+    # weekly maker to about -3.1% — the two numbers the viability report
+    # (Tese 3) claims. The 10-day drag here is ten 0.06% charges.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 11 — volatile sideways BTC for 10 days, NET of daily "
+        "settlement at Hyperliquid maker fees (0.015%/side)",
+        prices,
+        costs={"position_fee_bps_per_side": 1.5},
+    ))
+
+    # Scenario 12 — same volatile sideways prices as scenario 3, but the
+    # short RECEIVES funding of +3 bps/day on the 2x notional (+0.06% of the
+    # NAV per day): the Hyperliquid baseline of the viability report's
+    # Tese 5 (+21.9%/year simple). Funding is revenue here, not cost, so
+    # the NAV must end ABOVE scenario 3's — the mirror image of scenario 7,
+    # where the short paid funding and ended below scenario 3.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 12 — volatile sideways BTC for 10 days, funding +3 bps/day "
+        "(Hyperliquid baseline, short receives)",
+        prices,
+        funding_bps_per_day=+3.0,
+    ))
+
+    # Scenario 13 — same prices and funding as scenario 12, NET of the
+    # weekly maker settlement of scenario 10: the combined account of
+    # Teses 3+5 (funding revenue minus the weekly settlement cost). Over
+    # these 10 days the funding (+0.06%/day) more than pays the single
+    # weekly 0.06% charge, so the NET NAV must end above scenario 3's
+    # gross NAV — and above scenario 10's NET NAV, which had the same
+    # settlement cost but no funding.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 13 — volatile sideways BTC for 10 days, funding +3 bps/day, "
+        "NET of weekly settlement at Hyperliquid maker fees (0.015%/side)",
+        prices,
+        funding_bps_per_day=+3.0,
+        costs={"position_fee_bps_per_side": 1.5},
+        settle_every_n_days=7,
+    ))
+
+    # Scenario 14 — same prices, funding and weekly maker settlement as
+    # scenario 13, plus the explicit rebalance fee of the viability
+    # report's Tese 9 in its performance-fee form: 20% of the positive
+    # funding received is diverted to the reserve instead of the NAV.
+    # 20% of the +21.9%/year simple funding baseline is +4.38%/year into
+    # the reserve, against a weekly maker cost of -3.1%/year — so the fee
+    # more than funds the rebalance, and the holder keeps the other 80%
+    # of the funding. The NET NAV must end below scenario 13's (the fee
+    # takes a slice of the funding) but above scenario 10's (same
+    # settlement cost, no funding at all), and the reserve must end above
+    # the single weekly settlement cost of 51.29 — the fee paid for the
+    # rebalance and left a surplus.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 14 — volatile sideways BTC for 10 days, funding +3 bps/day, "
+        "NET of weekly settlement at Hyperliquid maker fees (0.015%/side), "
+        "20% performance fee on funding received (Tese 9)",
+        prices,
+        funding_bps_per_day=+3.0,
+        costs={"position_fee_bps_per_side": 1.5},
+        settle_every_n_days=7,
+        fees={"funding_perf_fee_pct": 20.0},
+    ))
+
+    # Scenario 15 — same prices, funding and weekly maker settlement as
+    # scenario 13, plus the explicit rebalance fee in its annual-fee form:
+    # 1%/year on the NAV, charged daily (1% / 365 per day). Over 10 days
+    # that is only about 0.027% of the NAV — the fee is honest but small,
+    # and the sizing is the point: over these 10 days the fee collects
+    # US$ 22.64, about 44% of the single weekly settlement cost (51.29),
+    # and annualized 1%/year funds only about a third of the -3.1%/year
+    # weekly maker cost (1.0 / 3.1 = 0.32), so without funding revenue the
+    # fee would have to be about 3.1%/year to fully pay for the rebalance.
+    # The NET NAV must end just below scenario 13's (the fee's drag) and
+    # above scenario 10's, and the reserve must be below the single weekly
+    # settlement cost — not enough to pay for it alone.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 15 — volatile sideways BTC for 10 days, funding +3 bps/day, "
+        "NET of weekly settlement at Hyperliquid maker fees (0.015%/side), "
+        "1%/year annual fee on the NAV (Tese 9)",
+        prices,
+        funding_bps_per_day=+3.0,
+        costs={"position_fee_bps_per_side": 1.5},
+        settle_every_n_days=7,
+        fees={"annual_fee_bps": 100.0},
+    ))
+
+    # Scenario 16 — the -50% day of scenario 1, but the short is only 0.8x
+    # the NAV: the biggest short a spot loan can fund at an 80% LTV (Aave),
+    # the viability report's Tese 6. The net exposure is +0.2x, so the token
+    # LOSES 10% on the day BTC falls 50% — it does not invert. The mirror
+    # case is checked inline below (a +50% day GAINS 10%, to 99,000):
+    # a hedge that pays when BTC rises is a long, not an inverse token.
+    scenarios.append(run_series(
+        "Scenario 16 — BTC 90,000 -> 45,000 (-50% in 1 day), short only 0.8x "
+        "(spot loan at 80% LTV, Tese 6)",
+        [90_000.0, 45_000.0],
+        short_multiple=0.8,
+    ))
+
+    # Scenario 17 — the same volatile sideways prices as scenario 3, with
+    # the same 0.8x short. The real DOWN loses 8.77% on this path
+    # (volatility decay of a -1x daily); the spot-loan version GAINS
+    # 0.73% — each 2-day cycle multiplies the NAV by 1.02 x 0.9818 =
+    # 1.00145, the decay of a +0.2x long running in reverse. Same path,
+    # opposite sign: the loan hedge behaves like a small long position,
+    # not like DOWN. This is the simulation's verdict on Tese 6: the
+    # spot loan cannot replace the perp as the hedge, at any LTV below
+    # 200% — and no lending venue offers that.
+    prices = [90_000.0]
+    for _ in range(5):
+        prices.append(prices[-1] * 1.10)        # +10%  -> 99,000
+        prices.append(prices[-1] / 1.10)        # -9.09% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 17 — volatile sideways BTC for 10 days, short only 0.8x "
+        "(spot loan at 80% LTV, Tese 6)",
+        prices,
+        short_multiple=0.8,
+    ))
+
+    # Scenario 18 — the same sideways idea as scenario 3, but at realistic
+    # volatility: BTC alternates +2% / -1.96% for 30 days, returning to
+    # 90,000 every 2 days. Scenario 3 swings +-10% every day — a
+    # high-volatility regime, not a typical month — so its -8.77% in 10 days
+    # (and the report's -24.1% a month extrapolated from it) overstates the
+    # decay a holder should expect in ordinary conditions. At +-2% a day
+    # (stylized: BTC realized volatility of roughly 40-60% a year is about
+    # 2-3% a day) the same 30-day sideways window costs only about -1.17%.
+    # The decay is real — it is the model, not the execution — but its size
+    # scales with the square of the daily move, so the volatility regime
+    # matters more than the horizon. Gross only, like scenario 3.
+    prices = [90_000.0]
+    for _ in range(15):
+        prices.append(prices[-1] * 1.02)        # +2%    -> 91,800
+        prices.append(prices[-1] / 1.02)        # -1.96% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 18 — realistic-volatility sideways BTC for 30 days "
+        "(alternates +2% / -1.96%, ends at 90,000)",
+        prices,
+    ))
+
+    # Scenario 19 — the same realistic-volatility path as scenario 18, NET
+    # of the FULL daily settlement cost stack: Hyperliquid taker fees
+    # (0.045% per side) PLUS a borrow fee of 2 bps/day PLUS price impact of
+    # 2 bps. Scenarios 8-9 priced only the position fee — the borrow and
+    # impact parameters existed in the cost model but no scenario ever used
+    # them, so the borrow fee was unmodeled in practice (adversarial review
+    # finding C3). The 2 bps figures are illustrative sensitivity
+    # parameters, not venue quotes — the point is that the model now prices
+    # them: together they add 0.12% of the NAV per day on top of the 0.18%
+    # taker cost, 0.30% per day in total, which compounds to -66.6% per
+    # year if settled in full every day — worse than the -48.2% taker-only
+    # figure. The funding baseline (+0.06%/day) does not cover it.
+    prices = [90_000.0]
+    for _ in range(15):
+        prices.append(prices[-1] * 1.02)
+        prices.append(prices[-1] / 1.02)
+    scenarios.append(run_series(
+        "Scenario 19 — realistic-volatility sideways BTC for 30 days, NET "
+        "of full daily settlement: taker 0.045%/side + borrow 2 bps/day + "
+        "price impact 2 bps",
+        prices,
+        costs={"position_fee_bps_per_side": 4.5, "borrow_bps_per_day": 2.0,
+               "price_impact_bps": 2.0},
+    ))
+
+    # Scenario 20 — the +50% day of scenario 2, with the liquidation
+    # boundary of a real perp (C1): the short loses 2x the move, so at
+    # +50% the loss equals the whole margin and the position is
+    # liquidated. The gross model still says NAV 45,000 (DOWN 50,
+    # redemption 0.33 BTC) — that is the formula while the short is
+    # alive — but the LIQ track is zero: on a real perp the +50% day is
+    # terminal, and the reference example's +50% row is the model's
+    # number only. The boundary is optimistic: maintenance margin and
+    # liquidation fees pull it slightly below +50%.
+    scenarios.append(run_series(
+        "Scenario 20 — BTC 90,000 -> 135,000 (+50% in 1 day), LIQ of the "
+        "short at the +50% liquidation boundary (C1)",
+        [90_000.0, 135_000.0],
+        liquidation_boundary=0.50,
+    ))
+
+    # Scenario 21 — the same path as scenario 5 (+60% a day for 2 days),
+    # with the liquidation boundary: day 1 already rises +60%, past the
+    # +50% boundary, so the short is liquidated on day 1 and the LIQ NAV
+    # is zero from day 1 on — not 36,000 then 14,400. Scenario 5's -84%
+    # is the gross model's number; on a real perp the loss is -100% on
+    # day 1. This is the adversarial review's C1 case, now measured.
+    scenarios.append(run_series(
+        "Scenario 21 — BTC +60% per day for 2 days, LIQ of the short on "
+        "day 1 at the +50% liquidation boundary (C1)",
+        [90_000.0, 144_000.0, 230_400.0],
+        liquidation_boundary=0.50,
+    ))
+
+    # Scenario 22 — the cliff's edge: BTC +45% in 1 day, just below the
+    # boundary. The short loses 2 x 45% = 90% of the margin, so the
+    # position survives with 10% of the margin to spare: gross and LIQ
+    # NAV are both 49,500 (DOWN 55, redemption 0.3793 BTC). Five points
+    # of rise separate keeping 55% of the NAV from keeping nothing — the
+    # boundary is a cliff, not a slope. Together with scenario 20 it
+    # brackets the boundary: +45% survives, +50% dies.
+    scenarios.append(run_series(
+        "Scenario 22 — BTC 90,000 -> 130,500 (+45% in 1 day), just below "
+        "the +50% liquidation boundary (C1)",
+        [90_000.0, 130_500.0],
+        liquidation_boundary=0.50,
+    ))
+
+    # Scenario 23 — the intermediate point of the volatility ladder:
+    # the same 30-day sideways idea as scenarios 3 and 18, but at +-5%
+    # a day (alternates +5% / -4.76%, returning to 90,000 every 2 days).
+    # Each 2-day cycle multiplies the NAV by (2 - 1.05) x (2 - 1/1.05) =
+    # 0.95 x 1.0476 = 0.99524, so 15 cycles cost -6.91% — between
+    # scenario 18's -1.17% at +-2% and scenario 3's -8.77% in 10 days at
+    # +-10% (-24.06% a month extrapolated). The decay scales with the
+    # square of the daily move, so the ladder is now measured at three
+    # points: -1.17%, -6.91%, -24.06% a month. Gross only, like
+    # scenarios 3 and 18.
+    prices = [90_000.0]
+    for _ in range(15):
+        prices.append(prices[-1] * 1.05)        # +5%    -> 94,500
+        prices.append(prices[-1] / 1.05)        # -4.76% -> 90,000
+    scenarios.append(run_series(
+        "Scenario 23 — intermediate-volatility sideways BTC for 30 days "
+        "(alternates +5% / -4.76%, ends at 90,000)",
+        prices,
+    ))
+
+    # Scenario 24 — the same intermediate-volatility path as scenario 23,
+    # NET of the full daily settlement cost stack of scenario 19 (taker
+    # 0.045% per side + borrow 2 bps/day + price impact 2 bps = 0.30% of
+    # the NAV per day). The stack costs the same per day as on the +-2%
+    # path, so the gap to scenario 19's NET NAV (81,276.09) is pure
+    # volatility: the heavier decay at +-5% (-6.91% gross vs -1.17%)
+    # takes the NET NAV to 76,535.21 (-14.96%). Over its 30 days the
+    # +-5% path NET of the full stack loses more than the +-10% path
+    # lost NET of taker-only costs in 10 days (-10.42%, scenario 8):
+    # the longer horizon and the heavier stack outweigh the lighter
+    # decay. The ladder's message, NET as well as gross: the volatility
+    # regime, not the horizon, decides what a sideways month costs.
+    prices = [90_000.0]
+    for _ in range(15):
+        prices.append(prices[-1] * 1.05)
+        prices.append(prices[-1] / 1.05)
+    scenarios.append(run_series(
+        "Scenario 24 — intermediate-volatility sideways BTC for 30 days, "
+        "NET of full daily settlement: taker 0.045%/side + borrow "
+        "2 bps/day + price impact 2 bps",
+        prices,
+        costs={"position_fee_bps_per_side": 4.5, "borrow_bps_per_day": 2.0,
+               "price_impact_bps": 2.0},
+    ))
+
+    # Scenario 25 — the USDC depeg stress case (M6, Tese 11): under the
+    # USDC-collateral design the whole NAV is in USDC, so a depeg cuts
+    # the NAV by the depeg itself, whatever BTC does. BTC is flat at
+    # 90,000 for 10 days, so the gross NAV never moves — only the peg
+    # does: 1.00 on days 0-1, 0.87 on days 2-8 (USDC's March 2023 low),
+    # back to 1.00 from day 9. The PEG NAV falls 13% to 78,300 (DOWN 87,
+    # redemption 0.87 BTC) for the seven depegged days and recovers in
+    # full when the peg does — the loss is only realized by a holder who
+    # redeems during the depeg. The venue is assumed to keep marking
+    # USDC at $1.00 (as Hyperliquid does), so the short's margin is
+    # untouched; if the venue marked to the depegged price the margin
+    # would fall 13% too and the liquidation boundary would tighten —
+    # a second-order effect, not modeled here.
+    scenarios.append(run_series(
+        "Scenario 25 — BTC flat at 90,000 for 10 days, USDC depegs to "
+        "$0.87 on days 2-8 (March 2023 low) and repegs (M6, Tese 11)",
+        [90_000.0] * 11,
+        peg=[1.00, 1.00] + [0.87] * 7 + [1.00, 1.00],
+    ))
+
+    # Scenario 26 — the redemption-swap stress case (M6, Tese 11): under
+    # the USDC-collateral design, redeeming in BTC means the vault
+    # market-buys wBTC with USDC at exit. Same path as scenario 4 (BTC
+    # -10% a day for 10 days, gross redemption 7.4388 BTC per 1
+    # deposited BTC): the vault must buy 7.44x the deposited BTC on the
+    # open market, in a crash, when liquidity is thinnest. At a 100 bps
+    # stress impact the swap takes 1% of the NAV (US$ 2,334.37), so the
+    # SWAP redemption is 7.3644 BTC — a 0.0744 BTC haircut, 2.48x the
+    # 0.03 BTC the same 100 bps costs on scenario 1's 3 BTC redemption:
+    # the cost scales with the redemption multiple. 100 bps is an
+    # illustrative stress assumption, not a venue quote — at 10 bps the
+    # redemption is 7.4313 BTC, at 500 bps 7.0668 BTC.
+    prices = [90_000.0]
+    for _ in range(10):
+        prices.append(prices[-1] * 0.90)
+    scenarios.append(run_series(
+        "Scenario 26 — BTC falls 10% per day for 10 days, redemption "
+        "swap of 100 bps at exit (M6, Tese 11)",
+        prices,
+        redemption_swap_bps=100.0,
+    ))
+
+    for name, rows, funding_bps, costs, settle_every, fees, short_mult, liq_boundary, peg, swap_bps in scenarios:
+        print_scenario(name, rows, funding_bps, costs, settle_every, fees, short_mult, liq_boundary, peg, swap_bps)
+
+    # Scenario 27 — T15 put vault comparison (cross-referenced from sim_t15_puts.py)
+    print_t15_comparison()
+
+    # Scenario 28 — T16 DLC vault comparison (cross-referenced from sim_t16_dlc.py)
+    print_t16_comparison()
+
+    # Scenario 29 — T17 monthly target comparison (cross-referenced from sim_t17_mensal.py)
+    print_t17_comparison()
+
+    # Scenario 30 — T18 signal rebalancing comparison (cross-referenced from sim_t18_sinal.py)
+    print_t18_comparison()
+
+    # Scenario 31 — path-correlated funding (M8 of the adversarial review)
+    print_m8_correlated_funding()
+
+    # Scenario 32 — T19 paired UP/DOWN vault (cross-referenced from sim_t19_pareado.py)
+    print_t19_comparison()
+
+    # Scenario 33 — T20 dated quarterly futures (cross-referenced from sim_t20_futuros.py)
+    print_t20_comparison()
+
+    # Scenario 34 — T21 volatility-target leverage (cross-referenced from sim_t21_vol.py)
+    print_t21_comparison()
+
+    # Scenario 35 — T22 collateral yield (cross-referenced from sim_t22_yield.py)
+    print_t22_comparison()
+
+    # Scenario 36 — T23 staggered tranches (cross-referenced from sim_t23_escalonado.py)
+    print_t23_comparison()
+
+    # Scenario 37 — T24 numeraire (cross-referenced from sim_t24_numerario.py)
+    print_t24_comparison()
+
+    # Scenario 38 — T25 smoothing reserve (cross-referenced from sim_t25_reserva.py)
+    print_t25_comparison()
+
+    # Scenario 39 — T26 price-band rebalancing (cross-referenced from sim_t26_banda.py)
+    print_t26_comparison()
+
+    # Scenario 40 — T27 multi-venue split (cross-referenced from sim_t27_multivenue.py)
+    print_t27_comparison()
+
+    # Scenario 41 — T28 lending-loop short (cross-referenced from sim_t28_emprestimo.py)
+    print_t28_comparison()
+
+    # Scenario 42 — T29 funding-gated exposure (cross-referenced from sim_t29_funding_gate.py)
+    print_t29_comparison()
+
+    # Scenario 43 — T30 swing pricing (cross-referenced from sim_t30_swing.py)
+    print_t30_comparison()
+
+    # Scenario 44 — T31 front-running (cross-referenced from sim_t31_frontrun.py)
+    print_t31_comparison()
+
+    # Scenario 45 — T32 inverse contract (cross-referenced from sim_t32_inverso.py)
+    print_t32_comparison()
+
+    # Scenario 46 — T33 contingent recapitalisation (cross-referenced from sim_t33_recap.py)
+    print_t33_comparison()
+
+    # Scenario 47 — T34 anchor reference price (cross-referenced from sim_t34_ancora.py)
+    print_t34_comparison()
+
+    # Scenario 48 — T35 keeper liveness (cross-referenced from sim_t35_keeper.py)
+    print_t35_comparison()
+
+    # Scenario 49 — T36 asymmetric re-anchor (cross-referenced from sim_t36_assimetrica.py)
+    print_t36_comparison()
+
+    # Scenario 50 — T37 transient cohorts (cross-referenced from sim_t37_coortes.py)
+    print_t37_comparison()
+
+    # Scenario 51 — T38 composability loop (cross-referenced from sim_t38_loop.py)
+    print_t38_comparison()
+
+    # Scenario 52 — T39 portfolio hedge (cross-referenced from sim_t39_hedge.py)
+    print_t39_comparison()
+
+    # Scenario 53 — T40 secondary discount (cross-referenced from sim_t40_desconto.py)
+    print_t40_comparison()
+
+    # Scenario 54 — T41 multi-asset basket (cross-referenced from sim_t41_cesta.py)
+    print_t41_comparison()
+
+    # Scenario 55 — T42 run under impairment (cross-referenced from sim_t42_corrida.py)
+    print_t42_comparison()
+
+    # Scenario 56 — T43 capacity / mint cap (cross-referenced from sim_t43_capacidade.py)
+    print_t43_comparison()
+
+    # Scenario 57 — T44 ADL forced close (cross-referenced from sim_t44_adl.py)
+    print_t44_comparison()
+
+    # Scenario 58 — T45 mixed collateral (cross-referenced from sim_t45_colateral_misto.py)
+    print_t45_comparison()
+
+    # Scenario 59 — T46 junior first-loss tranche (cross-referenced from sim_t46_tranche_junior.py)
+    print_t46_comparison()
+
+    # Scenario 60 — T47 mark/index basis (cross-referenced from sim_t47_basis_mark.py)
+    print_t47_comparison()
+
+    # Scenario 61 — T48 proof of hedge (cross-referenced from sim_t48_prova_hedge.py)
+    print_t48_comparison()
+
+    # Scenario 62 — T49 stale oracle (cross-referenced from sim_t49_oraculo_parado.py)
+    print_t49_comparison()
+
+    # Scenario 63 — T50 bridge / trapped margin (cross-referenced from sim_t50_ponte_margem.py)
+    print_t50_comparison()
+
+    # Scenario 64 — T51 maintenance margin (cross-referenced from sim_t51_margem_manutencao.py)
+    print_t51_comparison()
+
+    # Scenario 65 — T52 direct transfer / donation (cross-referenced from sim_t52_doacao_direta.py)
+    print_t52_comparison()
+
+    # Scenario 66 — T53 fixed cost per lot / minimum NAV (cross-referenced from sim_t53_custo_fixo_keeper.py)
+    print_t53_comparison()
+
+    # Scenario 67 — T54 collateral depeg x BTC move (cross-referenced from sim_t54_depeg_colateral.py)
+    print_t54_comparison()
+
+    # Scenario 68 — T55 issuer freeze of collateral (cross-referenced from sim_t55_congelamento_emissor.py)
+    print_t55_comparison()
+
+    # Scenario 69 — T56 ancillary rights on the backing (cross-referenced from sim_t56_direitos_acessorios.py)
+    print_t56_comparison()
+
+    # Scenario 70 — T57 venue migration window (cross-referenced from sim_t57_migracao_venue.py)
+    print_t57_comparison()
+
+    # Scenario 71 — T58 compromised owner key (cross-referenced from sim_t58_chave_owner.py)
+    print_t58_comparison()
+
+    # Scenario 72 — T59 lost DOWN / ghost supply (cross-referenced from sim_t59_down_perdido.py)
+    print_t59_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["scenario", "day", "btc_price_usd", "nav_usd", "down_price_usd",
-                    "redeem_btc_per_1_btc_deposited"])
-        for name, rows in scenarios:
-            for day, price, nav, down, redeem in rows:
+                    "redeem_btc_per_1_btc_deposited", "funding_bps_per_day",
+                    "net_nav_usd", "net_down_price_usd",
+                    "net_redeem_btc_per_1_btc_deposited",
+                    "settle_every_n_days", "annual_fee_bps",
+                    "funding_perf_fee_pct", "reserve_usd", "short_multiple",
+                    "liq_nav_usd", "liq_down_price_usd",
+                    "liq_redeem_btc_per_1_btc_deposited",
+                    "liquidation_boundary",
+                    "peg_nav_usd", "peg_down_price_usd",
+                    "peg_redeem_btc_per_1_btc_deposited", "usdc_peg_usd",
+                    "swap_nav_usd", "swap_down_price_usd",
+                    "swap_redeem_btc_per_1_btc_deposited",
+                    "redemption_swap_bps"])
+        for name, rows, funding_bps, costs, settle_every, fees, short_mult, liq_boundary, peg, swap_bps in scenarios:
+            for day, price, nav, down, redeem, net_nav, net_down, net_redeem, reserve, liq_nav, peg_nav, swap_nav in rows:
                 w.writerow([name, day, f"{price:.2f}", f"{nav:.2f}",
-                            f"{down:.2f}", f"{redeem:.6f}"])
+                            f"{down:.2f}", f"{redeem:.6f}", f"{funding_bps:.2f}",
+                            f"{net_nav:.2f}", f"{net_down:.2f}", f"{net_redeem:.6f}",
+                            settle_every if costs else "",
+                            fees.get("annual_fee_bps", "") if fees else "",
+                            fees.get("funding_perf_fee_pct", "") if fees else "",
+                            f"{reserve:.2f}", f"{short_mult:.1f}",
+                            f"{liq_nav:.2f}", f"{liq_nav / SUPPLY:.2f}",
+                            f"{liq_nav / price if price else 0.0:.6f}",
+                            f"{liq_boundary:.2f}" if liq_boundary is not None else "",
+                            f"{peg_nav:.2f}", f"{peg_nav / SUPPLY:.2f}",
+                            f"{peg_nav / price if price else 0.0:.6f}",
+                            f"{peg[day]:.2f}" if peg is not None else "",
+                            f"{swap_nav:.2f}", f"{swap_nav / SUPPLY:.2f}",
+                            f"{swap_nav / price if price else 0.0:.6f}",
+                            f"{swap_bps:.1f}" if swap_bps else ""])
 
     print(f"\nResults saved to {RESULTS_PATH}")
 
     # Consistency check against the reference example (fails if it diverges)
-    _, r1 = scenarios[0]
-    _, r2 = scenarios[1]
+    _, r1, _, _, _, _, _, _, _, _ = scenarios[0]
+    _, r2, _, _, _, _, _, _, _, _ = scenarios[1]
     assert abs(r1[-1][2] - 135_000.0) < 0.01, f"NAV scenario 1: {r1[-1][2]}"
     assert abs(r1[-1][3] - 150.0) < 0.01, f"DOWN scenario 1: {r1[-1][3]}"
     assert abs(r1[-1][4] - 3.0) < 1e-9, f"redemption scenario 1: {r1[-1][4]}"
     assert abs(r2[-1][2] - 45_000.0) < 0.01, f"NAV scenario 2: {r2[-1][2]}"
     assert abs(r2[-1][3] - 50.0) < 0.01, f"DOWN scenario 2: {r2[-1][3]}"
     assert abs(r2[-1][4] - 1.0 / 3.0) < 1e-9, f"redemption scenario 2: {r2[-1][4]}"
+    # Terminal case: a +100% move in one period zeroes the NAV (whitepaper §5 table).
+    _, r6, _, _, _, _, _, _, _, _ = scenarios[5]
+    assert r6[-1][2] == 0.0, f"NAV scenario 6: {r6[-1][2]}"
+    assert r6[-1][3] == 0.0, f"DOWN scenario 6: {r6[-1][3]}"
+    assert r6[-1][4] == 0.0, f"redemption scenario 6: {r6[-1][4]}"
+    # Funding case: same prices as scenario 3, so the NAV must end lower
+    # than scenario 3 (funding paid erodes it on top of volatility decay).
+    _, r3, _, _, _, _, _, _, _, _ = scenarios[2]
+    _, r7, _, _, _, _, _, _, _, _ = scenarios[6]
+    assert r7[-1][2] < r3[-1][2], f"NAV scenario 7 ({r7[-1][2]}) not below scenario 3 ({r3[-1][2]})"
+    assert abs(r7[-1][2] - 80_460.42) < 0.01, f"NAV scenario 7: {r7[-1][2]}"
+    assert abs(r7[-1][3] - 89.40) < 0.01, f"DOWN scenario 7: {r7[-1][3]}"
+    assert abs(r7[-1][4] - 0.8940) < 1e-4, f"redemption scenario 7: {r7[-1][4]}"
+    # Net-cost cases: same prices as scenarios 3 and 4, so the gross NAV
+    # must be identical and the net NAV strictly lower every day after day 0.
+    _, r8, _, _, _, _, _, _, _, _ = scenarios[7]
+    _, r4, _, _, _, _, _, _, _, _ = scenarios[3]
+    _, r9, _, _, _, _, _, _, _, _ = scenarios[8]
+    assert all(r8[d][2] == r3[d][2] for d in range(len(r3))), "gross NAV scenario 8 != scenario 3"
+    assert all(r9[d][2] == r4[d][2] for d in range(len(r4))), "gross NAV scenario 9 != scenario 4"
+    assert all(r8[d][5] < r8[d][2] for d in range(1, len(r8))), "net NAV scenario 8 not below gross"
+    assert all(r9[d][5] < r9[d][2] for d in range(1, len(r9))), "net NAV scenario 9 not below gross"
+    # Worked by hand, day 1 of scenario 8: BTC +10% moves the NAV
+    # 90,000 -> 81,000, then the full settlement costs 0.18% of the NAV at
+    # the start of the day (2 x 90,000 x 2 x 0.045% = 162), leaving 80,838.00.
+    # Day 2: BTC -9.09% moves it 80,838.00 -> 88,186.91, then the settlement
+    # costs 0.18% of 80,838.00 (= 145.51), leaving 88,041.40.
+    assert abs(r8[1][5] - 80_838.00) < 0.01, f"NET NAV scenario 8 day 1: {r8[1][5]}"
+    assert abs(r8[2][5] - 88_041.40) < 0.01, f"NET NAV scenario 8 day 2: {r8[2][5]}"
+    # Worked by hand, day 1 of scenario 9: BTC -10% moves the NAV
+    # 90,000 -> 99,000, then the settlement costs 162, leaving 98,838.00.
+    assert abs(r9[1][5] - 98_838.00) < 0.01, f"NET NAV scenario 9 day 1: {r9[1][5]}"
+    # Final net values, cross-checked with an independent Decimal computation
+    # (same recurrence, separate implementation): scenario 8 ends at a NET
+    # NAV of 80,624.06 (-10.42% vs -8.77% gross) and scenario 9 at a NET NAV
+    # of 229,644.95 (+155.16% vs +159.37% gross).
+    assert abs(r8[-1][5] - 80_624.06) < 0.01, f"NET NAV scenario 8 final: {r8[-1][5]}"
+    assert abs(r8[-1][6] - 89.58) < 0.01, f"NET DOWN scenario 8 final: {r8[-1][6]}"
+    assert abs(r8[-1][7] - 0.8958) < 1e-4, f"NET redemption scenario 8 final: {r8[-1][7]}"
+    assert abs(r9[-1][5] - 229_644.95) < 0.01, f"NET NAV scenario 9 final: {r9[-1][5]}"
+    assert abs(r9[-1][6] - 255.16) < 0.01, f"NET DOWN scenario 9 final: {r9[-1][6]}"
+    assert abs(r9[-1][7] - 7.3179) < 1e-4, f"NET redemption scenario 9 final: {r9[-1][7]}"
+    # Full-settlement cost model: 0.18% of the NAV per day compounds to
+    # -48.2% per year — the viability report's headline number.
+    assert abs((1 - 0.0018) ** 365 - 1 - (-0.482)) < 0.001, "annualized drag != -48.2%"
+    assert abs(daily_settlement_cost_usd(90_000.0, position_fee_bps_per_side=4.5) - 162.0) < 1e-9
+    assert abs(daily_settlement_cost_usd(90_000.0, position_fee_bps_per_side=6.0) - 216.0) < 1e-9
+    assert abs(daily_settlement_cost_usd(90_000.0, position_fee_bps_per_side=1.5) - 54.0) < 1e-9
+    # Maker settlement frequency (Tese 3): same prices as scenario 3, so
+    # the gross NAV of scenarios 10 and 11 must be identical to it.
+    _, r10, _, _, _, _, _, _, _, _ = scenarios[9]
+    _, r11, _, _, _, _, _, _, _, _ = scenarios[10]
+    assert all(r10[d][2] == r3[d][2] for d in range(len(r3))), "gross NAV scenario 10 != scenario 3"
+    assert all(r11[d][2] == r3[d][2] for d in range(len(r3))), "gross NAV scenario 11 != scenario 3"
+    # Weekly settlement: no charge before day 7, so the net NAV equals the
+    # gross NAV on days 1-6 and drops below it from day 7 on. Daily maker
+    # settlement: the net NAV is below the gross one every day after day 0.
+    assert all(r10[d][5] == r10[d][2] for d in range(1, 7)), "net NAV scenario 10 charged before day 7"
+    assert all(r10[d][5] < r10[d][2] for d in range(7, len(r10))), "net NAV scenario 10 not below gross from day 7"
+    assert all(r11[d][5] < r11[d][2] for d in range(1, len(r11))), "net NAV scenario 11 not below gross"
+    # Worked by hand, day 7 of scenario 10: the net NAV at the start of the
+    # day is 85,179.62; BTC +10% moves it to 76,661.66, then the single
+    # weekly settlement costs 0.06% of 85,179.62 (= 51.11), leaving
+    # 76,610.55. Day 1 of scenario 11: 90,000 -> 81,000, minus 0.06% of
+    # 90,000 (= 54.00), leaving 80,946.00.
+    assert abs(r10[7][5] - 76_610.55) < 0.01, f"NET NAV scenario 10 day 7: {r10[7][5]}"
+    assert abs(r11[1][5] - 80_946.00) < 0.01, f"NET NAV scenario 11 day 1: {r11[1][5]}"
+    # Final net values, cross-checked with an independent Decimal computation
+    # (same recurrence, separate implementation): scenario 10 ends at a NET
+    # NAV of 82,055.60 (-8.83% vs -8.77% gross) and scenario 11 at a NET NAV
+    # of 81,612.20 (-9.32% vs -8.77% gross) — ten daily maker charges cost
+    # about 9x the single weekly one over these 10 days.
+    assert abs(r10[-1][5] - 82_055.60) < 0.01, f"NET NAV scenario 10 final: {r10[-1][5]}"
+    assert abs(r10[-1][6] - 91.17) < 0.01, f"NET DOWN scenario 10 final: {r10[-1][6]}"
+    assert abs(r10[-1][7] - 0.9117) < 1e-4, f"NET redemption scenario 10 final: {r10[-1][7]}"
+    assert abs(r11[-1][5] - 81_612.20) < 0.01, f"NET NAV scenario 11 final: {r11[-1][5]}"
+    assert abs(r11[-1][6] - 90.68) < 0.01, f"NET DOWN scenario 11 final: {r11[-1][6]}"
+    assert abs(r11[-1][7] - 0.9068) < 1e-4, f"NET redemption scenario 11 final: {r11[-1][7]}"
+    # Annualized drag of a 0.06% per-settlement charge: weekly (365/7
+    # settlements a year) compounds to -3.1% and daily to -19.7% — the two
+    # numbers the viability report's Tese 3 claims. Both verified here.
+    assert abs((1 - 0.0006) ** (365 / 7) - 1 - (-0.031)) < 0.001, "weekly maker drag != -3.1%"
+    assert abs((1 - 0.0006) ** 365 - 1 - (-0.197)) < 0.001, "daily maker drag != -19.7%"
+    # Positive funding (Tese 5): scenario 12 has no costs, so its net NAV
+    # equals its gross NAV, and it must end ABOVE scenario 3 (funding
+    # received offsets part of the volatility decay). Scenario 13 has the
+    # same funding and the weekly maker settlement of scenario 10, so its
+    # gross NAV must equal scenario 12's, its net NAV must equal the gross
+    # one on days 1-6 and drop below it from day 7 on, and it must end
+    # above scenario 10's NET NAV (same cost, plus funding) and above
+    # scenario 3's gross NAV (funding more than pays one weekly charge).
+    _, r12, _, _, _, _, _, _, _, _ = scenarios[11]
+    _, r13, _, _, _, _, _, _, _, _ = scenarios[12]
+    assert all(r12[d][5] == r12[d][2] for d in range(len(r12))), "net NAV scenario 12 != gross (no costs)"
+    assert r12[-1][2] > r3[-1][2], f"NAV scenario 12 ({r12[-1][2]}) not above scenario 3 ({r3[-1][2]})"
+    assert all(r13[d][2] == r12[d][2] for d in range(len(r12))), "gross NAV scenario 13 != scenario 12"
+    assert all(r13[d][5] == r13[d][2] for d in range(1, 7)), "net NAV scenario 13 charged before day 7"
+    assert all(r13[d][5] < r13[d][2] for d in range(7, len(r13))), "net NAV scenario 13 not below gross from day 7"
+    assert r13[-1][5] > r10[-1][5], f"NET NAV scenario 13 ({r13[-1][5]}) not above scenario 10 ({r10[-1][5]})"
+    assert r13[-1][5] > r3[-1][2], f"NET NAV scenario 13 ({r13[-1][5]}) not above scenario 3 gross ({r3[-1][2]})"
+    # Worked by hand, day 1 of scenario 12: BTC +10% moves the NAV
+    # 90,000 -> 81,000, then funding of +3 bps x 2 x 90,000 = +54 settles,
+    # leaving 81,054.00. Day 7 of scenario 13: the net NAV at the start of
+    # the day is 85,491.00; BTC +10% moves it to 76,941.90, then funding
+    # (+3 bps x 2 x 85,491.00 = +51.29) and the weekly settlement cost
+    # (0.06% of 85,491.00 = 51.29) cancel exactly, leaving 76,941.90.
+    assert abs(r12[1][2] - 81_054.00) < 0.01, f"NAV scenario 12 day 1: {r12[1][2]}"
+    assert abs(r13[7][5] - 76_941.90) < 0.01, f"NET NAV scenario 13 day 7: {r13[7][5]}"
+    # Final values, cross-checked with an independent Decimal computation
+    # (same recurrence, separate implementation): scenario 12 ends at a NAV
+    # of 82,611.21 (-8.21% vs -8.77% gross in scenario 3) and scenario 13
+    # at a NET NAV of 82,556.18 (-8.27%) — funding added +500.87 over the
+    # 10 days, the single weekly charge took 51.29 of it on day 7.
+    assert abs(r12[-1][2] - 82_611.21) < 0.01, f"NAV scenario 12 final: {r12[-1][2]}"
+    assert abs(r12[-1][3] - 91.79) < 0.01, f"DOWN scenario 12 final: {r12[-1][3]}"
+    assert abs(r12[-1][4] - 0.9179) < 1e-4, f"redemption scenario 12 final: {r12[-1][4]}"
+    assert abs(r13[-1][5] - 82_556.18) < 0.01, f"NET NAV scenario 13 final: {r13[-1][5]}"
+    assert abs(r13[-1][6] - 91.73) < 0.01, f"NET DOWN scenario 13 final: {r13[-1][6]}"
+    assert abs(r13[-1][7] - 0.9173) < 1e-4, f"NET redemption scenario 13 final: {r13[-1][7]}"
+    # Funding baseline conversion (Tese 5): +0.06% of the NAV per day is
+    # +21.9% per year simple and +24.5% compounded — the report quotes the
+    # simple figure. The observed 2025 figure (+21.2%/year) is 0.058%/day
+    # of the NAV, i.e. 2.90 bps/day on the 2x notional, so the +3 bps/day
+    # baseline rounds it up slightly.
+    assert abs(0.0006 * 365 - 0.219) < 1e-9, "simple funding != +21.9%/year"
+    assert abs((1.0006) ** 365 - 1 - 0.245) < 0.001, "compounded funding != +24.5%/year"
+    assert abs(21.2 / 365 / 2 * 100 - 2.90) < 0.01, "2025 funding != 2.90 bps/day"
+    # Explicit rebalance fee (Tese 9): scenarios 14 and 15 have the same
+    # prices, funding and weekly maker settlement as scenario 13, so their
+    # gross NAV must equal scenario 12's, and their net NAV must end below
+    # scenario 13's (the fee takes a slice) but above scenario 10's (same
+    # settlement cost, no funding at all). The fee is charged every day,
+    # so the net NAV is below the gross one every day after day 0.
+    _, r14, _, _, _, _, _, _, _, _ = scenarios[13]
+    _, r15, _, _, _, _, _, _, _, _ = scenarios[14]
+    assert all(r14[d][2] == r12[d][2] for d in range(len(r12))), "gross NAV scenario 14 != scenario 12"
+    assert all(r15[d][2] == r12[d][2] for d in range(len(r12))), "gross NAV scenario 15 != scenario 12"
+    assert all(r14[d][5] < r14[d][2] for d in range(1, len(r14))), "net NAV scenario 14 not below gross"
+    assert all(r15[d][5] < r15[d][2] for d in range(1, len(r15))), "net NAV scenario 15 not below gross"
+    assert r13[-1][5] > r14[-1][5] > r10[-1][5], "NET NAV scenario 14 not between scenarios 13 and 10"
+    assert r13[-1][5] > r15[-1][5] > r10[-1][5], "NET NAV scenario 15 not between scenarios 13 and 10"
+    # Worked by hand, day 1 of scenario 14: BTC +10% moves the NAV
+    # 90,000 -> 81,000, then funding of +3 bps x 2 x 90,000 = +54 settles
+    # with 20% diverted to the reserve (+10.80), leaving 81,043.20.
+    # Day 1 of scenario 15: 90,000 -> 81,000, funding +54 settles in
+    # full, then the annual fee (90,000 x 1% / 365 = 2.47) is charged,
+    # leaving 81,051.53. Day 7 of scenario 14: the net NAV at the start
+    # of the day is 85,428.65; BTC +10% moves it to 76,885.79, funding
+    # (+51.26 gross, 41.01 after the 20% slice) and the weekly settlement
+    # cost (51.26) leave 76,875.53. Day 7 of scenario 15: the funding
+    # (+51.29) and the settlement cost (51.29) cancel exactly on the
+    # 85,476.76 start-of-day NAV, and the annual fee (2.34) leaves
+    # 76,926.75.
+    assert abs(r14[1][5] - 81_043.20) < 0.01, f"NET NAV scenario 14 day 1: {r14[1][5]}"
+    assert abs(r14[1][8] - 10.80) < 0.01, f"reserve scenario 14 day 1: {r14[1][8]}"
+    assert abs(r15[1][5] - 81_051.53) < 0.01, f"NET NAV scenario 15 day 1: {r15[1][5]}"
+    assert abs(r15[1][8] - 2.47) < 0.01, f"reserve scenario 15 day 1: {r15[1][8]}"
+    assert abs(r14[7][5] - 76_875.53) < 0.01, f"NET NAV scenario 14 day 7: {r14[7][5]}"
+    assert abs(r15[7][5] - 76_926.75) < 0.01, f"NET NAV scenario 15 day 7: {r15[7][5]}"
+    # Final values, cross-checked with an independent Decimal computation
+    # (same recurrence, separate implementation): scenario 14 ends at a
+    # NET NAV of 82,455.84 (-8.38% vs -8.21% gross) with a reserve of
+    # 99.13 — about 1.9x the single weekly settlement cost (51.29), so
+    # the performance fee paid for the rebalance and left a surplus.
+    # Scenario 15 ends at a NET NAV of 82,533.26 (-8.30%) with a reserve
+    # of 22.64 — about 44% of the weekly settlement cost, not enough to
+    # pay for it alone.
+    assert abs(r14[-1][5] - 82_455.84) < 0.01, f"NET NAV scenario 14 final: {r14[-1][5]}"
+    assert abs(r14[-1][6] - 91.62) < 0.01, f"NET DOWN scenario 14 final: {r14[-1][6]}"
+    assert abs(r14[-1][7] - 0.9162) < 1e-4, f"NET redemption scenario 14 final: {r14[-1][7]}"
+    assert abs(r14[-1][8] - 99.13) < 0.01, f"reserve scenario 14 final: {r14[-1][8]}"
+    assert abs(r15[-1][5] - 82_533.26) < 0.01, f"NET NAV scenario 15 final: {r15[-1][5]}"
+    assert abs(r15[-1][6] - 91.70) < 0.01, f"NET DOWN scenario 15 final: {r15[-1][6]}"
+    assert abs(r15[-1][7] - 0.9170) < 1e-4, f"NET redemption scenario 15 final: {r15[-1][7]}"
+    assert abs(r15[-1][8] - 22.64) < 0.01, f"reserve scenario 15 final: {r15[-1][8]}"
+    # Fee sizing (Tese 9): a 20% performance fee on the +21.9%/year
+    # simple funding baseline sends +4.38%/year to the reserve, against
+    # a weekly maker cost of -3.1%/year — it covers the rebalance with
+    # margin. A 1%/year NAV fee covers only about a third of that cost
+    # (1.0 / 3.1 = 0.32), so it would have to be about 3.1%/year to fully
+    # pay for the weekly rebalance without funding revenue.
+    assert abs(0.20 * 21.9 - 4.38) < 1e-9, "performance fee != +4.38%/year"
+    assert abs(1.0 / 3.1 - 0.32) < 0.01, "annual fee coverage != ~1/3"
+    # Spot-loan hedge limit (Tese 6): scenarios 16 and 17 use a 0.8x short
+    # (80% LTV), so the net exposure is +0.2x — the token moves WITH BTC.
+    # On the -50% day the real DOWN gains 50% (scenario 1: NAV 135,000);
+    # the loan version LOSES 10% (NAV 81,000, DOWN 90, redemption 1.8 BTC).
+    # On the mirror day (+50%, checked inline via nav_after) it GAINS 10%
+    # (NAV 99,000, DOWN 110, redemption 0.7333 BTC) — the opposite of an
+    # inverse token. On the sideways path it GAINS 0.73% where the real
+    # DOWN loses 8.77%: each 2-day cycle multiplies the NAV by
+    # 1.02 x 0.9818 = 1.00145. The default short_multiple = 2.0 is also
+    # checked here: with s = 2.0 the -50% day still gives 135,000.
+    _, r16, _, _, _, _, _, _, _, _ = scenarios[15]
+    _, r17, _, _, _, _, _, _, _, _ = scenarios[16]
+    assert abs(r16[-1][2] - 81_000.00) < 0.01, f"NAV scenario 16: {r16[-1][2]}"
+    assert abs(r16[-1][3] - 90.00) < 0.01, f"DOWN scenario 16: {r16[-1][3]}"
+    assert abs(r16[-1][4] - 1.8) < 1e-9, f"redemption scenario 16: {r16[-1][4]}"
+    assert r16[-1][2] < NAV0 < r1[-1][2], "scenario 16 must lose where scenario 1 gains"
+    rise_nav, _ = nav_after(NAV0, P0, 135_000.0, short_multiple=0.8)
+    assert abs(rise_nav - 99_000.00) < 0.01, f"NAV +50% day at 0.8x short: {rise_nav}"
+    assert abs(rise_nav / SUPPLY - 110.00) < 0.01, "DOWN +50% day at 0.8x short"
+    assert abs(rise_nav / 135_000.0 - 0.7333) < 1e-4, "redemption +50% day at 0.8x short"
+    default_nav, _ = nav_after(NAV0, P0, 45_000.0)
+    assert abs(default_nav - 135_000.00) < 0.01, "default short_multiple != 2.0"
+    # Worked by hand, day 1 of scenario 17: BTC +10% moves the NAV
+    # 90,000 -> 91,800 (factor 0.8 + 0.2 x 1.10 = 1.02). Day 2: BTC -9.09%
+    # moves it 91,800 -> 90,130.91 (factor 0.8 + 0.2 / 1.10 = 0.9818).
+    assert abs(r17[1][2] - 91_800.00) < 0.01, f"NAV scenario 17 day 1: {r17[1][2]}"
+    assert abs(r17[2][2] - 90_130.91) < 0.01, f"NAV scenario 17 day 2: {r17[2][2]}"
+    # Final values, cross-checked with an independent Decimal computation
+    # (same recurrence, separate implementation): scenario 17 ends at a NAV
+    # of 90,656.45 (+0.73% vs -8.77% for the real DOWN on the same path).
+    assert r17[-1][2] > r3[-1][2], f"NAV scenario 17 ({r17[-1][2]}) not above scenario 3 ({r3[-1][2]})"
+    assert r17[-1][2] > NAV0, "NAV scenario 17 must end above the start (net long)"
+    assert abs(r17[-1][2] - 90_656.45) < 0.01, f"NAV scenario 17 final: {r17[-1][2]}"
+    assert abs(r17[-1][3] - 100.73) < 0.01, f"DOWN scenario 17 final: {r17[-1][3]}"
+    assert abs(r17[-1][4] - 1.0073) < 1e-4, f"redemption scenario 17 final: {r17[-1][4]}"
+    # LTV arithmetic (Tese 6): -1x needs B = 2 BTC borrowed per 1 BTC of
+    # collateral, i.e. LTV 200%; at the 80% Aave cap the net exposure is
+    # 1 - 0.8 = +0.2x, and even at 85% it is +0.15x — still long.
+    assert abs(1.0 - 0.8 - 0.2) < 1e-9, "net exposure at 80% LTV != +0.2x"
+    assert abs(1.0 - 0.85 - 0.15) < 1e-9, "net exposure at 85% LTV != +0.15x"
+    # Realistic volatility (M3) and the full cost stack (C3): scenarios 18
+    # and 19 run the same 30-day sideways path at +-2% a day. Each 2-day
+    # cycle multiplies the NAV by (2 - 1.02) x (2 - 1/1.02) = 0.98 x 1.0196
+    # = 0.99922, so 15 cycles cost only about -1.17% — against -8.77% in
+    # 10 days at +-10% (scenario 3) and -24.1% a month extrapolated from
+    # it. The gross NAV of scenario 18 must end above scenario 3's (less
+    # decay at lower vol) and its day-1/day-2 values are 88,200.00 and
+    # 89,929.41 by hand. Scenario 19's net NAV must be below scenario 18's
+    # gross NAV every day after day 0 and below scenario 3's gross NAV at
+    # the end (the heavier per-day cost outweighs the lighter decay), while
+    # still ending above scenario 8's net NAV (the +-10% path loses more
+    # to decay than the realistic path loses to the heavier cost). Its
+    # day-1 net value is 88,200.00 minus the 270.00 settlement cost
+    # (0.30% of 90,000) = 87,930.00, and day 2 is 89,654.12 minus 0.30%
+    # of 87,930.00 (263.79) = 89,390.33. Final values cross-checked with
+    # an independent Decimal computation (same recurrence, separate
+    # implementation): scenario 18 ends at 88,946.97 (-1.17%), scenario 19
+    # at a NET NAV of 81,276.09 (-9.69%). The full cost stack is 0.30% of
+    # the NAV per day — (1 - 0.003)^365 - 1 = -66.6% a year, against -48.2%
+    # for the taker fee alone.
+    _, r18, _, _, _, _, _, _, _, _ = scenarios[17]
+    _, r19, _, _, _, _, _, _, _, _ = scenarios[18]
+    assert abs(r18[-1][2] - 88_946.97) < 0.01, f"NAV scenario 18 final: {r18[-1][2]}"
+    assert abs(r18[-1][3] - 98.83) < 0.01, f"DOWN scenario 18 final: {r18[-1][3]}"
+    assert abs(r18[-1][4] - 0.9883) < 1e-4, f"redemption scenario 18: {r18[-1][4]}"
+    assert r18[-1][2] > r3[-1][2], f"NAV scenario 18 ({r18[-1][2]}) not above scenario 3 ({r3[-1][2]})"
+    assert abs(r18[1][2] - 88_200.00) < 0.01, f"NAV scenario 18 day 1: {r18[1][2]}"
+    assert abs(r18[2][2] - 89_929.41) < 0.01, f"NAV scenario 18 day 2: {r18[2][2]}"
+    assert abs((0.98 * (2 - 1 / 1.02)) ** 15 - 1 - (-0.0117)) < 0.001, "monthly decay at +-2% != -1.17%"
+    assert abs((0.9 * (2 - 1 / 1.1)) ** 15 - 1 - (-0.241)) < 0.001, "monthly decay at +-10% != -24.1%"
+    assert abs(r19[-1][5] - 81_276.09) < 0.01, f"NET NAV scenario 19 final: {r19[-1][5]}"
+    assert abs(r19[-1][6] - 90.31) < 0.01, f"NET DOWN scenario 19 final: {r19[-1][6]}"
+    assert abs(r19[-1][7] - 0.9031) < 1e-4, f"NET redemption scenario 19: {r19[-1][7]}"
+    assert all(r19[d][5] < r19[d][2] for d in range(1, len(r19))), "net NAV scenario 19 not below gross"
+    assert r19[-1][5] < r3[-1][2], f"NET NAV scenario 19 ({r19[-1][5]}) not below scenario 3 gross ({r3[-1][2]})"
+    assert r19[-1][5] > r8[-1][5], f"NET NAV scenario 19 ({r19[-1][5]}) not above scenario 8 ({r8[-1][5]})"
+    assert abs(r19[1][5] - 87_930.00) < 0.01, f"NET NAV scenario 19 day 1: {r19[1][5]}"
+    assert abs(r19[2][5] - 89_390.33) < 0.01, f"NET NAV scenario 19 day 2: {r19[2][5]}"
+    assert abs(daily_settlement_cost_usd(90_000.0, position_fee_bps_per_side=4.5,
+                                         borrow_bps_per_day=2.0,
+                                         price_impact_bps=2.0) - 270.0) < 1e-9, "full cost stack != US$ 270/day"
+    assert abs((1 - 0.003) ** 365 - 1 - (-0.666)) < 0.001, "full cost stack drag != -66.6%"
+    # Liquidation boundary (C1): scenarios 20-22 apply a +50% per-period
+    # boundary to the gross model (LIQ track, column index 9). The short
+    # loses 2x the move, so at +50% the loss is 2 x 0.50 = 100% of the
+    # margin — liquidated; at +45% it is 2 x 0.45 = 90%, so the position
+    # survives with 10% of the margin to spare. Scenario 20 is the +50%
+    # day of scenario 2: the gross NAV is still 45,000 (DOWN 50,
+    # redemption 0.33 BTC — the formula while the short is alive), but
+    # the LIQ NAV is zero, terminal. Scenario 21 is scenario 5's path:
+    # the gross NAV is 36,000 on day 1 and 14,400 on day 2, but the LIQ
+    # NAV is zero from day 1 — the +60% day 1 already crosses the
+    # boundary. Scenario 22 is +45%: gross and LIQ are both 49,500
+    # (DOWN 55, redemption 0.3793 BTC) — the cliff's edge, five points
+    # below the boundary. The boundary is per period, not per total
+    # move: a +60% rise spread over two days (+25.2% then +27.8%,
+    # BTC's largest daily gain since 2014 first — 1.252 x 1.278 =
+    # +60.01% in total, the two days as printed) survives both days
+    # with daily rebalancing, ending at a NAV of 48,605.04 — checked
+    # inline, cross-checked with an independent Decimal computation
+    # (same recurrence, separate implementation), as are the three
+    # scenario finals.
+    _, r20, _, _, _, _, _, _, _, _ = scenarios[19]
+    _, r21, _, _, _, _, _, _, _, _ = scenarios[20]
+    _, r22, _, _, _, _, _, _, _, _ = scenarios[21]
+    assert abs(r20[-1][2] - 45_000.00) < 0.01, f"gross NAV scenario 20: {r20[-1][2]}"
+    assert abs(r20[-1][2] - r2[-1][2]) < 0.01, "gross NAV scenario 20 != scenario 2"
+    assert r20[-1][9] == 0.0, f"LIQ NAV scenario 20: {r20[-1][9]}"
+    assert r20[0][9] == NAV0, "LIQ NAV scenario 20 day 0 != NAV0"
+    assert abs(r21[1][2] - 36_000.00) < 0.01, f"gross NAV scenario 21 day 1: {r21[1][2]}"
+    assert abs(r21[-1][2] - 14_400.00) < 0.01, f"gross NAV scenario 21 final: {r21[-1][2]}"
+    assert r21[1][9] == 0.0, f"LIQ NAV scenario 21 day 1: {r21[1][9]}"
+    assert r21[-1][9] == 0.0, f"LIQ NAV scenario 21 final: {r21[-1][9]}"
+    assert abs(r22[-1][2] - 49_500.00) < 0.01, f"gross NAV scenario 22: {r22[-1][2]}"
+    assert abs(r22[-1][9] - 49_500.00) < 0.01, f"LIQ NAV scenario 22: {r22[-1][9]}"
+    assert abs(r22[-1][3] - 55.00) < 0.01, f"DOWN scenario 22: {r22[-1][3]}"
+    assert abs(r22[-1][4] - 0.3793) < 1e-4, f"redemption scenario 22: {r22[-1][4]}"
+    assert abs(r22[-1][9] / 130_500.0 - 0.3793) < 1e-4, "LIQ redemption scenario 22"
+    assert abs(2 * 0.50 - 1.00) < 1e-9, "short loss at +50% != 100% of margin"
+    assert abs(2 * 0.45 - 0.90) < 1e-9, "short loss at +45% != 90% of margin"
+    slow_nav, _ = nav_after(NAV0, P0, 112_680.0)
+    slow_nav, _ = nav_after(slow_nav, 112_680.0, 144_005.04)
+    assert abs(slow_nav - 48_605.04) < 0.01, f"NAV slow two-day +60%: {slow_nav}"
+    # Intermediate volatility (scenarios 23-24): the same 30-day sideways
+    # idea at +-5% a day completes the ladder with scenarios 3 (+-10%)
+    # and 18 (+-2%). Each 2-day cycle multiplies the NAV by
+    # (2 - 1.05) x (2 - 1/1.05) = 0.95 x 1.0476 = 0.99524, so 15 cycles
+    # cost -6.91% — between scenario 18's -1.17% and scenario 3's
+    # -24.06% a month. Scenario 23's gross NAV must end between
+    # scenario 3's (82,110.34) and scenario 18's (88,946.97), with day-1
+    # 85,500.00 and day-2 89,571.43 by hand. Scenario 24 is the same path
+    # NET of the full daily settlement stack of scenario 19: its net NAV
+    # must be below scenario 23's gross NAV every day after day 0 and
+    # below scenario 19's NET NAV (81,276.09) at the end — the stack
+    # costs the same 0.30% of the NAV per day on both paths, so the gap
+    # is pure volatility — and below scenario 8's NET NAV (80,624.06):
+    # over its 30 days the +-5% path NET of the full stack loses more
+    # (-14.96%) than the +-10% path lost NET of taker-only costs in 10
+    # days (-10.42%). Its day-1 net value is 85,500.00 minus the 270.00
+    # settlement cost (0.30% of 90,000) = 85,230.00, and day 2 is
+    # 89,288.57 minus 0.30% of 85,230.00 (255.69) = 89,032.88. Final
+    # values cross-checked with an independent Decimal computation (same
+    # recurrence, separate implementation): scenario 23 ends at
+    # 83,781.36 (-6.91%), scenario 24 at a NET NAV of 76,535.21
+    # (-14.96%). The ladder's monthly decays are checked as -1.17% at
+    # +-2%, -6.91% at +-5% and -24.06% at +-10% (the +-10% figure is the
+    # 15-cycle extrapolation of scenario 3's 10-day path).
+    _, r23, _, _, _, _, _, _, _, _ = scenarios[22]
+    _, r24, _, _, _, _, _, _, _, _ = scenarios[23]
+    assert abs(r23[-1][2] - 83_781.36) < 0.01, f"NAV scenario 23 final: {r23[-1][2]}"
+    assert abs(r23[-1][3] - 93.09) < 0.01, f"DOWN scenario 23 final: {r23[-1][3]}"
+    assert abs(r23[-1][4] - 0.9309) < 1e-4, f"redemption scenario 23: {r23[-1][4]}"
+    assert r3[-1][2] < r23[-1][2] < r18[-1][2], f"NAV scenario 23 ({r23[-1][2]}) not between scenarios 3 and 18"
+    assert abs(r23[1][2] - 85_500.00) < 0.01, f"NAV scenario 23 day 1: {r23[1][2]}"
+    assert abs(r23[2][2] - 89_571.43) < 0.01, f"NAV scenario 23 day 2: {r23[2][2]}"
+    assert abs((0.95 * (2 - 1 / 1.05)) ** 15 - 1 - (-0.0691)) < 0.001, "monthly decay at +-5% != -6.91%"
+    assert abs(r24[-1][5] - 76_535.21) < 0.01, f"NET NAV scenario 24 final: {r24[-1][5]}"
+    assert abs(r24[-1][6] - 85.04) < 0.01, f"NET DOWN scenario 24 final: {r24[-1][6]}"
+    assert abs(r24[-1][7] - 0.8504) < 1e-4, f"NET redemption scenario 24: {r24[-1][7]}"
+    assert all(r24[d][5] < r24[d][2] for d in range(1, len(r24))), "net NAV scenario 24 not below gross"
+    assert r24[-1][5] < r19[-1][5], f"NET NAV scenario 24 ({r24[-1][5]}) not below scenario 19 ({r19[-1][5]})"
+    assert r24[-1][5] < r8[-1][5], f"NET NAV scenario 24 ({r24[-1][5]}) not below scenario 8 ({r8[-1][5]})"
+    assert abs(r24[1][5] - 85_230.00) < 0.01, f"NET NAV scenario 24 day 1: {r24[1][5]}"
+    assert abs(r24[2][5] - 89_032.88) < 0.01, f"NET NAV scenario 24 day 2: {r24[2][5]}"
+    # USDC depeg and redemption-swap stress (M6, Tese 11): scenario 25
+    # holds BTC flat, so its gross NAV never moves (90,000 every day) —
+    # only the peg does. The PEG NAV must be 78,300.00 (DOWN 87.00,
+    # redemption 0.8700 BTC) on days 2-8 and back to 90,000 from day 9:
+    # a 13% depeg cuts the NAV 13% regardless of BTC, and the loss is
+    # only realized by redeeming during the depeg. Scenario 26 is
+    # scenario 4's path, so its gross NAV must equal scenario 4's
+    # (233,436.82, redemption 7.4388 BTC); the SWAP NAV is 1% less
+    # (231,102.45, DOWN 256.78, redemption 7.3644 BTC) — a 0.0744 BTC
+    # haircut, US$ 2,334.37, 2.48x the 0.03 BTC the same 100 bps costs
+    # on scenario 1's 3 BTC redemption. The combined stress (depeg x
+    # swap) is checked inline: 0.87 x 0.99 = 0.8613. The swap
+    # sensitivity is checked from scenario 26's own gross redemption:
+    # 10 bps costs 0.0074 BTC, 500 bps 0.3719 BTC.
+    _, r25, _, _, _, _, _, _, _, _ = scenarios[24]
+    _, r26, _, _, _, _, _, _, _, _ = scenarios[25]
+    assert all(r25[d][2] == NAV0 for d in range(len(r25))), "gross NAV scenario 25 must be flat (BTC flat)"
+    assert all(r25[d][10] == 90_000.00 for d in (0, 1, 9, 10)), "PEG NAV scenario 25 not 90,000 outside the depeg"
+    assert all(r25[d][10] == 78_300.00 for d in range(2, 9)), "PEG NAV scenario 25 not 78,300 during the depeg"
+    assert abs(r25[2][10] / SUPPLY - 87.00) < 0.01, "PEG DOWN scenario 25 day 2"
+    assert abs(r25[2][10] / 90_000.0 - 0.87) < 1e-9, "PEG redemption scenario 25 day 2"
+    assert abs(r25[-1][10] - 90_000.00) < 0.01, "PEG NAV scenario 25 final (peg recovered)"
+    assert abs(90_000.0 * (1 - 0.87) - 11_700.00) < 0.01, "depeg loss != US$ 11,700"
+    assert abs(r26[-1][2] - r4[-1][2]) < 0.01, "gross NAV scenario 26 != scenario 4"
+    assert abs(r26[-1][4] - 7.4388) < 1e-4, "gross redemption scenario 26"
+    assert abs(r26[-1][11] - 231_102.45) < 0.01, f"SWAP NAV scenario 26 final: {r26[-1][11]}"
+    assert abs(r26[-1][11] / SUPPLY - 256.78) < 0.01, "SWAP DOWN scenario 26 final"
+    assert abs(r26[-1][11] / r26[-1][1] - 7.3644) < 1e-4, "SWAP redemption scenario 26 final"
+    assert abs(r26[-1][4] - r26[-1][11] / r26[-1][1] - 0.0744) < 1e-4, "swap haircut scenario 26 != 0.0744 BTC"
+    assert abs(r26[-1][2] - r26[-1][11] - 2_334.37) < 0.01, "swap haircut scenario 26 != US$ 2,334.37"
+    assert abs((r26[-1][4] - r26[-1][11] / r26[-1][1]) / 0.03 - 2.48) < 0.01, "swap haircut ratio != 2.48x scenario 1"
+    assert abs(0.87 * 0.99 - 0.8613) < 1e-9, "combined depeg x swap != 0.8613"
+    assert abs(r26[-1][4] * 0.999 - 7.4313) < 1e-4, "swap sensitivity 10 bps"
+    assert abs(r26[-1][4] * 0.95 - 7.0668) < 1e-4, "swap sensitivity 500 bps"
     print("Reference example check: OK "
           "(drop -50% => NAV US$ 135,000, DOWN US$ 150, redemption 3 BTC; "
-          "rise +50% => NAV US$ 45,000, DOWN US$ 50, redemption 0.33 BTC)")
+          "rise +50% => NAV US$ 45,000, DOWN US$ 50, redemption 0.33 BTC; "
+          "rise +100% in 1 day => NAV US$ 0, DOWN US$ 0, redemption 0 BTC)")
 
 
 if __name__ == "__main__":

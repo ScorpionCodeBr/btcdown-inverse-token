@@ -11,6 +11,17 @@ interface IPerpAdapter {
     /// @notice Adjusts the short to `targetNotionalUsd` at price `currentPrice`.
     ///         On adjustment, the accrued PnL is realized (the entry becomes
     ///         the current price), mirroring the vault's rebalance.
+    /// @dev The vault calls this and immediately records the NAV as if the
+    ///      short were at the target — it never reads the real notional back
+    ///      (`currentNavUsd` only checks whether it is zero). That is only
+    ///      true for a synchronous adapter (the mock). On an async perp
+    ///      (GMX v2: order created != executed) the adjustment may land
+    ///      later, at another price, or fail entirely, and the vault would
+    ///      keep pricing mints and redemptions as if hedged at 2x while
+    ///      the real position is stale — see `docs/RISKS.md` §5 and TODO 7
+    ///      of `GMXAdapter`. A real adapter must close this gap (synchronous
+    ///      execution, notional reconciliation before the next operation, or
+    ///      holding new operations until the pending order settles).
     function adjustShort(uint256 targetNotionalUsd, uint256 currentPrice) external;
 
     /// @notice Closes the entire short position (used on emergency pause).
@@ -55,6 +66,13 @@ interface IPerpAdapter {
     ///         close), and adds the realized value to the NAV — the mint
     ///         and redeem price must include the accrued funding, otherwise
     ///         whoever enters or exits transfers value with the old holders.
+    /// @dev On venues that pay funding in the market's short token (USDC on
+    ///      GMX v2 BTC-USDC and on Hyperliquid), the adapter must swap
+    ///      USDC→wBTC before settling — the vault only accepts wBTC. That
+    ///      swap costs a fee and price impact and is a second async step
+    ///      after the position change, and neither the simulation nor the
+    ///      fee model includes it (see TODO 11 of `GMXAdapter` and
+    ///      `RELATORIO_VIABILIDADE.md` §4.5).
     /// @dev Without this settlement, the funding read at rebalance would be
     ///      added to the NAV with no wBTC backing — and added again at every
     ///      rebalance, because nothing would mark the funding as consumed.
@@ -76,6 +94,15 @@ interface IPerpAdapter {
     ///      would ask for more wBTC than the vault has (e.g.: 3 BTC of redemption with
     ///      only 1 BTC deposited). Settlement makes the vault balance track
     ///      the NAV: BTC balance * P = NAV (up to fees and rounding).
+    ///      On venues that pay the short's profit in the market's short token
+    ///      (USDC on GMX v2 BTC-USDC and on Hyperliquid), the adapter must swap
+    ///      USDC→wBTC before settling — the vault only accepts wBTC. That swap
+    ///      costs a fee and price impact and is a second async step after the
+    ///      position change; a failed or worse-priced swap settles less wBTC
+    ///      than the USD PnL, so the adapter must define the failure mode
+    ///      instead of silently settling a different value (see TODO 11 of
+    ///      `GMXAdapter` and `RELATORIO_VIABILIDADE.md` §4.5). Neither the
+    ///      simulation nor the fee model includes the swap cost.
     /// @return pnlUsd Realized PnL, in USD 18 decimals (positive = profit).
     function settlePnl(uint256 currentPrice) external returns (int256 pnlUsd);
 }

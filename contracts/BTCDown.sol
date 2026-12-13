@@ -19,14 +19,22 @@ contract BTCDown is ERC20, Ownable {
 
     error OnlyVault();
     error ZeroAddress();
+    /// @notice `setVault` called after the vault was already set: the vault
+    ///         is locked after the first set, so a compromised owner cannot
+    ///         point the token at another vault and mint unbacked DOWN.
+    ///         A vault upgrade means deploying a new token + vault pair.
+    error VaultAlreadySet();
 
     constructor() ERC20("BTCDOWN Inverse", "DOWN") Ownable(msg.sender) {}
 
-    /// @notice Sets the vault (in practice only once; owner only).
-    /// @dev In production, lock this function after the first set or use
-    ///      a governance timelock. In the MVP the owner can change the vault.
+    /// @notice Sets the vault — only once. After the first set the vault is
+    ///         locked: `setVault` reverts `VaultAlreadySet` forever after.
+    ///         Owner only. This is the production behavior the NatSpec used
+    ///         to only recommend: the token's whole backing guarantee rests
+    ///         on no one being able to redirect minting to another vault.
     function setVault(address newVault) external onlyOwner {
         if (newVault == address(0)) revert ZeroAddress();
+        if (vault != address(0)) revert VaultAlreadySet();
         address oldVault = vault;
         vault = newVault;
         emit VaultSet(oldVault, newVault);
@@ -42,8 +50,9 @@ contract BTCDown is ERC20, Ownable {
         _mint(to, amount);
     }
 
-    /// @notice Burns DOWN from `from`. Vault only (the vault burns from
-    ///         itself after receiving the tokens on redeem; see BTCDownVault).
+    /// @notice Burns DOWN from `from`. Vault only. The vault burns directly
+    ///         from the redeemer's balance on `redeem` — it never receives
+    ///         the DOWN and needs no DOWN allowance (see BTCDownVault).
     function burn(address from, uint256 amount) external onlyVault {
         _burn(from, amount);
     }

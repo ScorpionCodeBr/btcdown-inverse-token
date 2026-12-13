@@ -15,3 +15,7 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+RELATORIO_VIABILIDADE.md
+.hourly-log.md
+lcov.info

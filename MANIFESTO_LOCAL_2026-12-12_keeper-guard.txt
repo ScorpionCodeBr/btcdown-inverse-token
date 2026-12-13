@@ -1,0 +1,13 @@
+BTCDOWN — lote local 2026-12-12 (rodada extraordinária, keeper guard)
+LOCAL ONLY — nada subiu; aguardando resumo de 26/12 / decisão do dono.
+Testes: forge 138 passed, 0 failed, 1 skipped (antes 131/0/1); simulate.py exit 0, saída idêntica.
+
+f27e893d27df586b9f51775c551c8f14aefc98ce4736f0e6cff3e847d159cfc1  contracts/BTCDownVault.sol
+99e7edc7af256a206d23b3d8e8c5c0dc88ada98e277de2e06c764211eeb61f8a  test/BTCDownVault.t.sol
+2d0b3da00cfa61d8797eec9bed796ca3b825077f0aee35eb1d1e759b2ad7e9ec  WHITEPAPER.md
+017748ffbba080d59e0bab20a3218867ae330c7ba5987290a410722b7f40f23f  docs/ARCHITECTURE.md
+953171a2728aa7a3c87883bdf7e4dcd0fc2e63ae36a7e2b4832bceb57a8594fb  docs/ROADMAP.md
+e12a71d87e1ee6ac15ce6feab8227223a97c647f1698fd3f735c05520e3a337d  README.md
+979cf1293a9f2984480937c1a5e1d7050b1ad655fee16087d733bc3bd7ee2b6a  README.pt-BR.md
+89caefdaa8627768b6ee60bd73ef1a414a983898661f41b2609cdc09b5a59298  DECISOES_TESES_1_4_7.md
+1498f0087b97bcc1d1e22048435d7caae52d87a665ffa3ea654df3de5343bf3e  .hourly-log.md
