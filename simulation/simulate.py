@@ -685,6 +685,8 @@ T68_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t68_down_colateral_loop.csv")
 T69_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t69_hedge_receita.csv")
+T70_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t70_dolar_sintetico.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4357,6 +4359,62 @@ def print_t69_comparison():
     print("T39, T40, section-10 package.")
 
 
+def print_t70_comparison():
+    """Scenario 83 — T70 BTC+DOWN 50/50 rebalanced (synthetic dollar).
+
+    Numbers come from ``sim_t70_dolar_sintetico.py`` (trading both
+    legs back to 50/50 daily is gross-exact -- US$ 90,000 at BTC
+    -50%, +50% and even +100% in a day -- with a fee drag of
+    0.72%/year at |r|=2%/day, but the net carry is the short's
+    funding: +11.57%/year at +3 bps/day, -10.37%/year at -3, and
+    both legs are the same wBTC wrapper) and are read back from
+    ``results_t70_dolar_sintetico.csv``. Full analysis in
+    ``teses-radicais/T70_dolar-sintetico.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 70).
+    """
+    print("\n== Scenario 83 — T70: BTC+DOWN 50/50 synthetic dollar ==")
+    print("Gross-exact daily, but the carry is the funding")
+    print("and both legs share the wBTC wrapper.")
+    print("Source: sim_t70_dolar_sintetico.py /")
+    print("results_t70_dolar_sintetico.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T70_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t70_dolar_sintetico.csv not found — run sim_t70_dolar_sintetico.py to generate it.")
+        return
+    wanted = [
+        ("T70-A1", "1d BTC -50%: portfolio US$ (extra=BTC leg)"),
+        ("T70-A4", "1d BTC +100%: portfolio US$ (extra=BTC leg)"),
+        ("T70-A5", "1d BTC +150%: portfolio US$ (extra=DOWN leg)"),
+        ("T70-B1", "daily rebal |r|=2% x365 US$ (extra=drag frac)"),
+        ("T70-B3", "daily rebal |r|=10% x365 US$ (extra=drag frac)"),
+        ("T70-C1", "static sideways 10d US$ (extra=loss frac)"),
+        ("T70-D1", "flat 365d funding +3bps/d US$ (extra=carry)"),
+        ("T70-D2", "flat 365d funding -3bps/d US$ (extra=carry)"),
+        ("T70-E1", "wBTC depeg 13% flat US$ (extra=loss frac)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t70_dolar_sintetico.csv: {', '.join(missing)} — re-run sim_t70_dolar_sintetico.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: document as synthetic cash with the funding")
+    print("table, never as a stablecoin. Decide with T39,")
+    print("T54/T55, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -4966,6 +5024,9 @@ def main():
 
     # Scenario 82 — T69 future-revenue hedge (cross-referenced from sim_t69_hedge_receita.py)
     print_t69_comparison()
+
+    # Scenario 83 — T70 BTC+DOWN 50/50 synthetic dollar (cross-referenced from sim_t70_dolar_sintetico.py)
+    print_t70_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

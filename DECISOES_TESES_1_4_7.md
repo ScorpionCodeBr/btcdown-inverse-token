@@ -2339,6 +2339,56 @@ precisa ser dimensionada pela receita mínima garantida.
 2. Guia pela receita mínima garantida entra na documentação?
 3. Comparação publicada com perp curto (capital × margem)?
 
+## Tese 70 — BTC + DOWN 50/50 rebalanceado: um dólar sintético? (tese radical, 2026-12-13)
+
+### O que é
+
+A T39 rebalanceava só a perna DOWN contra 1 BTC fixo (hedge, exige
+buffer). Aqui as **duas** pernas negociam: 50/50 BTC/DOWN,
+rebalanceado todo dia vendendo o vencedor. O retorno bruto diário
+é zero por construção — caixa sintético sem emissor de fiat.
+Análise completa em `teses-radicais/T70_dolar-sintetico.md`;
+números de `simulation/sim_t70_dolar_sintetico.py` (self-checks
+OK), cenário 83 cruza os mesmos números. Nada aplicado ao
+contrato.
+
+### Os números já medidos
+
+US$ 90.000 em 50/50: BTC −50%, +50%, +99% e até +100% num dia
+deixam **US$ 90.000** exatos; +150% deixa US$ 112.500 mas mata o
+vault (sem DOWN novo para o ajuste). Ajuste diário = |r|/2 da
+carteira; taxas de 10 bps nas duas pernas arrastam **0,72%/ano**
+a |r| = 2%/dia (US$ 89.351,76 em 365 dias), 1,77%/ano a 5%,
+3,42%/ano a 10%. Estático não é caixa: −4,38% (US$ 86.055,17) no
+lateral volátil de 10 dias, contra −0,10% rebalanceado líquido.
+O carry líquido é o funding do short (1x a carteira): +3 bps/dia
+rende **+11,57%/ano** com BTC parado, −3 bps/dia custa
+**−10,37%/ano**, −10 bps/dia −30,59%/ano; equilíbrio contra as
+taxas a |r| = 2% é +0,20 bps/dia. As duas pernas são wBTC:
+depeg de 13% custa os 13% cheios (US$ 78.300), sem diversificação.
+
+### Trade-off
+
+A matemática fecha e o custo mecânico é baixo, mas não é
+stablecoin: é posição de carry com sinal incerto, exige ajuste
+diário no preço da âncora, morre como produto no dia de +100% e
+concentra 100% do risco de wrapper. Como uso documentado com a
+tabela de funding é honesto; como "stablecoin sem fiat" repete a
+venda enganosa que a T39 recusou.
+
+### Recomendação: documentar como caixa sintético com a tabela de funding, nunca como stablecoin
+
+### O que o responsável pelo projeto precisa decidir (Tese 70)
+
+1. Documentar o uso caixa-sintético 50/50, ou não mirar esse
+   público?
+2. A palavra "stablecoin/caixa" fica proibida sem a tabela de
+   funding ao lado?
+3. Serviço de rebalanceamento automático (o da T39) no desenho,
+   ou só a receita publicada?
+
+Decidir junto com a T39, a T54/T55 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2406,6 +2456,7 @@ precisa ser dimensionada pela receita mínima garantida.
 - [ ] **Tese 67 (governança/supply elástico):** se DOWN votar, controle é alugável — mintar a maioria custa US$ 179,91 em taxas (flash loan US$ 260,91 na grade de 9 bps) contra US$ 45.000 da compra, que cai para US$ 22.500 após BTC +50%; timelock sozinho não defende, lock expõe ao −1x (US$ 9.000 num dia de +10%), poder ponderado limita o dia 1 a 3,23%, sem quorum turnout de 10% cai por US$ 18,19. Qual ativo vota (DOWN ponderado+quorum / token separado / multisig permanente)? Decidir junto com a T58, o pacote §10 e a Fase 3.
 - [ ] **Tese 68 (DOWN como colateral/loop):** loop recursivo leva a −2x a −4x, mas dívida em BTC + colateral inverso liquidam a +25,93% (LTV 50%), +13,33% (65%) e +6,25% (75%) — dívida em USD aguentaria +41,18/+23,53/+11,76%; sobreviver ao dia +50% exige LTV ≤ 28,33%; BTC −50% paga 2,50–4,50x; cascata de loopers a 30% do supply empurra o BTC +2,70% a NAV US$ 900 mi (T66). Publicar r*(λ)/LTV máximo e declarar o loop fora da promessa? Decidir junto com a T40, a T62, a T66 e o pacote §10.
 - [ ] **Tese 69 (hedge de receita futura):** trava 1 dia exato (US$ 90.000 a ±50%), mas é long gamma financiado com 100% do nocional — sangra US$ 7.889,66 em 10 dias laterais, custo de oportunidade de 4,00%/ano contra margem de perp na grade, e receber 0,5 BTC com hedge cheio deixa US$ 22.500 na alta de 50%. Documentar com dimensionamento pela receita mínima? Decidir junto com a T39, a T40 e o pacote §10.
+- [ ] **Tese 70 (dólar sintético 50/50):** BTC+DOWN rebalanceado diariamente é bruto-exato (US$ 90.000 a −50%, +50% e +100% num dia) com arrasto de taxas de 0,72%/ano a |r| = 2%, mas o carry líquido é o funding (+11,57%/ano a +3 bps/dia, −10,37%/ano a −3), as duas pernas são wBTC (depeg de 13% custa 13% cheios) e o produto morre no dia de +100%. Documentar como caixa sintético com tabela de funding, nunca como stablecoin? Decidir junto com a T39, a T54/T55 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2469,3 +2520,4 @@ precisa ser dimensionada pela receita mínima garantida.
 - **Tese 67 (governança com supply elástico):** criada e integrada 2026-12-13 — números verificados rodando `sim_t67_governanca_supply_elastico.py` (batem com `results_t67_governanca_supply_elastico.csv`), cenário 80 cruza os mesmos números. Ressalvas: BTC parado no ida-e-volta (movimento é o caso do lock), compra de maioria ao NAV sem desconto T40/impacto/float (T62), taxa de flash loan é grade ilustrativa sem fonte, snapshot/checkpoint nas formas declaradas (implementação é desenho da Fase 3), hedge externo do lock não precificado, turnout de 10% é grade, laterais dos cenários 3 e 18 sem série real (M9).
 - **Tese 68 (DOWN como colateral/loop recursivo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t68_down_colateral_loop.py` (batem com `results_t68_down_colateral_loop.csv`), cenário 81 cruza os mesmos números. Ressalvas: LTV/limiar de liquidação/juros/bônus são grades ilustrativas sem fonte (medir é M4, venue nem existe para o DOWN), mint ao NAV sem desconto T40 nem impacto, liquidação instantânea sem leilão/slippage (T62), funding fora, cascata com impacto linear da T66 e fração de loopers hipotética, sem série real (M9).
 - **Tese 69 (hedge de receita futura):** criada e integrada 2026-12-13 — números verificados rodando `sim_t69_hedge_receita.py` (batem com `results_t69_hedge_receita.csv`), cenário 82 cruza os mesmos números. Ressalvas: margem de perp e custo de oportunidade são grades sem fonte (M4), funding fora, desconto T40 fora, sem série real (M9), impostos/contabilidade fora.
+- **Tese 70 (dólar sintético 50/50):** criada e integrada 2026-12-13 — números verificados rodando `sim_t70_dolar_sintetico.py` (batem com `results_t70_dolar_sintetico.csv`), cenário 83 cruza os mesmos números. Ressalvas: perna DOWN rende −r bruto (custos internos do vault fora, funding só como sensibilidade constante — real é correlacionado, M8), taxa spot BTC de 10 bps é grade sem fonte (M4), ajuste no preço da âncora sem slippage/desconto T40/T62, depeg igual nas duas pernas sem amplificação T54, sem série real (M9), impostos do ajuste diário fora.

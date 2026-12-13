@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 82 scenarios in the
-terminal (26 core scenarios computed here, 27–82 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 83 scenarios in the
+terminal (26 core scenarios computed here, 27–83 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1799,6 +1799,25 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    with T39, T40 and the section-10 package. Full analysis in
    `teses-radicais/T69_hedge-receita-futura.md`; decision summary
    in `DECISOES_TESES_1_4_7.md` (Tese 69).
+
+83. T70 BTC+DOWN 50/50 synthetic-dollar comparison (tese radical
+   T70, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t70_dolar_sintetico.py` /
+   `results_t70_dolar_sintetico.csv` and printed as Scenario 83.
+   Trading both legs back to 50/50 daily is gross-exact
+   (US$ 90,000 at BTC -50%, +50% and even +100% in a day;
+   +150% leaves US$ 112,500 but kills the vault), with a fee
+   drag of 0.72%/year at |r|=2%/day and 3.42%/year at 10%.
+   Static 50/50 is not cash: -4.38% in the volatile sideways
+   10 days. Net carry is the short's funding: +11.57%/year at
+   +3 bps/day, -10.37%/year at -3, breakeven +0.20 bps/day
+   against the fee drag at |r|=2%. Both legs are wBTC, so a
+   13% depeg costs the full 13% (US$ 78,300). Verdict:
+   document as synthetic cash with the funding table, never
+   as a stablecoin. Decide with T39, T54/T55 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T70_dolar-sintetico.md`; decision summary
+   in `DECISOES_TESES_1_4_7.md` (Tese 70).
 
 ## Limitations
 

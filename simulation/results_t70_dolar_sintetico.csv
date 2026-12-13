@@ -1,0 +1,20 @@
+key,descricao,valor_usd,extra
+T70-A1,1 dia BTC -50%: carteira 50/50 bruta US$ (extra=perna BTC),90000.0000,22500.0000
+T70-A2,1 dia BTC +50%: carteira 50/50 bruta US$ (extra=perna BTC),90000.0000,67500.0000
+T70-A3,1 dia BTC +99%: carteira 50/50 bruta US$ (extra=perna BTC),90000.0000,89550.0000
+T70-A4,1 dia BTC +100%: carteira 50/50 bruta US$ (extra=perna BTC),90000.0000,90000.0000
+T70-A5,1 dia BTC +150%: carteira bruta US$ (extra=perna DOWN),112500.0000,0.0000
+T70-B1,rebal diario |r|=2% x365d: carteira US$ (extra=arrasto frac/ano),89351.7629,0.0072
+T70-B2,rebal diario |r|=5% x365d: carteira US$ (extra=arrasto frac/ano),88410.6616,0.0177
+T70-B3,rebal diario |r|=10% x365d: carteira US$ (extra=arrasto frac/ano),86917.7743,0.0342
+T70-B4,ajuste diario a |r|=2%: US$ (extra=custo/dia US$),900.0000,1.8000
+T70-C1,estatico lateral volatil 10d: carteira US$ (extra=perda frac),86055.1710,0.0438
+T70-C2,"rebal diario mesmo caminho, liquido taxas: US$ (extra=perda frac)",89914.1278,0.0010
+T70-C3,estatico tendencia +10%/dia x10: carteira US$ (extra=BTC sozinho),132408.9405,233436.8214
+T70-C4,estatico tendencia -10%/dia x10: carteira US$ (extra=BTC sozinho),132408.9405,31381.0596
+T70-D1,"BTC parado 365d, funding +3 bps/dia: carteira US$ (extra=carry frac/ano)",100413.1574,0.1157
+T70-D2,"BTC parado 365d, funding -3 bps/dia: carteira US$ (extra=carry frac/ano)",80664.0696,-0.1037
+T70-D3,"BTC parado 365d, funding -10 bps/dia: carteira US$ (extra=carry frac/ano)",62466.2898,-0.3059
+T70-D4,funding de equilibrio a |r|=2%: bps/dia (extra=arrasto bps/dia carteira),0.2000,0.2000
+T70-E1,"depeg wBTC 13%, BTC parado: carteira US$ (extra=perda frac)",78300.0000,0.1300
+T70-E2,"depeg wBTC 100%, BTC parado: carteira US$ (extra=perda frac)",0.0000,1.0000
