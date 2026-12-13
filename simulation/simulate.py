@@ -705,6 +705,8 @@ T78_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t78_regras_saida.csv")
 T79_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t79_lp_amm.csv")
+T80_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t80_staking_taxas.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4931,6 +4933,61 @@ def print_t79_comparison():
     print("section-10 package.")
 
 
+def print_t80_comparison():
+    """Scenario 93 — T80 staking the mint/redeem fees.
+
+    Numbers come from ``sim_t80_staking_taxas.py`` (fee x
+    turnover / staked fraction: paying the T72 variance drag
+    from flow fees needs 40%-250% of NAV in daily turnover,
+    and a high staking APY is just a small staked denominator)
+    and are read back from ``results_t80_staking_taxas.csv``.
+    Full analysis in ``teses-radicais/T80_staking-taxas.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 80).
+    """
+    print("\n== Scenario 93 — T80: staking the fees ==")
+    print("Fee staking recycles the flow's fee")
+    print("to the staked stock; APY is turnover")
+    print("divided by the staked fraction.")
+    print("Source: sim_t80_staking_taxas.py /")
+    print("results_t80_staking_taxas.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T80_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t80_staking_taxas.csv not found — run sim_t80_staking_taxas.py to generate it.")
+        return
+    wanted = [
+        ("T80-A2", "yield/yr 10bps turnover 5%/d (extra=/day)"),
+        ("T80-B1", "breakeven turnover sigma2% 10bps (extra=US$/d)"),
+        ("T80-B4", "breakeven turnover sigma5% 10bps (extra=US$/d)"),
+        ("T80-C3", "yield/yr 10% staked (extra=yield/day)"),
+        ("T80-D1", "days to recover round-trip (extra=cost)"),
+        ("T80-D3", "annual volume at breakeven US$ (extra=x NAV)"),
+        ("T80-E1", "days yield to pay +50% day locked (extra=loss)"),
+        ("T80-F1", "daily fee revenue US$ (extra=% NAV/day)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t80_staking_taxas.csv: {', '.join(missing)} — re-run sim_t80_staking_taxas.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: no staking APY without turnover")
+    print("and staked fraction beside it.")
+    print("Decide with T22, T30, T53, T65, T72,")
+    print("section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5570,6 +5627,9 @@ def main():
 
     # Scenario 92 — T79 LP in an AMM (cross-referenced from sim_t79_lp_amm.py)
     print_t79_comparison()
+
+    # Scenario 93 — T80 staking the fees (cross-referenced from sim_t80_staking_taxas.py)
+    print_t80_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

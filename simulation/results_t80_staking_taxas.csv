@@ -1,0 +1,19 @@
+key,descricao,valor_usd,extra
+T80-A1,rendimento/ano taxa 10bps turnover 1%/dia (extra=rendimento/dia),0.0037,0.0000
+T80-A2,rendimento/ano taxa 10bps turnover 5%/dia (extra=rendimento/dia),0.0184,0.0001
+T80-A3,rendimento/ano taxa 10bps turnover 10%/dia (extra=rendimento/dia),0.0372,0.0001
+T80-A4,rendimento/ano taxa 10bps turnover 40%/dia (extra=rendimento/dia),0.1572,0.0004
+T80-B1,turnover equilibrio sigma 2% taxa 10bps (extra=volume US$/dia),0.4000,36000.0000
+T80-B2,turnover equilibrio sigma 2% taxa 5bps (extra=volume US$/dia),0.8000,72000.0000
+T80-B3,turnover equilibrio sigma 3% taxa 10bps (extra=volume US$/dia),0.9000,81000.0000
+T80-B4,turnover equilibrio sigma 5% taxa 10bps (extra=volume US$/dia),2.5000,225000.0000
+T80-C1,rendimento/ano turnover 5%/dia fracao travada 50% (extra=rendimento/dia),0.0372,0.0001
+T80-C2,rendimento/ano turnover 5%/dia fracao travada 25% (extra=rendimento/dia),0.0757,0.0002
+T80-C3,rendimento/ano turnover 5%/dia fracao travada 10% (extra=rendimento/dia),0.2002,0.0005
+T80-D1,dias de rendimento p/ recuperar round-trip taxa 10bps (extra=custo round-trip),40.0000,0.0020
+T80-D2,dias de rendimento p/ recuperar round-trip taxa 5bps (extra=custo round-trip),40.0000,0.0010
+T80-D3,volume anual no equilibrio sigma 2% taxa 10bps (extra=x NAV/ano),13140000.0000,146.0000
+T80-E1,dias de rendimento equilibrio p/ pagar dia BTC +50% travado (extra=perda),1732.8680,0.5000
+T80-E2,dias de rendimento equilibrio p/ pagar dia BTC +90% travado (extra=perda),5756.4627,0.9000
+T80-F1,receita diaria da taxa 10bps turnover 5%/dia US$ (extra=% NAV/dia),4.5000,0.0001
+T80-F2,semanas de receita p/ somar 1% do NAV (extra=1% do NAV US$),28.5714,900.0000

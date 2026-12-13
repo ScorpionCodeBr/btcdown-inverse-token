@@ -2732,6 +2732,38 @@ exige 14,30x o pool em volume (44,66x no DOWN/BTC).
 
 Decidir junto com a T40, T62, T70, T72 e o pacote §10.
 
+## Tese 80 — Staking das taxas: rendimento ou reciclagem? (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T80_staking-taxas.md`; números de
+`simulation/sim_t80_staking_taxas.py` (self-checks OK), cenário 93
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Distribuir a taxa de mint/resgate (5–10 bps) a quem trava DOWN:
+rendimento/dia = taxa × turnover ÷ fração travada. Todos travados
+a 10 bps, turnover de 1%/5%/10% ao dia rende 0,37%/1,84%/3,72% ao
+ano; pagar o arrasto de variância da T72 exige turnover de
+equilíbrio de 40%/dia a σ = 2%/dia (US$ 36.000/dia sobre o NAV de
+referência de US$ 90.000, 146x o NAV por ano), 80%/dia a 5 bps,
+90%/dia a σ = 3%/dia e 250%/dia a σ = 5%/dia. APY alto é
+denominador pequeno: 10% travado mostra 20,02%/ano sobre a mesma
+receita, paga pelos 90% não travados. Recuperar o próprio
+round-trip leva 40 dias de rendimento a turnover de 5%/dia; um dia
+de BTC +50% travado custa 1.732,87 dias de rendimento de
+equilíbrio. A receita da taxa a 5%/dia é US$ 4,50/dia — o mesmo
+dinheiro que financiaria seguro/keeper.
+
+### Recomendação: nenhum APY de staking sem turnover e fração travada ao lado; a taxa de fluxo compra sobrevivência no fundo de seguro, não marketing
+
+### O que o responsável pelo projeto precisa decidir (Tese 80)
+
+1. Staking das taxas entra no desenho, ou a taxa fica integral
+   para seguro/keeper?
+2. Se entrar, material mostra turnover, fração travada e a
+   cauda travada (1.732,87 dias) ao lado do APY?
+3. Trava tem saída de emergência precificada?
+
+Decidir junto com a T22, T30, T53, T65, T72 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -2811,6 +2843,7 @@ Decidir junto com a T40, T62, T70, T72 e o pacote §10.
 - [ ] **Tese 78 (regras de saída):** stop de 20% sai a −21,53% (overshoot diário), no gap de +50% qualquer stop sai a US$ 45.000 igual a segurar, no lateral é temporizador de decay (24,32 dias a ±10%/dia) e no V trava US$ 70.624,51 onde segurar fecha US$ 89.461,51; como hedge, desliga a proteção antes do crash (US$ 127.695,39 contra US$ 163.007,64). Publicar a tabela honesta se houver material de saída? Aviso no material de hedge? Decidir junto com a T15, T61, T69, T72, T73 e o pacote §10.
 
 - [ ] **Tese 79 (LP em AMM):** LP DOWN/USDC é meio DOWN mais short de volatilidade e zera inteiro no dia de +100% (US$ 0 contra US$ 45.000,00 do hold); LP DOWN/BTC destrói o hedge da T70 nos dois sentidos (US$ 77.942,29 contra US$ 90.000,00 a BTC ±50%); LVR a σ = 5%/dia é 11,41%/ano do pool (turnover de equilíbrio de 10,42%/dia a 30 bps, grade) e quadruplica no par com BTC. Incentivar só DOWN/USDC mostrando o zero, ou nenhum incentivo? Decidir junto com a T40, T62, T70, T72 e o pacote §10.
+- [ ] **Tese 80 (staking das taxas):** rendimento é reciclagem do fluxo — pagar o arrasto da T72 pede turnover de 40%/dia a σ = 2%/dia e 10 bps (250%/dia a σ = 5%/dia); APY de 20,02%/ano é só 10% travado sobre a mesma receita; dia de +50% travado custa 1.732,87 dias de rendimento. Taxa integral para seguro/keeper, ou staking com turnover/fração/cauda publicados? Decidir junto com a T22, T30, T53, T65, T72 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2884,3 +2917,4 @@ Decidir junto com a T40, T62, T70, T72 e o pacote §10.
 - **Tese 77 (DCA em DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t77_dca_down.py` (batem com `results_t77_dca_down.csv`), cenário 90 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9; a fase do ciclo é construída), taxa de mint/custo fixo/funding são grades sem fonte (M4/M8), DOWN bruto além do funding onde dito (custos internos, desconto T40/T62, impostos e rendimento do caixa não aportado fora), payoff diário do desenho base sem a fronteira intradiária do short.
 - **Tese 78 (regras de saída):** criada e integrada 2026-12-13 — números verificados rodando `sim_t78_regras_saida.py` (batem com `results_t78_regras_saida.csv`), cenário 91 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9), regras só no fechamento diário sem reentrada e caixa a zero, taxa de resgate de 10 bps é grade sem fonte (M4/M8), DOWN bruto além da taxa onde dita (custos internos, desconto T40/T62, funding e impostos fora), payoff diário do desenho base sem a fronteira intradiária do short.
 - **Tese 79 (LP em AMM):** criada e integrada 2026-12-13 — números verificados rodando `sim_t79_lp_amm.py` (batem com `results_t79_lp_amm.csv`), cenário 92 cruza os mesmos números. Ressalvas: pool de produto constante sem faixa concentrada, caminhos à mão sem série real (M9), LVR é aproximação de 2ª ordem (σ constante, arbitragem contínua sem gás), taxa de 30 bps é grade sem fonte (M4), volume real/incentivos/desconto T40 fora, DOWN bruto (custos internos, funding, impostos fora), payoff diário do desenho base.
+- **Tese 80 (staking das taxas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t80_staking_taxas.py` (batem com `results_t80_staking_taxas.csv`), cenário 93 cruza os mesmos números. Ressalvas: turnovers/frações travadas são grades sem fonte (M4), taxas 5/10 bps são as pontas do invariante, arrasto σ²/dia é a aproximação da T72 (mu = 0, sem funding; funding real M8, série real M9), DOWN bruto além da taxa (custos internos, desconto T40/T62, impostos fora), payoff diário do desenho base.

@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 92 scenarios in the
-terminal (26 core scenarios computed here, 27–92 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 93 scenarios in the
+terminal (26 core scenarios computed here, 27–93 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2041,6 +2041,31 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package. Full analysis in
    `teses-radicais/T79_lp-amm.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 79).
+
+93. T80 staking-the-fees comparison (tese radical T80, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t80_staking_taxas.py` /
+   `results_t80_staking_taxas.csv` and printed as Scenario 93.
+   Distributing the 5-10 bps mint/redeem fee to locked DOWN:
+   yield/day = fee x turnover / staked fraction. All staked
+   at 10 bps, turnover 1%/5%/10% a day yields
+   0.37%/1.84%/3.72% a year; paying the T72 variance drag
+   needs breakeven turnover of 40%/day at sigma 2%/day
+   (US$ 36,000/day on the US$ 90,000 reference NAV, 146x NAV
+   a year), 80%/day at 5 bps, 90%/day at sigma 3%, 250%/day
+   at sigma 5%. A high APY is a small denominator: 10%
+   staked shows 20.02%/year on the same revenue, paid by
+   the unstaked 90%. The round-trip fee takes 40 days of
+   yield to recover at 5%/day turnover; one locked +50% BTC
+   day costs 1,732.87 days of breakeven yield. Fee revenue
+   at 5%/day turnover is US$ 4.50/day — the same money that
+   would fund insurance/keeper. Verdict: no staking APY
+   without turnover and staked fraction beside it; the flow
+   fee buys survival in the insurance fund, not marketing.
+   Decide with T22, T30, T53, T65, T72 and the section-10
+   package. Full analysis in
+   `teses-radicais/T80_staking-taxas.md`; decision summary
+   in `DECISOES_TESES_1_4_7.md` (Tese 80).
 
 ## Limitations
 
