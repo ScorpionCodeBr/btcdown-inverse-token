@@ -731,6 +731,8 @@ T91_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t91_reset_parcial.csv")
 T92_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t92_lambda_assimetrico.csv")
+T93_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t93_lambda_misto.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5714,6 +5716,68 @@ def print_t92_comparison():
     print("payoff to sell; the inverse ratchet is dominated.")
     print("Decide with T26, T36, T90, T91, section-10 package.")
 
+def print_t93_comparison():
+    """Scenario 106 — T93 asymmetric lambda, mixed returns.
+
+    Numbers come from ``sim_t93_lambda_misto.py`` (2,000
+    seeded synthetic 90-day paths per regime: under mixed
+    returns the hand-path drama mostly evaporates — median
+    NAVs differ by under ~1.3% across rules; the ratchet
+    beats lambda=1 in 63.40% of neutral paths and 79.10%
+    in the up regime but only 41.85% in the down regime;
+    a beta>=1.25 trigger fires on 0.42% of neutral days
+    and sits on top of lambda=0.5, while 1.10 fires on
+    8.45%; what remains is turnover, 57.16% of full at
+    lambda=0.5 and 74.63% for the ratchet, worth US$ 28.24
+    and US$ 16.73 per 90 days at maker grade) and are read
+    back from ``results_t93_lambda_misto.csv``. Full
+    analysis in ``teses-radicais/T93_lambda-misto.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 93).
+    """
+    print("\n== Scenario 106 — T93: lambda, mixed returns ==")
+    print("Under mixed returns the NAV effect nearly")
+    print("vanishes; turnover is what remains.")
+    print("Source: sim_t93_lambda_misto.py /")
+    print("results_t93_lambda_misto.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T93_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t93_lambda_misto.csv not found — run sim_t93_lambda_misto.py to generate it.")
+        return
+    wanted = [
+        ("T93-NEUTRO-FULL", "neutral median NAV lambda=1 US$ (extra=beat rate)"),
+        ("T93-NEUTRO-HALF", "neutral median NAV lambda=0.5 US$ (extra=beat rate)"),
+        ("T93-NEUTRO-CATRACA", "neutral median NAV ratchet US$ (extra=beat rate)"),
+        ("T93-ALTA-CATRACA", "up median NAV ratchet US$ (extra=beat rate)"),
+        ("T93-QUEDA-CATRACA", "down median NAV ratchet US$ (extra=beat rate)"),
+        ("T93-VOLALTA-CATRACA", "high-vol median NAV ratchet US$ (extra=beat rate)"),
+        ("T93-NEUTRO-BETA125F", "neutral beta>=1.25 fires (extra=share of days)"),
+        ("T93-NEUTRO-BETA110F", "neutral beta>=1.10 fires (extra=share of days)"),
+        ("T93-NEUTRO-HALFT", "neutral median turnover lambda=0.5 US$ (extra=share)"),
+        ("T93-NEUTRO-CATRACAC", "neutral maker saving ratchet US$ (extra=share NAV)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t93_lambda_misto.csv: {', '.join(missing)} — re-run sim_t93_lambda_misto.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: partial lambda is a regime bet plus a")
+    print("modest turnover discount, not a NAV gain.")
+    print("Decide with T26, T36, T90, T91, T92, section-10.")
+
 
 def main():
     scenarios = []
@@ -6393,6 +6457,9 @@ def main():
 
     # Scenario 105 — T92 asymmetric lambda (cross-referenced from sim_t92_lambda_assimetrico.py)
     print_t92_comparison()
+
+    # Scenario 106 — T93 lambda under mixed returns (cross-referenced from sim_t93_lambda_misto.py)
+    print_t93_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

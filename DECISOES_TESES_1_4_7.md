@@ -3249,6 +3249,49 @@ quase toda a proteção sem o decay extra.
 
 Decidir junto com a T26, T36, T90, T91 e o pacote §10.
 
+## Tese 93 — λ assimétrico sob retornos mistos: o drama evapora, sobra o giro (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T93_lambda-misto.md`;
+números de `simulation/sim_t93_lambda_misto.py`
+(self-checks OK, semente fixa 93), cenário 106 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+As regras da T92 sobre 2.000 caminhos sintéticos de
+90 dias por regime (neutro, alta, queda, vol alta).
+No NAV, quase nada: as medianas diferem por menos de
+~1,3% entre regras em todos os regimes (neutro:
+λ=1 US$ 85.302,57, λ=0,5 US$ 85.304,41, catraca
+US$ 85.310,79; vol alta é a maior distância, catraca
+US$ 73.737,46 contra US$ 72.767,49). O desconto de
+decay do lateral perfeito era propriedade do caminho,
+não da regra. A catraca é aposta de regime: vence o
+λ=1 em 63,40% dos caminhos no neutro, 79,10% na alta
+e 68,75% na vol alta, mas só 41,85% na queda — vende
+o cenário em que o DOWN mais deveria pagar. O gatilho
+de beta ≥1,25 quase nunca dispara sob mistura (0,42%
+dos dias no neutro) e fica colado no λ=0,5; a
+"proteção quase grátis" da T92 era artefato do caminho
+limpo. O limiar 1,10 dispara em 8,45% dos dias e fica
+entre a catraca e o λ=0,5; 1,50 é o λ=0,5 com outro
+nome. O que sobra é giro (λ=0,5: 57,16% do cheio;
+catraca: 74,63%), que em grade maker economiza só
+US$ 28,24 e US$ 16,73 por 90 dias sobre US$ 90.000.
+
+### Recomendação: λ parcial não é melhoria de NAV; se entrar em alguma variante, a justificativa honesta é custo de execução e sobrevivência às fronteiras, declarando que a catraca perde no regime de queda; gatilho de beta, se houver, com limiar perto de 1,10
+
+### O que o responsável pelo projeto precisa decidir (Tese 93)
+
+1. A catraca/gatilho segue em consideração sabendo que,
+   sob retornos mistos, o ganho de mediana é ~zero e a
+   catraca perde justamente no regime de queda?
+2. Se seguir, a justificativa registrada é custo de
+   execução (giro) e fronteiras da T91/T92, não NAV?
+3. O limiar do gatilho é recalibrado para ~1,10 e
+   validado em série real (M9) antes de qualquer uso?
+
+Decidir junto com a T26, T36, T90, T91, T92 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3341,6 +3384,7 @@ Decidir junto com a T26, T36, T90, T91 e o pacote §10.
 - [ ] **Tese 90 (frequência do reset):** mesmo caminho, três relógios — ida e volta intradiária de +10% por 30 dias: diário parado em US$ 90.000,00, 12h em US$ 51.900,87; tendência suave compõe ao contrário (semanal pior nos dois sentidos, 94,20%/92,40% do diário; limite contínuo é o inverso puro); alta suave de +100% num dia: horário US$ 44.081,79 contra zero do diário, mas gap de +50% liquida qualquer frequência; custo cresce com √frequência (horário 4,90x o diário). Frequência vira parâmetro medido com série real (M9) ou o diário segue como ponto declarado? Decidir junto com a T17, T26, T35, T61 e o pacote §10.
 - [ ] **Tese 91 (reset parcial λ):** cada reset move só uma fração λ do gap de delta — lateral 30 dias λ=0,5 US$ 81.807,09 (−9,10%) contra US$ 68.345,29 (−24,06%) do λ=1, mas tendência devolve a composição nos dois sentidos e o beta vira defasado (1,1111 após +10%, 0,9091 após −10% em λ=0,5; aposta em reversão, rótulo −1x só em λ=1); crash+recuperação zera o λ=1 e poupa o λ=0,5 (US$ 45.000,00), alta suave +10%/dia mata λ=0,25 no dia 12; giro em tendência não cai (91,43%/100,39% do cheio). λ vira parâmetro medido com série real (M9) ou o reset cheio segue como definição? Decidir junto com a T26, T36, T90 e o pacote §10.
 - [ ] **Tese 92 (λ assimétrico):** a catraca de segurança (λ=1 após alta, 0,5 após queda) fica com as duas fronteiras boas — alta suave +10%/dia US$ 3.815,20 como o λ=1, crash+recuperação US$ 45.000,00 como o λ=0,5, lateral US$ 77.758,34 — e vende a composição do crash (−10%/dia: US$ 1.074.988,28 contra US$ 1.570.446,20); a inversa está dominada; gatilho de beta ≥1,25 é gatilho de retorno disfarçado (r ≥ +11,11%), nunca dispara no lateral (US$ 81.807,09) e quase iguala o λ=1 na alta suave (US$ 3.166,59). Catraca/gatilho entra em alguma variante ou o reset cheio segue como definição? Decidir junto com a T26, T36, T90, T91 e o pacote §10.
+- [ ] **Tese 93 (λ sob retornos mistos):** sob 2.000 caminhos sintéticos de 90 dias por regime, as medianas diferem por menos de ~1,3% entre regras; a catraca vence o λ=1 em 63,40% (neutro) e 79,10% (alta) dos caminhos, mas só 41,85% na queda; o gatilho ≥1,25 dispara em 0,42% dos dias e vira λ=0,5 disfarçado (1,10 dispara em 8,45%); sobra o giro (57,16%/74,63% do cheio), que em maker vale US$ 28,24/US$ 16,73 por 90 dias. λ parcial segue em consideração como desconto de custo/fronteiras, não de NAV? Decidir junto com a T26, T36, T90, T91, T92 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3428,3 +3472,4 @@ Decidir junto com a T26, T36, T90, T91 e o pacote §10.
 - **Tese 90 (frequência do reset):** criada e integrada 2026-12-13 — números verificados rodando `sim_t90_frequencia_reset.py` (batem com `results_t90_frequencia_reset.csv`), cenário 103 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — ida e volta perfeita e tendência perfeitamente suave isolam cada efeito, e a frequência ótima depende da razão variância intradiária/tendência que só a série real mede; amostras de 12h/1h sem varredura intermediária, semanal de 30 dias com último intervalo parcial de 2 dias; custo em grade (maker 1,5 bps/lado, taker 4,5 bps/lado, σ = 3%/dia, nenhuma venue cotada, M4) sem spread, impacto, funding nem custos internos, E|r| gaussiano; liquidação na fronteira C1 de +50% por intervalo sem margem de manutenção nem liquidação parcial; NAV bruto salvo a linha de custo, piso zero do desenho base.
 - **Tese 91 (reset parcial λ):** criada e integrada 2026-12-13 — números verificados rodando `sim_t91_reset_parcial.py` (batem com `results_t91_reset_parcial.csv`), cenário 104 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — ida e volta perfeita, tendência suave e V de dois dias isolam cada efeito, e o λ ótimo depende da razão reversão/tendência que só a série real mede; grade λ ∈ {0; 0,25; 0,5; 1} sem varredura fina nem λ dependente de estado; custo em grade maker de 1,5 bps/lado (nenhuma venue cotada, M4), giro × taxa sem compor no NAV, sem spread, impacto, funding nem custos internos; NAV bruto salvo a linha de giro/custo, piso zero do desenho base, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 92 (λ assimétrico):** criada e integrada 2026-12-13 — números verificados rodando `sim_t92_lambda_assimetrico.py` (batem com `results_t92_lambda_assimetrico.csv`), cenário 105 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — retornos limpos fazem o gatilho de beta parecer melhor do que seria com retornos mistos; grade λ ∈ {0,5; 1} e um único limiar (1,25) sem varredura; NAV bruto de funding/custos salvo giro, piso zero, liquidação C1 não modelada além do zero do NAV bruto; sinal do dia conhecido no reset, sem modelar latência de execução.
+- **Tese 93 (λ sob retornos mistos):** criada e integrada 2026-12-13 — números verificados rodando `sim_t93_lambda_misto.py` (batem com `results_t93_lambda_misto.csv`, semente fixa 93), cenário 106 cruza os mesmos números. Ressalvas: caminhos sintéticos lognormais iid sem série real (M9) — sem cauda gorda, agrupamento de volatilidade, gap de fim de semana nem autocorrelação; μ/σ em grade; erro de amostragem de 2.000 caminhos torna diferenças abaixo de ~0,5% não-ranking; NAV bruto salvo giro/custo em grade maker (M4), piso zero, liquidação C1 não modelada além do zero do NAV bruto.

@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 105 scenarios in the
-terminal (26 core scenarios computed here, 27–105 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 106 scenarios in the
+terminal (26 core scenarios computed here, 27–106 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2397,6 +2397,31 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T90, T91 and the section-10 package. Full analysis in
    `teses-radicais/T92_lambda-assimetrico.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 92).
+
+106. T93 lambda under mixed returns (tese radical T93,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t93_lambda_misto.py`
+   / `results_t93_lambda_misto.csv` and printed as
+   Scenario 106. The T92 rules over 2,000 seeded
+   synthetic 90-day paths per regime (neutral, up, down,
+   high-vol). Median NAVs differ by under ~1.3% across
+   rules in every regime (neutral: lambda=1
+   US$ 85,302.57, lambda=0.5 US$ 85,304.41, ratchet
+   US$ 85,310.79) — the perfect-sideways decay discount
+   was a property of the path, not the rule. The ratchet
+   beats lambda=1 in 63.40% of neutral paths, 79.10% up
+   and 68.75% high-vol, but only 41.85% down: it sells
+   the regime where DOWN should pay most. A beta>=1.25
+   trigger fires on 0.42% of neutral days and sits on
+   lambda=0.5; 1.10 fires on 8.45% and lands in between;
+   1.50 is lambda=0.5 renamed. What remains is turnover
+   (57.16% / 74.63% of full), worth US$ 28.24 / US$ 16.73
+   per 90 days at maker grade. Verdict: partial lambda
+   is a regime bet plus a modest execution discount,
+   not a NAV gain. Decide with T26, T36, T90, T91, T92
+   and the section-10 package. Full analysis in
+   `teses-radicais/T93_lambda-misto.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 93).
 
 ## Limitations
 

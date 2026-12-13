@@ -1,0 +1,82 @@
+key,descricao,valor_usd,extra
+T93-S1,sanidade lateral catraca (T92) US$,77758.3361,-0.1360
+T93-NEUTRO-FULL,NEUTRO 90d mediana NAV FULL US$ (extra=vence lambda=1),85302.5676,0.0000
+T93-NEUTRO-FULLT,NEUTRO 90d giro mediano FULL US$ (extra=fracao do giro lambda=1),439515.6937,1.0000
+T93-NEUTRO-FULLF,NEUTRO disparos lambda=1 FULL (extra=fracao dos dias),180000.0000,1.0000
+T93-NEUTRO-HALF,NEUTRO 90d mediana NAV HALF US$ (extra=vence lambda=1),85304.4063,0.5240
+T93-NEUTRO-HALFT,NEUTRO 90d giro mediano HALF US$ (extra=fracao do giro lambda=1),251222.6290,0.5716
+T93-NEUTRO-HALFF,NEUTRO disparos lambda=1 HALF (extra=fracao dos dias),0.0000,0.0000
+T93-NEUTRO-CATRACA,NEUTRO 90d mediana NAV CATRACA US$ (extra=vence lambda=1),85310.7928,0.6340
+T93-NEUTRO-CATRACAT,NEUTRO 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),328010.1139,0.7463
+T93-NEUTRO-CATRACAF,NEUTRO disparos lambda=1 CATRACA (extra=fracao dos dias),88905.0000,0.4939
+T93-NEUTRO-BETA110,NEUTRO 90d mediana NAV BETA110 US$ (extra=vence lambda=1),85269.8242,0.5740
+T93-NEUTRO-BETA110T,NEUTRO 90d giro mediano BETA110 US$ (extra=fracao do giro lambda=1),283205.7274,0.6444
+T93-NEUTRO-BETA110F,NEUTRO disparos lambda=1 BETA110 (extra=fracao dos dias),15213.0000,0.0845
+T93-NEUTRO-BETA125,NEUTRO 90d mediana NAV BETA125 US$ (extra=vence lambda=1),85347.9591,0.5155
+T93-NEUTRO-BETA125T,NEUTRO 90d giro mediano BETA125 US$ (extra=fracao do giro lambda=1),252958.8385,0.5755
+T93-NEUTRO-BETA125F,NEUTRO disparos lambda=1 BETA125 (extra=fracao dos dias),751.0000,0.0042
+T93-NEUTRO-BETA150,NEUTRO 90d mediana NAV BETA150 US$ (extra=vence lambda=1),85304.4063,0.5240
+T93-NEUTRO-BETA150T,NEUTRO 90d giro mediano BETA150 US$ (extra=fracao do giro lambda=1),251222.6290,0.5716
+T93-NEUTRO-BETA150F,NEUTRO disparos lambda=1 BETA150 (extra=fracao dos dias),1.0000,0.0000
+T93-NEUTRO-HALFC,NEUTRO economia maker 90d HALF US$ (extra=% do NAV inicial),28.2440,0.0003
+T93-NEUTRO-CATRACAC,NEUTRO economia maker 90d CATRACA US$ (extra=% do NAV inicial),16.7258,0.0002
+T93-ALTA-FULL,ALTA 90d mediana NAV FULL US$ (extra=vence lambda=1),65025.8294,0.0000
+T93-ALTA-FULLT,ALTA 90d giro mediano FULL US$ (extra=fracao do giro lambda=1),388964.1510,1.0000
+T93-ALTA-FULLF,ALTA disparos lambda=1 FULL (extra=fracao dos dias),180000.0000,1.0000
+T93-ALTA-HALF,ALTA 90d mediana NAV HALF US$ (extra=vence lambda=1),64827.8072,0.4585
+T93-ALTA-HALFT,ALTA 90d giro mediano HALF US$ (extra=fracao do giro lambda=1),224767.6127,0.5779
+T93-ALTA-HALFF,ALTA disparos lambda=1 HALF (extra=fracao dos dias),0.0000,0.0000
+T93-ALTA-CATRACA,ALTA 90d mediana NAV CATRACA US$ (extra=vence lambda=1),65216.4114,0.7910
+T93-ALTA-CATRACAT,ALTA 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),294845.4057,0.7580
+T93-ALTA-CATRACAF,ALTA disparos lambda=1 CATRACA (extra=fracao dos dias),94944.0000,0.5275
+T93-ALTA-BETA110,ALTA 90d mediana NAV BETA110 US$ (extra=vence lambda=1),65055.7170,0.6285
+T93-ALTA-BETA110T,ALTA 90d giro mediano BETA110 US$ (extra=fracao do giro lambda=1),256081.8421,0.6584
+T93-ALTA-BETA110F,ALTA disparos lambda=1 BETA110 (extra=fracao dos dias),18658.0000,0.1037
+T93-ALTA-BETA125,ALTA 90d mediana NAV BETA125 US$ (extra=vence lambda=1),64891.1527,0.4710
+T93-ALTA-BETA125T,ALTA 90d giro mediano BETA125 US$ (extra=fracao do giro lambda=1),227282.5414,0.5843
+T93-ALTA-BETA125F,ALTA disparos lambda=1 BETA125 (extra=fracao dos dias),1095.0000,0.0061
+T93-ALTA-BETA150,ALTA 90d mediana NAV BETA150 US$ (extra=vence lambda=1),64827.8072,0.4585
+T93-ALTA-BETA150T,ALTA 90d giro mediano BETA150 US$ (extra=fracao do giro lambda=1),224819.8402,0.5780
+T93-ALTA-BETA150F,ALTA disparos lambda=1 BETA150 (extra=fracao dos dias),1.0000,0.0000
+T93-ALTA-HALFC,ALTA economia maker 90d HALF US$ (extra=% do NAV inicial),24.6295,0.0003
+T93-ALTA-CATRACAC,ALTA economia maker 90d CATRACA US$ (extra=% do NAV inicial),14.1178,0.0002
+T93-QUEDA-FULL,QUEDA 90d mediana NAV FULL US$ (extra=vence lambda=1),111723.9894,0.0000
+T93-QUEDA-FULLT,QUEDA 90d giro mediano FULL US$ (extra=fracao do giro lambda=1),503665.7598,1.0000
+T93-QUEDA-FULLF,QUEDA disparos lambda=1 FULL (extra=fracao dos dias),180000.0000,1.0000
+T93-QUEDA-HALF,QUEDA 90d mediana NAV HALF US$ (extra=vence lambda=1),111717.4372,0.5145
+T93-QUEDA-HALFT,QUEDA 90d giro mediano HALF US$ (extra=fracao do giro lambda=1),287734.5997,0.5713
+T93-QUEDA-HALFF,QUEDA disparos lambda=1 HALF (extra=fracao dos dias),0.0000,0.0000
+T93-QUEDA-CATRACA,QUEDA 90d mediana NAV CATRACA US$ (extra=vence lambda=1),111251.4984,0.4185
+T93-QUEDA-CATRACAT,QUEDA 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),370224.1083,0.7351
+T93-QUEDA-CATRACAF,QUEDA disparos lambda=1 CATRACA (extra=fracao dos dias),82782.0000,0.4599
+T93-QUEDA-BETA110,QUEDA 90d mediana NAV BETA110 US$ (extra=vence lambda=1),111285.8480,0.4650
+T93-QUEDA-BETA110T,QUEDA 90d giro mediano BETA110 US$ (extra=fracao do giro lambda=1),318603.1754,0.6326
+T93-QUEDA-BETA110F,QUEDA disparos lambda=1 BETA110 (extra=fracao dos dias),12100.0000,0.0672
+T93-QUEDA-BETA125,QUEDA 90d mediana NAV BETA125 US$ (extra=vence lambda=1),111673.1596,0.5090
+T93-QUEDA-BETA125T,QUEDA 90d giro mediano BETA125 US$ (extra=fracao do giro lambda=1),290473.2635,0.5767
+T93-QUEDA-BETA125F,QUEDA disparos lambda=1 BETA125 (extra=fracao dos dias),501.0000,0.0028
+T93-QUEDA-BETA150,QUEDA 90d mediana NAV BETA150 US$ (extra=vence lambda=1),111717.4372,0.5145
+T93-QUEDA-BETA150T,QUEDA 90d giro mediano BETA150 US$ (extra=fracao do giro lambda=1),287734.5997,0.5713
+T93-QUEDA-BETA150F,QUEDA disparos lambda=1 BETA150 (extra=fracao dos dias),1.0000,0.0000
+T93-QUEDA-HALFC,QUEDA economia maker 90d HALF US$ (extra=% do NAV inicial),32.3897,0.0004
+T93-QUEDA-CATRACAC,QUEDA economia maker 90d CATRACA US$ (extra=% do NAV inicial),20.0162,0.0002
+T93-VOLALTA-FULL,VOLALTA 90d mediana NAV FULL US$ (extra=vence lambda=1),72767.4906,0.0000
+T93-VOLALTA-FULLT,VOLALTA 90d giro mediano FULL US$ (extra=fracao do giro lambda=1),836504.0649,1.0000
+T93-VOLALTA-FULLF,VOLALTA disparos lambda=1 FULL (extra=fracao dos dias),180000.0000,1.0000
+T93-VOLALTA-HALF,VOLALTA 90d mediana NAV HALF US$ (extra=vence lambda=1),72400.9873,0.5070
+T93-VOLALTA-HALFT,VOLALTA 90d giro mediano HALF US$ (extra=fracao do giro lambda=1),478023.9545,0.5715
+T93-VOLALTA-HALFF,VOLALTA disparos lambda=1 HALF (extra=fracao dos dias),0.0000,0.0000
+T93-VOLALTA-CATRACA,VOLALTA 90d mediana NAV CATRACA US$ (extra=vence lambda=1),73737.4573,0.6875
+T93-VOLALTA-CATRACAT,VOLALTA 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),614345.4497,0.7344
+T93-VOLALTA-CATRACAF,VOLALTA disparos lambda=1 CATRACA (extra=fracao dos dias),87697.0000,0.4872
+T93-VOLALTA-BETA110,VOLALTA 90d mediana NAV BETA110 US$ (extra=vence lambda=1),73005.5899,0.6710
+T93-VOLALTA-BETA110T,VOLALTA 90d giro mediano BETA110 US$ (extra=fracao do giro lambda=1),572389.5668,0.6843
+T93-VOLALTA-BETA110F,VOLALTA disparos lambda=1 BETA110 (extra=fracao dos dias),34343.0000,0.1908
+T93-VOLALTA-BETA125,VOLALTA 90d mediana NAV BETA125 US$ (extra=vence lambda=1),72901.5911,0.5620
+T93-VOLALTA-BETA125T,VOLALTA 90d giro mediano BETA125 US$ (extra=fracao do giro lambda=1),521596.8081,0.6235
+T93-VOLALTA-BETA125F,VOLALTA disparos lambda=1 BETA125 (extra=fracao dos dias),11533.0000,0.0641
+T93-VOLALTA-BETA150,VOLALTA 90d mediana NAV BETA150 US$ (extra=vence lambda=1),72619.5283,0.5095
+T93-VOLALTA-BETA150T,VOLALTA 90d giro mediano BETA150 US$ (extra=fracao do giro lambda=1),486087.2160,0.5811
+T93-VOLALTA-BETA150F,VOLALTA disparos lambda=1 BETA150 (extra=fracao dos dias),1786.0000,0.0099
+T93-VOLALTA-HALFC,VOLALTA economia maker 90d HALF US$ (extra=% do NAV inicial),53.7720,0.0006
+T93-VOLALTA-CATRACAC,VOLALTA economia maker 90d CATRACA US$ (extra=% do NAV inicial),33.3238,0.0004
