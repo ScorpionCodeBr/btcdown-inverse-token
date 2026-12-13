@@ -733,6 +733,8 @@ T92_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t92_lambda_assimetrico.csv")
 T93_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t93_lambda_misto.csv")
+T94_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t94_lambda_autocorrelacao.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5779,6 +5781,66 @@ def print_t93_comparison():
     print("Decide with T26, T36, T90, T91, T92, section-10.")
 
 
+def print_t94_comparison():
+    """Scenario 107 — T94 lambda under autocorrelation.
+
+    Numbers come from ``sim_t94_lambda_autocorrelacao.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per regime:
+    at phi=0 the medians nearly coincide, replicating T93;
+    at phi=-0.4 the median falls monotonically with lambda
+    and the ratchet beats lambda=1 in 99.85% of paths; at
+    phi=+0.4 the sign flips, lambda=1 is best and the
+    ratchet beats it in only 2.95% — no interior optimum,
+    the corner swaps with the sign of phi) and are read
+    back from ``results_t94_lambda_autocorrelacao.csv``.
+    Full analysis in ``teses-radicais/T94_lambda-autocorrelacao.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 94).
+    """
+    print("\n== Scenario 107 — T94: lambda, autocorrelation ==")
+    print("Lambda is an autocorrelation bet: the")
+    print("optimal corner swaps with the sign of phi.")
+    print("Source: sim_t94_lambda_autocorrelacao.py /")
+    print("results_t94_lambda_autocorrelacao.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T94_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t94_lambda_autocorrelacao.csv not found — run sim_t94_lambda_autocorrelacao.py to generate it.")
+        return
+    wanted = [
+        ("T94-PHI0-L1", "phi=0 median NAV lambda=1 US$ (extra=beat rate)"),
+        ("T94-PHI0-CATRACA", "phi=0 median NAV ratchet US$ (extra=beat rate)"),
+        ("T94-PHIm04-L025", "phi=-0.4 median NAV lambda=0.25 US$ (extra=beat)"),
+        ("T94-PHIm04-L1", "phi=-0.4 median NAV lambda=1 US$ (extra=beat)"),
+        ("T94-PHIm04-CATRACA", "phi=-0.4 median NAV ratchet US$ (extra=beat)"),
+        ("T94-PHIp04-L05", "phi=+0.4 median NAV lambda=0.5 US$ (extra=beat)"),
+        ("T94-PHIp04-L1", "phi=+0.4 median NAV lambda=1 US$ (extra=beat)"),
+        ("T94-PHIp04-CATRACA", "phi=+0.4 median NAV ratchet US$ (extra=beat)"),
+        ("T94-PHIm04V-L025", "phi=-0.4 vol7 median lambda=0.25 US$ (extra=beat)"),
+        ("T94-PHIp04V-L05", "phi=+0.4 vol7 median lambda=0.5 US$ (extra=beat)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t94_lambda_autocorrelacao.csv: {', '.join(missing)} — re-run sim_t94_lambda_autocorrelacao.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: partial lambda only pays with measured")
+    print("negative phi (M9); otherwise full reset stands.")
+    print("Decide with T26, T36, T90-T93, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -6460,6 +6522,9 @@ def main():
 
     # Scenario 106 — T93 lambda under mixed returns (cross-referenced from sim_t93_lambda_misto.py)
     print_t93_comparison()
+
+    # Scenario 107 — T94 lambda under autocorrelation (cross-referenced from sim_t94_lambda_autocorrelacao.py)
+    print_t94_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

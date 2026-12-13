@@ -3292,6 +3292,43 @@ US$ 28,24 e US$ 16,73 por 90 dias sobre US$ 90.000.
 Decidir junto com a T26, T36, T90, T91, T92 e o
 pacote §10.
 
+
+## Tese 94 — λ sob autocorrelação: o sinal decide, o ótimo é de canto (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T94_lambda-autocorrelacao.md`;
+números de `simulation/sim_t94_lambda_autocorrelacao.py`
+(self-checks OK, semente fixa 94), cenário 107 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+λ ∈ {0; 0,25; 0,5; 0,75; 1} e a catraca da T92 sobre
+2.000 caminhos sintéticos AR(1) de 90 dias por regime
+(σ 3,5%/dia, 7% nos extremos; φ ∈ {−0,4; −0,2; 0;
++0,2; +0,4}). A φ=0 as medianas quase coincidem
+(λ=1 US$ 86.099,88, catraca US$ 86.377,25), replicando
+a T93. A φ=−0,4 a mediana cai monotonicamente com λ
+(0,25: US$ 90.446,44, +5,43% sobre o λ=1 de
+US$ 85.785,77, vencendo em 99,60% dos caminhos; catraca
+99,85%; a σ=7% o λ=0,25 fica +24,90%). A φ=+0,4 o sinal
+inverte: λ=1 é o melhor (US$ 86.553,79), λ=0,5 vence em
+0,05% dos caminhos e a catraca em 2,95% (a σ=7% o
+λ=0,5 fica −20,64%). Não há λ interior ótimo: o canto
+troca com o sinal de φ, e a mediana alta do λ=0 esconde
+10,85%–33,15% de caminhos zerados.
+
+### Recomendação: λ parcial é aposta de autocorrelação — só entra em variante com φ negativo medido em série real (M9) e rótulo declarado; sem essa medição, o reset cheio segue como definição do −1x
+
+### O que o responsável pelo projeto precisa decidir (Tese 94)
+
+1. A medição do φ real (janela, estabilidade, σ) entra
+   no M9 como pré-requisito de qualquer λ<1?
+2. Se φ medido for ≥0 ou instável, λ parcial/catraca
+   saem de consideração e o reset cheio fecha a questão?
+3. Se φ for negativo e estável, qual canto (λ baixo ou
+   catraca) e com que rótulo de aposta no material?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3385,6 +3422,7 @@ pacote §10.
 - [ ] **Tese 91 (reset parcial λ):** cada reset move só uma fração λ do gap de delta — lateral 30 dias λ=0,5 US$ 81.807,09 (−9,10%) contra US$ 68.345,29 (−24,06%) do λ=1, mas tendência devolve a composição nos dois sentidos e o beta vira defasado (1,1111 após +10%, 0,9091 após −10% em λ=0,5; aposta em reversão, rótulo −1x só em λ=1); crash+recuperação zera o λ=1 e poupa o λ=0,5 (US$ 45.000,00), alta suave +10%/dia mata λ=0,25 no dia 12; giro em tendência não cai (91,43%/100,39% do cheio). λ vira parâmetro medido com série real (M9) ou o reset cheio segue como definição? Decidir junto com a T26, T36, T90 e o pacote §10.
 - [ ] **Tese 92 (λ assimétrico):** a catraca de segurança (λ=1 após alta, 0,5 após queda) fica com as duas fronteiras boas — alta suave +10%/dia US$ 3.815,20 como o λ=1, crash+recuperação US$ 45.000,00 como o λ=0,5, lateral US$ 77.758,34 — e vende a composição do crash (−10%/dia: US$ 1.074.988,28 contra US$ 1.570.446,20); a inversa está dominada; gatilho de beta ≥1,25 é gatilho de retorno disfarçado (r ≥ +11,11%), nunca dispara no lateral (US$ 81.807,09) e quase iguala o λ=1 na alta suave (US$ 3.166,59). Catraca/gatilho entra em alguma variante ou o reset cheio segue como definição? Decidir junto com a T26, T36, T90, T91 e o pacote §10.
 - [ ] **Tese 93 (λ sob retornos mistos):** sob 2.000 caminhos sintéticos de 90 dias por regime, as medianas diferem por menos de ~1,3% entre regras; a catraca vence o λ=1 em 63,40% (neutro) e 79,10% (alta) dos caminhos, mas só 41,85% na queda; o gatilho ≥1,25 dispara em 0,42% dos dias e vira λ=0,5 disfarçado (1,10 dispara em 8,45%); sobra o giro (57,16%/74,63% do cheio), que em maker vale US$ 28,24/US$ 16,73 por 90 dias. λ parcial segue em consideração como desconto de custo/fronteiras, não de NAV? Decidir junto com a T26, T36, T90, T91, T92 e o pacote §10.
+- [ ] **Tese 94 (λ sob autocorrelação):** a φ=0 as medianas quase coincidem (replica a T93); a φ=−0,4 a mediana cai monotonicamente com λ (0,25: +5,43% sobre o λ=1, catraca vence em 99,85% dos caminhos) e a φ=+0,4 o sinal inverte (λ=1 melhor, catraca vence em 2,95%); não há λ interior ótimo — o canto troca com o sinal de φ. A medição do φ real (M9) vira pré-requisito de qualquer λ<1, e sem φ negativo demonstrado o reset cheio fecha a questão? Decidir junto com a T26, T36, T90, T91, T92, T93 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3473,3 +3511,4 @@ pacote §10.
 - **Tese 91 (reset parcial λ):** criada e integrada 2026-12-13 — números verificados rodando `sim_t91_reset_parcial.py` (batem com `results_t91_reset_parcial.csv`), cenário 104 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — ida e volta perfeita, tendência suave e V de dois dias isolam cada efeito, e o λ ótimo depende da razão reversão/tendência que só a série real mede; grade λ ∈ {0; 0,25; 0,5; 1} sem varredura fina nem λ dependente de estado; custo em grade maker de 1,5 bps/lado (nenhuma venue cotada, M4), giro × taxa sem compor no NAV, sem spread, impacto, funding nem custos internos; NAV bruto salvo a linha de giro/custo, piso zero do desenho base, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 92 (λ assimétrico):** criada e integrada 2026-12-13 — números verificados rodando `sim_t92_lambda_assimetrico.py` (batem com `results_t92_lambda_assimetrico.csv`), cenário 105 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — retornos limpos fazem o gatilho de beta parecer melhor do que seria com retornos mistos; grade λ ∈ {0,5; 1} e um único limiar (1,25) sem varredura; NAV bruto de funding/custos salvo giro, piso zero, liquidação C1 não modelada além do zero do NAV bruto; sinal do dia conhecido no reset, sem modelar latência de execução.
 - **Tese 93 (λ sob retornos mistos):** criada e integrada 2026-12-13 — números verificados rodando `sim_t93_lambda_misto.py` (batem com `results_t93_lambda_misto.csv`, semente fixa 93), cenário 106 cruza os mesmos números. Ressalvas: caminhos sintéticos lognormais iid sem série real (M9) — sem cauda gorda, agrupamento de volatilidade, gap de fim de semana nem autocorrelação; μ/σ em grade; erro de amostragem de 2.000 caminhos torna diferenças abaixo de ~0,5% não-ranking; NAV bruto salvo giro/custo em grade maker (M4), piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 94 (λ sob autocorrelação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t94_lambda_autocorrelacao.py` (batem com `results_t94_lambda_autocorrelacao.csv`, semente fixa 94, autocorrelação amostral confere com φ), cenário 107 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade larga de estresse, não estimativa; φ fixo por 90 dias, sem cauda gorda, agrupamento de volatilidade nem gap; erro de amostragem de 2.000 caminhos torna diferenças abaixo de ~0,5% não-ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.

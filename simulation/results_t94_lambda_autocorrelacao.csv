@@ -1,0 +1,154 @@
+key,descricao,valor_usd,extra
+T94-S1,sanidade lateral catraca (T92) US$,77758.3361,-0.1360
+T94-PHIm04-AC1,PHIm04 autocorrelacao lag1 amostral (extra=phi da grade),-0.4021,-0.4000
+T94-PHIm04-L0,PHIm04 90d mediana NAV L0 US$ (extra=vence lambda=1),95197.5885,0.8715
+T94-PHIm04-L0P10,PHIm04 90d p10 NAV L0 US$ (extra=fracao de caminhos zerados),68345.8546,0.0020
+T94-PHIm04-L0T,PHIm04 90d giro mediano L0 US$ (extra=fracao do giro lambda=1),0.0000,0.0000
+T94-PHIm04-L025,PHIm04 90d mediana NAV L025 US$ (extra=vence lambda=1),90446.4440,0.9960
+T94-PHIm04-L025P10,PHIm04 90d p10 NAV L025 US$ (extra=fracao de caminhos zerados),68273.8041,0.0000
+T94-PHIm04-L025T,PHIm04 90d giro mediano L025 US$ (extra=fracao do giro lambda=1),123677.6029,0.2803
+T94-PHIm04-L05,PHIm04 90d mediana NAV L05 US$ (extra=vence lambda=1),89046.9213,1.0000
+T94-PHIm04-L05P10,PHIm04 90d p10 NAV L05 US$ (extra=fracao de caminhos zerados),67281.4435,0.0000
+T94-PHIm04-L05T,PHIm04 90d giro mediano L05 US$ (extra=fracao do giro lambda=1),211089.0890,0.4784
+T94-PHIm04-L075,PHIm04 90d mediana NAV L075 US$ (extra=vence lambda=1),87506.9132,1.0000
+T94-PHIm04-L075P10,PHIm04 90d p10 NAV L075 US$ (extra=fracao de caminhos zerados),66301.2587,0.0000
+T94-PHIm04-L075T,PHIm04 90d giro mediano L075 US$ (extra=fracao do giro lambda=1),312774.5892,0.7089
+T94-PHIm04-L1,PHIm04 90d mediana NAV L1 US$ (extra=vence lambda=1),85785.7696,0.0000
+T94-PHIm04-L1P10,PHIm04 90d p10 NAV L1 US$ (extra=fracao de caminhos zerados),64955.9166,0.0000
+T94-PHIm04-L1T,PHIm04 90d giro mediano L1 US$ (extra=fracao do giro lambda=1),441204.3109,1.0000
+T94-PHIm04-CATRACA,PHIm04 90d mediana NAV CATRACA US$ (extra=vence lambda=1),88037.4384,0.9985
+T94-PHIm04-CATRACAP10,PHIm04 90d p10 NAV CATRACA US$ (extra=fracao de caminhos zerados),66871.0415,0.0000
+T94-PHIm04-CATRACAT,PHIm04 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),296933.3197,0.6730
+T94-PHIm02-AC1,PHIm02 autocorrelacao lag1 amostral (extra=phi da grade),-0.2061,-0.2000
+T94-PHIm02-L0,PHIm02 90d mediana NAV L0 US$ (extra=vence lambda=1),95215.6775,0.7905
+T94-PHIm02-L0P10,PHIm02 90d p10 NAV L0 US$ (extra=fracao de caminhos zerados),60473.3525,0.0080
+T94-PHIm02-L0T,PHIm02 90d giro mediano L0 US$ (extra=fracao do giro lambda=1),0.0000,0.0000
+T94-PHIm02-L025,PHIm02 90d mediana NAV L025 US$ (extra=vence lambda=1),88726.1166,0.9025
+T94-PHIm02-L025P10,PHIm02 90d p10 NAV L025 US$ (extra=fracao de caminhos zerados),62135.6018,0.0000
+T94-PHIm02-L025T,PHIm02 90d giro mediano L025 US$ (extra=fracao do giro lambda=1),142957.3971,0.3229
+T94-PHIm02-L05,PHIm02 90d mediana NAV L05 US$ (extra=vence lambda=1),87728.7188,0.9525
+T94-PHIm02-L05P10,PHIm02 90d p10 NAV L05 US$ (extra=fracao de caminhos zerados),61851.7765,0.0000
+T94-PHIm02-L05T,PHIm02 90d giro mediano L05 US$ (extra=fracao do giro lambda=1),231790.5360,0.5235
+T94-PHIm02-L075,PHIm02 90d mediana NAV L075 US$ (extra=vence lambda=1),86972.7375,0.9615
+T94-PHIm02-L075P10,PHIm02 90d p10 NAV L075 US$ (extra=fracao de caminhos zerados),61181.9181,0.0000
+T94-PHIm02-L075T,PHIm02 90d giro mediano L075 US$ (extra=fracao do giro lambda=1),326592.2734,0.7376
+T94-PHIm02-L1,PHIm02 90d mediana NAV L1 US$ (extra=vence lambda=1),85896.7594,0.0000
+T94-PHIm02-L1P10,PHIm02 90d p10 NAV L1 US$ (extra=fracao de caminhos zerados),60672.1925,0.0000
+T94-PHIm02-L1T,PHIm02 90d giro mediano L1 US$ (extra=fracao do giro lambda=1),442764.8261,1.0000
+T94-PHIm02-CATRACA,PHIm02 90d mediana NAV CATRACA US$ (extra=vence lambda=1),87171.7355,0.9350
+T94-PHIm02-CATRACAP10,PHIm02 90d p10 NAV CATRACA US$ (extra=fracao de caminhos zerados),61788.7819,0.0000
+T94-PHIm02-CATRACAT,PHIm02 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),313189.7847,0.7074
+T94-PHI0-AC1,PHI0 autocorrelacao lag1 amostral (extra=phi da grade),-0.0101,0.0000
+T94-PHI0-L0,PHI0 90d mediana NAV L0 US$ (extra=vence lambda=1),95437.5650,0.6985
+T94-PHI0-L0P10,PHI0 90d p10 NAV L0 US$ (extra=fracao de caminhos zerados),51160.7320,0.0290
+T94-PHI0-L0T,PHI0 90d giro mediano L0 US$ (extra=fracao do giro lambda=1),0.0000,0.0000
+T94-PHI0-L025,PHI0 90d mediana NAV L025 US$ (extra=vence lambda=1),86486.7601,0.5255
+T94-PHI0-L025P10,PHI0 90d p10 NAV L025 US$ (extra=fracao de caminhos zerados),55973.1030,0.0000
+T94-PHI0-L025T,PHI0 90d giro mediano L025 US$ (extra=fracao do giro lambda=1),163808.7297,0.3700
+T94-PHI0-L05,PHI0 90d mediana NAV L05 US$ (extra=vence lambda=1),86098.5498,0.5105
+T94-PHI0-L05P10,PHI0 90d p10 NAV L05 US$ (extra=fracao de caminhos zerados),56053.2800,0.0000
+T94-PHI0-L05T,PHI0 90d giro mediano L05 US$ (extra=fracao do giro lambda=1),253465.9975,0.5725
+T94-PHI0-L075,PHI0 90d mediana NAV L075 US$ (extra=vence lambda=1),86213.5298,0.4980
+T94-PHI0-L075P10,PHI0 90d p10 NAV L075 US$ (extra=fracao de caminhos zerados),56213.3654,0.0000
+T94-PHI0-L075T,PHI0 90d giro mediano L075 US$ (extra=fracao do giro lambda=1),342609.2662,0.7739
+T94-PHI0-L1,PHI0 90d mediana NAV L1 US$ (extra=vence lambda=1),86099.8812,0.0000
+T94-PHI0-L1P10,PHI0 90d p10 NAV L1 US$ (extra=fracao de caminhos zerados),56080.0457,0.0000
+T94-PHI0-L1T,PHI0 90d giro mediano L1 US$ (extra=fracao do giro lambda=1),442712.5528,1.0000
+T94-PHI0-CATRACA,PHI0 90d mediana NAV CATRACA US$ (extra=vence lambda=1),86377.2452,0.5910
+T94-PHI0-CATRACAP10,PHI0 90d p10 NAV CATRACA US$ (extra=fracao de caminhos zerados),56614.1330,0.0000
+T94-PHI0-CATRACAT,PHI0 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),330653.4350,0.7469
+T94-PHIp02-AC1,PHIp02 autocorrelacao lag1 amostral (extra=phi da grade),0.1859,0.2000
+T94-PHIp02-L0,PHIp02 90d mediana NAV L0 US$ (extra=vence lambda=1),95549.7062,0.5890
+T94-PHIp02-L0P10,PHIp02 90d p10 NAV L0 US$ (extra=fracao de caminhos zerados),37873.3744,0.0500
+T94-PHIp02-L0T,PHIp02 90d giro mediano L0 US$ (extra=fracao do giro lambda=1),0.0000,0.0000
+T94-PHIp02-L025,PHIp02 90d mediana NAV L025 US$ (extra=vence lambda=1),83598.7630,0.1235
+T94-PHIp02-L025P10,PHIp02 90d p10 NAV L025 US$ (extra=fracao de caminhos zerados),48689.7837,0.0000
+T94-PHIp02-L025T,PHIp02 90d giro mediano L025 US$ (extra=fracao do giro lambda=1),186378.4266,0.4193
+T94-PHIp02-L05,PHIp02 90d mediana NAV L05 US$ (extra=vence lambda=1),84176.4454,0.0650
+T94-PHIp02-L05P10,PHIp02 90d p10 NAV L05 US$ (extra=fracao de caminhos zerados),49868.9361,0.0000
+T94-PHIp02-L05T,PHIp02 90d giro mediano L05 US$ (extra=fracao do giro lambda=1),276471.8138,0.6219
+T94-PHIp02-L075,PHIp02 90d mediana NAV L075 US$ (extra=vence lambda=1),85298.1991,0.0425
+T94-PHIp02-L075P10,PHIp02 90d p10 NAV L075 US$ (extra=fracao de caminhos zerados),50784.3975,0.0000
+T94-PHIp02-L075T,PHIp02 90d giro mediano L075 US$ (extra=fracao do giro lambda=1),359895.7119,0.8096
+T94-PHIp02-L1,PHIp02 90d mediana NAV L1 US$ (extra=vence lambda=1),86064.7406,0.0000
+T94-PHIp02-L1P10,PHIp02 90d p10 NAV L1 US$ (extra=fracao de caminhos zerados),51312.8392,0.0000
+T94-PHIp02-L1T,PHIp02 90d giro mediano L1 US$ (extra=fracao do giro lambda=1),444551.8501,1.0000
+T94-PHIp02-CATRACA,PHIp02 90d mediana NAV CATRACA US$ (extra=vence lambda=1),85237.4847,0.1735
+T94-PHIp02-CATRACAP10,PHIp02 90d p10 NAV CATRACA US$ (extra=fracao de caminhos zerados),51411.6713,0.0000
+T94-PHIp02-CATRACAT,PHIp02 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),345824.5338,0.7779
+T94-PHIp04-AC1,PHIp04 autocorrelacao lag1 amostral (extra=phi da grade),0.3818,0.4000
+T94-PHIp04-L0,PHIp04 90d mediana NAV L0 US$ (extra=vence lambda=1),95913.6400,0.4835
+T94-PHIp04-L0P10,PHIp04 90d p10 NAV L0 US$ (extra=fracao de caminhos zerados),0.0000,0.1085
+T94-PHIp04-L0T,PHIp04 90d giro mediano L0 US$ (extra=fracao do giro lambda=1),0.0000,0.0000
+T94-PHIp04-L025,PHIp04 90d mediana NAV L025 US$ (extra=vence lambda=1),79441.1312,0.0085
+T94-PHIp04-L025P10,PHIp04 90d p10 NAV L025 US$ (extra=fracao de caminhos zerados),39875.8260,0.0000
+T94-PHIp04-L025T,PHIp04 90d giro mediano L025 US$ (extra=fracao do giro lambda=1),214132.2905,0.4788
+T94-PHIp04-L05,PHIp04 90d mediana NAV L05 US$ (extra=vence lambda=1),81949.7052,0.0005
+T94-PHIp04-L05P10,PHIp04 90d p10 NAV L05 US$ (extra=fracao de caminhos zerados),42598.6226,0.0000
+T94-PHIp04-L05T,PHIp04 90d giro mediano L05 US$ (extra=fracao do giro lambda=1),301592.6093,0.6744
+T94-PHIp04-L075,PHIp04 90d mediana NAV L075 US$ (extra=vence lambda=1),84622.1548,0.0000
+T94-PHIp04-L075P10,PHIp04 90d p10 NAV L075 US$ (extra=fracao de caminhos zerados),44597.1681,0.0000
+T94-PHIp04-L075T,PHIp04 90d giro mediano L075 US$ (extra=fracao do giro lambda=1),374580.6235,0.8376
+T94-PHIp04-L1,PHIp04 90d mediana NAV L1 US$ (extra=vence lambda=1),86553.7946,0.0000
+T94-PHIp04-L1P10,PHIp04 90d p10 NAV L1 US$ (extra=fracao de caminhos zerados),45768.7613,0.0000
+T94-PHIp04-L1T,PHIp04 90d giro mediano L1 US$ (extra=fracao do giro lambda=1),447188.6554,1.0000
+T94-PHIp04-CATRACA,PHIp04 90d mediana NAV CATRACA US$ (extra=vence lambda=1),84585.7256,0.0295
+T94-PHIp04-CATRACAP10,PHIp04 90d p10 NAV CATRACA US$ (extra=fracao de caminhos zerados),45329.9486,0.0000
+T94-PHIp04-CATRACAT,PHIp04 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),360796.5342,0.8068
+T94-PHIm04V-AC1,PHIm04V autocorrelacao lag1 amostral (extra=phi da grade),-0.4021,-0.4000
+T94-PHIm04V-L0,PHIm04V 90d mediana NAV L0 US$ (extra=vence lambda=1),108436.2759,0.8710
+T94-PHIm04V-L0P10,PHIm04V 90d p10 NAV L0 US$ (extra=fracao de caminhos zerados),55129.5971,0.0445
+T94-PHIm04V-L0T,PHIm04V 90d giro mediano L0 US$ (extra=fracao do giro lambda=1),0.0000,0.0000
+T94-PHIm04V-L025,PHIm04V 90d mediana NAV L025 US$ (extra=vence lambda=1),90606.6732,0.9930
+T94-PHIm04V-L025P10,PHIm04V 90d p10 NAV L025 US$ (extra=fracao de caminhos zerados),50690.4031,0.0000
+T94-PHIm04V-L025T,PHIm04V 90d giro mediano L025 US$ (extra=fracao do giro lambda=1),247521.5227,0.3010
+T94-PHIm04V-L05,PHIm04V 90d mediana NAV L05 US$ (extra=vence lambda=1),84651.7810,1.0000
+T94-PHIm04V-L05P10,PHIm04V 90d p10 NAV L05 US$ (extra=fracao de caminhos zerados),48437.9341,0.0000
+T94-PHIm04V-L05T,PHIm04V 90d giro mediano L05 US$ (extra=fracao do giro lambda=1),417199.4503,0.5074
+T94-PHIm04V-L075,PHIm04V 90d mediana NAV L075 US$ (extra=vence lambda=1),79200.7335,1.0000
+T94-PHIm04V-L075P10,PHIm04V 90d p10 NAV L075 US$ (extra=fracao de caminhos zerados),45244.5782,0.0000
+T94-PHIm04V-L075T,PHIm04V 90d giro mediano L075 US$ (extra=fracao do giro lambda=1),601467.5423,0.7315
+T94-PHIm04V-L1,PHIm04V 90d mediana NAV L1 US$ (extra=vence lambda=1),72543.3252,0.0000
+T94-PHIm04V-L1P10,PHIm04V 90d p10 NAV L1 US$ (extra=fracao de caminhos zerados),41352.5499,0.0000
+T94-PHIm04V-L1T,PHIm04V 90d giro mediano L1 US$ (extra=fracao do giro lambda=1),822238.4180,1.0000
+T94-PHIm04V-CATRACA,PHIm04V 90d mediana NAV CATRACA US$ (extra=vence lambda=1),80657.7788,0.9985
+T94-PHIm04V-CATRACAP10,PHIm04V 90d p10 NAV CATRACA US$ (extra=fracao de caminhos zerados),46599.9754,0.0000
+T94-PHIm04V-CATRACAT,PHIm04V 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),566534.8268,0.6890
+T94-PHI0V-AC1,PHI0V autocorrelacao lag1 amostral (extra=phi da grade),-0.0101,0.0000
+T94-PHI0V-L0,PHI0V 90d mediana NAV L0 US$ (extra=vence lambda=1),108039.5224,0.6505
+T94-PHI0V-L0P10,PHI0V 90d p10 NAV L0 US$ (extra=fracao de caminhos zerados),0.0000,0.1690
+T94-PHI0V-L0T,PHI0V 90d giro mediano L0 US$ (extra=fracao do giro lambda=1),0.0000,0.0000
+T94-PHI0V-L025,PHI0V 90d mediana NAV L025 US$ (extra=vence lambda=1),74207.2365,0.5060
+T94-PHI0V-L025P10,PHI0V 90d p10 NAV L025 US$ (extra=fracao de caminhos zerados),28809.0926,0.0000
+T94-PHI0V-L025T,PHI0V 90d giro mediano L025 US$ (extra=fracao do giro lambda=1),313532.9944,0.3758
+T94-PHI0V-L05,PHI0V 90d mediana NAV L05 US$ (extra=vence lambda=1),73671.0923,0.4940
+T94-PHI0V-L05P10,PHI0V 90d p10 NAV L05 US$ (extra=fracao de caminhos zerados),30634.1609,0.0000
+T94-PHI0V-L05T,PHI0V 90d giro mediano L05 US$ (extra=fracao do giro lambda=1),482485.2591,0.5783
+T94-PHI0V-L075,PHI0V 90d mediana NAV L075 US$ (extra=vence lambda=1),73354.1394,0.4880
+T94-PHI0V-L075P10,PHI0V 90d p10 NAV L075 US$ (extra=fracao de caminhos zerados),30997.9634,0.0000
+T94-PHI0V-L075T,PHI0V 90d giro mediano L075 US$ (extra=fracao do giro lambda=1),646435.1631,0.7748
+T94-PHI0V-L1,PHI0V 90d mediana NAV L1 US$ (extra=vence lambda=1),73409.2796,0.0000
+T94-PHI0V-L1P10,PHI0V 90d p10 NAV L1 US$ (extra=fracao de caminhos zerados),31166.3614,0.0000
+T94-PHI0V-L1T,PHI0V 90d giro mediano L1 US$ (extra=fracao do giro lambda=1),834273.0869,1.0000
+T94-PHI0V-CATRACA,PHI0V 90d mediana NAV CATRACA US$ (extra=vence lambda=1),74961.3129,0.6640
+T94-PHI0V-CATRACAP10,PHI0V 90d p10 NAV CATRACA US$ (extra=fracao de caminhos zerados),32403.7136,0.0000
+T94-PHI0V-CATRACAT,PHI0V 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),619659.1290,0.7428
+T94-PHIp04V-AC1,PHIp04V autocorrelacao lag1 amostral (extra=phi da grade),0.3818,0.4000
+T94-PHIp04V-L0,PHIp04V 90d mediana NAV L0 US$ (extra=vence lambda=1),102469.3469,0.3920
+T94-PHIp04V-L0P10,PHIp04V 90d p10 NAV L0 US$ (extra=fracao de caminhos zerados),0.0000,0.3315
+T94-PHIp04V-L0T,PHIp04V 90d giro mediano L0 US$ (extra=fracao do giro lambda=1),0.0000,0.0000
+T94-PHIp04V-L025,PHIp04V 90d mediana NAV L025 US$ (extra=vence lambda=1),49698.2977,0.0080
+T94-PHIp04V-L025P10,PHIp04V 90d p10 NAV L025 US$ (extra=fracao de caminhos zerados),6497.5236,0.0385
+T94-PHIp04V-L025T,PHIp04V 90d giro mediano L025 US$ (extra=fracao do giro lambda=1),380267.5277,0.4438
+T94-PHIp04V-L05,PHIp04V 90d mediana NAV L05 US$ (extra=vence lambda=1),59254.8316,0.0005
+T94-PHIp04V-L05P10,PHIp04V 90d p10 NAV L05 US$ (extra=fracao de caminhos zerados),14360.2156,0.0000
+T94-PHIp04V-L05T,PHIp04V 90d giro mediano L05 US$ (extra=fracao do giro lambda=1),550308.7985,0.6422
+T94-PHIp04V-L075,PHIp04V 90d mediana NAV L075 US$ (extra=vence lambda=1),67202.4417,0.0000
+T94-PHIp04V-L075P10,PHIp04V 90d p10 NAV L075 US$ (extra=fracao de caminhos zerados),18039.1394,0.0000
+T94-PHIp04V-L075T,PHIp04V 90d giro mediano L075 US$ (extra=fracao do giro lambda=1),704281.9463,0.8219
+T94-PHIp04V-L1,PHIp04V 90d mediana NAV L1 US$ (extra=vence lambda=1),74670.1089,0.0000
+T94-PHIp04V-L1P10,PHIp04V 90d p10 NAV L1 US$ (extra=fracao de caminhos zerados),20539.8016,0.0000
+T94-PHIp04V-L1T,PHIp04V 90d giro mediano L1 US$ (extra=fracao do giro lambda=1),856858.8731,1.0000
+T94-PHIp04V-CATRACA,PHIp04V 90d mediana NAV CATRACA US$ (extra=vence lambda=1),68771.6486,0.0355
+T94-PHIp04V-CATRACAP10,PHIp04V 90d p10 NAV CATRACA US$ (extra=fracao de caminhos zerados),19862.1117,0.0000
+T94-PHIp04V-CATRACAT,PHIp04V 90d giro mediano CATRACA US$ (extra=fracao do giro lambda=1),666791.9537,0.7782

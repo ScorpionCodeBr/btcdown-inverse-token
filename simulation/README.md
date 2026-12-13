@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 106 scenarios in the
-terminal (26 core scenarios computed here, 27–106 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 107 scenarios in the
+terminal (26 core scenarios computed here, 27–107 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2422,6 +2422,37 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    and the section-10 package. Full analysis in
    `teses-radicais/T93_lambda-misto.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 93).
+
+107. T94 lambda under autocorrelation (tese radical T94,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from
+   `sim_t94_lambda_autocorrelacao.py` /
+   `results_t94_lambda_autocorrelacao.csv` and printed as
+   Scenario 107. Lambda in {0, 0.25, 0.5, 0.75, 1} and
+   the T92 ratchet over 2,000 seeded synthetic 90-day
+   AR(1) paths per regime (sigma 3.5%/day, 7% at the
+   extremes; phi in {-0.4, -0.2, 0, +0.2, +0.4}). At
+   phi=0 the medians nearly coincide (lambda=1
+   US$ 86,099.88, ratchet US$ 86,377.25), replicating
+   T93. At phi=-0.4 the median falls monotonically with
+   lambda (0.25: US$ 90,446.44, +5.43% over lambda=1
+   US$ 85,785.77, beating it in 99.60% of paths; ratchet
+   99.85%; at sigma 7% lambda=0.25 is +24.90%). At
+   phi=+0.4 the sign flips: lambda=1 is best
+   (US$ 86,553.79), lambda=0.5 beats it in 0.05% of
+   paths and the ratchet in 2.95% (at sigma 7%
+   lambda=0.5 is -20.64%). No interior optimum: the
+   corner swaps with the sign of phi, and lambda=0's
+   high median hides 10.85%-33.15% zeroed paths.
+   Verdict: partial lambda is an autocorrelation bet
+   that only pays with measured negative phi (M9);
+   without that measurement the full reset stands.
+   Decide with T26, T36, T90, T91, T92, T93 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T94_lambda-autocorrelacao.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 94).
+
 
 ## Limitations
 
