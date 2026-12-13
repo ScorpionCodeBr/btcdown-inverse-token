@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 95 scenarios in the
-terminal (26 core scenarios computed here, 27–95 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 96 scenarios in the
+terminal (26 core scenarios computed here, 27–96 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2121,6 +2121,33 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T69, T72, T73, T81 and the section-10 package. Full
    analysis in `teses-radicais/T82_down-vs-perp.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 82).
+
+96. T83 DOWN-plus-bought-call comparison (tese radical T83,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t83_down_call.py` /
+   `results_t83_down_call.csv` and printed as Scenario 96.
+   Combining DOWN with an ATM call bought on the same
+   notional (strike US$ 90,000, 30 days, premium
+   US$ 5,893.13 at sigma 3%/day, the T81 grade) buys back
+   the put's loss cap: for one day the payoff is identical
+   to the put by parity (crash -50%: P&L US$ 39,106.87 both;
+   rally +50%/+100%: -US$ 5,893.13 both; above +100% the
+   NAV's zero floor breaks parity for the combo,
+   +US$ 84,106.87 at BTC +200%). Over 30 days the reset
+   separates them: -2%/day trend P&L US$ 67,129.41 vs the
+   put's US$ 35,013.28, and +2%/day US$ 26,223.00 vs
+   -US$ 5,893.13 — long trend both ways. Sideways it pays
+   premium and decay: -US$ 27,547.85 at +-10%/day and
+   -US$ 6,946.16 at +-2%/day, vs the put's -US$ 5,893.13.
+   The price is capital: US$ 95,893.13 committed (106.55%
+   of notional, 16.27x the put premium) and rolling the
+   call costs US$ 70,717.57/year (78.58% of notional) on
+   the grade. Verdict: show the combo as a long-trend
+   position with a one-day cap, never as insured DOWN;
+   print the committed capital beside it. Decide with T15,
+   T39, T69, T72, T73, T81, T82 and the section-10 package.
+   Full analysis in `teses-radicais/T83_down-mais-call.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md` (Tese 83).
 
 ## Limitations
 

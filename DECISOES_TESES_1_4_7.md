@@ -2839,6 +2839,44 @@ gradual — o risco de margem migra para o short 2x do vault
 
 Decidir junto com a T39, T69, T72, T73, T81 e o pacote §10.
 
+## Tese 83 — DOWN + call comprada: put sintética com convexidade do reset (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T83_down-mais-call.md`; números de
+`simulation/sim_t83_down_call.py` (self-checks OK), cenário 96
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Combinar o DOWN com uma call ATM comprada (strike
+US$ 90.000, 30 dias, prêmio US$ 5.893,13 a σ = 3%/dia, grade
+da T81) compra de volta o teto de perda da put: num dia o
+payoff é idêntico ao da put por paridade (crash −50%: P&L
+US$ 39.106,87 nos dois; alta +50%/+100%: −US$ 5.893,13 nos
+dois; acima de +100% o piso zero do NAV quebra a paridade a
+favor do combo, +US$ 84.106,87 a BTC +200%). Em 30 dias o
+reset separa: tendência −2%/dia P&L US$ 67.129,41 contra
+US$ 35.013,28 da put e +2%/dia US$ 26.223,00 contra
+−US$ 5.893,13 — longo de tendência nos dois sentidos. No
+lateral paga prêmio e decay: −US$ 27.547,85 a ±10%/dia e
+−US$ 6.946,16 a ±2%/dia, contra −US$ 5.893,13 da put. O
+preço é o capital: US$ 95.893,13 comprometidos (106,55% do
+nocional, 16,27x o prêmio da put) e rolagem da call de
+US$ 70.717,57/ano (78,58% do nocional) na grade.
+
+### Recomendação: mostrar o combo como posição longa de tendência com teto de um dia — nunca como "DOWN com seguro"; o capital de 106,55% do nocional vai escrito ao lado
+
+### O que o responsável pelo projeto precisa decidir (Tese 83)
+
+1. Material de comparação (T39/T69/T81/T82) mostra o combo
+   com capital e perda lateral (4,67x o prêmio a ±10%/dia)
+   publicados?
+2. Se houver série com teto (T81), o custo de montar o teto
+   por fora (prêmio + decay + capital travado) é a régua do
+   preço dela?
+3. Cotar call real com skew (M4) antes de usar a paridade
+   como régua?
+
+Decidir junto com a T15, T39, T69, T72, T73, T81, T82 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -2921,6 +2959,7 @@ Decidir junto com a T39, T69, T72, T73, T81 e o pacote §10.
 - [ ] **Tese 80 (staking das taxas):** rendimento é reciclagem do fluxo — pagar o arrasto da T72 pede turnover de 40%/dia a σ = 2%/dia e 10 bps (250%/dia a σ = 5%/dia); APY de 20,02%/ano é só 10% travado sobre a mesma receita; dia de +50% travado custa 1.732,87 dias de rendimento. Taxa integral para seguro/keeper, ou staking com turnover/fração/cauda publicados? Decidir junto com a T22, T30, T53, T65, T72 e o pacote §10.
 - [ ] **Tese 81 (DOWN vs put comprada):** a put é seguro (perda teto no prêmio de US$ 5.893,13 a σ = 3%/dia, 6,55% do nocional) e o DOWN é posição simétrica que compõe (crash −50%: DOWN ganha US$ 45.000,00 contra US$ 39.106,87 líquidos da put; alta +50%: DOWN perde US$ 45.000,00, 7,64x o prêmio; tendência −2%/dia ×30: DOWN US$ 163.022,54 contra US$ 40.906,41 de intrínseco; um prêmio = 75,25 dias de decay). Material de hedge mostra a put ao lado? Perda limitada é outro cliente/produto ou série com teto? Cotar prêmio real com skew (M4) antes da régua? Decidir junto com a T15, T39, T69, T72, T73 e o pacote §10.
 - [ ] **Tese 82 (DOWN vs short perp direto):** um dia é empate exato e a ida e volta do perp é mais barata na grade (US$ 81,00 taker contra US$ 180,00 mint/resgate); o reset compõe na tendência (−2%/dia ×30: DOWN US$ 163.022,54 contra perp US$ 130.906,41; +2%/dia: US$ 49.093,59 contra US$ 16.977,46) e sangra no lateral (perp US$ 90.000,00 contra DOWN US$ 68.345,29 a ±10%/dia); funding de equilíbrio σ²/dia, o dobro do vault (T72); margem de 20% libera 80% do capital mas liquida no dia 1,91 de +10%/dia. Mostrar o perp ao lado? Defender 10 bps ou baixar p/ 5? Cliente sem acesso a margem é o público? Decidir junto com a T39, T69, T72, T73, T81 e o pacote §10.
+- [ ] **Tese 83 (DOWN + call comprada):** um dia é paridade exata com a put (crash −50%: P&L US$ 39.106,87; alta +50%: −US$ 5.893,13), mas em 30 dias o reset torna o combo longo de tendência nos dois sentidos (−2%/dia: US$ 67.129,41 contra US$ 35.013,28 da put; +2%/dia: US$ 26.223,00 contra −US$ 5.893,13) e curto de lateral (−US$ 27.547,85 a ±10%/dia, 4,67x o prêmio); capital comprometido US$ 95.893,13 (106,55% do nocional, 16,27x o prêmio). Mostrar como posição longa de tendência, nunca como seguro? Régua para série com teto (T81)? Decidir junto com a T15, T39, T69, T72, T73, T81, T82 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2997,3 +3036,4 @@ Decidir junto com a T39, T69, T72, T73, T81 e o pacote §10.
 - **Tese 80 (staking das taxas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t80_staking_taxas.py` (batem com `results_t80_staking_taxas.csv`), cenário 93 cruza os mesmos números. Ressalvas: turnovers/frações travadas são grades sem fonte (M4), taxas 5/10 bps são as pontas do invariante, arrasto σ²/dia é a aproximação da T72 (mu = 0, sem funding; funding real M8, série real M9), DOWN bruto além da taxa (custos internos, desconto T40/T62, impostos fora), payoff diário do desenho base.
 - **Tese 81 (DOWN vs put comprada):** criada e integrada 2026-12-13 — números verificados rodando `sim_t81_down_vs_put.py` (batem com `results_t81_down_vs_put.csv`), cenário 94 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (put real de BTC tem skew de queda, prêmio maior; nenhuma venue cotada, M4), σ de 2%/3%/5%/dia são grades sem fonte, rolagem assume prêmio ATM constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto além da taxa onde dita (funding, custos internos, desconto T40/T62, impostos fora), payoff diário do desenho base.
 - **Tese 82 (DOWN vs short perp direto):** criada e integrada 2026-12-13 — números verificados rodando `sim_t82_down_vs_perp.py` (batem com `results_t82_down_vs_perp.csv`), cenário 95 cruza os mesmos números. Ressalvas: margens/funding/taker são grades sem fonte (M4; taker 4,5 bps/lado é a grade dos cenários centrais, mint/resgate 10 bps é a ponta do invariante), liquidação grossa antes de manutenção/taxa (a real vem antes), funding sobre nocional a mercado sem ADL nem risco de venue/custódia, caminhos à mão sem série real (M9), DOWN bruto além da taxa onde dita (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base.
+- **Tese 83 (DOWN + call comprada):** criada e integrada 2026-12-13 — números verificados rodando `sim_t83_down_call.py` (batem com `results_t83_down_call.csv`), cenário 96 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (call real de BTC tem skew; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81 e a paridade call=put só vale sob r = 0, call exercida só no vencimento sem venda do valor temporal nem ajuste de delta, rolagem com prêmio ATM constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.

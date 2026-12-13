@@ -1,0 +1,14 @@
+key,descricao,valor_usd,extra
+T83-A1,premio call ATM 30d sigma 3%/dia US$ (extra=% nocional),5893.1310,0.0655
+T83-A2,capital comprometido combo US$ (extra=% nocional; put compromete so o premio),95893.1310,1.0655
+T83-B1,1 dia BTC -50%: P&L combo US$ (extra=P&L put US$),39106.8690,39106.8690
+T83-B2,1 dia BTC +50%: P&L combo US$ (extra=P&L put US$),-5893.1310,-5893.1310
+T83-B3,1 dia BTC +100%: P&L combo US$ (extra=P&L put US$),-5893.1310,-5893.1310
+T83-B4,1 dia BTC +200%: P&L combo US$ (extra=P&L put US$),84106.8690,-5893.1310
+T83-C1,tendencia -2%/dia 30d: P&L combo US$ (extra=P&L put US$),67129.4116,35013.2802
+T83-C2,tendencia +2%/dia 30d: P&L combo US$ (extra=P&L put US$),26223.0003,-5893.1310
+T83-D1,lateral +-10% 30d BTC parado: P&L combo US$ (extra=P&L put US$),-27547.8451,-5893.1310
+T83-D2,lateral +-2% 30d BTC parado: P&L combo US$ (extra=P&L put US$),-6946.1611,-5893.1310
+T83-E1,alta +10%/dia 10d: DOWN+intrinseco US$ (extra=BTC final US$),174817.8810,233436.8214
+T83-E2,rolar call ATM 12x/ano US$ (extra=% nocional),70717.5721,0.7858
+T83-E3,decay DOWN 30d sigma 3%/dia US$ (extra=% nocional; custo extra do combo vs put no lateral),2397.4883,0.0266

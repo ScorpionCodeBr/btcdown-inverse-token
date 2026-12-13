@@ -711,6 +711,8 @@ T81_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t81_down_vs_put.csv")
 T82_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t82_down_vs_perp.csv")
+T83_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t83_down_call.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5102,6 +5104,61 @@ def print_t82_comparison():
     print("section-10 package.")
 
 
+def print_t83_comparison():
+    """Scenario 96 — T83 DOWN + bought call (synthetic put).
+
+    Numbers come from ``sim_t83_down_call.py`` (one-day payoff
+    identical to the bought put by parity; over 30 days the
+    reset makes the combo long trend both ways and charges
+    premium plus decay sideways, at 106.55% of notional in
+    committed capital) and are read back from
+    ``results_t83_down_call.csv``. Full analysis in
+    ``teses-radicais/T83_down-mais-call.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 83).
+    """
+    print("\n== Scenario 96 — T83: DOWN + bought call ==")
+    print("Synthetic put for one day; the reset")
+    print("makes it long trend, short sideways.")
+    print("Source: sim_t83_down_call.py /")
+    print("results_t83_down_call.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T83_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t83_down_call.csv not found — run sim_t83_down_call.py to generate it.")
+        return
+    wanted = [
+        ("T83-A2", "committed capital combo US$ (extra=% notional)"),
+        ("T83-B1", "1d crash -50% combo P&L US$ (extra=put P&L)"),
+        ("T83-B2", "1d rally +50% combo P&L US$ (extra=put P&L)"),
+        ("T83-B4", "1d rally +200% combo P&L US$ (extra=put P&L)"),
+        ("T83-C1", "fall -2%/d 30d combo P&L US$ (extra=put P&L)"),
+        ("T83-C2", "rise +2%/d 30d combo P&L US$ (extra=put P&L)"),
+        ("T83-D1", "sideways +-10% combo P&L US$ (extra=put P&L)"),
+        ("T83-E2", "roll call 12x/yr US$ (extra=% notional)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t83_down_call.csv: {', '.join(missing)} — re-run sim_t83_down_call.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: long realized trend both ways,")
+    print("not cheap insurance; show the capital.")
+    print("Decide with T15, T39, T69, T72, T73,")
+    print("T81, T82, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5750,6 +5807,9 @@ def main():
 
     # Scenario 95 — T82 DOWN vs direct perp short (cross-referenced from sim_t82_down_vs_perp.py)
     print_t82_comparison()
+
+    # Scenario 96 — T83 DOWN + bought call (cross-referenced from sim_t83_down_call.py)
+    print_t83_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
