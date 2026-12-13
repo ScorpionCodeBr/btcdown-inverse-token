@@ -701,6 +701,8 @@ T76_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t76_short_down.csv")
 T77_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t77_dca_down.csv")
+T78_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t78_regras_saida.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4818,6 +4820,61 @@ def print_t77_comparison():
     print("section-10 package.")
 
 
+def print_t78_comparison():
+    """Scenario 91 — T78 holder exit rules (stop/TP/trailing).
+
+    Numbers come from ``sim_t78_regras_saida.py`` (US$ 90,000 DOWN
+    position over 30 days, rules checked at the daily close: the
+    stop exits below its label, a one-day +50% gap crosses every
+    stop, sideways the stop is a decay timer, and in a V it locks
+    the loss holding would recover) and are read back from
+    ``results_t78_regras_saida.csv``. Full analysis in
+    ``teses-radicais/T78_regras-de-saida.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 78).
+    """
+    print("\n== Scenario 91 — T78: holder exit rules ==")
+    print("A stop is a trend bet, not insurance:")
+    print("overshoot daily, useless in the gap.")
+    print("Source: sim_t78_regras_saida.py /")
+    print("results_t78_regras_saida.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T78_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t78_regras_saida.csv not found — run sim_t78_regras_saida.py to generate it.")
+        return
+    wanted = [
+        ("T78-A1", "rise +2%/d hold US$ (extra=exit day)"),
+        ("T78-A3", "rise +2%/d stop20 US$ (extra=exit day)"),
+        ("T78-E3", "gap +50% stop20 US$ (extra=exit day)"),
+        ("T78-C3", "sideways +-10% stop20 US$ (extra=day)"),
+        ("T78-F3", "V rise-fall stop20 US$ (extra=exit day)"),
+        ("T78-F1", "V rise-fall hold US$ (extra=exit day)"),
+        ("T78-H6", "crash-recovery trail20 US$ (extra=day)"),
+        ("T78-K1", "hedge stopped, then crash US$ (extra=BTC)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t78_regras_saida.csv: {', '.join(missing)} — re-run sim_t78_regras_saida.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: publish the honest exit-rule table;")
+    print("size (T73) caps the loss, not the stop.")
+    print("Decide with T15, T61, T69, T72, T73,")
+    print("section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5451,6 +5508,9 @@ def main():
 
     # Scenario 90 — T77 DCA into DOWN (cross-referenced from sim_t77_dca_down.py)
     print_t77_comparison()
+
+    # Scenario 91 — T78 holder exit rules (cross-referenced from sim_t78_regras_saida.py)
+    print_t78_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

@@ -2664,6 +2664,41 @@ por aporte (grade) é 1,67% num DCA de US$ 9 mil no total.
 
 Decidir junto com a T53, T61, T63, T69, T72, T73 e o pacote §10.
 
+## Tese 78 — Regras de saída do detentor: o stop não entrega o rótulo (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T78_regras-de-saida.md`; números de
+`simulation/sim_t78_regras_saida.py` (self-checks OK), cenário 91
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Posição de US$ 90.000 por 30 dias, regras no fechamento diário,
+sem reentrada. Na tendência o stop funciona com overshoot: BTC
++2%/dia fecha segurar US$ 49.093,59; stop de 20% sai no dia 12
+com US$ 70.624,51 (−21,53%, não −20%). No gap de +50% num dia,
+qualquer stop sai a US$ 45.000, igual a segurar — proteção
+contra gap é tamanho (T73) ou put (T15). No lateral o stop é
+temporizador de decay: −20% só de decay em 24,32 dias a
+±10%/dia (93,50 a ±5%, 568,79 a ±2%), e no caminho construído
+dispara no dia 15 pela fase (T61). No V (+2%/dia ×15, −2%/dia
+×15) o stop trava US$ 70.624,51 onde segurar fecha
+US$ 89.461,51. Take-profit de +50% capa a queda de −2%/dia em
+US$ 136.409,97 contra US$ 163.022,54, mas salva no crash com
+recuperação (US$ 144.945,90 contra US$ 85.589,10; trailing de
+20%: US$ 105.665,56). Como hedge, stop sem reentrada desliga a
+proteção: após alta de 12 dias e crash de −50%, patrimônio
+US$ 127.695,39 com stop contra US$ 163.007,64 segurando.
+
+### Recomendação: se material sugerir regra de saída, publicar a tabela honesta (gap, overshoot, V, decay) e separar posição especulativa de hedge; tamanho (T73) limita a perda máxima, não o stop
+
+### O que o responsável pelo projeto precisa decidir (Tese 78)
+
+1. Material de regras de saída entra, com a tabela honesta, ou
+   o produto se apresenta só com tamanho de posição (T73)?
+2. Aviso "stop não protege do dia de +50% e desliga o hedge"
+   entra no material de hedge (T39/T69)?
+3. Alguma regra de reentrada sugerida, ou nenhuma sugestão?
+
+Decidir junto com a T15, T61, T69, T72, T73 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -2740,6 +2775,7 @@ Decidir junto com a T53, T61, T63, T69, T72, T73 e o pacote §10.
 - [ ] **Tese 75 (DOWN como colateral de CDP):** espelho de um dia exato (liquida a BTC +33,33% contra −33,33% do CDP de BTC, dívida de US$ 45.000/LT 75%), mas o caminho quebra: rally +10%/dia liquida em 3,85 dias, lateral volátil liquida com BTC parado (44,19 dias a ±10%; 169,89 a ±5%), juros+decay liquidam em 673 dias, e a cascata compra BTC na alta acoplando ao estresse do vault; sobreviver 90 dias de lateral limita LTV inicial a 60,50%/32,84%. Apoiar listagem com haircut por horizonte, ou desencorajar? Decidir junto com a T40, T62, T66, T68, T70 e o pacote §10.
 - [ ] **Tese 76 (short de DOWN):** long alavancado que coleta o decay (+12,03% em 30 dias de lateral ±10% com BTC parado), autodesalavanca na alta (1,09x após +10%/dia × 10; US$ 334.464,70 contra US$ 557.256,28 do reset) e liquida na queda (LT 75% em 4,04 dias de −10%/dia); borrow de equilíbrio σ² − 2f é negativo a σ = 2% com funding de +3 bps/dia, e o squeeze só é limitado pelo mint enquanto ele estiver aberto. Publicar o borrow de equilíbrio e o aviso de deriva da alavancagem? Decidir junto com a T40, T62, T68, T72, T75 e o pacote §10.
 - [ ] **Tese 77 (DCA em DOWN):** aporte periódico é metade do relógio (51,67% de exposição média; queda −2%/dia: DCA US$ 124.138,32 contra US$ 163.022,54 do único), crash cedo paga US$ 91.500 contra US$ 135.000 do crash tarde, e no lateral a fase do calendário inverte o sinal (±2%: +0,39% numa fase, −1,58% na outra, único −1,17%). Publicar a tabela honesta se houver aportes programados? Frequência que dilua o custo fixo? Decidir junto com a T53, T61, T63, T69, T72, T73 e o pacote §10.
+- [ ] **Tese 78 (regras de saída):** stop de 20% sai a −21,53% (overshoot diário), no gap de +50% qualquer stop sai a US$ 45.000 igual a segurar, no lateral é temporizador de decay (24,32 dias a ±10%/dia) e no V trava US$ 70.624,51 onde segurar fecha US$ 89.461,51; como hedge, desliga a proteção antes do crash (US$ 127.695,39 contra US$ 163.007,64). Publicar a tabela honesta se houver material de saída? Aviso no material de hedge? Decidir junto com a T15, T61, T69, T72, T73 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2811,3 +2847,4 @@ Decidir junto com a T53, T61, T63, T69, T72, T73 e o pacote §10.
 - **Tese 75 (DOWN como colateral de CDP):** criada e integrada 2026-12-13 — números verificados rodando `sim_t75_down_cdp.py` (batem com `results_t75_down_cdp.csv`), cenário 88 cruza os mesmos números. Ressalvas: LT/juros/impacto são grades ilustrativas sem fonte (M4), DOWN bruto (funding que pode compensar parte do decay, custos internos, desconto T40/T62 na venda forçada e taxas fora), payoff diário do desenho base sem a fronteira intradiária do short, sem série real (M9), impostos fora.
 - **Tese 76 (short de DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t76_short_down.py` (batem com `results_t76_short_down.csv`), cenário 89 cruza os mesmos números. Ressalvas: LT/taxa de mint/prêmio são grades ilustrativas sem fonte (M4), equilíbrio usa a aproximação da T72 com mu = 0 e funding constante (real é M8), DOWN bruto além do funding (custos internos, desconto T40/T62 na recompra forçada e impostos fora), payoff diário do desenho base sem a fronteira intradiária do short, sem série real (M9).
 - **Tese 77 (DCA em DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t77_dca_down.py` (batem com `results_t77_dca_down.csv`), cenário 90 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9; a fase do ciclo é construída), taxa de mint/custo fixo/funding são grades sem fonte (M4/M8), DOWN bruto além do funding onde dito (custos internos, desconto T40/T62, impostos e rendimento do caixa não aportado fora), payoff diário do desenho base sem a fronteira intradiária do short.
+- **Tese 78 (regras de saída):** criada e integrada 2026-12-13 — números verificados rodando `sim_t78_regras_saida.py` (batem com `results_t78_regras_saida.csv`), cenário 91 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9), regras só no fechamento diário sem reentrada e caixa a zero, taxa de resgate de 10 bps é grade sem fonte (M4/M8), DOWN bruto além da taxa onde dita (custos internos, desconto T40/T62, funding e impostos fora), payoff diário do desenho base sem a fronteira intradiária do short.

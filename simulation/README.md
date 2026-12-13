@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 90 scenarios in the
-terminal (26 core scenarios computed here, 27–90 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 91 scenarios in the
+terminal (26 core scenarios computed here, 27–91 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1986,6 +1986,34 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    with T53, T61, T63, T69, T72, T73 and the section-10
    package. Full analysis in `teses-radicais/T77_dca-down.md`;
    decision summary in `DECISOES_TESES_1_4_7.md` (Tese 77).
+
+91. T78 holder-exit-rules comparison (tese radical T78, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t78_regras_saida.py` /
+   `results_t78_regras_saida.csv` and printed as Scenario 91.
+   US$ 90,000 DOWN position over 30 days, rules checked at the
+   daily close, no re-entry. In a trend the stop works with
+   overshoot: BTC +2%/day closes holding at US$ 49,093.59; a
+   20% stop exits day 12 at US$ 70,624.51 (-21.53%, not -20%).
+   In a one-day +50% gap every stop exits at US$ 45,000, the
+   same as holding — gap protection is position size (T73) or
+   puts (T15). Sideways the stop is a decay timer: -20% from
+   decay alone in 24.32 days at +-10%/day (93.50 at +-5%,
+   568.79 at +-2%), firing day 15 on the built path by phase
+   (T61). In a V (+2%/day x15, -2%/day x15) the stop locks
+   US$ 70,624.51 where holding closes US$ 89,461.51. A +50%
+   take-profit caps the -2%/day fall at US$ 136,409.97 vs
+   US$ 163,022.54, but saves the crash-and-recovery
+   (US$ 144,945.90 vs US$ 85,589.10; 20% trailing
+   US$ 105,665.56). As a hedge, a stop with no re-entry turns
+   the protection off: after a 12-day rise and a -50% crash,
+   wealth is US$ 127,695.39 stopped vs US$ 163,007.64 holding.
+   Verdict: publish the honest exit-rule table if exit rules
+   are ever marketed; size caps the maximum loss, not the
+   stop. Decide with T15, T61, T69, T72, T73 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T78_regras-de-saida.md`; decision summary
+   in `DECISOES_TESES_1_4_7.md` (Tese 78).
 
 ## Limitations
 
