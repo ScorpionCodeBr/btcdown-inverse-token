@@ -721,6 +721,8 @@ T86_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t86_down_strangle.csv")
 T87_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t87_down_strangle_vendido.csv")
+T88_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t88_iron_condor.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5401,6 +5403,67 @@ def print_t87_comparison():
     print("T81, T82, T83, T84, T85, T86, section-10 package.")
 
 
+def print_t88_comparison():
+    """Scenario 101 — T88 DOWN + iron condor (defined risk
+    returns the crash, not the floor).
+
+    Numbers come from ``sim_t88_iron_condor.py`` (T87's sold
+    +-10% strangle plus bought +-20% wings: wings cost
+    US$ 1,618.74, 33.00% of the premium sold, net premium
+    US$ 3,286.23; beyond the wings the combo is DOWN alone
+    minus US$ 5,713.77 -- crash -50% pays US$ 39,286.23 vs
+    +US$ 45,000 alone and US$ 13,904.97 for T87 -- while a
+    +100% day loses a capped US$ 95,713.77, more than the
+    US$ 86,713.77 net capital, leaving equity of
+    -US$ 9,000; sideways cover falls to 15.18% of the
+    +-10%/day decay) and are read back from
+    ``results_t88_iron_condor.csv``. Full analysis in
+    ``teses-radicais/T88_iron-condor-down.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 88).
+    """
+    print("\n== Scenario 101 — T88: DOWN + iron condor ==")
+    print("Defined risk returns the crash,")
+    print("not the zero floor.")
+    print("Source: sim_t88_iron_condor.py /")
+    print("results_t88_iron_condor.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T88_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t88_iron_condor.csv not found — run sim_t88_iron_condor.py to generate it.")
+        return
+    wanted = [
+        ("T88-A1", "net premium US$ (extra=% notional)"),
+        ("T88-A2", "net capital combo US$ (extra=% notional)"),
+        ("T88-B1", "combo 1d crash -50% P&L US$ (extra=DOWN alone)"),
+        ("T88-B2", "combo 1d rally +50% P&L US$ (extra=DOWN alone)"),
+        ("T88-B4", "combo 1d rally +100% P&L US$ (extra=DOWN alone)"),
+        ("T88-D1", "combo fall -2%/d 30d P&L US$ (extra=DOWN alone)"),
+        ("T88-D2", "combo rise +2%/d 30d P&L US$ (extra=DOWN alone)"),
+        ("T88-D3", "combo sideways +-10% P&L US$ (extra=DOWN alone)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t88_iron_condor.csv: {', '.join(missing)} — re-run sim_t88_iron_condor.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: wings restore the crash")
+    print("at a fixed US$ 5,713.77 discount.")
+    print("Decide with T15, T39, T69, T72, T73,")
+    print("T81, T82, T83, T84, T85, T86, T87, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -6064,6 +6127,9 @@ def main():
 
     # Scenario 100 — T87 DOWN + sold strangle (cross-referenced from sim_t87_down_strangle_vendido.py)
     print_t87_comparison()
+
+    # Scenario 101 — T88 DOWN + iron condor (cross-referenced from sim_t88_iron_condor.py)
+    print_t88_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

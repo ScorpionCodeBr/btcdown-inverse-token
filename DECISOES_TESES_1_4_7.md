@@ -3031,6 +3031,52 @@ do token entre teto e cauda, não cria renda.
 Decidir junto com a T15, T39, T69, T72, T73, T81, T82,
 T83, T84, T85, T86 e o pacote §10.
 
+## Tese 88 — DOWN + iron condor: risco definido devolve o crash, mas não o piso (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T88_iron-condor-down.md`;
+números de `simulation/sim_t88_iron_condor.py`
+(self-checks OK), cenário 101 cruza os mesmos números.
+Nada aplicado ao contrato.
+
+A correção clássica da T87: comprar as asas ±20% (put
+US$ 72.000, call US$ 108.000) sobre o strangle vendido
+±10%. As asas custam US$ 1.618,74 (33,00% do prêmio
+vendido); prêmio líquido US$ 3.286,23, capital líquido
+US$ 86.713,77 (96,35% do nocional). Fora das asas o combo
+é o DOWN sozinho menos US$ 5.713,77 (largura do spread
+US$ 9.000,00 menos o prêmio líquido): crash de −50% num
+dia +US$ 39.286,23 contra +US$ 45.000,00 do DOWN sozinho
+e +US$ 13.904,97 da T87, com platô de US$ 12.286,23 entre
+−10% e −20%; tendência de queda +US$ 67.308,77 contra
++US$ 73.022,54. A alta ganha teto mas não piso: +50%
+−US$ 50.713,77, +100%/+200% −US$ 95.713,77 — mais que o
+capital líquido, patrimônio de −US$ 9.000,00 (a largura do
+spread), porque o DOWN zera e o spread ainda deve
+US$ 9.000,00; tendência de alta −US$ 46.620,18 contra
+−US$ 40.906,41. O financiamento do decay encolhe: BTC
+parado +US$ 3.286,23, equilíbrio +3,65%, lateral ±2%/dia
+3,12x o decay (combo +US$ 2.233,20), lateral ±10%/dia só
+15,18% (combo −US$ 18.368,49, pior que os
+−US$ 16.749,75 da T87 — no lateral violento as asas são
+custo puro). Prêmio líquido anualizado bruto 43,82% do
+nocional antes de payoffs.
+
+### Recomendação: se venda de volatilidade aparecer em material, que seja nesta forma — prêmio líquido, desconto de US$ 5.713,77 fora das asas e patrimônio de −US$ 9.000,00 na alta extrema ao lado do anualizado; registrar que risco definido nas opções não restaura o piso zero do DOWN sem margem extra
+
+### O que o responsável pelo projeto precisa decidir (Tese 88)
+
+1. Material de comparação mostra o iron condor como a
+   forma honesta de vender volatilidade, com o desconto e
+   o patrimônio negativo declarados?
+2. A aposta binária no vencimento dentro de ±10% tem
+   algum papel de produto, ou fica registrada como
+   estrutura do detentor, fora do token?
+3. Cotar condor real com skew, spreads das asas e margem
+   (M4) antes de usar a grade como régua?
+
+Decidir junto com a T15, T39, T69, T72, T73, T81, T82,
+T83, T84, T85, T86, T87 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3118,6 +3164,7 @@ T83, T84, T85, T86 e o pacote §10.
 - [ ] **Tese 85 (DOWN + straddle comprado):** num dia o combo é exatamente 2 puts por paridade (crash −50%: P&L US$ 78.213,74; alta +50%: −US$ 11.786,26, onde o straddle sozinho ganharia US$ 33.213,74) — o DOWN mata o lado de alta do straddle e dobra o de queda, equilíbrio −6,55% na queda contra +113,10% na alta; em 30 dias o reset soma a convexidade da T84 na tendência (+US$ 32.116,13 sobre as 2 puts) e subtrai o decay no lateral (−US$ 33.440,98 a ±10%/dia); capital 113,10% do nocional e rolagem de 157,15%/ano na grade. Mostrar como 2 puts com capital extra, não como volatilidade? Série de volatilidade nasce direcional? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84 e o pacote §10.
 - [ ] **Tese 86 (DOWN + strangle comprado):** strikes ±10% barateiam o prêmio 58,38% (US$ 4.904,97) mas criam zona morta de alta — entre +10% e +100% num dia o combo perde US$ 13.904,97 constantes, mais que os US$ 11.786,26 da T85, e o equilíbrio piora nos dois lados (−7,72%/+115,45%); a economia de US$ 6.881,30 só aparece onde as opções expiram sem valor (lateral ±10%/dia: −US$ 26.559,68 contra −US$ 33.440,98) e em tendência o combo fica US$ 2.118,70 atrás; capital 105,45% do nocional, rolagem 65,40%/ano na grade. Mostrar como aposta de lateral, não volatilidade barata? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85 e o pacote §10.
 - [ ] **Tese 87 (DOWN + strangle vendido):** vender o strangle da T86 recebe US$ 4.904,97 e financia o decay calmo (4,66x a ±2%/dia) mas só 22,65% do violento (±10%/dia), capa qualquer queda de um dia além de −10% em US$ 13.904,97 (crash −50%: contra +US$ 45.000,00 do DOWN sozinho) e descapa a alta (+50%: −US$ 76.095,03; patrimônio zero a +55%; +100%: −US$ 166.095,03); equilíbrio +5,45%, prêmio bruto 65,40%/ano antes de payoffs. Registrar que vender volatilidade vende o próprio produto? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86 e o pacote §10.
+- [ ] **Tese 88 (DOWN + iron condor):** comprar as asas ±20% sobre o strangle vendido da T87 custa US$ 1.618,74 (33,00% do prêmio), prêmio líquido US$ 3.286,23; fora das asas o combo é o DOWN sozinho menos US$ 5.713,77 (crash −50%: +US$ 39.286,23 contra +US$ 13.904,97 da T87), mas a alta extrema perde US$ 95.713,77 com teto — patrimônio de −US$ 9.000,00, piso zero quebrado sem margem extra — e o financiamento do decay cai para 15,18% no lateral ±10%/dia; equilíbrio +3,65%, anualizado bruto 43,82% antes de payoffs. Mostrar como a forma honesta de vender volatilidade? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86, T87 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3200,3 +3247,4 @@ T83, T84, T85, T86 e o pacote §10.
 - **Tese 85 (DOWN + straddle comprado):** criada e integrada 2026-12-13 — números verificados rodando `sim_t85_down_straddle.py` (batem com `results_t85_down_straddle.csv`), cenário 98 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (opções reais de BTC têm skew de queda: put mais cara que call, straddle real mais caro que a grade e paridade call = put não vale; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84, opções exercidas só no vencimento sem venda de valor temporal nem ajuste de delta, rolagem com prêmio ATM constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 86 (DOWN + strangle comprado):** criada e integrada 2026-12-13 — números verificados rodando `sim_t86_down_strangle.py` (batem com `results_t86_down_strangle.csv`), cenário 99 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (put real de US$ 81.000 mais cara e call de US$ 99.000 mais barata que a grade com skew de queda; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85, strikes fixos em ±10% sem varredura de distância, opções exercidas só no vencimento sem venda de valor temporal nem ajuste de delta, rolagem com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 87 (DOWN + strangle vendido):** criada e integrada 2026-12-13 — números verificados rodando `sim_t87_down_strangle_vendido.py` (batem com `results_t87_down_strangle_vendido.csv`), cenário 100 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (com skew de queda a put real rende mais e a call menos que a grade; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85/T86, strikes fixos em ±10% sem varredura de distância, opções exercidas só no vencimento sem margem nem liquidação intradiária (a corretora corta a cauda antes do patrimônio negativo, encerrando no pior momento), sem venda de valor temporal nem ajuste de delta, prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
+- **Tese 88 (DOWN + iron condor):** criada e integrada 2026-12-13 — números verificados rodando `sim_t88_iron_condor.py` (batem com `results_t88_iron_condor.csv`), cenário 101 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (puts reais rendem mais e calls menos que a grade com skew de queda, asas com spreads proporcionalmente maiores; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85/T86/T87, strikes fixos em ±10%/±20% sem varredura de distância nem de largura, opções exercidas só no vencimento sem margem nem liquidação intradiária (a margem do condor é exigida desde o início e pode ser chamada no caminho), sem venda de valor temporal nem ajuste de delta, prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.

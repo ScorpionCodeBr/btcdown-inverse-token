@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 99 scenarios in the
-terminal (26 core scenarios computed here, 27–99 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 101 scenarios in the
+terminal (26 core scenarios computed here, 27–101 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2250,6 +2250,39 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T83, T84, T85, T86 and the section-10 package. Full
    analysis in `teses-radicais/T87_down-mais-strangle-vendido.md`;
    decision summary in `DECISOES_TESES_1_4_7.md` (Tese 87).
+
+
+101. T88 DOWN-plus-iron-condor comparison (tese radical
+   T88, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t88_iron_condor.py`
+   / `results_t88_iron_condor.csv` and printed as
+   Scenario 101. The defined-risk correction of T87: buy
+   the +-20% wings (put US$ 72,000, call US$ 108,000) over
+   the sold +-10% strangle. Wings cost US$ 1,618.74
+   (33.00% of the premium sold); net premium US$ 3,286.23,
+   net capital 96.35% of notional. Beyond the wings the
+   combo is DOWN alone minus US$ 5,713.77 (spread width
+   US$ 9,000 minus net premium): crash -50% in a day
+   +US$ 39,286.23 vs +US$ 45,000 alone and +US$ 13,904.97
+   for T87, plateau US$ 12,286.23 between -10% and -20%;
+   fall trend +US$ 67,308.77 vs +US$ 73,022.54. The rally
+   gains a cap but not a floor: +50% -US$ 50,713.77,
+   +100%/+200% -US$ 95,713.77 — more than the net capital,
+   equity -US$ 9,000 (the spread width), because DOWN
+   zeroes and the spread still owes US$ 9,000; rise trend
+   -US$ 46,620.18 vs -US$ 40,906.41. Decay financing
+   shrinks: flat +US$ 3,286.23, breakeven +3.65%,
+   +-2%/day sideways 3.12x the decay (combo +US$ 2,233.20),
+   +-10%/day only 15.18% (combo -US$ 18,368.49, worse than
+   T87's -US$ 16,749.75 — in violent sideways the wings are
+   pure cost). Gross net premium 43.82% of notional/year
+   before payoffs. Verdict: the first options structure
+   that does not destroy the product, at a fixed discount
+   and a broken zero floor. Decide with T15, T39, T69, T72,
+   T73, T81, T82, T83, T84, T85, T86, T87 and the section-10
+   package. Full analysis in
+   `teses-radicais/T88_iron-condor-down.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 88).
 
 ## Limitations
 

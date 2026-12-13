@@ -1,0 +1,19 @@
+key,descricao,valor_usd,extra
+T88-A1,premio liquido iron condor US$ (extra=% nocional),3286.2266,0.0365
+T88-A2,capital liquido combo US$ (extra=% nocional),86713.7734,0.9635
+T88-A3,custo das asas +-20% US$ (extra=% do premio vendido),1618.7392,0.3300
+T88-A4,premio liquido anualizado 12x/ano US$ (extra=% nocional),39434.7198,0.4382
+T88-A5,perda maxima do condor (largura-premio) US$ (extra=largura do spread US$),5713.7734,9000.0000
+T88-B1,combo 1 dia BTC -50%: P&L US$ (extra=P&L DOWN sozinho US$),39286.2266,45000.0000
+T88-B2,combo 1 dia BTC +50%: P&L US$ (extra=P&L DOWN sozinho US$),-50713.7734,-45000.0000
+T88-B3,combo 1 dia BTC parado: P&L US$ (extra=P&L DOWN sozinho US$),3286.2266,0.0000
+T88-B4,combo 1 dia BTC +100%: P&L US$ (extra=P&L DOWN sozinho US$),-95713.7734,-90000.0000
+T88-B5,combo 1 dia BTC +200%: P&L US$ (extra=P&L DOWN sozinho US$),-95713.7734,-90000.0000
+T88-C1,plato 1 dia queda -10% a -20% US$ (extra=P&L T87 no crash -50% US$),12286.2266,13904.9658
+T88-C2,equilibrio lado alta: alta % (extra=patrimonio apos 1 dia +100% US$),0.0365,-9000.0000
+T88-C3,combo 1 dia BTC +50% US$ (extra=P&L T87 em +50% US$),-50713.7734,-76095.0342
+T88-D1,combo queda -2%/dia 30d: P&L US$ (extra=P&L DOWN sozinho US$),67308.7692,73022.5426
+T88-D2,combo alta +2%/dia 30d: P&L US$ (extra=P&L DOWN sozinho US$),-46620.1846,-40906.4113
+T88-D3,combo lateral +-10% 30d: P&L US$ (extra=P&L DOWN sozinho US$),-18368.4875,-21654.7141
+T88-D4,combo lateral +-2% 30d: P&L US$ (extra=P&L DOWN sozinho US$),2233.1966,-1053.0301
+T88-D5,premio liquido / decay lateral +-10% 30d (extra=premio liquido / decay lateral +-2%),0.1518,3.1207
