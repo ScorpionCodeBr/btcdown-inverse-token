@@ -1,0 +1,21 @@
+key,caso,preco_down_usd,extra
+T61-A,ida e volta dentro do dia (qualquer tamanho),100.0,0.0
+T61-B1,"spike +20.0% e reversao, corte no topo",93.3333,0.0
+T61-B2,"spike +33.3% e reversao, corte no topo",83.3362,0.0
+T61-B3,"spike +50.0% e reversao, corte no topo",66.6667,0.0
+T61-C1,"crash -20.0% e reversao, corte no fundo",90.0,0.0
+T61-C2,"crash -33.3% e reversao, corte no fundo",66.6667,0.0
+T61-C3,"crash -50.0% e reversao, corte no fundo",0.0,0.0
+T61-D,10 spikes +50% cortados no topo,1.7342,0.0
+T61-E2,"2 coortes defasadas, spike +50%",83.3333,2
+T61-F2,"2 coortes defasadas, crash -50%",50.0,2
+T61-E4,"4 coortes defasadas, spike +50%",91.6667,4
+T61-F4,"4 coortes defasadas, crash -50%",75.0,4
+T61-E24,"24 coortes defasadas, spike +50%",98.6111,24
+T61-F24,"24 coortes defasadas, crash -50%",95.8333,24
+T61-G2,"fase uniforme, excursao 2h, spike +50% esperado",97.2222,8.3333
+T61-H2,"fase uniforme, excursao 2h, crash -50% esperado",91.6667,8.3333
+T61-G6,"fase uniforme, excursao 6h, spike +50% esperado",91.6667,25.0
+T61-H6,"fase uniforme, excursao 6h, crash -50% esperado",75.0,25.0
+T61-G12,"fase uniforme, excursao 12h, spike +50% esperado",83.3333,50.0
+T61-H12,"fase uniforme, excursao 12h, crash -50% esperado",50.0,50.0

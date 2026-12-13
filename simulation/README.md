@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 73 scenarios in the
-terminal (26 core scenarios computed here, 27–73 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 74 scenarios in the
+terminal (26 core scenarios computed here, 27–74 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1607,6 +1607,25 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package, T38, T40, T59. Full analysis in
    `teses-radicais/T60_denominacao.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 60).
+
+74. T61 anchor-phase comparison (tese radical T61, added
+   2026-12-13): not computed by `simulate.py` — cross-referenced
+   from `sim_t61_fase_ancora.py` / `results_t61_fase_ancora.csv`
+   and printed as Scenario 74. BTC trades 24/7, so the daily
+   boundary is a clock choice and its phase decides: a round
+   trip inside one anchor day leaves DOWN at 100; a +50% spike
+   split at the peak leaves 66.67 (ten in a row, 1.73); a -50%
+   crash split at the trough leaves 0 — wiped out with BTC back
+   where it started. Uniform phase: a 2h excursion has an 8.33%
+   chance of containing the boundary (crash expectation 91.67),
+   a 12h excursion 50.00. Staggered cohorts 2/4/24 dilute the
+   crash to 50.00/75.00/95.83 (stylised: one cohort straddles),
+   at N keeper lots (T53) and fragmented liquidity (T40). Hand
+   paths, no real history (M9). Verdict: declare the anchor-phase
+   policy in the section-10 package, measured per phase in M9.
+   Decide with the section-10 package, T31, T34, T35, T37. Full
+   analysis in `teses-radicais/T61_fase-ancora.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 61).
 
 ## Limitations
 

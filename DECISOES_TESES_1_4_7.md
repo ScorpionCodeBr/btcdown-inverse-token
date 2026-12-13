@@ -1870,6 +1870,48 @@ ou sob tendência secular — a T60 é também teste de estresse do
 4. A política vale também para o ciclo novo pós-resgate total,
    que já recomeça a US$ 100?
 
+## Tese 61 — Fase da âncora: onde cai a fronteira do "dia" decide o resultado (tese radical, 2026-12-13)
+
+### O que é
+
+O BTC negocia 24/7, então o "dia" do alvo −1x diário é escolha
+de relógio, e nenhuma tese precificava a fase da fronteira: a
+mesma ida e volta dentro de um dia-âncora deixa o DOWN em
+US$ 100, cortada no extremo compõe fatores que não se cancelam.
+Análise completa em `teses-radicais/T61_fase-ancora.md`; números
+de `simulation/sim_t61_fase_ancora.py` (self-checks OK),
+cenário 74 cruza os mesmos números.
+
+### Os números já medidos
+
+Spike +50% e reversão cortado no topo: US$ 66,67 (dez repetidos:
+US$ 1,73). Crash −50% e reversão cortado no fundo: US$ 0 — o
+segundo dia é +100% e o token morre com o BTC de volta ao
+início; corte no fundo é sempre pior que no topo do mesmo
+tamanho (−20%: US$ 90,00 vs US$ 93,33). Fase uniforme: excursão
+de 2h tem 8,33% de conter a fronteira (esperado do crash:
+US$ 91,67); 12h, US$ 50,00. Coortes defasadas (estilizado: 1 de
+N cortada) diluem o crash para US$ 50,00 (N=2), US$ 75,00 (N=4)
+e US$ 95,83 (N=24), ao preço de N lotes de keeper (T53) e
+liquidez fragmentada (T40).
+
+### Trade-off
+
+Declarar a fase custa papel; defasar compra seguro de fase com
+custo fixo e fragmentação, e a promessa vira média de fases.
+Sem medição por fase no M9, a hora da âncora é escolha cega —
+e fronteira fixa conhecida concentra front-running (T31).
+
+### Recomendação: declarar a política de fase no pacote §10 (hora, atraso do keeper, coortes ou não), com medição por fase no M9
+
+### O que o responsável pelo projeto precisa decidir (Tese 61)
+
+1. Qual hora de âncora (UTC) e com qual critério?
+2. Keeper atrasado: fronteira desloca ou ancora no preço da
+   hora marcada?
+3. Coortes defasadas (2/4/24) valem custo e fragmentação?
+4. Resultado por fase reportado no backtest do M9?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -1928,6 +1970,7 @@ ou sob tendência secular — a T60 é também teste de estresse do
 - [ ] **Tese 58 (chave owner comprometida):** extrair é limitado (`setVault` travado, taxa máx. 10 bps captura US$ 81 no fim de jogo, saque direto só do seguro — US$ 4.500 na grade de 5% do NAV; pause+compra a −25% rende US$ 2.241), destruir não (pause+renounce trava US$ 90.000, perda de US$ 81.000 na grade de recuperação de 10%; `emergencyClose` a BTC −50% entrega US$ 90.000 vs US$ 135.000; rebalance do owner 10/dia×7d queima US$ 13.933,52 se re-liquidar, M4). Matriz de poderes por camada declarada (valor = multisig+timelock, pause com expiração automática, guard no rebalance do owner)? Decidir junto com o pacote §10, a T35, a T40 e a T57.
 - [ ] **Tese 59 (DOWN perdido/supply fantasma):** perder DOWN não beneficia ninguém (fantasma no `totalSupply`, preço parado em US$ 100,00, prêmio de escassez limitado a US$ 100,10 pelo mint) — λ=10% prende US$ 9.000 seguindo o NAV (US$ 13.500 a BTC −50%), λ=25% superestima o float por 1,33x, ativos saindo todos deixam vault fantasma com short 2x e keeper a US$ 260–2.600/ano, perda de 1,0%/ano × 10 anos acumula US$ 8.605,61 presos; sweep de inatividade entrega os US$ 9.000 aos restantes (preço US$ 111,11) ou confisca o dormente, prova de vida a F=5 custa 5,00% de saldo de US$ 100. Destino do DOWN perdido declarado (preso/sweep/encerramento com resgate do seguro, prazo, regra do relógio, exceção p/ contratos)? Decidir junto com o pacote §10, a T38, a T40, a T43 e a T53.
 - [ ] **Tese 60 (denominação):** a unidade de US$ 100 deriva — BTC +1,0%/dia leva o DOWN a US$ 2,55 em um ano e a US$ 1 em 458 dias, BTC −1,0%/dia infla a US$ 3.778,34 em um ano, arrasto de 0,30%/dia chega a US$ 1 em 1.533 dias com BTC parado (pacote §10: US$ 98,45 após um ano), tick de US$ 0,01 é 10,00% do preço a US$ 0,10; corrigir depois é migração de token (fantasma T59), decidir antes é papel (cada 10x no preço inicial compra 229 dias a +1%/dia). Política declarada: nunca split, banda de redenominação com migração, ou preço inicial maior? Decidir junto com o pacote §10, a T38, a T40 e a T59.
+- [ ] **Tese 61 (fase da âncora):** o "dia" é escolha de relógio e a fase decide — ida e volta dentro do dia deixa US$ 100, spike +50% cortado no topo US$ 66,67, crash −50% cortado no fundo US$ 0 (morte com o BTC de volta ao início); fase uniforme de excursão 12h espera US$ 50,00 no crash; coortes defasadas 2/4/24 diluem para US$ 50,00/75,00/95,83 ao preço de N lotes (T53) e fragmentação (T40). Hora da âncora e critério, regra de atraso do keeper, coortes ou fase única, medição por fase no M9? Decidir junto com o pacote §10, a T31, a T34, a T35 e a T37.
 
 ## O que este material não conseguiu verificar
 
@@ -1982,3 +2025,4 @@ ou sob tendência secular — a T60 é também teste de estresse do
 - **Tese 58 (chave owner comprometida):** criada e integrada 2026-12-12 — números verificados rodando `sim_t58_chave_owner.py` (batem com `results_t58_chave_owner.csv`), cenário 71 cruza os mesmos números. Ressalvas mantidas: grades de seguro (1/5/10% do NAV) e de desconto/recuperação secundária (10/25/90%) sem fonte no repo, queima por rebalance repetido condicional a o adapter real re-liquidar o nocional inteiro (M4; no mock custa zero), extorsão/posição externa/recuperação jurídica fora, pause com expiração e resgate imune são desenho proposto, não implementado, caminhos à mão sem história real (M9).
 - **Tese 59 (DOWN perdido/supply fantasma):** criada e integrada 2026-12-13 — números verificados rodando `sim_t59_down_perdido.py` (batem com `results_t59_down_perdido.csv`), cenário 72 cruza os mesmos números. Ressalvas mantidas: grades de λ (1–25%), taxa de perda anual (0,1–1,0%/ano), F do keeper/prova de vida (US$ 5/50) sem fonte no repo e fração perdida inobservável por construção (perdido = dormente on-chain), BTC parado salvo nas linhas ±50% (funding/settle fora), resgate dos ativos bruto de taxa, depleção do vault fantasma linear sem custos proporcionais, sweep/prova de vida/encerramento são desenho proposto, não implementado, herança/recuperação social/escheat fora, caminhos à mão sem história real (M9).
 - **Tese 60 (denominação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t60_denominacao.py` (batem com `results_t60_denominacao.csv`), cenário 73 cruza os mesmos números. Ressalvas mantidas: caminhos de retorno diário constante à mão sem história real (M9), arrasto de 0,18/0,30%/dia e pacote −1,55%/ano do repo, tick de US$ 0,01 ilustrativo sem fonte de venue, funding fora salvo onde o arrasto o resume, banda/migração/preço inicial são desenho proposto, não implementado.
+- **Tese 61 (fase da âncora):** criada e integrada 2026-12-13 — números verificados rodando `sim_t61_fase_ancora.py` (batem com `results_t61_fase_ancora.csv`), cenário 74 cruza os mesmos números. Ressalvas: caminhos à mão, fase uniforme e 1-de-N-cortada ilustrativos, sem história real (M9).

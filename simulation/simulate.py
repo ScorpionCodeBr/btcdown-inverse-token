@@ -667,6 +667,8 @@ T59_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t59_down_perdido.csv")
 T60_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t60_denominacao.csv")
+T61_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t61_fase_ancora.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -3794,6 +3796,70 @@ def print_t60_comparison():
     print("package, T38, T40, T59.")
 
 
+def print_t61_comparison():
+    """Scenario 74 — T61 anchor phase (where the day boundary falls).
+
+    Numbers come from ``sim_t61_fase_ancora.py`` (BTC trades 24/7,
+    so the daily boundary is an arbitrary clock choice: the same
+    round trip inside one anchor day leaves DOWN at US$ 100, split
+    at the peak of a +50% spike it leaves US$ 66.67, split at the
+    trough of a -50% crash the reversion day is +100% and DOWN is
+    wiped out at US$ 0 with BTC back where it started; staggering
+    2/4/24 cohorts dilutes the crash to 50/75/95.83) and are read
+    back from ``results_t61_fase_ancora.csv``. Full analysis in
+    ``teses-radicais/T61_fase-ancora.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 61).
+    """
+    print("\n== Scenario 74 — T61: anchor phase ==")
+    print("The daily boundary is a clock choice: a round trip inside")
+    print("one anchor day leaves DOWN at 100. Split at the peak of a")
+    print("+50% spike: 66.67. Split at the trough of a -50% crash:")
+    print("0 — wiped out with BTC back where it started. Ten split")
+    print("spikes compound to 1.73. Staggered cohorts 2/4/24 dilute")
+    print("the crash to 50.00/75.00/95.83 (stylised: one cohort")
+    print("straddles). Uniform phase, 2h excursion: expected 97.22")
+    print("(spike) / 91.67 (crash); 12h: 83.33 / 50.00. Hand paths,")
+    print("no real history (M9); phase assumptions illustrative.")
+    print("Source: sim_t61_fase_ancora.py /")
+    print("results_t61_fase_ancora.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T61_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t61_fase_ancora.csv not found — run sim_t61_fase_ancora.py to generate it.")
+        return
+    wanted = [
+        ("T61-A", "round trip inside the day"),
+        ("T61-B3", "spike +50% split at peak"),
+        ("T61-C3", "crash -50% split at trough"),
+        ("T61-D", "10 split spikes +50%"),
+        ("T61-F2", "2 staggered cohorts, crash"),
+        ("T61-F24", "24 staggered cohorts, crash"),
+        ("T61-H2", "uniform phase 2h crash expected"),
+        ("T61-H12", "uniform phase 12h crash expected"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t61_fase_ancora.csv: {', '.join(missing)} — re-run sim_t61_fase_ancora.py.")
+        return
+    cols = ["preco_down_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare the anchor-phase policy in the section-10")
+    print("package (anchor hour, keeper-delay rule, staggered")
+    print("cohorts or not), measured per phase in M9. Decide with")
+    print("section-10 package, T31, T34, T35, T37.")
+
+
 def main():
     scenarios = []
 
@@ -4376,6 +4442,9 @@ def main():
 
     # Scenario 73 — T60 denomination drift (cross-referenced from sim_t60_denominacao.py)
     print_t60_comparison()
+
+    # Scenario 74 — T61 anchor phase (cross-referenced from sim_t61_fase_ancora.py)
+    print_t61_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
