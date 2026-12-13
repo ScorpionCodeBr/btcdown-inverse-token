@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 94 scenarios in the
-terminal (26 core scenarios computed here, 27–94 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 95 scenarios in the
+terminal (26 core scenarios computed here, 27–95 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2092,6 +2092,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    and the section-10 package. Full analysis in
    `teses-radicais/T81_down-vs-put.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 81).
+
+95. T82 DOWN-vs-direct-perp-short comparison (tese radical T82,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t82_down_vs_perp.py` /
+   `results_t82_down_vs_perp.csv` and printed as Scenario 95.
+   The holder alternative T81's put comparison left out: short
+   BTC directly on a perp, same US$ 90,000 capital and
+   notional. One day is an exact tie (crash -50%: both
+   US$ 135,000.00; rally +50%: both US$ 45,000.00 at full
+   margin), and the perp round-trip is cheaper on the grade
+   (taker 4.5 bps/side US$ 81.00 vs mint/redeem 10 bps
+   US$ 180.00). The reset compounds both ways: -2%/day for 30
+   days DOWN US$ 163,022.54 vs perp US$ 130,906.41; +2%/day
+   DOWN US$ 49,093.59 vs perp US$ 16,977.46. Sideways with BTC
+   flat the perp does not bleed: US$ 90,000.00 gross vs DOWN
+   US$ 68,345.29 at +-10%/day. Funding breakeven against the
+   decay is f* = sigma^2/day (4.00/9.00/25.00 bps/day at
+   sigma 2%/3%/5%/day) — twice the vault's T72 f*, because
+   the vault earns funding on the 2x short. Isolated margin
+   of 20% frees US$ 72,000.00 (80% of capital) but liquidates
+   on day 1.91 of a +10%/day rally; full margin on day 7.27;
+   DOWN closes day 10 at US$ 31,381.06 and never zeroes on a
+   gradual rally — the margin risk migrates to the vault's
+   2x short (+50% intraday frontier, scenarios 20-22).
+   Verdict: show the direct perp beside DOWN; sell convexity
+   and no margin management, not -1x itself. Decide with T39,
+   T69, T72, T73, T81 and the section-10 package. Full
+   analysis in `teses-radicais/T82_down-vs-perp.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 82).
 
 ## Limitations
 

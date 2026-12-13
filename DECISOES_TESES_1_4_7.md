@@ -2801,6 +2801,44 @@ sem funding); um prêmio equivale a 75,25 dias de decay.
 
 Decidir junto com a T15, T39, T69, T72, T73 e o pacote §10.
 
+## Tese 82 — DOWN vs short perp direto: o mesmo -1x sem o reset (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T82_down-vs-perp.md`; números de
+`simulation/sim_t82_down_vs_perp.py` (self-checks OK), cenário 95
+cruza os mesmos números. Nada aplicado ao contrato.
+
+A alternativa do detentor que a T81 (put) deixou de fora: short
+de BTC direto num perp, mesmo capital e nocional de US$ 90.000.
+Um dia é empate exato (crash −50%: os dois US$ 135.000,00; alta
++50%: os dois US$ 45.000,00 com margem cheia) e a ida e volta do
+perp é mais barata na grade (taker 4,5 bps/lado US$ 81,00 contra
+mint/resgate 10 bps US$ 180,00, 2,22x). O reset compõe nos dois
+sentidos: −2%/dia por 30 dias DOWN US$ 163.022,54 contra perp
+US$ 130.906,41; +2%/dia DOWN US$ 49.093,59 contra perp
+US$ 16.977,46. No lateral com BTC parado o perp não sangra
+(US$ 90.000,00 brutos contra DOWN US$ 68.345,29 a ±10%/dia). O
+funding de equilíbrio contra o decay é f* = σ²/dia (4,00/9,00/
+25,00 bps/dia a σ = 2%/3%/5%/dia) — o dobro do f* do vault na
+T72, porque o vault recebe funding sobre o short 2x. Margem
+isolada de 20% libera US$ 72.000,00 (80% do capital) mas liquida
+no dia 1,91 de uma alta de +10%/dia; margem cheia no dia 7,27; o
+DOWN fecha o dia 10 com US$ 31.381,06 e nunca zera na alta
+gradual — o risco de margem migra para o short 2x do vault
+(fronteira intradiária +50%, cenários 20–22).
+
+### Recomendação: mostrar o perp direto ao lado do DOWN no material de comparação — vender convexidade de tendência e ausência de gestão de margem, não o -1x em si; não prometer eficiência de capital
+
+### O que o responsável pelo projeto precisa decidir (Tese 82)
+
+1. Material de comparação (T39/T69/T81) mostra o perp direto,
+   com funding vs σ² como régua?
+2. A taxa de 10 bps se defende contra os US$ 81,00 da ida e
+   volta taker da grade, ou a ponta de 5 bps vira o padrão?
+3. O posicionamento assume o cliente sem acesso a perp/margem
+   como público principal?
+
+Decidir junto com a T39, T69, T72, T73, T81 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -2882,6 +2920,7 @@ Decidir junto com a T15, T39, T69, T72, T73 e o pacote §10.
 - [ ] **Tese 79 (LP em AMM):** LP DOWN/USDC é meio DOWN mais short de volatilidade e zera inteiro no dia de +100% (US$ 0 contra US$ 45.000,00 do hold); LP DOWN/BTC destrói o hedge da T70 nos dois sentidos (US$ 77.942,29 contra US$ 90.000,00 a BTC ±50%); LVR a σ = 5%/dia é 11,41%/ano do pool (turnover de equilíbrio de 10,42%/dia a 30 bps, grade) e quadruplica no par com BTC. Incentivar só DOWN/USDC mostrando o zero, ou nenhum incentivo? Decidir junto com a T40, T62, T70, T72 e o pacote §10.
 - [ ] **Tese 80 (staking das taxas):** rendimento é reciclagem do fluxo — pagar o arrasto da T72 pede turnover de 40%/dia a σ = 2%/dia e 10 bps (250%/dia a σ = 5%/dia); APY de 20,02%/ano é só 10% travado sobre a mesma receita; dia de +50% travado custa 1.732,87 dias de rendimento. Taxa integral para seguro/keeper, ou staking com turnover/fração/cauda publicados? Decidir junto com a T22, T30, T53, T65, T72 e o pacote §10.
 - [ ] **Tese 81 (DOWN vs put comprada):** a put é seguro (perda teto no prêmio de US$ 5.893,13 a σ = 3%/dia, 6,55% do nocional) e o DOWN é posição simétrica que compõe (crash −50%: DOWN ganha US$ 45.000,00 contra US$ 39.106,87 líquidos da put; alta +50%: DOWN perde US$ 45.000,00, 7,64x o prêmio; tendência −2%/dia ×30: DOWN US$ 163.022,54 contra US$ 40.906,41 de intrínseco; um prêmio = 75,25 dias de decay). Material de hedge mostra a put ao lado? Perda limitada é outro cliente/produto ou série com teto? Cotar prêmio real com skew (M4) antes da régua? Decidir junto com a T15, T39, T69, T72, T73 e o pacote §10.
+- [ ] **Tese 82 (DOWN vs short perp direto):** um dia é empate exato e a ida e volta do perp é mais barata na grade (US$ 81,00 taker contra US$ 180,00 mint/resgate); o reset compõe na tendência (−2%/dia ×30: DOWN US$ 163.022,54 contra perp US$ 130.906,41; +2%/dia: US$ 49.093,59 contra US$ 16.977,46) e sangra no lateral (perp US$ 90.000,00 contra DOWN US$ 68.345,29 a ±10%/dia); funding de equilíbrio σ²/dia, o dobro do vault (T72); margem de 20% libera 80% do capital mas liquida no dia 1,91 de +10%/dia. Mostrar o perp ao lado? Defender 10 bps ou baixar p/ 5? Cliente sem acesso a margem é o público? Decidir junto com a T39, T69, T72, T73, T81 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2957,3 +2996,4 @@ Decidir junto com a T15, T39, T69, T72, T73 e o pacote §10.
 - **Tese 79 (LP em AMM):** criada e integrada 2026-12-13 — números verificados rodando `sim_t79_lp_amm.py` (batem com `results_t79_lp_amm.csv`), cenário 92 cruza os mesmos números. Ressalvas: pool de produto constante sem faixa concentrada, caminhos à mão sem série real (M9), LVR é aproximação de 2ª ordem (σ constante, arbitragem contínua sem gás), taxa de 30 bps é grade sem fonte (M4), volume real/incentivos/desconto T40 fora, DOWN bruto (custos internos, funding, impostos fora), payoff diário do desenho base.
 - **Tese 80 (staking das taxas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t80_staking_taxas.py` (batem com `results_t80_staking_taxas.csv`), cenário 93 cruza os mesmos números. Ressalvas: turnovers/frações travadas são grades sem fonte (M4), taxas 5/10 bps são as pontas do invariante, arrasto σ²/dia é a aproximação da T72 (mu = 0, sem funding; funding real M8, série real M9), DOWN bruto além da taxa (custos internos, desconto T40/T62, impostos fora), payoff diário do desenho base.
 - **Tese 81 (DOWN vs put comprada):** criada e integrada 2026-12-13 — números verificados rodando `sim_t81_down_vs_put.py` (batem com `results_t81_down_vs_put.csv`), cenário 94 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (put real de BTC tem skew de queda, prêmio maior; nenhuma venue cotada, M4), σ de 2%/3%/5%/dia são grades sem fonte, rolagem assume prêmio ATM constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto além da taxa onde dita (funding, custos internos, desconto T40/T62, impostos fora), payoff diário do desenho base.
+- **Tese 82 (DOWN vs short perp direto):** criada e integrada 2026-12-13 — números verificados rodando `sim_t82_down_vs_perp.py` (batem com `results_t82_down_vs_perp.csv`), cenário 95 cruza os mesmos números. Ressalvas: margens/funding/taker são grades sem fonte (M4; taker 4,5 bps/lado é a grade dos cenários centrais, mint/resgate 10 bps é a ponta do invariante), liquidação grossa antes de manutenção/taxa (a real vem antes), funding sobre nocional a mercado sem ADL nem risco de venue/custódia, caminhos à mão sem série real (M9), DOWN bruto além da taxa onde dita (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base.

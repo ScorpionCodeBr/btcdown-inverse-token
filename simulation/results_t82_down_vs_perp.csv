@@ -1,0 +1,20 @@
+key,descricao,valor_usd,extra
+T82-A1,margem isolada 10%: margem US$ (extra=alta que zera a margem),9000.0000,0.1000
+T82-A2,margem isolada 20%: margem US$ (extra=alta que zera a margem),18000.0000,0.2000
+T82-A3,margem isolada 50%: margem US$ (extra=alta que zera a margem),45000.0000,0.5000
+T82-A4,margem isolada 100%: margem US$ (extra=alta que zera a margem),90000.0000,1.0000
+T82-B1,crash -50% 1 dia: DOWN e perp margem cheia US$ (extra=diferenca US$),135000.0000,0.0000
+T82-B2,alta +50% 1 dia: DOWN e perp margem cheia US$ (extra=diferenca US$),45000.0000,0.0000
+T82-B3,"ida e volta perp taker 4,5bps/lado US$ (extra=DOWN mint/resgate 10bps US$)",81.0000,180.0000
+T82-C1,tendencia -2%/dia 30d: DOWN US$ (extra=perp US$),163022.5426,130906.4113
+T82-C2,tendencia +2%/dia 30d: DOWN US$ (extra=perp US$),49093.5887,16977.4574
+T82-D1,lateral +-10% 30d BTC parado: DOWN US$ (extra=perp US$),68345.2859,90000.0000
+T82-D2,lateral +-2% 30d BTC parado: DOWN US$ (extra=perp US$),88946.9699,90000.0000
+T82-E1,BTC parado 30d funding +3bps/dia: perp US$ (extra=funding US$),90810.0000,810.0000
+T82-E2,BTC parado 30d funding -3bps/dia: perp US$ (extra=funding US$),89190.0000,-810.0000
+T82-E3,funding equilibrio sigma 2%/dia bps/dia (extra=arrasto DOWN/ano),4.0000,0.1358
+T82-E4,funding equilibrio sigma 3%/dia bps/dia (extra=arrasto DOWN/ano),9.0000,0.2800
+T82-E5,funding equilibrio sigma 5%/dia bps/dia (extra=arrasto DOWN/ano),25.0000,0.5985
+T82-F1,margem 20%: capital liberado US$ (extra=% do capital),72000.0000,0.8000
+T82-F2,alta +10%/dia: dia que zera margem 20% (extra=dia que zera margem cheia),1.9129,7.2725
+T82-F3,alta +10%/dia 10d: DOWN US$ (extra=BTC final US$),31381.0596,233436.8214
