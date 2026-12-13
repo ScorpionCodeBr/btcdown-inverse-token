@@ -2764,6 +2764,43 @@ dinheiro que financiaria seguro/keeper.
 
 Decidir junto com a T22, T30, T53, T65, T72 e o pacote §10.
 
+## Tese 81 — DOWN vs put comprada: o hedge de perda limitada (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T81_down-vs-put.md`; números de
+`simulation/sim_t81_down_vs_put.py` (self-checks OK), cenário 94
+cruza os mesmos números. Nada aplicado ao contrato.
+
+A escolha do detentor que a T15 (puts como mecanismo do vault)
+não precificou: DOWN contra put de BTC de 30 dias ATM sobre o
+mesmo nocional de US$ 90.000 (Black-Scholes, r = 0, sem skew,
+grades de σ). O prêmio é o preço do teto de perda: US$ 3.931,21
+a σ = 2%/dia (4,37% do nocional), US$ 5.893,13 a 3%/dia
+(6,55%), US$ 9.802,29 a 5%/dia (10,89%). Crash de um dia de
+−50%: a put ganha US$ 39.106,87 líquidos, o DOWN ganha os
+US$ 45.000,00 cheios — a diferença é exatamente o prêmio. Alta
+de +50% num dia: a put perde só o prêmio, o DOWN perde
+US$ 45.000,00 (7,64x o prêmio). Queda em tendência de −2%/dia
+por 30 dias: DOWN US$ 163.022,54 contra US$ 40.906,41 de
+intrínseco da put — o reset diário compõe e o payoff do DOWN é
+exponencial no caminho. Lateral com BTC parado: a put perde o
+prêmio; o DOWN perde US$ 21.654,71 a ±10%/dia e US$ 1.053,03 a
+±2%/dia. Rolar a put ATM por um ano custa 79,67% do nocional na
+grade, contra 28,00%/ano de arrasto do DOWN a σ = 3%/dia (T72,
+sem funding); um prêmio equivale a 75,25 dias de decay.
+
+### Recomendação: mostrar a put ao lado do DOWN no material de hedge — quem quer teto de perda é outro cliente; o cliente do DOWN é o payoff composto da tendência ou quem não tem acesso a opções
+
+### O que o responsável pelo projeto precisa decidir (Tese 81)
+
+1. Material de hedge (T39/T69/T74) mostra a comparação com a
+   put, com prêmio implícito vs σ² realizado como régua?
+2. O posicionamento assume que perda limitada é outro produto,
+   ou há série com teto (knock-out) para esse cliente?
+3. Cotar prêmio real com skew (M4) antes de publicar a régua
+   dos 75,25 dias?
+
+Decidir junto com a T15, T39, T69, T72, T73 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -2844,6 +2881,7 @@ Decidir junto com a T22, T30, T53, T65, T72 e o pacote §10.
 
 - [ ] **Tese 79 (LP em AMM):** LP DOWN/USDC é meio DOWN mais short de volatilidade e zera inteiro no dia de +100% (US$ 0 contra US$ 45.000,00 do hold); LP DOWN/BTC destrói o hedge da T70 nos dois sentidos (US$ 77.942,29 contra US$ 90.000,00 a BTC ±50%); LVR a σ = 5%/dia é 11,41%/ano do pool (turnover de equilíbrio de 10,42%/dia a 30 bps, grade) e quadruplica no par com BTC. Incentivar só DOWN/USDC mostrando o zero, ou nenhum incentivo? Decidir junto com a T40, T62, T70, T72 e o pacote §10.
 - [ ] **Tese 80 (staking das taxas):** rendimento é reciclagem do fluxo — pagar o arrasto da T72 pede turnover de 40%/dia a σ = 2%/dia e 10 bps (250%/dia a σ = 5%/dia); APY de 20,02%/ano é só 10% travado sobre a mesma receita; dia de +50% travado custa 1.732,87 dias de rendimento. Taxa integral para seguro/keeper, ou staking com turnover/fração/cauda publicados? Decidir junto com a T22, T30, T53, T65, T72 e o pacote §10.
+- [ ] **Tese 81 (DOWN vs put comprada):** a put é seguro (perda teto no prêmio de US$ 5.893,13 a σ = 3%/dia, 6,55% do nocional) e o DOWN é posição simétrica que compõe (crash −50%: DOWN ganha US$ 45.000,00 contra US$ 39.106,87 líquidos da put; alta +50%: DOWN perde US$ 45.000,00, 7,64x o prêmio; tendência −2%/dia ×30: DOWN US$ 163.022,54 contra US$ 40.906,41 de intrínseco; um prêmio = 75,25 dias de decay). Material de hedge mostra a put ao lado? Perda limitada é outro cliente/produto ou série com teto? Cotar prêmio real com skew (M4) antes da régua? Decidir junto com a T15, T39, T69, T72, T73 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2918,3 +2956,4 @@ Decidir junto com a T22, T30, T53, T65, T72 e o pacote §10.
 - **Tese 78 (regras de saída):** criada e integrada 2026-12-13 — números verificados rodando `sim_t78_regras_saida.py` (batem com `results_t78_regras_saida.csv`), cenário 91 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9), regras só no fechamento diário sem reentrada e caixa a zero, taxa de resgate de 10 bps é grade sem fonte (M4/M8), DOWN bruto além da taxa onde dita (custos internos, desconto T40/T62, funding e impostos fora), payoff diário do desenho base sem a fronteira intradiária do short.
 - **Tese 79 (LP em AMM):** criada e integrada 2026-12-13 — números verificados rodando `sim_t79_lp_amm.py` (batem com `results_t79_lp_amm.csv`), cenário 92 cruza os mesmos números. Ressalvas: pool de produto constante sem faixa concentrada, caminhos à mão sem série real (M9), LVR é aproximação de 2ª ordem (σ constante, arbitragem contínua sem gás), taxa de 30 bps é grade sem fonte (M4), volume real/incentivos/desconto T40 fora, DOWN bruto (custos internos, funding, impostos fora), payoff diário do desenho base.
 - **Tese 80 (staking das taxas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t80_staking_taxas.py` (batem com `results_t80_staking_taxas.csv`), cenário 93 cruza os mesmos números. Ressalvas: turnovers/frações travadas são grades sem fonte (M4), taxas 5/10 bps são as pontas do invariante, arrasto σ²/dia é a aproximação da T72 (mu = 0, sem funding; funding real M8, série real M9), DOWN bruto além da taxa (custos internos, desconto T40/T62, impostos fora), payoff diário do desenho base.
+- **Tese 81 (DOWN vs put comprada):** criada e integrada 2026-12-13 — números verificados rodando `sim_t81_down_vs_put.py` (batem com `results_t81_down_vs_put.csv`), cenário 94 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (put real de BTC tem skew de queda, prêmio maior; nenhuma venue cotada, M4), σ de 2%/3%/5%/dia são grades sem fonte, rolagem assume prêmio ATM constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto além da taxa onde dita (funding, custos internos, desconto T40/T62, impostos fora), payoff diário do desenho base.

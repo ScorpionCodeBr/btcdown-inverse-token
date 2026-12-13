@@ -707,6 +707,8 @@ T79_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t79_lp_amm.csv")
 T80_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t80_staking_taxas.csv")
+T81_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t81_down_vs_put.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4988,6 +4990,62 @@ def print_t80_comparison():
     print("section-10 package.")
 
 
+def print_t81_comparison():
+    """Scenario 94 — T81 DOWN vs a bought put.
+
+    Numbers come from ``sim_t81_down_vs_put.py`` (a 30-day ATM
+    put caps the hedge loss at the premium; DOWN pays the full
+    intrinsic in a one-day crash and compounds in a downtrend,
+    but charges the whole rally and the realised decay) and
+    are read back from ``results_t81_down_vs_put.csv``.
+    Full analysis in ``teses-radicais/T81_down-vs-put.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 81).
+    """
+    print("\n== Scenario 94 — T81: DOWN vs bought put ==")
+    print("The put is insurance (loss capped at")
+    print("the premium); DOWN is symmetric and")
+    print("compounds with the path.")
+    print("Source: sim_t81_down_vs_put.py /")
+    print("results_t81_down_vs_put.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T81_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t81_down_vs_put.csv not found — run sim_t81_down_vs_put.py to generate it.")
+        return
+    wanted = [
+        ("T81-A2", "put premium 30d sigma3% US$ (extra=% notional)"),
+        ("T81-B1", "crash -50% put receives US$ (extra=net gain)"),
+        ("T81-B2", "crash -50% DOWN US$ (extra=hedge gain)"),
+        ("T81-C2", "rally +50% DOWN US$ (extra=loss US$)"),
+        ("T81-D1", "fall -2%/d 30d DOWN US$ (extra=BTC end US$)"),
+        ("T81-D2", "fall -2%/d 30d put US$ (extra=net gain)"),
+        ("T81-E1", "sideways +-10% DOWN US$ (extra=loss US$)"),
+        ("T81-F3", "days of decay = 1 premium (extra=premium US$)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t81_down_vs_put.csv: {', '.join(missing)} — re-run sim_t81_down_vs_put.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: show the put beside DOWN in")
+    print("hedge material; capped loss is a")
+    print("different customer.")
+    print("Decide with T15, T39, T69, T72, T73,")
+    print("section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5630,6 +5688,9 @@ def main():
 
     # Scenario 93 — T80 staking the fees (cross-referenced from sim_t80_staking_taxas.py)
     print_t80_comparison()
+
+    # Scenario 94 — T81 DOWN vs bought put (cross-referenced from sim_t81_down_vs_put.py)
+    print_t81_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

@@ -1,0 +1,16 @@
+key,descricao,valor_usd,extra
+T81-A1,"premio put ATM 30d sigma 2%/dia (vol anual 38.2%, extra=% nocional)",3931.2086,0.0437
+T81-A2,"premio put ATM 30d sigma 3%/dia (vol anual 57.3%, extra=% nocional)",5893.1310,0.0655
+T81-A3,"premio put ATM 30d sigma 5%/dia (vol anual 95.5%, extra=% nocional)",9802.2942,0.1089
+T81-B1,crash -50% 1 dia: put recebe US$ (extra=ganho liquido do hedge),45000.0000,39106.8690
+T81-B2,crash -50% 1 dia: DOWN vale US$ (extra=ganho do hedge),135000.0000,45000.0000
+T81-C1,alta +50% 1 dia: put perde US$ (extra=perda % nocional),5893.1310,0.0655
+T81-C2,alta +50% 1 dia: DOWN vale US$ (extra=perda US$),45000.0000,45000.0000
+T81-D1,queda -2%/dia 30d: DOWN vale US$ (extra=BTC final US$),163022.5426,49093.5887
+T81-D2,queda -2%/dia 30d: put recebe US$ (extra=ganho liquido),40906.4113,35013.2802
+T81-E1,lateral +-10% 30d BTC parado: DOWN vale US$ (extra=perda US$),68345.2859,21654.7141
+T81-E2,lateral +-2% 30d BTC parado: DOWN vale US$ (extra=perda US$),88946.9699,1053.0301
+T81-E3,lateral 30d BTC parado: put perde o premio US$ (extra=% nocional),5893.1310,0.0655
+T81-F1,rolar put 30d por 1 ano US$ (extra=% nocional/ano),71699.7606,0.7967
+T81-F2,arrasto DOWN 1 ano sigma 3%/dia US$ (extra=% nocional/ano),25199.7365,0.2800
+T81-F3,dias de decay sigma 3% p/ igualar 1 premio (extra=premio US$),75.2460,5893.1310

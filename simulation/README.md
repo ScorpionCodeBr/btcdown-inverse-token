@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 93 scenarios in the
-terminal (26 core scenarios computed here, 27–93 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 94 scenarios in the
+terminal (26 core scenarios computed here, 27–94 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2066,6 +2066,32 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T80_staking-taxas.md`; decision summary
    in `DECISOES_TESES_1_4_7.md` (Tese 80).
+
+94. T81 DOWN-vs-bought-put comparison (tese radical T81, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t81_down_vs_put.py` /
+   `results_t81_down_vs_put.csv` and printed as Scenario 94.
+   The holder's choice the T15 vault mechanism never priced:
+   DOWN vs a 30-day ATM BTC put on the same US$ 90,000
+   notional (Black-Scholes, r=0, no skew, sigma grades). The
+   premium is the price of the loss cap: US$ 5,893.13 at
+   sigma 3%/day (6.55% of notional). One-day crash -50%: the
+   put nets US$ 39,106.87, DOWN gains the full US$ 45,000.00
+   — the difference is exactly the premium. One-day rally
+   +50%: the put loses only the premium, DOWN loses
+   US$ 45,000.00 (7.64x the premium). Downtrend -2%/day for
+   30 days: DOWN US$ 163,022.54 vs put intrinsic
+   US$ 40,906.41 — the daily reset compounds. Sideways with
+   BTC flat: the put loses the premium, DOWN loses
+   US$ 21,654.71 at +-10%/day and US$ 1,053.03 at +-2%/day.
+   Rolling the ATM put for a year costs 79.67% of notional
+   on the grade vs 28.00%/year DOWN drag at sigma 3%/day;
+   one premium equals 75.25 days of decay. Verdict: show the
+   put beside DOWN in hedge material — capped loss is a
+   different customer. Decide with T15, T39, T69, T72, T73
+   and the section-10 package. Full analysis in
+   `teses-radicais/T81_down-vs-put.md`; decision summary in
+   `DECISOES_TESES_1_4_7.md` (Tese 81).
 
 ## Limitations
 
