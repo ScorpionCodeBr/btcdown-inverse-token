@@ -1,0 +1,149 @@
+key,descricao,valor_usd,extra
+T96-S1,"sanidade lambda continuo phi_hat=-0,1 k=1,875",0.8125,0.8125
+T96-PHIm04-L1,PHIm04 90d mediana NAV L1 US$ (extra=vence lambda=1),85154.0357,0.0000
+T96-PHIm04-L1L,"PHIm04 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIm04-L1T,PHIm04 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440793.8520,0.0000
+T96-PHIm04-ORACULO,PHIm04 90d mediana NAV ORACULO US$ (extra=vence lambda=1),89972.1688,0.9975
+T96-PHIm04-ORACULOL,"PHIm04 lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T96-PHIm04-ORACULOT,PHIm04 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),122767.2896,1.0000
+T96-PHIm04-BIN30,PHIm04 90d mediana NAV BIN30 US$ (extra=vence lambda=1),89950.1481,0.9945
+T96-PHIm04-BIN30L,"PHIm04 lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T96-PHIm04-BIN30T,PHIm04 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),126145.6371,0.9954
+T96-PHIm04-CONT30,PHIm04 90d mediana NAV CONT30 US$ (extra=vence lambda=1),89310.9116,0.9950
+T96-PHIm04-CONT30L,"PHIm04 lambda medio CONT30 (extra=fracao dias lambda<0,99)",0.3664,1.0000
+T96-PHIm04-CONT30T,PHIm04 90d giro mediano CONT30 US$ (extra=captura do ganho do oraculo),170680.1937,0.8628
+T96-PHIm04-CONT60,PHIm04 90d mediana NAV CONT60 US$ (extra=vence lambda=1),89550.7437,0.9965
+T96-PHIm04-CONT60L,"PHIm04 lambda medio CONT60 (extra=fracao dias lambda<0,99)",0.3194,1.0000
+T96-PHIm04-CONT60T,PHIm04 90d giro mediano CONT60 US$ (extra=captura do ganho do oraculo),152510.1304,0.9125
+T96-PHIm04-CONT30M,PHIm04 90d mediana NAV CONT30M US$ (extra=vence lambda=1),87835.3007,0.9985
+T96-PHIm04-CONT30ML,"PHIm04 lambda medio CONT30M (extra=fracao dias lambda<0,99)",0.6379,1.0000
+T96-PHIm04-CONT30MT,PHIm04 90d giro mediano CONT30M US$ (extra=captura do ganho do oraculo),269308.8211,0.5565
+T96-PHIm04-SUAVE30,PHIm04 90d mediana NAV SUAVE30 US$ (extra=vence lambda=1),88935.5715,0.9980
+T96-PHIm04-SUAVE30L,"PHIm04 lambda medio SUAVE30 (extra=fracao dias lambda<0,99)",0.4283,1.0000
+T96-PHIm04-SUAVE30T,PHIm04 90d giro mediano SUAVE30 US$ (extra=captura do ganho do oraculo),191399.4566,0.7849
+T96-PHIm01-L1,PHIm01 90d mediana NAV L1 US$ (extra=vence lambda=1),85518.1886,0.0000
+T96-PHIm01-L1L,"PHIm01 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIm01-L1T,PHIm01 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440272.3915,0.0000
+T96-PHIm01-ORACULO,PHIm01 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87332.0272,0.7495
+T96-PHIm01-ORACULOL,"PHIm01 lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T96-PHIm01-ORACULOT,PHIm01 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),151637.0089,1.0000
+T96-PHIm01-BIN30,PHIm01 90d mediana NAV BIN30 US$ (extra=vence lambda=1),86904.8088,0.7180
+T96-PHIm01-BIN30L,"PHIm01 lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.4167,0.7778
+T96-PHIm01-BIN30T,PHIm01 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),221050.1077,0.7645
+T96-PHIm01-CONT30,PHIm01 90d mediana NAV CONT30 US$ (extra=vence lambda=1),86132.7836,0.6520
+T96-PHIm01-CONT30L,"PHIm01 lambda medio CONT30 (extra=fracao dias lambda<0,99)",0.7383,0.7667
+T96-PHIm01-CONT30T,PHIm01 90d giro mediano CONT30 US$ (extra=captura do ganho do oraculo),334920.0295,0.3388
+T96-PHIm01-CONT60,PHIm01 90d mediana NAV CONT60 US$ (extra=vence lambda=1),85868.3517,0.6330
+T96-PHIm01-CONT60L,"PHIm01 lambda medio CONT60 (extra=fracao dias lambda<0,99)",0.7869,0.8778
+T96-PHIm01-CONT60T,PHIm01 90d giro mediano CONT60 US$ (extra=captura do ganho do oraculo),347057.4766,0.1931
+T96-PHIm01-CONT30M,PHIm01 90d mediana NAV CONT30M US$ (extra=vence lambda=1),85706.2781,0.6575
+T96-PHIm01-CONT30ML,"PHIm01 lambda medio CONT30M (extra=fracao dias lambda<0,99)",0.8677,0.7611
+T96-PHIm01-CONT30MT,PHIm01 90d giro mediano CONT30M US$ (extra=captura do ganho do oraculo),381981.2762,0.1037
+T96-PHIm01-SUAVE30,PHIm01 90d mediana NAV SUAVE30 US$ (extra=vence lambda=1),86003.0241,0.6600
+T96-PHIm01-SUAVE30L,"PHIm01 lambda medio SUAVE30 (extra=fracao dias lambda<0,99)",0.7643,1.0000
+T96-PHIm01-SUAVE30T,PHIm01 90d giro mediano SUAVE30 US$ (extra=captura do ganho do oraculo),340906.4176,0.2673
+T96-PHI0-L1,PHI0 90d mediana NAV L1 US$ (extra=vence lambda=1),85566.8531,0.0000
+T96-PHI0-L1L,"PHI0 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHI0-L1T,PHI0 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439967.0978,0.0000
+T96-PHI0-ORACULO,PHI0 90d mediana NAV ORACULO US$ (extra=vence lambda=1),85566.8531,0.0000
+T96-PHI0-ORACULOL,"PHI0 lambda medio ORACULO (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHI0-ORACULOT,PHI0 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),439967.0978,0.0000
+T96-PHI0-BIN30,PHI0 90d mediana NAV BIN30 US$ (extra=vence lambda=1),85946.6354,0.4870
+T96-PHI0-BIN30L,"PHI0 lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.5667,0.5778
+T96-PHI0-BIN30T,PHI0 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),284134.8757,0.0000
+T96-PHI0-CONT30,PHI0 90d mediana NAV CONT30 US$ (extra=vence lambda=1),85683.3381,0.3770
+T96-PHI0-CONT30L,"PHI0 lambda medio CONT30 (extra=fracao dias lambda<0,99)",0.8502,0.5667
+T96-PHI0-CONT30T,PHI0 90d giro mediano CONT30 US$ (extra=captura do ganho do oraculo),381101.0985,0.0000
+T96-PHI0-CONT60,PHI0 90d mediana NAV CONT60 US$ (extra=vence lambda=1),85576.4644,0.3230
+T96-PHI0-CONT60L,"PHI0 lambda medio CONT60 (extra=fracao dias lambda<0,99)",0.9199,0.5333
+T96-PHI0-CONT60T,PHI0 90d giro mediano CONT60 US$ (extra=captura do ganho do oraculo),398506.1527,0.0000
+T96-PHI0-CONT30M,PHI0 90d mediana NAV CONT30M US$ (extra=vence lambda=1),85563.1926,0.3525
+T96-PHI0-CONT30ML,"PHI0 lambda medio CONT30M (extra=fracao dias lambda<0,99)",0.9251,0.5556
+T96-PHI0-CONT30MT,PHI0 90d giro mediano CONT30M US$ (extra=captura do ganho do oraculo),407868.0607,0.0000
+T96-PHI0-SUAVE30,PHI0 90d mediana NAV SUAVE30 US$ (extra=vence lambda=1),85606.3840,0.3550
+T96-PHI0-SUAVE30L,"PHI0 lambda medio SUAVE30 (extra=fracao dias lambda<0,99)",0.8669,0.8667
+T96-PHI0-SUAVE30T,PHI0 90d giro mediano SUAVE30 US$ (extra=captura do ganho do oraculo),383337.1410,0.0000
+T96-PHIp01-L1,PHIp01 90d mediana NAV L1 US$ (extra=vence lambda=1),85562.5382,0.0000
+T96-PHIp01-L1L,"PHIp01 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp01-L1T,PHIp01 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440991.9095,0.0000
+T96-PHIp01-ORACULO,PHIp01 90d mediana NAV ORACULO US$ (extra=vence lambda=1),85562.5382,0.0000
+T96-PHIp01-ORACULOL,"PHIp01 lambda medio ORACULO (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp01-ORACULOT,PHIp01 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),440991.9095,0.0000
+T96-PHIp01-BIN30,PHIp01 90d mediana NAV BIN30 US$ (extra=vence lambda=1),85386.7394,0.3340
+T96-PHIp01-BIN30L,"PHIp01 lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.7250,0.3667
+T96-PHIp01-BIN30T,PHIp01 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),347689.3261,0.0000
+T96-PHIp01-CONT30,PHIp01 90d mediana NAV CONT30 US$ (extra=vence lambda=1),85656.2268,0.1955
+T96-PHIp01-CONT30L,"PHIp01 lambda medio CONT30 (extra=fracao dias lambda<0,99)",0.9331,0.3556
+T96-PHIp01-CONT30T,PHIp01 90d giro mediano CONT30 US$ (extra=captura do ganho do oraculo),410696.7275,0.0000
+T96-PHIp01-CONT60,PHIp01 90d mediana NAV CONT60 US$ (extra=vence lambda=1),85461.6501,0.1195
+T96-PHIp01-CONT60L,"PHIp01 lambda medio CONT60 (extra=fracao dias lambda<0,99)",0.9874,0.1667
+T96-PHIp01-CONT60T,PHIp01 90d giro mediano CONT60 US$ (extra=captura do ganho do oraculo),426667.1228,0.0000
+T96-PHIp01-CONT30M,PHIp01 90d mediana NAV CONT30M US$ (extra=vence lambda=1),85559.0180,0.1745
+T96-PHIp01-CONT30ML,"PHIp01 lambda medio CONT30M (extra=fracao dias lambda<0,99)",0.9666,0.3444
+T96-PHIp01-CONT30MT,PHIp01 90d giro mediano CONT30M US$ (extra=captura do ganho do oraculo),425136.7936,0.0000
+T96-PHIp01-SUAVE30,PHIp01 90d mediana NAV SUAVE30 US$ (extra=vence lambda=1),85475.9390,0.1360
+T96-PHIp01-SUAVE30L,"PHIp01 lambda medio SUAVE30 (extra=fracao dias lambda<0,99)",0.9409,0.6333
+T96-PHIp01-SUAVE30T,PHIp01 90d giro mediano SUAVE30 US$ (extra=captura do ganho do oraculo),412201.9363,0.0000
+T96-PHIp04-L1,PHIp04 90d mediana NAV L1 US$ (extra=vence lambda=1),85929.7529,0.0000
+T96-PHIp04-L1L,"PHIp04 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp04-L1T,PHIp04 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439809.9109,0.0000
+T96-PHIp04-ORACULO,PHIp04 90d mediana NAV ORACULO US$ (extra=vence lambda=1),85929.7529,0.0000
+T96-PHIp04-ORACULOL,"PHIp04 lambda medio ORACULO (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp04-ORACULOT,PHIp04 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),439809.9109,0.0000
+T96-PHIp04-BIN30,PHIp04 90d mediana NAV BIN30 US$ (extra=vence lambda=1),85516.3055,0.0920
+T96-PHIp04-BIN30L,"PHIp04 lambda medio BIN30 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp04-BIN30T,PHIp04 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),432500.5861,0.0000
+T96-PHIp04-CONT30,PHIp04 90d mediana NAV CONT30 US$ (extra=vence lambda=1),85908.3868,0.0420
+T96-PHIp04-CONT30L,"PHIp04 lambda medio CONT30 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp04-CONT30T,PHIp04 90d giro mediano CONT30 US$ (extra=captura do ganho do oraculo),439277.9434,0.0000
+T96-PHIp04-CONT60,PHIp04 90d mediana NAV CONT60 US$ (extra=vence lambda=1),85929.7529,0.0050
+T96-PHIp04-CONT60L,"PHIp04 lambda medio CONT60 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp04-CONT60T,PHIp04 90d giro mediano CONT60 US$ (extra=captura do ganho do oraculo),439722.1884,0.0000
+T96-PHIp04-CONT30M,PHIp04 90d mediana NAV CONT30M US$ (extra=vence lambda=1),85923.7855,0.0385
+T96-PHIp04-CONT30ML,"PHIp04 lambda medio CONT30M (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp04-CONT30MT,PHIp04 90d giro mediano CONT30M US$ (extra=captura do ganho do oraculo),439481.8973,0.0000
+T96-PHIp04-SUAVE30,PHIp04 90d mediana NAV SUAVE30 US$ (extra=vence lambda=1),85890.3777,0.0100
+T96-PHIp04-SUAVE30L,"PHIp04 lambda medio SUAVE30 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-PHIp04-SUAVE30T,PHIp04 90d giro mediano SUAVE30 US$ (extra=captura do ganho do oraculo),439302.6717,0.0000
+T96-TROCAmp-L1,TROCAmp 90d mediana NAV L1 US$ (extra=vence lambda=1),84943.3190,0.0000
+T96-TROCAmp-L1L,"TROCAmp lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-TROCAmp-L1T,TROCAmp 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),441040.3153,0.0000
+T96-TROCAmp-ORACULO,TROCAmp 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87024.6511,0.9730
+T96-TROCAmp-ORACULOL,"TROCAmp lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T96-TROCAmp-ORACULOT,TROCAmp 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),280628.2532,1.0000
+T96-TROCAmp-BIN30,TROCAmp 90d mediana NAV BIN30 US$ (extra=vence lambda=1),86056.3657,0.7350
+T96-TROCAmp-BIN30L,"TROCAmp lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.4917,0.6778
+T96-TROCAmp-BIN30T,TROCAmp 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),245641.0734,0.5348
+T96-TROCAmp-CONT30,TROCAmp 90d mediana NAV CONT30 US$ (extra=vence lambda=1),86242.7699,0.8490
+T96-TROCAmp-CONT30L,"TROCAmp lambda medio CONT30 (extra=fracao dias lambda<0,99)",0.6055,0.6667
+T96-TROCAmp-CONT30T,TROCAmp 90d giro mediano CONT30 US$ (extra=captura do ganho do oraculo),287334.5138,0.6243
+T96-TROCAmp-CONT60,TROCAmp 90d mediana NAV CONT60 US$ (extra=vence lambda=1),85926.0762,0.7340
+T96-TROCAmp-CONT60L,"TROCAmp lambda medio CONT60 (extra=fracao dias lambda<0,99)",0.5277,0.8333
+T96-TROCAmp-CONT60T,TROCAmp 90d giro mediano CONT60 US$ (extra=captura do ganho do oraculo),260428.9873,0.4722
+T96-TROCAmp-CONT30M,TROCAmp 90d mediana NAV CONT30M US$ (extra=vence lambda=1),85731.7719,0.9090
+T96-TROCAmp-CONT30ML,"TROCAmp lambda medio CONT30M (extra=fracao dias lambda<0,99)",0.7775,0.6667
+T96-TROCAmp-CONT30MT,TROCAmp 90d giro mediano CONT30M US$ (extra=captura do ganho do oraculo),344872.9203,0.3788
+T96-TROCAmp-SUAVE30,TROCAmp 90d mediana NAV SUAVE30 US$ (extra=vence lambda=1),85325.1031,0.5680
+T96-TROCAmp-SUAVE30L,"TROCAmp lambda medio SUAVE30 (extra=fracao dias lambda<0,99)",0.6079,1.0000
+T96-TROCAmp-SUAVE30T,TROCAmp 90d giro mediano SUAVE30 US$ (extra=captura do ganho do oraculo),291902.8016,0.1834
+T96-TROCApm-L1,TROCApm 90d mediana NAV L1 US$ (extra=vence lambda=1),86475.3203,0.0000
+T96-TROCApm-L1L,"TROCApm lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T96-TROCApm-L1T,TROCApm 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439029.5321,0.0000
+T96-TROCApm-ORACULO,TROCApm 90d mediana NAV ORACULO US$ (extra=vence lambda=1),88515.7463,0.9725
+T96-TROCApm-ORACULOL,"TROCApm lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T96-TROCApm-ORACULOT,TROCApm 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),282120.7934,1.0000
+T96-TROCApm-BIN30,TROCApm 90d mediana NAV BIN30 US$ (extra=vence lambda=1),88024.9936,0.9195
+T96-TROCApm-BIN30L,"TROCApm lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.7250,0.3667
+T96-TROCApm-BIN30T,TROCApm 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),320130.1423,0.7595
+T96-TROCApm-CONT30,TROCApm 90d mediana NAV CONT30 US$ (extra=vence lambda=1),87754.5035,0.9260
+T96-TROCApm-CONT30L,"TROCApm lambda medio CONT30 (extra=fracao dias lambda<0,99)",0.8074,0.3667
+T96-TROCApm-CONT30T,TROCApm 90d giro mediano CONT30 US$ (extra=captura do ganho do oraculo),355703.3328,0.6269
+T96-TROCApm-CONT60,TROCApm 90d mediana NAV CONT60 US$ (extra=vence lambda=1),86929.7178,0.8025
+T96-TROCApm-CONT60L,"TROCApm lambda medio CONT60 (extra=fracao dias lambda<0,99)",0.9538,0.1889
+T96-TROCApm-CONT60T,TROCApm 90d giro mediano CONT60 US$ (extra=captura do ganho do oraculo),408906.4865,0.2227
+T96-TROCApm-CONT30M,TROCApm 90d mediana NAV CONT30M US$ (extra=vence lambda=1),87215.0762,0.9375
+T96-TROCApm-CONT30ML,"TROCApm lambda medio CONT30M (extra=fracao dias lambda<0,99)",0.8938,0.3667
+T96-TROCApm-CONT30MT,TROCApm 90d giro mediano CONT30M US$ (extra=captura do ganho do oraculo),387561.0747,0.3625
+T96-TROCApm-SUAVE30,TROCApm 90d mediana NAV SUAVE30 US$ (extra=vence lambda=1),87291.2824,0.9365
+T96-TROCApm-SUAVE30L,"TROCApm lambda medio SUAVE30 (extra=fracao dias lambda<0,99)",0.8697,0.3667
+T96-TROCApm-SUAVE30T,TROCApm 90d giro mediano SUAVE30 US$ (extra=captura do ganho do oraculo),378038.5849,0.3999

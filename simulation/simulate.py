@@ -737,6 +737,8 @@ T94_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t94_lambda_autocorrelacao.csv")
 T95_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t95_lambda_adaptativo.csv")
+T96_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t96_lambda_continuo.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5905,6 +5907,69 @@ def print_t95_comparison():
     print("Decide with T26, T36, T90-T94, section-10.")
 
 
+def print_t96_comparison():
+    """Scenario 109 — T96 continuous lambda.
+
+    Numbers come from ``sim_t96_lambda_continuo.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per regime,
+    sigma 3.5%/day, 90-day warm-up history: lambda =
+    clip(1 + k*phi-hat, 0.25, 1) never reaches the corner
+    when phi is negative -- at phi=-0.4 it captures 86.3%
+    of the oracle gain against the binary rule's 99.5%,
+    and at phi=-0.1 only 33.9% against 76.5% -- but it
+    fixes the dose when phi >= 0, erring at mean lambda
+    0.85-0.93 instead of sitting in the 0.25 corner from
+    estimator bias; EWMA-smoothing lambda is pure lag)
+    and are read back from
+    ``results_t96_lambda_continuo.csv``.
+    Full analysis in ``teses-radicais/T96_lambda-continuo.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 96).
+    """
+    print("\n== Scenario 109 — T96: continuous lambda ==")
+    print("Honest dose, diluted capture:")
+    print("continuous lambda never reaches the corner.")
+    print("Source: sim_t96_lambda_continuo.py /")
+    print("results_t96_lambda_continuo.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T96_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t96_lambda_continuo.csv not found — run sim_t96_lambda_continuo.py to generate it.")
+        return
+    wanted = [
+        ("T96-PHIm04-BIN30", "phi=-0.4 median NAV binary30 US$ (extra=beat)"),
+        ("T96-PHIm04-CONT30", "phi=-0.4 median NAV cont30 US$ (extra=beat)"),
+        ("T96-PHIm01-BIN30", "phi=-0.1 median NAV binary30 US$ (extra=beat)"),
+        ("T96-PHIm01-CONT30", "phi=-0.1 median NAV cont30 US$ (extra=beat)"),
+        ("T96-PHI0-BIN30L", "phi=0 mean lambda binary30 (extra=low share)"),
+        ("T96-PHI0-CONT30L", "phi=0 mean lambda cont30 (extra=low share)"),
+        ("T96-PHIp01-BIN30", "phi=+0.1 median NAV binary30 US$ (extra=beat)"),
+        ("T96-PHIp01-CONT30", "phi=+0.1 median NAV cont30 US$ (extra=beat)"),
+        ("T96-TROCAmp-CONT30T", "flip - to + turnover cont30 US$ (extra=capture)"),
+        ("T96-TROCApm-BIN30T", "flip + to - turnover binary30 US$ (extra=capture)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t96_lambda_continuo.csv: {', '.join(missing)} — re-run sim_t96_lambda_continuo.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: binary vs continuous is which error")
+    print("the product declares; M9 either way.")
+    print("Decide with T26, T36, T90-T95, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -6592,6 +6657,9 @@ def main():
 
     # Scenario 108 — T95 adaptive lambda (cross-referenced from sim_t95_lambda_adaptativo.py)
     print_t95_comparison()
+
+    # Scenario 109 — T96 continuous lambda (cross-referenced from sim_t96_lambda_continuo.py)
+    print_t96_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

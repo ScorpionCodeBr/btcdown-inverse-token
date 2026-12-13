@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 108 scenarios in the
-terminal (26 core scenarios computed here, 27–108 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 109 scenarios in the
+terminal (26 core scenarios computed here, 27–109 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2483,6 +2483,39 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T95_lambda-adaptativo.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 95).
+
+109. T96 continuous lambda (tese radical T96,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t96_lambda_continuo.py`
+   / `results_t96_lambda_continuo.csv` and printed as
+   Scenario 109. Lambda proportional to estimated phi,
+   lambda = clip(1 + k*phi-hat, 0.25, 1) with
+   k = 1.875/0.9375, window 30/60, plus EWMA-smoothed
+   lambda, against lambda=1, the T95 binary rule and
+   an oracle, over 2,000 seeded synthetic 90-day AR(1)
+   paths per regime (sigma 3.5%/day, 90-day warm-up;
+   phi fixed at -0.4/-0.1/0/+0.1/+0.4 and day-45 sign
+   flips). When phi is negative the continuous rule
+   never reaches the corner: at phi=-0.4 it captures
+   86.3% of the oracle gain (US$ 89,310.91, mean
+   lambda 0.37) against the binary rule's 99.5%, and
+   at phi=-0.1 only 33.9% (US$ 86,132.78) against
+   76.5% — the binary rule survives small phi. When
+   phi >= 0 it fixes the dose: mean lambda 0.85 at
+   phi=0 and 0.93 at phi=+0.1, against 0.57/0.72 for
+   the binary rule sitting in the corner from
+   estimator bias. On flips each wins one direction
+   (continuous 62.4% vs 53.5% flipping to momentum;
+   binary 76.0% vs 62.7% flipping to mean reversion);
+   EWMA-smoothing lambda is pure lag (18.3%/40.0%).
+   Verdict: binary vs continuous is which error the
+   product declares — full dose with corner false
+   positives, or proportional dose that never pays
+   the whole premium; M9 either way. Decide with
+   T26, T36, T90-T95 and the section-10 package.
+   Full analysis in `teses-radicais/T96_lambda-continuo.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 96).
 
 ## Limitations
 

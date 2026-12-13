@@ -3372,6 +3372,48 @@ para momentum, o sentido em que λ baixo sangra.
 Decidir junto com a T26, T36, T90, T91, T92, T93, T94 e
 o pacote §10.
 
+## Tese 96 — λ contínuo: dose honesta, captura diluída (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T96_lambda-continuo.md`;
+números de `simulation/sim_t96_lambda_continuo.py`
+(self-checks OK, semente fixa 96), cenário 109 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+λ = clip(1 + k·φ̂, 0,25, 1) (k = 1,875/0,9375, janela
+30/60, variante EWMA) contra λ = 1, binário da T95 e
+oráculo, em 2.000 caminhos AR(1) de 90 dias por regime
+(σ 3,5%/dia, histórico prévio de 90 dias; φ fixo em
+−0,4/−0,1/0/+0,1/+0,4 e troca de sinal no dia 45).
+Com φ negativo o contínuo nunca chega ao canto: a
+φ = −0,4 captura 86,3% do ganho do oráculo
+(US$ 89.310,91, λ médio 0,37) contra 99,5% do binário,
+e a φ = −0,1 só 33,9% (US$ 86.132,78) contra 76,5% —
+o binário sobrevive ao φ pequeno, contra a ressalva
+da T95. Com φ ≥ 0 o contínuo conserta a dose: λ médio
+0,85 a φ = 0 e 0,93 a φ = +0,1, contra 0,57/0,72 do
+binário no canto por viés do estimador. Nas trocas
+cada um ganha um sentido (contínuo 62,4% contra 53,5%
+na troca para momentum; binário 76,0% contra 62,7% na
+contrária); suavizar o λ por EWMA é atraso puro
+(18,3%/40,0%), dominado.
+
+### Recomendação: binário × contínuo é escolha de qual erro declarar (dose cheia com falso positivo no canto × dose proporcional que nunca paga o prêmio inteiro); M9 nos dois casos, EWMA arquivado
+
+### O que o responsável pelo projeto precisa decidir (Tese 96)
+
+1. Se λ adaptativo entrar em variante, o produto
+   declara dose cheia (binário) ou dose proporcional
+   (contínuo), sabendo que o contínuo devolve
+   13–43 pontos da captura onde φ é negativo?
+2. Um mapa não-linear (rampa curta abaixo de
+   φ̂ = −0,15) merece teste antes de fechar a forma,
+   ou a família fecha aqui?
+3. O M9 mede φ com resolução para distinguir
+   |φ| ≈ 0,1, onde o binário ainda captura 76,5%?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3467,6 +3509,7 @@ o pacote §10.
 - [ ] **Tese 93 (λ sob retornos mistos):** sob 2.000 caminhos sintéticos de 90 dias por regime, as medianas diferem por menos de ~1,3% entre regras; a catraca vence o λ=1 em 63,40% (neutro) e 79,10% (alta) dos caminhos, mas só 41,85% na queda; o gatilho ≥1,25 dispara em 0,42% dos dias e vira λ=0,5 disfarçado (1,10 dispara em 8,45%); sobra o giro (57,16%/74,63% do cheio), que em maker vale US$ 28,24/US$ 16,73 por 90 dias. λ parcial segue em consideração como desconto de custo/fronteiras, não de NAV? Decidir junto com a T26, T36, T90, T91, T92 e o pacote §10.
 - [ ] **Tese 94 (λ sob autocorrelação):** a φ=0 as medianas quase coincidem (replica a T93); a φ=−0,4 a mediana cai monotonicamente com λ (0,25: +5,43% sobre o λ=1, catraca vence em 99,85% dos caminhos) e a φ=+0,4 o sinal inverte (λ=1 melhor, catraca vence em 2,95%); não há λ interior ótimo — o canto troca com o sinal de φ. A medição do φ real (M9) vira pré-requisito de qualquer λ<1, e sem φ negativo demonstrado o reset cheio fecha a questão? Decidir junto com a T26, T36, T90, T91, T92, T93 e o pacote §10.
 - [ ] **Tese 95 (λ adaptativo):** estimar o sinal de φ funciona com |φ| grande e estável (janela 60 empata com o oráculo a φ = ±0,4), mas a φ = 0 a regra de sinal fica em λ = 0,25 em 58,89% dos dias por viés do estimador (limiar −0,15 corta para 3,33%) e na troca de sinal no dia 45 só a janela 30 captura o ganho do oráculo (65,4%/70,6%; janela 60 ~0% na troca para momentum, janela 90 abaixo do λ = 1). M9 mede nível, taxa de troca e φ ≈ 0 antes de qualquer λ adaptativo, com janela curta e limiar obrigatórios? Decidir junto com a T26, T36, T90, T91, T92, T93, T94 e o pacote §10.
+- [ ] **Tese 96 (λ contínuo):** λ proporcional a φ̂ nunca chega ao canto onde φ é negativo (captura 86,3% a φ = −0,4 e 33,9% a φ = −0,1, contra 99,5%/76,5% do binário — que sobrevive ao φ pequeno), mas conserta a dose onde φ ≥ 0 (λ médio 0,85–0,93 contra 0,57–0,72 no canto por viés) e ganha a troca para momentum (62,4% contra 53,5%); EWMA dominado. Se λ adaptativo entrar, dose cheia ou proporcional declarada? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3557,3 +3600,4 @@ o pacote §10.
 - **Tese 93 (λ sob retornos mistos):** criada e integrada 2026-12-13 — números verificados rodando `sim_t93_lambda_misto.py` (batem com `results_t93_lambda_misto.csv`, semente fixa 93), cenário 106 cruza os mesmos números. Ressalvas: caminhos sintéticos lognormais iid sem série real (M9) — sem cauda gorda, agrupamento de volatilidade, gap de fim de semana nem autocorrelação; μ/σ em grade; erro de amostragem de 2.000 caminhos torna diferenças abaixo de ~0,5% não-ranking; NAV bruto salvo giro/custo em grade maker (M4), piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 94 (λ sob autocorrelação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t94_lambda_autocorrelacao.py` (batem com `results_t94_lambda_autocorrelacao.csv`, semente fixa 94, autocorrelação amostral confere com φ), cenário 107 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade larga de estresse, não estimativa; φ fixo por 90 dias, sem cauda gorda, agrupamento de volatilidade nem gap; erro de amostragem de 2.000 caminhos torna diferenças abaixo de ~0,5% não-ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 95 (λ adaptativo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t95_lambda_adaptativo.py` (batem com `results_t95_lambda_adaptativo.csv`, semente fixa 95, oráculo idêntico ao fixo nos regimes de φ constante), cenário 108 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ = ±0,4 é grade larga e com |φ| ≲ 0,1 o erro do estimador engole o sinal; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 96 (λ contínuo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t96_lambda_continuo.py` (batem com `results_t96_lambda_continuo.csv`, semente fixa 96, mapa e oráculo conferidos), cenário 109 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; k ∈ {0,9375; 1,875} sem varredura fina nem mapa não-linear; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking (a φ ≥ 0 o robusto é a dose, não o NAV); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
