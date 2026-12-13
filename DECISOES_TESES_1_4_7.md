@@ -2118,6 +2118,64 @@ mudar deixa o encerramento por inanição.
 4. Keeper com piso em dólar pago pelo seguro, lote mensal
    adaptativo, ou nenhum dos dois?
 
+## Tese 66 — Realimentação do fluxo: o vault negocia a favor do movimento (tese radical, 2026-12-13)
+
+### O que é
+
+A T43 precificou impacto como custo por trade; o laço ficou de
+fora. O delta do rebalanceamento é pró-cíclico — BTC sobe, o vault
+compra cobertura; BTC cai, vende mais short — e o trade em US$ é
+exato: `|trade| = k·NAV0·|r|`, com **k = 4** no desenho base
+(colateral BTC + short 2x) e **k = 2** no pacote §10 (USDC + 1x).
+Com impacto linear `η` por fração do ADV negociada, todo movimento
+exógeno é amplificado por `A = 1/(1−g)`, `g = η·k·NAV/ADV`; o
+rally exógeno que mata cai para `1−g` e o arrasto escala com `A²`.
+Análise completa em `teses-radicais/T66_realimentacao-fluxo.md`;
+números de `simulation/sim_t66_realimentacao_fluxo.py` (self-checks
+OK), cenário 79 cruza os mesmos números. Nada aplicado ao contrato.
+
+### Os números já medidos
+
+NAV0 = US$ 90.000: r = ±50% negocia US$ 180.000 de delta no base
+(2x o NAV), US$ 90.000 no pacote; r = ±10% negocia US$ 36.000 /
+US$ 18.000. A `η = 0,10` e ADV = US$ 2 bi/dia (grades ilustrativas),
+A vai de 1,0000 (NAV US$ 90 mil) a 1,0183 (US$ 90 mi) e **1,2195
+(US$ 900 mi)** no base — pacote: 1,0091 e 1,0989. A η = 0,20 e
+US$ 900 mi, A = **1,5625**. NAV crítico (g = 1): US$ 5 bi base /
+US$ 10 bi pacote. Tetos: A ≤ 1,01 pede NAV ≤ **US$ 49,5 mi** base
+(US$ 99,0 mi pacote); A ≤ 1,05 pede ≤ US$ 238,1 mi (US$ 476,2 mi).
+A US$ 900 mi um rally exógeno de **+82%** já mata via amplificação
+(pacote +91%); A² = 1,4872 piora o arrasto ~49% antes de taxas.
+Fatiar em 10 com decaimento total do impacto leva A a 1,0183;
+impacto permanente anula o ganho. No livro em estresse (ADV/4,
+η = 0,20) A = 1,1682 já a US$ 90 mi e g = 1,44 a US$ 900 mi (sem
+ponto fixo no modelo linear); o teto A ≤ 1,05 no estresse cai para
+~US$ 29,8 mi. Nas grades centrais o teto da T43 (~US$ 24,5 mi)
+amarra antes — a realimentação é o limite de cauda, não o médio, e
+o `g` relevante soma o fluxo de outros produtos na mesma direção.
+
+### Trade-off
+
+Teto por orçamento de amplificação protege a cauda mas fecha o mint
+e exige medir η/ADV (M4); execução fatiada ganha só se o impacto
+decair e custa atraso de hedge + previsibilidade (T31); limiar de
+5% do keeper reparte sem reduzir o total se o impacto for
+permanente; declarar sem mudar entrega −1x do movimento amplificado
+sem aviso. O pacote §10 dobra todos os tetos (k = 2).
+
+### Recomendação: teto de mint declarado também como orçamento de amplificação no g de estresse + delta-only obrigatório no adapter, junto do pacote §10
+
+### O que o responsável pelo projeto precisa decidir (Tese 66)
+
+1. Orçamento de amplificação máximo de quanto — medido no g médio
+   ou no g de estresse (livro fino)?
+2. Execução do delta fatiada como requisito do adapter, ou execução
+   única com o A declarado?
+3. Delta-only obrigatório (nunca fechar/reabrir o nocional cheio
+   como ordens separadas)?
+4. Fluxo agregado de outros produtos entra no teto próprio, ou o
+   vault declara que não controla o g total?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2181,6 +2239,7 @@ mudar deixa o encerramento por inanição.
 - [ ] **Tese 63 (fatiamento da taxa):** a taxa de resgate com piso em sats era contornável — fatias de 999 sats pagavam zero a 10 bps, fatiar 1 BTC em 100.101 chamadas apagava US$ 90 de taxa; economia por chamada extra limitada a 1 sat (gas de equilíbrio US$ 0,000899/chamada). Correção aplicada nesta rodada: taxa com teto (ceil) nos dois lados, fatiamento passa a pagar 100.101 sats, resgate mínimo 2 sats brutos, teste novo (139 passed). Manter o ceil ou taxa em DOWN? Ticket mínimo além dos 2 sats? Lote pode fatiar? Poeira para quem? Decidir junto com o pacote §10, a T30, a T40 e a T43.
 - [ ] **Tese 64 (erro de oráculo dentro da banda):** a banda de 1% é calibrada em preço, não em NAV — amplificação `x/(2−x)`: 1% de preço vira 3% de NAV em x = 1,5, 19% em x = 1,9, 199% em x = 1,99; resgate f = 10% na borda extrai US$ 180 constantes (20,00% do NAV verdadeiro em x = 1,99), resgate total em x = 1,99 paga US$ 2.700 contra NAV de US$ 900, rebalance em x = 1,9 cristaliza −19,00%/+18,81% permanente, morte falsa a partir de x = 1,9802 (NAV verdadeiro US$ 1.782,18) e morte mascarada em x = 2 paga US$ 1.800 inexistentes; keeper pontual no desvio de 5% limita a amplificação a ~1,11x. Teto em erro de NAV com banda escalada por x + guarda de terminal, ou banda fixa declarada? Decidir junto com o pacote §10, a Tese 4, a T34, a T35 e a T49.
 - [ ] **Tese 65 (vault zumbi/externalidade da saída):** o custo fixo por lote não encolhe com o resgate — a F = US$ 5/semana, saída de 99% deixa NAV de US$ 989,10 pagando 26,2865%/ano de fixo e zerando em 3,80 anos com BTC parado; a taxa retida de 10 bps pré-financia no máximo ~18 semanas; a recompensa do keeper de 0,1% para de cobrir F após saída de 94,54% (F = US$ 5) ou 44,49% (F = US$ 50); internalizar um ano de fixo exige taxa de saída de 29–58 bps, acima do teto; piso de wind-down (drag = 1,55%/ano) é NAV de US$ 16.774,19 a F = US$ 5. Wind-down declarado com prazo de cura, taxa internalizante, ou inanição declarada? Decidir junto com o pacote §10, a T30, a T35, a T42 e a T53.
+- [ ] **Tese 66 (realimentação do fluxo):** o delta do rebalanceamento é pró-cíclico e exato — |trade| = k·NAV·|r|, k = 4 no base e k = 2 no pacote §10; a η = 0,10/ADV US$ 2 bi, A = 1,0183 a NAV US$ 90 mi e 1,2195 a US$ 900 mi, rally exógeno de +82% já mata a US$ 900 mi, A² = 1,4872; teto A ≤ 1,01 é NAV US$ 49,5 mi (~US$ 29,8 mi p/ A ≤ 1,05 no estresse ADV/4, η = 0,20). Orçamento de amplificação no teto de mint, execução fatiada e delta-only no adapter? Decidir junto com o pacote §10, a T31, a T35 e a T43.
 
 ## O que este material não conseguiu verificar
 
@@ -2240,3 +2299,4 @@ mudar deixa o encerramento por inanição.
 - **Tese 63 (fatiamento da taxa):** criada, integrada e corrigida no contrato 2026-12-13 — números verificados rodando `sim_t63_fatiamento_taxa.py` (batem com `results_t63_fatiamento_taxa.csv`), cenário 76 cruza os mesmos números, ceil aplicado em `BTCDownVault.sol` com teste novo (139 passed). Ressalvas: grades de gas sem fonte de venue, custo marginal de chamada interna não medido (M4/M9), BTC a US$ 90 mil como escala, MEV (T31) fora, caminhos à mão sem história real (M9).
 - **Tese 64 (erro de oráculo dentro da banda):** criada e integrada 2026-12-13 — números verificados rodando `sim_t64_erro_oraculo_fronteira.py` (batem com `results_t64_erro_oraculo_fronteira.csv`), cenário 77 cruza os mesmos números. Ressalvas: secundário tomado como verdade (erro comum aos dois feeds é a T49), grades de x à mão sem história real (M9), payout acima do lastro e recuperação da morte falsa dependem do adapter real (M4; mock liquida no preço lido com teto no saldo), funding fora, mint bruto de taxa, banda escalada/guarda de terminal/mediana são desenho proposto, não implementado.
 - **Tese 65 (vault zumbi/externalidade da saída):** criada e integrada 2026-12-13 — números verificados rodando `sim_t65_vault_zumbi.py` (batem com `results_t65_vault_zumbi.csv`), cenário 78 cruza os mesmos números. Ressalvas: grades de F ilustrativas sem fonte (T53; medir é M4), recompensa do keeper de 0,1% é grade da T35 e não parâmetro do contrato, BTC parado isola o custo fixo, saída única instantânea (sequencial com mint no meio pode reverter), funding e custos proporcionais fora, wind-down/piso/taxa internalizante são desenho proposto, não implementado.
+- **Tese 66 (realimentação do fluxo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t66_realimentacao_fluxo.py` (batem com `results_t66_realimentacao_fluxo.csv`), cenário 79 cruza os mesmos números. Ressalvas: η/ADV grades ilustrativas sem fonte (medir é M4), impacto linear (raiz quadrada da T43 daria outra curva), um rebalanceamento só sem mint/resgate simultâneos, agregado de outros produtos fora, fatiamento entre decaimento total e impacto permanente sem medição, caminhos à mão sem série real (M9).

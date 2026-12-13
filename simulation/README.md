@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 78 scenarios in the
-terminal (26 core scenarios computed here, 27–78 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 79 scenarios in the
+terminal (26 core scenarios computed here, 27–79 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1709,6 +1709,34 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package, T30, T35, T42, T53. Full analysis in
    `teses-radicais/T65_vault-zumbi.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 65).
+
+79. T66 rebalance-flow feedback comparison (tese radical T66,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t66_realimentacao_fluxo.py` /
+   `results_t66_realimentacao_fluxo.csv` and printed as Scenario 79.
+   The rebalance delta is pro-cyclical and exact: |trade| =
+   k*NAV*|r| with k=4 in the base design (BTC collateral + 2x
+   short) and k=2 in the section-10 package (USDC + 1x) — at
+   NAV US$ 90,000 a +-50% day trades US$ 180,000 of delta in the
+   base, US$ 90,000 in the package. With linear impact eta per ADV
+   fraction traded, exogenous moves amplify by A = 1/(1-g),
+   g = eta*k*NAV/ADV: at eta=0.10 and ADV=US$ 2bn/day (illustrative
+   grades), A = 1.0183 at NAV US$ 90M and 1.2195 at US$ 900M
+   (package 1.0091 / 1.0989; eta=0.20 at US$ 900M: 1.5625); an
+   exogenous +82% rally already kills at US$ 900M (package +91%);
+   volatility drag scales with A^2 = 1.4872 there. Caps: A<=1.01
+   needs NAV <= US$ 49.5M base (US$ 99.0M package), A<=1.05 needs
+   <= US$ 238.1M; in the stress book (ADV/4, eta=0.20) A = 1.1682
+   already at US$ 90M and the A<=1.05 cap falls to ~US$ 29.8M.
+   Slicing into 10 with full impact decay brings A to 1.0183 at
+   US$ 900M; permanent impact nullifies slicing. At central grades
+   the T43 cap (~US$ 24.5M) binds first — feedback is the tail
+   limit, and g sums other products' same-direction flow. Verdict:
+   declare the mint cap also as an amplification budget in the
+   stress book, delta-only execution in the adapter. Decide with
+   the section-10 package, T31, T35, T43. Full analysis in
+   `teses-radicais/T66_realimentacao-fluxo.md`; decision summary in
+   `DECISOES_TESES_1_4_7.md` (Tese 66).
 
 ## Limitations
 

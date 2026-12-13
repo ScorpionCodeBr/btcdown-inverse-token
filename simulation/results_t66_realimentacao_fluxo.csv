@@ -1,0 +1,24 @@
+key,caso,valor_usd,extra
+T66-A1,r=+50%: trade delta base US$ (sinal: -=compra p/ cobrir; extra=pacote §10),-180000.0,-90000.0
+T66-A2,r=-50%: trade delta base US$ (sinal: -=compra p/ cobrir; extra=pacote §10),180000.0,90000.0
+T66-A3,r=+10%: trade delta base US$ (sinal: -=compra p/ cobrir; extra=pacote §10),-36000.0,-18000.0
+T66-A4,r=-10%: trade delta base US$ (sinal: -=compra p/ cobrir; extra=pacote §10),36000.0,18000.0
+T66-B1,"NAV US$ 90,000: amplificacao A base (eta=0,10; extra=pacote §10)",1.000018,1.000009
+T66-B2,"NAV US$ 9,000,000: amplificacao A base (eta=0,10; extra=pacote §10)",1.001803,1.000901
+T66-B3,"NAV US$ 90,000,000: amplificacao A base (eta=0,10; extra=pacote §10)",1.01833,1.009082
+T66-B4,"NAV US$ 900,000,000: amplificacao A base (eta=0,10; extra=pacote §10)",1.219512,1.098901
+T66-C1,NAV 900M eta=0.05: amplificacao A base (extra=g),1.098901,0.09
+T66-C2,NAV 900M eta=0.1: amplificacao A base (extra=g),1.219512,0.18
+T66-C3,NAV 900M eta=0.2: amplificacao A base (extra=g),1.5625,0.36
+T66-D1,"NAV critico g=1 eta=0,10 base US$ (extra=pacote §10)",5000000000.0,10000000000.0
+T66-D2,"teto de NAV p/ A<=1.01 eta=0,10 base US$ (extra=pacote §10)",49504950.49505,99009900.990099
+T66-D3,"teto de NAV p/ A<=1.05 eta=0,10 base US$ (extra=pacote §10)",238095238.095238,476190476.190477
+T66-E1,"NAV US$ 90,000,000: rally exogeno que mata r0 base (extra=pacote §10)",0.982,0.991
+T66-E2,"NAV US$ 900,000,000: rally exogeno que mata r0 base (extra=pacote §10)",0.82,0.91
+T66-F1,"NAV US$ 90,000,000: multiplicador do arrasto A^2 base (extra=A)",1.036996,1.01833
+T66-F2,"NAV US$ 900,000,000: multiplicador do arrasto A^2 base (extra=A)",1.48721,1.219512
+T66-G1,NAV 900M fatiar em 2: A c/ decaimento total (extra=A sem fatiar),1.098901,1.219512
+T66-G2,NAV 900M fatiar em 5: A c/ decaimento total (extra=A sem fatiar),1.037344,1.219512
+T66-G3,NAV 900M fatiar em 10: A c/ decaimento total (extra=A sem fatiar),1.01833,1.219512
+T66-H1,"stress ADV/4 eta=0,20 NAV US$ 90,000,000: A base (extra=g; 999=sem ponto fixo)",1.168224,0.144
+T66-H2,"stress ADV/4 eta=0,20 NAV US$ 900,000,000: A base (extra=g; 999=sem ponto fixo)",999.0,1.44

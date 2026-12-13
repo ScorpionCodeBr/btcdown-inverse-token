@@ -677,6 +677,8 @@ T64_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t64_erro_oraculo_fronteira.csv")
 T65_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t65_vault_zumbi.csv")
+T66_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t66_realimentacao_fluxo.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4113,6 +4115,68 @@ def print_t65_comparison():
     print("T42, T53.")
 
 
+def print_t66_comparison():
+    """Scenario 79 — T66 rebalance-flow feedback.
+
+    Numbers come from ``sim_t66_realimentacao_fluxo.py`` (the
+    rebalance delta is pro-cyclical and exact: |trade| = k*NAV*|r|
+    with k=4 in the base design, k=2 in the section-10 package;
+    with linear impact eta per ADV fraction traded, exogenous moves
+    amplify by A = 1/(1-g), g = eta*k*NAV/ADV: at eta=0.10 and
+    ADV=US$ 2bn/day, A = 1.0183 at NAV US$ 90M and 1.2195 at
+    US$ 900M, an exogenous +82% rally already kills at US$ 900M,
+    drag scales with A**2 = 1.4872; the A<=1.01 cap is NAV
+    US$ 49.5M, ~US$ 29.8M for A<=1.05 in the stress book) and are
+    read back from ``results_t66_realimentacao_fluxo.csv``. Full
+    analysis in ``teses-radicais/T66_realimentacao-fluxo.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md`` (Tese 66).
+    """
+    print("\n== Scenario 79 — T66: rebalance-flow feedback ==")
+    print("The rebalance delta trades WITH the move: |trade| =")
+    print("k*NAV*|r|, k=4 base / k=2 section-10 package. Linear")
+    print("impact amplifies exogenous moves by A=1/(1-g):")
+    print("eta=0.10, ADV US$ 2bn: A=1.0183 at NAV US$ 90M,")
+    print("1.2195 at US$ 900M; exogenous +82% rally kills at")
+    print("US$ 900M; drag x A^2 = 1.4872. Hand arithmetic.")
+    print("Source: sim_t66_realimentacao_fluxo.py /")
+    print("results_t66_realimentacao_fluxo.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T66_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t66_realimentacao_fluxo.csv not found — run sim_t66_realimentacao_fluxo.py to generate it.")
+        return
+    wanted = [
+        ("T66-A1", "r=+50%: delta trade base US$ (extra=package)"),
+        ("T66-B3", "NAV US$ 90M: amplification A base (extra=pkg)"),
+        ("T66-B4", "NAV US$ 900M: amplification A base (extra=pkg)"),
+        ("T66-C3", "NAV 900M eta=0.20: A base (extra=g)"),
+        ("T66-D2", "NAV cap for A<=1.01 base US$ (extra=package)"),
+        ("T66-E2", "NAV US$ 900M: exogenous kill rally (extra=pkg)"),
+        ("T66-F2", "NAV US$ 900M: drag multiplier A^2 (extra=A)"),
+        ("T66-H1", "stress book NAV US$ 90M: A base (extra=g)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t66_realimentacao_fluxo.csv: {', '.join(missing)} — re-run sim_t66_realimentacao_fluxo.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare the mint cap also as an amplification")
+    print("budget in the stress book; delta-only execution.")
+    print("Decide with section-10 package, T31, T35, T43.")
+
+
 def main():
     scenarios = []
 
@@ -4710,6 +4774,9 @@ def main():
 
     # Scenario 78 — T65 zombie vault (cross-referenced from sim_t65_vault_zumbi.py)
     print_t65_comparison()
+
+    # Scenario 79 — T66 rebalance-flow feedback (cross-referenced from sim_t66_realimentacao_fluxo.py)
+    print_t66_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
