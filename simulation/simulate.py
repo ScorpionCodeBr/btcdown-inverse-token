@@ -725,6 +725,8 @@ T88_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t88_iron_condor.csv")
 T89_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t89_asas_assimetricas.csv")
+T90_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t90_frequencia_reset.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5525,6 +5527,69 @@ def print_t89_comparison():
     print("T81, T82, T83, T84, T85, T86, T87, T88, section-10 package.")
 
 
+def print_t90_comparison():
+    """Scenario 103 — T90 reset frequency (hourly vs daily vs
+    weekly on the same price path).
+
+    Numbers come from ``sim_t90_frequencia_reset.py`` (intraday
+    +10% round trip daily for 30 days: daily reset sees nothing,
+    NAV 90,000, 12h reset ends at 51,900.87; smooth trend
+    -2%/day: 12h 163,994.00 vs daily 163,022.54 vs weekly
+    153,568.39, and +2%/day: 49,392.07 vs 49,093.59 vs
+    45,362.04 -- weekly worst both ways, continuous limit is
+    the pure price inverse; smooth +60% day: hourly 55,724.37
+    where daily liquidates at the +50% C1 boundary, smooth
+    +100% day: hourly 44,081.79 vs daily zero -- but a single
+    +50% gap liquidates every frequency; execution cost grows
+    with sqrt(frequency), hourly 4.90x daily) and are read back
+    from ``results_t90_frequencia_reset.csv``. Full analysis in
+    ``teses-radicais/T90_frequencia-reset.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 90).
+    """
+    print("\n== Scenario 103 — T90: reset frequency ==")
+    print("The clock decides the product: frequent reset")
+    print("charges intraday variance, compounds trend,")
+    print("crosses smooth rallies -- never gaps.")
+    print("Source: sim_t90_frequencia_reset.py /")
+    print("results_t90_frequencia_reset.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T90_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t90_frequencia_reset.csv not found — run sim_t90_frequencia_reset.py to generate it.")
+        return
+    wanted = [
+        ("T90-A1", "round trip +10% 30d NAV 12h US$ (extra=daily)"),
+        ("T90-A2", "round trip +2% 30d NAV 12h US$ (extra=daily)"),
+        ("T90-B1", "trend -2%/d NAV 12h US$ (extra=daily)"),
+        ("T90-B1W", "trend -2%/d NAV weekly US$ (extra=ratio)"),
+        ("T90-B2", "trend +2%/d NAV 12h US$ (extra=daily)"),
+        ("T90-C1", "smooth +60% 1d NAV hourly US$ (extra=daily gross)"),
+        ("T90-C2", "smooth +100% 1d NAV hourly US$ (extra=daily gross)"),
+        ("T90-E1", "exec cost hourly maker %NAV/d (extra=%/yr)"),
+        ("T90-E4", "cost ratio hourly/daily (extra=taker %NAV/d)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t90_frequencia_reset.csv: {', '.join(missing)} — re-run sim_t90_frequencia_reset.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: no dominant frequency; declare intraday")
+    print("variance, compounding and per-interval frontier.")
+    print("Decide with T17, T26, T35, T61, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -6194,6 +6259,9 @@ def main():
 
     # Scenario 102 — T89 DOWN + asymmetric wings (cross-referenced from sim_t89_asas_assimetricas.py)
     print_t89_comparison()
+
+    # Scenario 103 — T90 reset frequency (cross-referenced from sim_t90_frequencia_reset.py)
+    print_t90_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

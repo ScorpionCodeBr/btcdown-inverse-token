@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 102 scenarios in the
-terminal (26 core scenarios computed here, 27–102 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 103 scenarios in the
+terminal (26 core scenarios computed here, 27–103 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2314,6 +2314,32 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T89_asas-assimetricas.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 89).
+
+103. T90 reset-frequency comparison (tese radical T90, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t90_frequencia_reset.py`
+   / `results_t90_frequencia_reset.csv` and printed as
+   Scenario 103. Same price path, three clocks. Intraday
+   variance: +10% round trip every day for 30 days leaves
+   the daily reset at US$ 90,000.00 (it sees nothing) and
+   the 12h reset at US$ 51,900.87 (-42.33%); +2% round trip:
+   US$ 87,906.26 vs flat. Smooth trend compounds the other
+   way: -2%/day 12h US$ 163,994.00 vs daily US$ 163,022.54
+   vs weekly US$ 153,568.39; +2%/day US$ 49,392.07 vs
+   US$ 49,093.59 vs US$ 45,362.04 — weekly worst both ways,
+   continuous limit US$ 164,990.99 / US$ 49,686.38 is the
+   pure price inverse. Frontier is per interval: smooth
+   +60% day hourly US$ 55,724.37 where daily liquidates
+   (C1 +50%), smooth +100% day hourly US$ 44,081.79 vs
+   daily zero — but a single +50% gap liquidates every
+   frequency. Execution cost grows with sqrt(frequency):
+   hourly maker 0.0070% NAV/day (2.54%/yr), daily 0.0014%
+   (0.52%/yr), ratio 4.90x. Verdict: no dominant frequency;
+   declare intraday variance, compounding and per-interval
+   frontier together. Decide with T17, T26, T35, T61 and
+   the section-10 package. Full analysis in
+   `teses-radicais/T90_frequencia-reset.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 90).
 
 ## Limitations
 

@@ -3124,6 +3124,47 @@ e o skew real de queda corrói o resto.
 Decidir junto com a T15, T39, T69, T72, T73, T81, T82,
 T83, T84, T85, T86, T87, T88 e o pacote §10.
 
+
+## Tese 90 — Frequência do reset: o relógio decide o produto (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T90_frequencia-reset.md`;
+números de `simulation/sim_t90_frequencia_reset.py`
+(self-checks OK), cenário 103 cruza os mesmos números.
+Nada aplicado ao contrato.
+
+Mesmo caminho de preço, três relógios. Variância
+intradiária: ida e volta de +10% todo dia por 30 dias deixa
+o reset diário em US$ 90.000,00 (não vê nada) e o de 12h em
+US$ 51.900,87 (−42,33%); +2% e retorno: US$ 87.906,26 contra
+parado. Tendência suave compõe ao contrário: −2%/dia 12h
+US$ 163.994,00 contra US$ 163.022,54 do diário e
+US$ 153.568,39 do semanal; +2%/dia US$ 49.392,07 contra
+US$ 49.093,59 e US$ 45.362,04 — o semanal é o pior nos dois
+sentidos, e o limite contínuo (US$ 164.990,99 /
+US$ 49.686,38) é o inverso puro do preço. A fronteira é por
+intervalo: alta suave de +60% num dia deixa o horário em
+US$ 55.724,37 onde o diário liquida (C1 +50%); +100% suave,
+horário US$ 44.081,79 contra zero — mas gap único de +50%
+liquida qualquer frequência e +100% zera todas. Custo de
+execução cresce com √frequência: horário maker 0,0070% do
+NAV/dia (2,54%/ano), diário 0,0014% (0,52%/ano), razão
+4,90x; 8.760 resets/ano contra 365.
+
+### Recomendação: comparação de frequência declara variância intradiária, composição e fronteira por intervalo juntas; fronteira enunciada por intervalo, com o gap como caso sem solução por frequência
+
+### O que o responsável pelo projeto precisa decidir (Tese 90)
+
+1. O reset diário continua como ponto de partida declarado
+   (não ótimo demonstrado), ou a frequência vira parâmetro
+   de produto a medir com série real (M9)?
+2. O desconto de composição do lote semanal do §10
+   (94,20% / 92,40% do diário nas tendências medidas) entra
+   na conta do pacote ao lado do custo operacional?
+3. Material enuncia a fronteira por intervalo entre resets,
+   com o gap de +50% como liquidação de qualquer frequência?
+
+Decidir junto com a T17, T26, T35, T61 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3213,6 +3254,7 @@ T83, T84, T85, T86, T87, T88 e o pacote §10.
 - [ ] **Tese 87 (DOWN + strangle vendido):** vender o strangle da T86 recebe US$ 4.904,97 e financia o decay calmo (4,66x a ±2%/dia) mas só 22,65% do violento (±10%/dia), capa qualquer queda de um dia além de −10% em US$ 13.904,97 (crash −50%: contra +US$ 45.000,00 do DOWN sozinho) e descapa a alta (+50%: −US$ 76.095,03; patrimônio zero a +55%; +100%: −US$ 166.095,03); equilíbrio +5,45%, prêmio bruto 65,40%/ano antes de payoffs. Registrar que vender volatilidade vende o próprio produto? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86 e o pacote §10.
 - [ ] **Tese 88 (DOWN + iron condor):** comprar as asas ±20% sobre o strangle vendido da T87 custa US$ 1.618,74 (33,00% do prêmio), prêmio líquido US$ 3.286,23; fora das asas o combo é o DOWN sozinho menos US$ 5.713,77 (crash −50%: +US$ 39.286,23 contra +US$ 13.904,97 da T87), mas a alta extrema perde US$ 95.713,77 com teto — patrimônio de −US$ 9.000,00, piso zero quebrado sem margem extra — e o financiamento do decay cai para 15,18% no lateral ±10%/dia; equilíbrio +3,65%, anualizado bruto 43,82% antes de payoffs. Mostrar como a forma honesta de vender volatilidade? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86, T87 e o pacote §10.
 - [ ] **Tese 89 (DOWN + asas assimétricas):** só a asa put (US$ 530,40, 10,81% do prêmio vendido) devolve o crash melhor que o condor inteiro (+US$ 40.374,57 contra +US$ 39.286,23 da T88), prêmio líquido US$ 4.374,57, decay coberto a 20,20% no lateral ±10%/dia — mas a call vendida fica nua (patrimônio zero a +55% num dia, +100% −US$ 166.625,43); só a asa call (US$ 1.088,34, 2,05x) mantém o crash capado em +US$ 12.816,62 e ainda deixa patrimônio de −US$ 9.000,00 na alta extrema: a asa cara compra teto, não piso, e parte da assimetria é convenção de strike aritmético (asa log-simétrica de US$ 75.000 custa US$ 906,95 e melhora o crash p/ +US$ 42.998,01). Declarar qual cauda está segurada/nua em qualquer material? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86, T87, T88 e o pacote §10.
+- [ ] **Tese 90 (frequência do reset):** mesmo caminho, três relógios — ida e volta intradiária de +10% por 30 dias: diário parado em US$ 90.000,00, 12h em US$ 51.900,87; tendência suave compõe ao contrário (semanal pior nos dois sentidos, 94,20%/92,40% do diário; limite contínuo é o inverso puro); alta suave de +100% num dia: horário US$ 44.081,79 contra zero do diário, mas gap de +50% liquida qualquer frequência; custo cresce com √frequência (horário 4,90x o diário). Frequência vira parâmetro medido com série real (M9) ou o diário segue como ponto declarado? Decidir junto com a T17, T26, T35, T61 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3297,3 +3339,4 @@ T83, T84, T85, T86, T87, T88 e o pacote §10.
 - **Tese 87 (DOWN + strangle vendido):** criada e integrada 2026-12-13 — números verificados rodando `sim_t87_down_strangle_vendido.py` (batem com `results_t87_down_strangle_vendido.csv`), cenário 100 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (com skew de queda a put real rende mais e a call menos que a grade; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85/T86, strikes fixos em ±10% sem varredura de distância, opções exercidas só no vencimento sem margem nem liquidação intradiária (a corretora corta a cauda antes do patrimônio negativo, encerrando no pior momento), sem venda de valor temporal nem ajuste de delta, prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 88 (DOWN + iron condor):** criada e integrada 2026-12-13 — números verificados rodando `sim_t88_iron_condor.py` (batem com `results_t88_iron_condor.csv`), cenário 101 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (puts reais rendem mais e calls menos que a grade com skew de queda, asas com spreads proporcionalmente maiores; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85/T86/T87, strikes fixos em ±10%/±20% sem varredura de distância nem de largura, opções exercidas só no vencimento sem margem nem liquidação intradiária (a margem do condor é exigida desde o início e pode ser chamada no caminho), sem venda de valor temporal nem ajuste de delta, prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 89 (DOWN + asas assimétricas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t89_asas_assimetricas.py` (batem com `results_t89_asas_assimetricas.csv`), cenário 102 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (com skew de queda a put real custa mais e a call menos que a grade, corroendo a assimetria medida; asas com spreads proporcionalmente maiores; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81–T88, strikes fixos sem varredura além da sensibilidade log-simétrica, opções exercidas só no vencimento sem margem nem liquidação intradiária (a call nua exige margem desde o início e pode ser liquidada no caminho), prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
+- **Tese 90 (frequência do reset):** criada e integrada 2026-12-13 — números verificados rodando `sim_t90_frequencia_reset.py` (batem com `results_t90_frequencia_reset.csv`), cenário 103 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — ida e volta perfeita e tendência perfeitamente suave isolam cada efeito, e a frequência ótima depende da razão variância intradiária/tendência que só a série real mede; amostras de 12h/1h sem varredura intermediária, semanal de 30 dias com último intervalo parcial de 2 dias; custo em grade (maker 1,5 bps/lado, taker 4,5 bps/lado, σ = 3%/dia, nenhuma venue cotada, M4) sem spread, impacto, funding nem custos internos, E|r| gaussiano; liquidação na fronteira C1 de +50% por intervalo sem margem de manutenção nem liquidação parcial; NAV bruto salvo a linha de custo, piso zero do desenho base.

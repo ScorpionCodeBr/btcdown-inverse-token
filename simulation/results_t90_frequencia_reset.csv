@@ -1,0 +1,18 @@
+key,descricao,valor_usd,extra
+T90-A1,ida-e-volta +10% intradiaria 30d: NAV reset 12h US$ (extra=NAV reset diario US$),51900.8678,90000.0000
+T90-A2,ida-e-volta +2% intradiaria 30d: NAV reset 12h US$ (extra=NAV reset diario US$),87906.2606,90000.0000
+T90-B1,tendencia -2%/dia 30d: NAV reset 12h US$ (extra=NAV reset diario US$),163993.9969,163022.5426
+T90-B1W,tendencia -2%/dia 30d: NAV reset semanal US$ (extra=razao semanal/diario),153568.3905,0.9420
+T90-B2,tendencia +2%/dia 30d: NAV reset 12h US$ (extra=NAV reset diario US$),49392.0667,49093.5887
+T90-B2W,tendencia +2%/dia 30d: NAV reset semanal US$ (extra=razao semanal/diario),45362.0350,0.9240
+T90-B3,tendencia -2%/dia 30d: NAV limite continuo US$ (extra=NAV reset 12h US$),164990.9939,163993.9969
+T90-B4,tendencia +2%/dia 30d: NAV limite continuo US$ (extra=NAV reset 12h US$),49686.3800,49392.0667
+T90-C1,alta suave +60% em 1 dia: NAV reset horario US$ (extra=NAV bruto reset diario US$),55724.3696,36000.0000
+T90-C2,alta suave +100% em 1 dia: NAV reset horario US$ (extra=NAV bruto reset diario US$),44081.7882,0.0000
+T90-D1,gap +50% num intervalo: NAV bruto US$ (extra=NAV liquidado C1 US$),45000.0000,0.0000
+T90-D2,gap +100% num intervalo: NAV bruto US$ (extra=NAV liquidado C1 US$),0.0000,0.0000
+T90-E1,custo execucao reset horario maker % NAV/dia (extra=% NAV/ano composto),0.0070,2.5355
+T90-E2,custo execucao reset diario maker % NAV/dia (extra=% NAV/ano composto),0.0014,0.5228
+T90-E3,custo execucao reset semanal maker % NAV/dia (extra=% NAV/ano composto),0.0005,0.1979
+T90-E4,razao custo horario/diario (extra=custo horario taker % NAV/dia),4.8990,0.0211
+T90-F1,resets/ano horario (extra=resets/ano diario),8760.0000,365.0000
