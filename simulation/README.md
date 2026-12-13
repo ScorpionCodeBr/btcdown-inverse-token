@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 88 scenarios in the
-terminal (26 core scenarios computed here, 27–88 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 89 scenarios in the
+terminal (26 core scenarios computed here, 27–89 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1931,6 +1931,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T66, T68, T70 and the section-10 package. Full analysis
    in `teses-radicais/T75_down-cdp.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 75).
+
+89. T76 short-DOWN leveraged-long comparison (tese radical
+   T76, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t76_short_down.py` /
+   `results_t76_short_down.csv` and printed as Scenario 89.
+   US$ 90,000 capital, borrow US$ 45,000 of DOWN, hold
+   US$ 135,000 of BTC: a static +2x long (b = 1 gives +3x).
+   One day is exact (+50% BTC -> US$ 180,000; -50% zeroes the
+   +2x, -33.33% the +3x), but the path self-deleverages in a
+   rally (+10%/day x10: US$ 334,464.70 vs US$ 557,256.28 for a
+   daily-reset +2x token; effective leverage falls to 1.09x)
+   and liquidates in a crash (-10%/day: 75% LT in 4.04 days,
+   equity zero in 5.47 days; the reset token ends at
+   US$ 9,663.68 without dying). Sideways, the short collects
+   the decay the long pays: +12.03% in 30 days at +-10%/day
+   with BTC flat (US$ 100,827.36), while the reset token loses
+   exactly what DOWN loses (US$ 68,345.29). Breakeven borrow
+   is sigma^2 - 2f (T72): 14.60%/yr at sigma = 2%/day with no
+   funding, negative (-2.00 bps/day) at funding +3 bps/day —
+   a borrow market only clears when volatility beats funding.
+   The squeeze is capped by elastic mint (repay via mint at
+   10 bps costs US$ 45 vs US$ 4,500 for a 10% secondary
+   premium), a cap that vanishes while mint is paused.
+   Verdict: publish breakeven borrow next to T72's breakeven
+   sigma; static 2x is not reset 2x; supporting a lending
+   listing (T75) means accepting this short. Decide with
+   T40, T62, T68, T72, T75 and the section-10 package. Full
+   analysis in `teses-radicais/T76_short-down.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 76).
 
 ## Limitations
 

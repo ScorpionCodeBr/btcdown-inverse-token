@@ -1,0 +1,24 @@
+key,descricao,valor_usd,extra
+T76-A1,+2x (b=0.5): patrimonio BTC +50% 1d US$ (extra=retorno),180000.0000,1.0000
+T76-A1b,+2x: queda 1d que zera o patrimonio (extra=BTC US$),-0.5000,45000.0000
+T76-A2,+3x (b=1.0): patrimonio BTC +50% 1d US$ (extra=retorno),225000.0000,1.5000
+T76-A2b,+3x: queda 1d que zera o patrimonio (extra=BTC US$),-0.3333,60000.0000
+T76-B1,alta +10%/d x10: patrimonio +2x estatico US$ (extra=retorno),334464.7023,2.7163
+T76-B2,alta +10%/d x10: token +2x reset diario US$ (extra=retorno),557256.2780,5.1917
+T76-B3,alta +10%/d x10: alavancagem efetiva final (extra=passivo US$),1.0938,15690.5298
+T76-C1,queda -10%/d: dias ate LT 75% (extra=BTC acumulado %),4.0411,-0.3467
+T76-C2,queda -10%/d: dias ate patrimonio zero (extra=BTC acumulado %),5.4747,-0.4383
+T76-C3,LT 75% num dia: queda que liquida (extra=patrimonio US$),-0.3846,20769.2308
+T76-C4,queda -10%/d x10: token +2x reset diario US$ (extra=retorno),9663.6764,-0.8926
+T76-D1,lateral +-10% 30d: patrimonio +2x estatico US$ (extra=retorno),100827.3571,0.1203
+T76-D1b,lateral +-10% 30d: token +2x reset US$ (extra=retorno),68345.2859,-0.2406
+T76-D2,lateral +-5% 30d: patrimonio +2x estatico US$ (extra=retorno),93109.3225,0.0345
+T76-D2b,lateral +-5% 30d: token +2x reset US$ (extra=retorno),83781.3550,-0.0691
+T76-D3,lateral +-2% 30d: patrimonio +2x estatico US$ (extra=retorno),90526.5150,0.0059
+T76-D3b,lateral +-2% 30d: token +2x reset US$ (extra=retorno),88946.9699,-0.0117
+T76-E1,equilibrio borrow sigma=2% f=0.0bps: %/ano simples (extra=bps/dia),0.1460,4.0000
+T76-E2,equilibrio borrow sigma=3% f=0.0bps: %/ano simples (extra=bps/dia),0.3285,9.0000
+T76-E3,equilibrio borrow sigma=2% f=3.0bps: %/ano simples (extra=bps/dia),-0.0730,-2.0000
+T76-E4,equilibrio borrow sigma=3% f=3.0bps: %/ano simples (extra=bps/dia),0.1095,3.0000
+T76-F1,squeeze premio 10% s/ passivo: custo US$ (extra=% do capital),4500.0000,0.0500
+T76-F2,devolver via mint 10bps s/ passivo: custo US$ (extra=% do capital),45.0000,0.0005

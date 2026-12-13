@@ -697,6 +697,8 @@ T74_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t74_reserva_antiliquidacao.csv")
 T75_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t75_down_cdp.csv")
+T76_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t76_short_down.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4707,6 +4709,59 @@ def print_t75_comparison():
     print("Decide with T40, T62, T66, T68, T70, section-10 package.")
 
 
+def print_t76_comparison():
+    """Scenario 89 — T76 shorting DOWN (synthetic leveraged long).
+
+    Numbers come from ``sim_t76_short_down.py`` (US$ 90,000 capital,
+    borrow US$ 45,000 of DOWN, hold US$ 135,000 of BTC: +2x static;
+    the short collects the decay the long pays, self-deleverages in
+    a rally and has a hard liquidation boundary in a crash) and are
+    read back from ``results_t76_short_down.csv``. Full analysis in
+    ``teses-radicais/T76_short-down.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 76).
+    """
+    print("\n== Scenario 89 — T76: short DOWN, leveraged long ==")
+    print("Static +2x collects the decay sideways;")
+    print("reset +2x bleeds it. Boundary is hard.")
+    print("Source: sim_t76_short_down.py /")
+    print("results_t76_short_down.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T76_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t76_short_down.csv not found — run sim_t76_short_down.py to generate it.")
+        return
+    wanted = [
+        ("T76-A1", "+2x static: equity BTC +50% 1d US$ (extra=ret)"),
+        ("T76-A1b", "+2x static: 1d fall to zero (extra=BTC US$)"),
+        ("T76-B1", "rally +10%/d x10: static equity US$ (extra=ret)"),
+        ("T76-B2", "rally +10%/d x10: reset +2x US$ (extra=ret)"),
+        ("T76-C1", "crash -10%/d: days to LT 75% (extra=BTC cum)"),
+        ("T76-D1", "sideways +-10% 30d: static US$ (extra=ret)"),
+        ("T76-D1b", "sideways +-10% 30d: reset +2x US$ (extra=ret)"),
+        ("T76-E3", "borrow breakeven sig2 f3: /yr (extra=bps/day)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t76_short_down.csv: {', '.join(missing)} — re-run sim_t76_short_down.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: publish borrow breakeven sigma^2-2f;")
+    print("static 2x is not reset 2x. Decide with")
+    print("T40, T62, T68, T72, T75, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5334,6 +5389,9 @@ def main():
 
     # Scenario 88 — T75 DOWN as CDP collateral (cross-referenced from sim_t75_down_cdp.py)
     print_t75_comparison()
+
+    # Scenario 89 — T76 short DOWN leveraged long (cross-referenced from sim_t76_short_down.py)
+    print_t76_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
