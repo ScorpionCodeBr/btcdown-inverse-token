@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 97 scenarios in the
-terminal (26 core scenarios computed here, 27–97 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 98 scenarios in the
+terminal (26 core scenarios computed here, 27–98 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2173,6 +2173,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T81, T82, T83 and the section-10 package. Full analysis
    in `teses-radicais/T84_collar-down.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 84).
+
+
+98. T85 DOWN-plus-bought-straddle comparison (tese radical
+   T85, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t85_down_straddle.py` /
+   `results_t85_down_straddle.csv` and printed as
+   Scenario 98. Buying an ATM call and put alongside DOWN
+   (straddle premium US$ 11,786.26, sigma 3%/day, 30 days,
+   T81 grade) does not buy symmetric volatility: one day,
+   by parity, the combo is exactly two puts (crash -50%
+   P&L US$ 78,213.74 both; rally +50% -US$ 11,786.26 both,
+   where the straddle alone would make US$ 33,213.74) —
+   DOWN kills the straddle's upside and doubles the
+   downside, breakeven -6.55% down vs +113.10% up (NAV
+   zero floor; +200% in a day pays +US$ 78,213.74). Over
+   30 days the reset separates it from the two puts by
+   T84's convexity: +-2%/day trends add US$ 32,116.13
+   (fall US$ 102,142.69 vs US$ 70,026.56; rise
+   US$ 20,329.87 vs -US$ 11,786.26) and sideways +-10%/day
+   subtracts the decay (-US$ 33,440.98 vs -US$ 11,786.26).
+   Committed capital US$ 101,786.26 (113.10% of notional,
+   8.64x the straddle premium alone), roll
+   US$ 141,435.14/year (157.15% of notional) on the grade.
+   Verdict: symmetric volatility is bought without DOWN;
+   a volatility series on DOWN is born directional.
+   Decide with T15, T39, T69, T72, T73, T81, T82, T83, T84
+   and the section-10 package. Full analysis in
+   `teses-radicais/T85_down-mais-straddle.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 85).
 
 ## Limitations
 

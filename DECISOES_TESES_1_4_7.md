@@ -2912,6 +2912,46 @@ a US$ 174.685,42 (194,09% do nocional).
 Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83 e
 o pacote §10.
 
+## Tese 85 — DOWN + straddle comprado: volatilidade de um lado só (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T85_down-mais-straddle.md`; números
+de `simulation/sim_t85_down_straddle.py` (self-checks OK),
+cenário 98 cruza os mesmos números. Nada aplicado ao
+contrato.
+
+Comprar call e put ATM junto com o DOWN (straddle prêmio
+US$ 11.786,26, σ = 3%/dia, 30 dias, grade da T81) não
+compra volatilidade simétrica: num dia, por paridade, o
+combo é exatamente 2 puts (crash −50%: P&L US$ 78.213,74
+nos dois; alta +50%: −US$ 11.786,26 nos dois, onde o
+straddle sozinho ganharia US$ 33.213,74) — o DOWN mata o
+lado de alta e dobra o de queda, e o equilíbrio de alta só
+vem acima de +113,10% (piso zero do NAV; a +200% num dia,
++US$ 78.213,74). Em 30 dias o reset separa das 2 puts pela
+convexidade da T84: tendência ±2%/dia soma US$ 32.116,13
+(−2%/dia: US$ 102.142,69 contra US$ 70.026,56; +2%/dia:
+US$ 20.329,87 contra −US$ 11.786,26) e o lateral ±10%/dia
+subtrai o decay (−US$ 33.440,98 contra −US$ 11.786,26).
+Capital comprometido US$ 101.786,26 (113,10% do nocional,
+8,64x o prêmio do straddle sozinho) e rolagem de
+US$ 141.435,14/ano (157,15% do nocional) na grade.
+
+### Recomendação: fechar a família de opções com esta régua — volatilidade simétrica se compra sem o DOWN; série "volatilidade" sobre o DOWN nasce direcional e o nome teria de dizer isso
+
+### O que o responsável pelo projeto precisa decidir (Tese 85)
+
+1. Material de comparação (T81/T82/T83/T84) mostra o combo
+   como 2 puts com capital de 113,10%, não como
+   volatilidade comprada?
+2. Se houver série de volatilidade, fica registrado que
+   com DOWN dentro ela é direcional (equilíbrio −6,55% na
+   queda contra +113,10% na alta)?
+3. Cotar straddle real com skew (M4) antes de usar a
+   paridade como régua?
+
+Decidir junto com a T15, T39, T69, T72, T73, T81, T82,
+T83, T84 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -2996,6 +3036,8 @@ o pacote §10.
 - [ ] **Tese 82 (DOWN vs short perp direto):** um dia é empate exato e a ida e volta do perp é mais barata na grade (US$ 81,00 taker contra US$ 180,00 mint/resgate); o reset compõe na tendência (−2%/dia ×30: DOWN US$ 163.022,54 contra perp US$ 130.906,41; +2%/dia: US$ 49.093,59 contra US$ 16.977,46) e sangra no lateral (perp US$ 90.000,00 contra DOWN US$ 68.345,29 a ±10%/dia); funding de equilíbrio σ²/dia, o dobro do vault (T72); margem de 20% libera 80% do capital mas liquida no dia 1,91 de +10%/dia. Mostrar o perp ao lado? Defender 10 bps ou baixar p/ 5? Cliente sem acesso a margem é o público? Decidir junto com a T39, T69, T72, T73, T81 e o pacote §10.
 - [ ] **Tese 83 (DOWN + call comprada):** um dia é paridade exata com a put (crash −50%: P&L US$ 39.106,87; alta +50%: −US$ 5.893,13), mas em 30 dias o reset torna o combo longo de tendência nos dois sentidos (−2%/dia: US$ 67.129,41 contra US$ 35.013,28 da put; +2%/dia: US$ 26.223,00 contra −US$ 5.893,13) e curto de lateral (−US$ 27.547,85 a ±10%/dia, 4,67x o prêmio); capital comprometido US$ 95.893,13 (106,55% do nocional, 16,27x o prêmio). Mostrar como posição longa de tendência, nunca como seguro? Régua para série com teto (T81)? Decidir junto com a T15, T39, T69, T72, T73, T81, T82 e o pacote §10.
 - [ ] **Tese 84 (collar sobre o DOWN):** vender put não financia o teto — a put −10% paga 37,46% do prêmio da call e custo zero exige vender a put ATM, o que zera o payoff de um dia (crash −50%: P&L US$ 0,00) e deixa só a convexidade do reset (±2%/dia ×30: +US$ 32.116,13 nos dois sentidos; lateral ±10%/dia: −US$ 21.654,71); collar a 81.000 capa o crash em US$ 5.314,58 contra US$ 39.106,87 da T83 e a margem cash-secured leva o capital a 194,09% do nocional. Fechar a família de opções com esta régua? Série com teto cobra prêmio explícito? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83 e o pacote §10.
+- [ ] **Tese 85 (DOWN + straddle comprado):** num dia o combo é exatamente 2 puts por paridade (crash −50%: P&L US$ 78.213,74; alta +50%: −US$ 11.786,26, onde o straddle sozinho ganharia US$ 33.213,74) — o DOWN mata o lado de alta do straddle e dobra o de queda, equilíbrio −6,55% na queda contra +113,10% na alta; em 30 dias o reset soma a convexidade da T84 na tendência (+US$ 32.116,13 sobre as 2 puts) e subtrai o decay no lateral (−US$ 33.440,98 a ±10%/dia); capital 113,10% do nocional e rolagem de 157,15%/ano na grade. Mostrar como 2 puts com capital extra, não como volatilidade? Série de volatilidade nasce direcional? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84 e o pacote §10.
+
 
 ## O que este material não conseguiu verificar
 
@@ -3074,3 +3116,4 @@ o pacote §10.
 - **Tese 82 (DOWN vs short perp direto):** criada e integrada 2026-12-13 — números verificados rodando `sim_t82_down_vs_perp.py` (batem com `results_t82_down_vs_perp.csv`), cenário 95 cruza os mesmos números. Ressalvas: margens/funding/taker são grades sem fonte (M4; taker 4,5 bps/lado é a grade dos cenários centrais, mint/resgate 10 bps é a ponta do invariante), liquidação grossa antes de manutenção/taxa (a real vem antes), funding sobre nocional a mercado sem ADL nem risco de venue/custódia, caminhos à mão sem série real (M9), DOWN bruto além da taxa onde dita (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base.
 - **Tese 83 (DOWN + call comprada):** criada e integrada 2026-12-13 — números verificados rodando `sim_t83_down_call.py` (batem com `results_t83_down_call.csv`), cenário 96 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (call real de BTC tem skew; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81 e a paridade call=put só vale sob r = 0, call exercida só no vencimento sem venda do valor temporal nem ajuste de delta, rolagem com prêmio ATM constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 84 (collar sobre o DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t84_collar.py` (batem com `results_t84_collar.csv`), cenário 97 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (put real de BTC tem skew de queda, prêmio maior que o da grade — financiamento real melhor que 37,46% e custo zero abaixo do ATM; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83, opções exercidas só no vencimento sem venda de valor temporal nem ajuste de delta, margem cash-secured é o extremo conservador e a de portfólio é hipótese sem venue, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
+- **Tese 85 (DOWN + straddle comprado):** criada e integrada 2026-12-13 — números verificados rodando `sim_t85_down_straddle.py` (batem com `results_t85_down_straddle.csv`), cenário 98 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (opções reais de BTC têm skew de queda: put mais cara que call, straddle real mais caro que a grade e paridade call = put não vale; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84, opções exercidas só no vencimento sem venda de valor temporal nem ajuste de delta, rolagem com prêmio ATM constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.

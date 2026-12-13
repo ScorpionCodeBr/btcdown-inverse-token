@@ -715,6 +715,8 @@ T83_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t83_down_call.csv")
 T84_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t84_collar.csv")
+T85_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t85_down_straddle.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5218,6 +5220,65 @@ def print_t84_comparison():
     print("T81, T82, T83, section-10 package.")
 
 
+def print_t85_comparison():
+    """Scenario 98 — T85 DOWN + bought straddle (long
+    volatility that turns out one-sided).
+
+    Numbers come from ``sim_t85_down_straddle.py`` (one day,
+    DOWN + ATM straddle is exactly two puts by parity --
+    crash -50% P&L US$ 78,213.74 both, rally +50%
+    -US$ 11,786.26 both -- the DOWN kills the straddle's
+    upside and doubles the downside; over 30 days the reset
+    adds the same US$ 32,116.13 convexity as T84 in trend
+    and subtracts the US$ 21,654.71 decay sideways; capital
+    113.10% of notional) and are read back from
+    ``results_t85_down_straddle.csv``. Full analysis in
+    ``teses-radicais/T85_down-mais-straddle.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 85).
+    """
+    print("\n== Scenario 98 — T85: DOWN + bought straddle ==")
+    print("One day it is exactly two puts:")
+    print("the DOWN kills the straddle's upside.")
+    print("Source: sim_t85_down_straddle.py /")
+    print("results_t85_down_straddle.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T85_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t85_down_straddle.csv not found — run sim_t85_down_straddle.py to generate it.")
+        return
+    wanted = [
+        ("T85-A1", "straddle premium US$ (extra=% notional)"),
+        ("T85-A2", "committed capital combo US$ (extra=% notional)"),
+        ("T85-B1", "combo 1d crash -50% P&L US$ (extra=2 puts P&L)"),
+        ("T85-B2", "combo 1d rally +50% P&L US$ (extra=2 puts P&L)"),
+        ("T85-B3", "combo 1d rally +200% P&L US$ (extra=2 puts P&L)"),
+        ("T85-D1", "combo fall -2%/d 30d P&L US$ (extra=2 puts P&L)"),
+        ("T85-D2", "combo rise +2%/d 30d P&L US$ (extra=2 puts P&L)"),
+        ("T85-D3", "combo sideways +-10% P&L US$ (extra=2 puts P&L)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t85_down_straddle.csv: {', '.join(missing)} — re-run sim_t85_down_straddle.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: no symmetric volatility with")
+    print("DOWN inside; it is two puts plus reset.")
+    print("Decide with T15, T39, T69, T72, T73,")
+    print("T81, T82, T83, T84, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5872,6 +5933,9 @@ def main():
 
     # Scenario 97 — T84 collar on DOWN (cross-referenced from sim_t84_collar.py)
     print_t84_comparison()
+
+    # Scenario 98 — T85 DOWN + bought straddle (cross-referenced from sim_t85_down_straddle.py)
+    print_t85_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
