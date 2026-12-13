@@ -665,6 +665,8 @@ T58_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t58_chave_owner.csv")
 T59_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t59_down_perdido.csv")
+T60_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t60_denominacao.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -3720,6 +3722,78 @@ def print_t59_comparison():
     print("package, T38, T40, T43, T53.")
 
 
+def print_t60_comparison():
+    """Scenario 73 — T60 denomination drift (unit price).
+
+    Numbers come from ``sim_t60_denominacao.py`` (the US$ 100 unit
+    is arbitrary and drifts: BTC +1%/day grinds DOWN to US$ 2.55
+    in a year and US$ 1 in 458 days; BTC -1%/day inflates it to
+    US$ 3,778 in a year; cost drag alone at 0.30%/day reaches
+    US$ 1 in 1,533 days with BTC flat, while the section-10
+    package leaves it at US$ 98.45 after a year; a US$ 0.01 tick
+    is 10% of price at US$ 0.10; fixing the unit later means a
+    token migration, deciding ex ante is paper) and are read back
+    from ``results_t60_denominacao.csv``. Full analysis in
+    ``teses-radicais/T60_denominacao.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 60).
+    """
+    print("\n== Scenario 73 — T60: denomination drift ==")
+    print("The US$ 100 unit drifts: BTC +0.5%/day for a year (BTC")
+    print("6.17x) takes DOWN to 16.05; +1%/day to 2.55 in a year,")
+    print("US$ 1 in 458 days, US$ 0.10 in 687 days. BTC -1%/day")
+    print("inflates the unit to 3,778 in a year, 10,000 in 463")
+    print("days. Drag alone, BTC flat: 0.18%/day halves it to")
+    print("51.81 in a year, 0.30%/day reaches US$ 1 in 1,533 days;")
+    print("the section-10 package (-1.55%/yr) leaves 98.45. A")
+    print("0.01 tick is 0.01% of price at 100, 1% at US$ 1, 10% at")
+    print("US$ 0.10. Each 10x of initial price buys 229 days at")
+    print("+1%/day. Reverse split/split 100:1 restores 100")
+    print("arithmetically but needs a token migration. Constant-")
+    print("return hand paths, no real history (M9); tick")
+    print("illustrative, no venue tick quoted in the repo.")
+    print("Source: sim_t60_denominacao.py /")
+    print("results_t60_denominacao.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T60_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t60_denominacao.csv not found — run sim_t60_denominacao.py to generate it.")
+        return
+    wanted = [
+        ("T60-C", "BTC +0.5%/day 365d"),
+        ("T60-D", "BTC +1.0%/day 365d"),
+        ("T60-G", "BTC +1.0%/day to US$ 1"),
+        ("T60-K", "BTC -1.0%/day 365d"),
+        ("T60-L", "BTC -1.0%/day to US$ 10000"),
+        ("T60-N", "drag 0.30%/day 365d BTC flat"),
+        ("T60-O", "drag 0.30%/day to US$ 1"),
+        ("T60-P", "package -1.55%/yr 365d"),
+        ("T60-T", "tick 0.01 at US$ 0.10 pct"),
+        ("T60-W", "start US$ 1000 to US$ 1 at +1%/day"),
+        ("T60-X", "reverse split 100:1 at US$ 1"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t60_denominacao.csv: {', '.join(missing)} — re-run sim_t60_denominacao.py.")
+        return
+    cols = ["preco_down_usd", "dias", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare the denomination policy in the section-10")
+    print("package (never split vs band with migration vs higher")
+    print("initial price), with T59. Decide with section-10")
+    print("package, T38, T40, T59.")
+
+
 def main():
     scenarios = []
 
@@ -4299,6 +4373,9 @@ def main():
 
     # Scenario 72 — T59 lost DOWN / ghost supply (cross-referenced from sim_t59_down_perdido.py)
     print_t59_comparison()
+
+    # Scenario 73 — T60 denomination drift (cross-referenced from sim_t60_denominacao.py)
+    print_t60_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

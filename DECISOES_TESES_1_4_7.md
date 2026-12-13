@@ -1814,6 +1814,62 @@ dormente que voltar.
    preso ao seguro com resgate posterior, ou roda até o custo
    fixo zerá-lo?
 
+## Tese 60 — Denominação: a unidade de US$ 100 não fica em US$ 100 (tese radical, 2026-12-13)
+
+### O que é
+
+O preço inicial de US$ 100 é unidade arbitrária, e nenhuma tese
+precificava a deriva dela: token −1x diário compõe `(1−g)` ao dia
+com BTC a `g`/dia, então alta secular moe a unidade a centavos,
+queda secular infla a milhares e o arrasto de custos moe mesmo
+com BTC parado. On-chain a unidade é irrelevante (18 decimais);
+nas bordas (tick, ticket mínimo, exibição) não é — e corrigir
+depois exige migração de token ou rebasing, fabricando o fantasma
+da T59. Análise completa em `teses-radicais/T60_denominacao.md`;
+números de `simulation/sim_t60_denominacao.py` (self-checks OK),
+cenário 73 cruza os mesmos números.
+
+### Os números já medidos
+
+BTC +0,5%/dia × 365 dias (BTC 6,17x) leva o DOWN a US$ 16,05;
++1,0%/dia, a US$ 2,55 em um ano, US$ 1 em 458,2 dias e US$ 0,10
+em 687,3 dias; +2,0%/dia chega a US$ 1 em 227,9 dias. BTC
+−1,0%/dia infla a unidade a US$ 3.778,34 em um ano e a
+US$ 10.000 em 462,8 dias. Arrasto sozinho, BTC parado:
+0,18%/dia corta a US$ 51,81 em um ano; 0,30%/dia, a US$ 33,40,
+chegando a US$ 1 em 1.532,8 dias; o pacote §10 (−1,55%/ano)
+deixa US$ 98,45. Tick ilustrativo de US$ 0,01 é 0,01% do preço
+a US$ 100, 1,00% a US$ 1 e 10,00% a US$ 0,10. Cada 10x no preço
+inicial compra 229,1 dias de deriva a +1%/dia (início US$ 10 →
+US$ 1 em 229,1 dias; US$ 100 → 458,2; US$ 1.000 → 687,3).
+Reverse split/split 100:1 restaura US$ 100 aritmeticamente
+(supply ×0,01 / ×100), mas operacionalmente é migração.
+
+### Trade-off
+
+Declarar a política custa papel; o silêncio atual equivale a
+"nunca há split" sem ter sido escolhido. Contra gatilho de
+redenominação: poder novo de migração forçada (T58), prazo que
+pune o dormente (T59) e liquidez dividida entre token velho e
+novo (T40). Contra preço inicial maior: só compra tempo
+logarítmico, com ticket fracionário maior. A deriva só vira
+problema rápido sob regimes de custo que o pacote §10 já rejeita
+ou sob tendência secular — a T60 é também teste de estresse do
+§10.
+
+### Recomendação: declarar a política de denominação no pacote §10, junto com o destino do DOWN perdido (T59)
+
+### O que o responsável pelo projeto precisa decidir (Tese 60)
+
+1. Nunca há split/reverse-split (a unidade é o que for), ou há
+   banda de redenominação (ex.: fora de US$ 1–10.000)?
+2. Se houver banda: migração com qual janela, e o que acontece
+   com quem não migra (fantasma T59 com resgate do seguro)?
+3. Preço inicial continua US$ 100, ou maior (US$ 1.000 compra
+   229 dias a +1%/dia) apesar do ticket fracionário?
+4. A política vale também para o ciclo novo pós-resgate total,
+   que já recomeça a US$ 100?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -1871,6 +1927,7 @@ dormente que voltar.
 - [ ] **Tese 57 (janela de migração de venue):** mover o short com o vault vivo deixa delta 0 (fecha antes) ou delta −2 (abre antes) — erro de US$ 9.000 a BTC ±10% nos dois, mas só o overlap mata (fronteira +50%, shortfall bruto US$ 18.000 a +60%) e pede segunda margem (capital pré-posicionado ou 45/45 com perna 2x); tranches dividem o erro por k (US$ 900 a k=10), migrar no settle semanal zera a taxa incremental (contra US$ 54), janela presa domina (gap 7d a −10%/dia: −US$ 46.953,28 vs alvo). Sequência padrão, k, pausa de fluxo e prazo máximo com aborto declarados? Decidir junto com o pacote §10, a Tese 4, a T23, a T27, a T35 e a T50.
 - [ ] **Tese 58 (chave owner comprometida):** extrair é limitado (`setVault` travado, taxa máx. 10 bps captura US$ 81 no fim de jogo, saque direto só do seguro — US$ 4.500 na grade de 5% do NAV; pause+compra a −25% rende US$ 2.241), destruir não (pause+renounce trava US$ 90.000, perda de US$ 81.000 na grade de recuperação de 10%; `emergencyClose` a BTC −50% entrega US$ 90.000 vs US$ 135.000; rebalance do owner 10/dia×7d queima US$ 13.933,52 se re-liquidar, M4). Matriz de poderes por camada declarada (valor = multisig+timelock, pause com expiração automática, guard no rebalance do owner)? Decidir junto com o pacote §10, a T35, a T40 e a T57.
 - [ ] **Tese 59 (DOWN perdido/supply fantasma):** perder DOWN não beneficia ninguém (fantasma no `totalSupply`, preço parado em US$ 100,00, prêmio de escassez limitado a US$ 100,10 pelo mint) — λ=10% prende US$ 9.000 seguindo o NAV (US$ 13.500 a BTC −50%), λ=25% superestima o float por 1,33x, ativos saindo todos deixam vault fantasma com short 2x e keeper a US$ 260–2.600/ano, perda de 1,0%/ano × 10 anos acumula US$ 8.605,61 presos; sweep de inatividade entrega os US$ 9.000 aos restantes (preço US$ 111,11) ou confisca o dormente, prova de vida a F=5 custa 5,00% de saldo de US$ 100. Destino do DOWN perdido declarado (preso/sweep/encerramento com resgate do seguro, prazo, regra do relógio, exceção p/ contratos)? Decidir junto com o pacote §10, a T38, a T40, a T43 e a T53.
+- [ ] **Tese 60 (denominação):** a unidade de US$ 100 deriva — BTC +1,0%/dia leva o DOWN a US$ 2,55 em um ano e a US$ 1 em 458 dias, BTC −1,0%/dia infla a US$ 3.778,34 em um ano, arrasto de 0,30%/dia chega a US$ 1 em 1.533 dias com BTC parado (pacote §10: US$ 98,45 após um ano), tick de US$ 0,01 é 10,00% do preço a US$ 0,10; corrigir depois é migração de token (fantasma T59), decidir antes é papel (cada 10x no preço inicial compra 229 dias a +1%/dia). Política declarada: nunca split, banda de redenominação com migração, ou preço inicial maior? Decidir junto com o pacote §10, a T38, a T40 e a T59.
 
 ## O que este material não conseguiu verificar
 
@@ -1924,3 +1981,4 @@ dormente que voltar.
 - **Tese 57 (janela de migração de venue):** criada e integrada 2026-12-12 — números verificados rodando `sim_t57_migracao_venue.py` (batem com `results_t57_migracao_venue.csv`), cenário 70 cruza os mesmos números. Ressalvas mantidas: grades de movimento (±10%, +50%, +60%, ±10%/dia preso) sem fonte no repo e atomicidade fecha+abre por par de venues não verificada (M4 — a linha atômica é condicional), delta constante durante a janela (fills parciais/slippage fora), mint/resgate durante a janela não tabelados, margem de manutenção da perna dividida é T51 por cima, caminhos à mão sem história real (M9).
 - **Tese 58 (chave owner comprometida):** criada e integrada 2026-12-12 — números verificados rodando `sim_t58_chave_owner.py` (batem com `results_t58_chave_owner.csv`), cenário 71 cruza os mesmos números. Ressalvas mantidas: grades de seguro (1/5/10% do NAV) e de desconto/recuperação secundária (10/25/90%) sem fonte no repo, queima por rebalance repetido condicional a o adapter real re-liquidar o nocional inteiro (M4; no mock custa zero), extorsão/posição externa/recuperação jurídica fora, pause com expiração e resgate imune são desenho proposto, não implementado, caminhos à mão sem história real (M9).
 - **Tese 59 (DOWN perdido/supply fantasma):** criada e integrada 2026-12-13 — números verificados rodando `sim_t59_down_perdido.py` (batem com `results_t59_down_perdido.csv`), cenário 72 cruza os mesmos números. Ressalvas mantidas: grades de λ (1–25%), taxa de perda anual (0,1–1,0%/ano), F do keeper/prova de vida (US$ 5/50) sem fonte no repo e fração perdida inobservável por construção (perdido = dormente on-chain), BTC parado salvo nas linhas ±50% (funding/settle fora), resgate dos ativos bruto de taxa, depleção do vault fantasma linear sem custos proporcionais, sweep/prova de vida/encerramento são desenho proposto, não implementado, herança/recuperação social/escheat fora, caminhos à mão sem história real (M9).
+- **Tese 60 (denominação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t60_denominacao.py` (batem com `results_t60_denominacao.csv`), cenário 73 cruza os mesmos números. Ressalvas mantidas: caminhos de retorno diário constante à mão sem história real (M9), arrasto de 0,18/0,30%/dia e pacote −1,55%/ano do repo, tick de US$ 0,01 ilustrativo sem fonte de venue, funding fora salvo onde o arrasto o resume, banda/migração/preço inicial são desenho proposto, não implementado.

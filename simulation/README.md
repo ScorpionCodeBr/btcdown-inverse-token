@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 72 scenarios in the
-terminal (26 core scenarios computed here, 27–72 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 73 scenarios in the
+terminal (26 core scenarios computed here, 27–73 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1585,6 +1585,28 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package, T38, T40, T43, T53. Full analysis in
    `teses-radicais/T59_down-perdido.md`; decision summary in
    `DECISOES_TESES_1_4_7.md` (Tese 59).
+
+73. T60 denomination-drift comparison (tese radical T60, added
+   2026-12-13): not computed by `simulate.py` — cross-referenced
+   from `sim_t60_denominacao.py` / `results_t60_denominacao.csv`
+   and printed as Scenario 73. The US$ 100 unit is arbitrary and
+   drifts: BTC +0.5%/day for a year (BTC 6.17x) takes DOWN to
+   16.05; +1%/day to 2.55 in a year, US$ 1 in 458 days, US$ 0.10
+   in 687 days; BTC -1%/day inflates the unit to 3,778.34 in a
+   year and 10,000 in 463 days. Drag alone with BTC flat:
+   0.18%/day leaves 51.81 after a year, 0.30%/day reaches US$ 1
+   in 1,533 days, while the section-10 package (-1.55%/yr)
+   leaves 98.45. An illustrative US$ 0.01 tick is 0.01% of price
+   at 100, 1% at US$ 1 and 10% at US$ 0.10. Each 10x of initial
+   price buys 229 days of drift at +1%/day. Reverse split/split
+   100:1 restores 100 arithmetically but needs a token
+   migration (the T59 ghost, made on purpose). Constant-return
+   hand paths, no real history (M9); tick illustrative, no venue
+   tick quoted in the repo. Verdict: declare the denomination
+   policy in the section-10 package, with T59. Decide with the
+   section-10 package, T38, T40, T59. Full analysis in
+   `teses-radicais/T60_denominacao.md`; decision summary in
+   `DECISOES_TESES_1_4_7.md` (Tese 60).
 
 ## Limitations
 
