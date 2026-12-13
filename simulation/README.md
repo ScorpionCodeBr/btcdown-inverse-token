@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 81 scenarios in the
-terminal (26 core scenarios computed here, 27–81 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 82 scenarios in the
+terminal (26 core scenarios computed here, 27–82 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1781,6 +1781,24 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T66 and the section-10 package. Full analysis in
    `teses-radicais/T68_down-colateral-loop.md`; decision summary
    in `DECISOES_TESES_1_4_7.md` (Tese 68).
+
+82. T69 DOWN as future-revenue hedge comparison (tese radical T69,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t69_hedge_receita.py` /
+   `results_t69_hedge_receita.csv` and printed as Scenario 82.
+   Buying DOWN at the notional of 1 BTC of future revenue locks
+   one day exactly (US$ 90,000 at BTC -50% and +50%, US$ 180 of
+   fees), but the static hedge is long gamma: +10%/day x7 ends at
+   US$ 128,431.26 and -10%/day x10 at US$ 174,817.88, while
+   volatile sideways bleeds US$ 7,889.66 in 10 days and
+   US$ 21,654.71 in 30. Capital is 100% of notional vs 20% perp
+   margin in the grade — US$ 3,600/year of opportunity cost at
+   5%/year. Receiving only 0.5 BTC with a full hedge leaves
+   US$ 22,500 in a +50% rally. Verdict: size by guaranteed minimum
+   revenue; publish the capital-vs-margin trade honestly. Decide
+   with T39, T40 and the section-10 package. Full analysis in
+   `teses-radicais/T69_hedge-receita-futura.md`; decision summary
+   in `DECISOES_TESES_1_4_7.md` (Tese 69).
 
 ## Limitations
 

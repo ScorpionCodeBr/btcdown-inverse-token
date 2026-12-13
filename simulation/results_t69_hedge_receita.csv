@@ -1,0 +1,16 @@
+key,descricao,valor_usd,extra
+T69-A1,1 dia BTC -50%: patrimonio liquido US$ (extra=sem hedge),90000.0000,45000.0000
+T69-A2,1 dia BTC +50%: patrimonio liquido US$ (extra=sem hedge),90000.0000,135000.0000
+T69-A3,taxas montar+desmontar hedge US$ (extra=frac nocional),180.0000,0.0020
+T69-B1,tendencia +10%/dia x7: patrimonio US$ (extra=sem hedge),128431.2600,175384.5390
+T69-B2,tendencia -10%/dia x10: patrimonio US$ (extra=sem hedge),174817.8810,31381.0596
+T69-B3,tendencia +10%/dia x10: patrimonio US$ (extra=sem hedge),174817.8810,233436.8214
+T69-C1,lateral volatil 10d: patrimonio US$ (extra=sangria),82110.3420,7889.6580
+T69-C2,lateral volatil 30d: patrimonio US$ (extra=sangria),68345.2859,21654.7141
+T69-D1,capital p/ hedge via DOWN US$ (extra=frac nocional),90000.0000,1.0000
+T69-D2,margem perp curto 20% US$ (extra=capital extra DOWN),18000.0000,72000.0000
+T69-D3,custo oportunidade capital extra 5%/ano US$ (extra=frac nocional),3600.0000,0.0400
+T69-D4,"hedge 50% capital, BTC -50% 1d: patrimonio US$ (extra=sem hedge)",67500.0000,45000.0000
+T69-E1,BTC +100% 1d: patrimonio US$ (extra=sem hedge),90000.0000,180000.0000
+T69-E2,"recebe 0,5 BTC, BTC -50%: patrimonio US$ (extra=alvo)",67500.0000,90000.0000
+T69-E3,"recebe 0,5 BTC, BTC +50%: patrimonio US$ (extra=alvo)",22500.0000,90000.0000

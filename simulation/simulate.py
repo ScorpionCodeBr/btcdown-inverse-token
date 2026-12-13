@@ -683,6 +683,8 @@ T67_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t67_governanca_supply_elastico.csv")
 T68_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t68_down_colateral_loop.csv")
+T69_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t69_hedge_receita.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4299,6 +4301,61 @@ def print_t68_comparison():
     print("loop exposure is not the -1x promise. Decide with T40,")
     print("T62, T66, section-10 package.")
 
+def print_t69_comparison():
+    """Scenario 82 — T69 DOWN as a hedge for future BTC revenue.
+
+    Numbers come from ``sim_t69_hedge_receita.py`` (buying DOWN at
+    the revenue notional locks one day exactly -- US$ 90,000 at BTC
+    -50% and +50% -- but the static hedge is long gamma: trends pay
+    both ways, volatile sideways bleeds US$ 7,889.66 in 10 days,
+    capital is 100% of notional vs 20% perp margin in the grade,
+    and receiving only 0.5 BTC with a full hedge leaves US$ 22,500
+    in a +50% rally) and are read back from
+    ``results_t69_hedge_receita.csv``. Full analysis in
+    ``teses-radicais/T69_hedge-receita-futura.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 69).
+    """
+    print("\n== Scenario 82 — T69: DOWN as future-revenue hedge ==")
+    print("Locks one day exactly, bleeds in volatile sideways,")
+    print("and ties up 100% of the notional in capital.")
+    print("Source: sim_t69_hedge_receita.py /")
+    print("results_t69_hedge_receita.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T69_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t69_hedge_receita.csv not found — run sim_t69_hedge_receita.py to generate it.")
+        return
+    wanted = [
+        ("T69-A1", "1d BTC -50%: net wealth US$ (extra=unhedged)"),
+        ("T69-A2", "1d BTC +50%: net wealth US$ (extra=unhedged)"),
+        ("T69-B2", "-10%/d x10: net wealth US$ (extra=unhedged)"),
+        ("T69-C1", "volatile sideways 10d US$ (extra=bleed)"),
+        ("T69-C2", "volatile sideways 30d US$ (extra=bleed)"),
+        ("T69-D3", "extra capital cost/yr US$ (extra=frac)"),
+        ("T69-E2", "receive 0.5 BTC, -50% US$ (extra=target)"),
+        ("T69-E3", "receive 0.5 BTC, +50% US$ (extra=target)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t69_hedge_receita.csv: {', '.join(missing)} — re-run sim_t69_hedge_receita.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: size by guaranteed minimum revenue, not expected;")
+    print("capital cost vs perp margin is the trade. Decide with")
+    print("T39, T40, section-10 package.")
+
 
 def main():
     scenarios = []
@@ -4906,6 +4963,9 @@ def main():
 
     # Scenario 81 — T68 DOWN as collateral / recursive loop (cross-referenced from sim_t68_down_colateral_loop.py)
     print_t68_comparison()
+
+    # Scenario 82 — T69 future-revenue hedge (cross-referenced from sim_t69_hedge_receita.py)
+    print_t69_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

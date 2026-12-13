@@ -2297,6 +2297,48 @@ composabilidade. Nada impede o loop — precifica e declara.
 4. Livro de estresse conta resgate correlacionado de loopers
    junto com a T66?
 
+## Tese 69 — DOWN como hedge de receita futura em BTC (tese radical, 2026-12-13)
+
+### O que é
+
+A T39 tratou o estoque de BTC já detido; quem vai **receber** BTC
+(minerador, prestador pago em BTC) com custos em USD quer travar o
+valor da receita. Comprar DOWN no nocional da receita dá delta −1
+no primeiro dia, mas exige capital de 100% do nocional e o hedge
+estático é long gamma. Análise completa em
+`teses-radicais/T69_hedge-receita-futura.md`; números de
+`simulation/sim_t69_hedge_receita.py` (self-checks OK), cenário 82
+cruza os mesmos números. Nada aplicado ao contrato.
+
+### Os números já medidos
+
+Receita de 1 BTC, alvo US$ 90.000. Um dia: **US$ 90.000 exatos** a
+BTC −50% e a +50% (taxas US$ 180). Tendência paga dos dois lados:
++10%/dia ×7 = US$ 128.431,26; −10%/dia ×10 = US$ 174.817,88.
+Lateral volátil sangra: **US$ 7.889,66 em 10 dias** e
+US$ 21.654,71 em 30. Capital de 100% do nocional contra margem de
+20% de perp na grade — custo de oportunidade de US$ 3.600/ano
+(4,00% do nocional) a 5%/ano. BTC +100% num dia: US$ 90.000 exatos,
+sem folga. Receber só 0,5 BTC com hedge cheio: US$ 67.500 na queda
+de 50% e **US$ 22.500** na alta de 50% — erro de quantidade vira
+aposta descoberta.
+
+### Trade-off
+
+Contra o perp curto, o DOWN perde em eficiência de capital e ganha
+em não ter chamada de margem nem venue. Como hedge de fluxo não é
+seguro de receita: é posição convexa financiada integralmente, que
+precisa ser dimensionada pela receita mínima garantida.
+
+### Recomendação: documentar o uso com a tabela honesta e o dimensionamento pela receita mínima, sem vender como seguro
+
+### O que o responsável pelo projeto precisa decidir (Tese 69)
+
+1. Documentar hedge-de-receita no whitepaper, ou não mirar esse
+   público?
+2. Guia pela receita mínima garantida entra na documentação?
+3. Comparação publicada com perp curto (capital × margem)?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -2363,6 +2405,7 @@ composabilidade. Nada impede o loop — precifica e declara.
 - [ ] **Tese 66 (realimentação do fluxo):** o delta do rebalanceamento é pró-cíclico e exato — |trade| = k·NAV·|r|, k = 4 no base e k = 2 no pacote §10; a η = 0,10/ADV US$ 2 bi, A = 1,0183 a NAV US$ 90 mi e 1,2195 a US$ 900 mi, rally exógeno de +82% já mata a US$ 900 mi, A² = 1,4872; teto A ≤ 1,01 é NAV US$ 49,5 mi (~US$ 29,8 mi p/ A ≤ 1,05 no estresse ADV/4, η = 0,20). Orçamento de amplificação no teto de mint, execução fatiada e delta-only no adapter? Decidir junto com o pacote §10, a T31, a T35 e a T43.
 - [ ] **Tese 67 (governança/supply elástico):** se DOWN votar, controle é alugável — mintar a maioria custa US$ 179,91 em taxas (flash loan US$ 260,91 na grade de 9 bps) contra US$ 45.000 da compra, que cai para US$ 22.500 após BTC +50%; timelock sozinho não defende, lock expõe ao −1x (US$ 9.000 num dia de +10%), poder ponderado limita o dia 1 a 3,23%, sem quorum turnout de 10% cai por US$ 18,19. Qual ativo vota (DOWN ponderado+quorum / token separado / multisig permanente)? Decidir junto com a T58, o pacote §10 e a Fase 3.
 - [ ] **Tese 68 (DOWN como colateral/loop):** loop recursivo leva a −2x a −4x, mas dívida em BTC + colateral inverso liquidam a +25,93% (LTV 50%), +13,33% (65%) e +6,25% (75%) — dívida em USD aguentaria +41,18/+23,53/+11,76%; sobreviver ao dia +50% exige LTV ≤ 28,33%; BTC −50% paga 2,50–4,50x; cascata de loopers a 30% do supply empurra o BTC +2,70% a NAV US$ 900 mi (T66). Publicar r*(λ)/LTV máximo e declarar o loop fora da promessa? Decidir junto com a T40, a T62, a T66 e o pacote §10.
+- [ ] **Tese 69 (hedge de receita futura):** trava 1 dia exato (US$ 90.000 a ±50%), mas é long gamma financiado com 100% do nocional — sangra US$ 7.889,66 em 10 dias laterais, custo de oportunidade de 4,00%/ano contra margem de perp na grade, e receber 0,5 BTC com hedge cheio deixa US$ 22.500 na alta de 50%. Documentar com dimensionamento pela receita mínima? Decidir junto com a T39, a T40 e o pacote §10.
 
 ## O que este material não conseguiu verificar
 
@@ -2425,3 +2468,4 @@ composabilidade. Nada impede o loop — precifica e declara.
 - **Tese 66 (realimentação do fluxo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t66_realimentacao_fluxo.py` (batem com `results_t66_realimentacao_fluxo.csv`), cenário 79 cruza os mesmos números. Ressalvas: η/ADV grades ilustrativas sem fonte (medir é M4), impacto linear (raiz quadrada da T43 daria outra curva), um rebalanceamento só sem mint/resgate simultâneos, agregado de outros produtos fora, fatiamento entre decaimento total e impacto permanente sem medição, caminhos à mão sem série real (M9).
 - **Tese 67 (governança com supply elástico):** criada e integrada 2026-12-13 — números verificados rodando `sim_t67_governanca_supply_elastico.py` (batem com `results_t67_governanca_supply_elastico.csv`), cenário 80 cruza os mesmos números. Ressalvas: BTC parado no ida-e-volta (movimento é o caso do lock), compra de maioria ao NAV sem desconto T40/impacto/float (T62), taxa de flash loan é grade ilustrativa sem fonte, snapshot/checkpoint nas formas declaradas (implementação é desenho da Fase 3), hedge externo do lock não precificado, turnout de 10% é grade, laterais dos cenários 3 e 18 sem série real (M9).
 - **Tese 68 (DOWN como colateral/loop recursivo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t68_down_colateral_loop.py` (batem com `results_t68_down_colateral_loop.csv`), cenário 81 cruza os mesmos números. Ressalvas: LTV/limiar de liquidação/juros/bônus são grades ilustrativas sem fonte (medir é M4, venue nem existe para o DOWN), mint ao NAV sem desconto T40 nem impacto, liquidação instantânea sem leilão/slippage (T62), funding fora, cascata com impacto linear da T66 e fração de loopers hipotética, sem série real (M9).
+- **Tese 69 (hedge de receita futura):** criada e integrada 2026-12-13 — números verificados rodando `sim_t69_hedge_receita.py` (batem com `results_t69_hedge_receita.csv`), cenário 82 cruza os mesmos números. Ressalvas: margem de perp e custo de oportunidade são grades sem fonte (M4), funding fora, desconto T40 fora, sem série real (M9), impostos/contabilidade fora.
