@@ -3329,6 +3329,49 @@ troca com o sinal de φ, e a mediana alta do λ=0 esconde
 Decidir junto com a T26, T36, T90, T91, T92, T93 e o
 pacote §10.
 
+## Tese 95 — λ adaptativo: estimar φ funciona, a troca de regime cobra o atraso (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T95_lambda-adaptativo.md`;
+números de `simulation/sim_t95_lambda_adaptativo.py`
+(self-checks OK, semente fixa 95), cenário 108 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Regra adaptativa (φ̂ lag-1 de janela 30/60/90 dias;
+φ̂ < 0 → λ = 0,25, senão λ = 1; variante com limiar
+−0,15) contra λ = 1, λ = 0,25 fixo, catraca e oráculo,
+em 2.000 caminhos AR(1) de 90 dias por regime
+(σ 3,5%/dia, histórico prévio de 90 dias). Com φ fixo
+em ±0,4 a janela 60 empata com o oráculo na mediana
+(φ = −0,4: US$ 89.225,80, +5,55% sobre o λ = 1;
+φ = +0,4: US$ 83.891,02, igual ao λ = 1) — estimar o
+sinal é fácil quando |φ| é grande. A φ = 0 a regra de
+sinal puro fica em λ = 0,25 em 58,89% dos dias por
+viés negativo do estimador (~−1/(W−1)); o limiar
+−0,15 corta o falso positivo para 3,33% dos dias. Na
+troca de sinal no dia 45 o atraso decide: de −0,4
+para +0,4 a janela 30 captura 65,4% do ganho do
+oráculo (+2,53% sobre o λ = 1), a janela 60 captura
+~0% e a 90 fica abaixo do λ = 1; no sentido contrário
+a janela 30 captura 70,6%, a 60 captura 56,0% e a 90,
+24,3%. Janela longa "robusta" entrega o ganho na troca
+para momentum, o sentido em que λ baixo sangra.
+
+### Recomendação: λ adaptativo só com janela curta (~30 dias), limiar negativo declarado e M9 medindo nível de φ, taxa de troca de sinal e comportamento perto de φ = 0; sem isso, reset cheio
+
+### O que o responsável pelo projeto precisa decidir (Tese 95)
+
+1. O M9 mede também a estabilidade/taxa de troca de
+   sinal de φ, e não só o nível médio?
+2. Se λ adaptativo entrar em variante, janela curta e
+   limiar negativo são obrigatórios no desenho, com o
+   rótulo de que entre trocas o produto pode estar no
+   canto errado por semanas?
+3. Se o φ real for pequeno (|φ| ≲ 0,1), λ adaptativo
+   sai de consideração junto com o λ parcial fixo?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94 e
+o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3423,6 +3466,7 @@ pacote §10.
 - [ ] **Tese 92 (λ assimétrico):** a catraca de segurança (λ=1 após alta, 0,5 após queda) fica com as duas fronteiras boas — alta suave +10%/dia US$ 3.815,20 como o λ=1, crash+recuperação US$ 45.000,00 como o λ=0,5, lateral US$ 77.758,34 — e vende a composição do crash (−10%/dia: US$ 1.074.988,28 contra US$ 1.570.446,20); a inversa está dominada; gatilho de beta ≥1,25 é gatilho de retorno disfarçado (r ≥ +11,11%), nunca dispara no lateral (US$ 81.807,09) e quase iguala o λ=1 na alta suave (US$ 3.166,59). Catraca/gatilho entra em alguma variante ou o reset cheio segue como definição? Decidir junto com a T26, T36, T90, T91 e o pacote §10.
 - [ ] **Tese 93 (λ sob retornos mistos):** sob 2.000 caminhos sintéticos de 90 dias por regime, as medianas diferem por menos de ~1,3% entre regras; a catraca vence o λ=1 em 63,40% (neutro) e 79,10% (alta) dos caminhos, mas só 41,85% na queda; o gatilho ≥1,25 dispara em 0,42% dos dias e vira λ=0,5 disfarçado (1,10 dispara em 8,45%); sobra o giro (57,16%/74,63% do cheio), que em maker vale US$ 28,24/US$ 16,73 por 90 dias. λ parcial segue em consideração como desconto de custo/fronteiras, não de NAV? Decidir junto com a T26, T36, T90, T91, T92 e o pacote §10.
 - [ ] **Tese 94 (λ sob autocorrelação):** a φ=0 as medianas quase coincidem (replica a T93); a φ=−0,4 a mediana cai monotonicamente com λ (0,25: +5,43% sobre o λ=1, catraca vence em 99,85% dos caminhos) e a φ=+0,4 o sinal inverte (λ=1 melhor, catraca vence em 2,95%); não há λ interior ótimo — o canto troca com o sinal de φ. A medição do φ real (M9) vira pré-requisito de qualquer λ<1, e sem φ negativo demonstrado o reset cheio fecha a questão? Decidir junto com a T26, T36, T90, T91, T92, T93 e o pacote §10.
+- [ ] **Tese 95 (λ adaptativo):** estimar o sinal de φ funciona com |φ| grande e estável (janela 60 empata com o oráculo a φ = ±0,4), mas a φ = 0 a regra de sinal fica em λ = 0,25 em 58,89% dos dias por viés do estimador (limiar −0,15 corta para 3,33%) e na troca de sinal no dia 45 só a janela 30 captura o ganho do oráculo (65,4%/70,6%; janela 60 ~0% na troca para momentum, janela 90 abaixo do λ = 1). M9 mede nível, taxa de troca e φ ≈ 0 antes de qualquer λ adaptativo, com janela curta e limiar obrigatórios? Decidir junto com a T26, T36, T90, T91, T92, T93, T94 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3512,3 +3556,4 @@ pacote §10.
 - **Tese 92 (λ assimétrico):** criada e integrada 2026-12-13 — números verificados rodando `sim_t92_lambda_assimetrico.py` (batem com `results_t92_lambda_assimetrico.csv`), cenário 105 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — retornos limpos fazem o gatilho de beta parecer melhor do que seria com retornos mistos; grade λ ∈ {0,5; 1} e um único limiar (1,25) sem varredura; NAV bruto de funding/custos salvo giro, piso zero, liquidação C1 não modelada além do zero do NAV bruto; sinal do dia conhecido no reset, sem modelar latência de execução.
 - **Tese 93 (λ sob retornos mistos):** criada e integrada 2026-12-13 — números verificados rodando `sim_t93_lambda_misto.py` (batem com `results_t93_lambda_misto.csv`, semente fixa 93), cenário 106 cruza os mesmos números. Ressalvas: caminhos sintéticos lognormais iid sem série real (M9) — sem cauda gorda, agrupamento de volatilidade, gap de fim de semana nem autocorrelação; μ/σ em grade; erro de amostragem de 2.000 caminhos torna diferenças abaixo de ~0,5% não-ranking; NAV bruto salvo giro/custo em grade maker (M4), piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 94 (λ sob autocorrelação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t94_lambda_autocorrelacao.py` (batem com `results_t94_lambda_autocorrelacao.csv`, semente fixa 94, autocorrelação amostral confere com φ), cenário 107 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade larga de estresse, não estimativa; φ fixo por 90 dias, sem cauda gorda, agrupamento de volatilidade nem gap; erro de amostragem de 2.000 caminhos torna diferenças abaixo de ~0,5% não-ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 95 (λ adaptativo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t95_lambda_adaptativo.py` (batem com `results_t95_lambda_adaptativo.csv`, semente fixa 95, oráculo idêntico ao fixo nos regimes de φ constante), cenário 108 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ = ±0,4 é grade larga e com |φ| ≲ 0,1 o erro do estimador engole o sinal; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.

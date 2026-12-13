@@ -1,0 +1,122 @@
+key,descricao,valor_usd,extra
+T95-S1,sanidade phi_hat serie alternada (extra=limiar 0),-0.9833,0.0000
+T95-PHIm04-L1,PHIm04 90d mediana NAV L1 US$ (extra=vence lambda=1),84530.4325,0.0000
+T95-PHIm04-L1ON,"PHIm04 fracao de dias lambda=0,25 L1 (extra=acerto de sinal vs phi)",0.0000,0.0000
+T95-PHIm04-L1T,PHIm04 90d giro mediano L1 US$ (extra=mediana / mediana oraculo),438502.2787,0.9474
+T95-PHIm04-L025,PHIm04 90d mediana NAV L025 US$ (extra=vence lambda=1),89225.8032,0.9955
+T95-PHIm04-L025ON,"PHIm04 fracao de dias lambda=0,25 L025 (extra=acerto de sinal vs phi)",1.0000,1.0000
+T95-PHIm04-L025T,PHIm04 90d giro mediano L025 US$ (extra=mediana / mediana oraculo),121271.1147,1.0000
+T95-PHIm04-CATRACA,PHIm04 90d mediana NAV CATRACA US$ (extra=vence lambda=1),86669.9301,1.0000
+T95-PHIm04-CATRACAON,"PHIm04 fracao de dias lambda=0,25 CATRACA (extra=acerto de sinal vs phi)",0.0000,0.0000
+T95-PHIm04-CATRACAT,PHIm04 90d giro mediano CATRACA US$ (extra=mediana / mediana oraculo),294253.1242,0.9714
+T95-PHIm04-ORACULO,PHIm04 90d mediana NAV ORACULO US$ (extra=vence lambda=1),89225.8032,0.9955
+T95-PHIm04-ORACULOON,"PHIm04 fracao de dias lambda=0,25 ORACULO (extra=acerto de sinal vs phi)",1.0000,1.0000
+T95-PHIm04-ORACULOT,PHIm04 90d giro mediano ORACULO US$ (extra=mediana / mediana oraculo),121271.1147,1.0000
+T95-PHIm04-ADAPT30,PHIm04 90d mediana NAV ADAPT30 US$ (extra=vence lambda=1),89207.6065,0.9955
+T95-PHIm04-ADAPT30ON,"PHIm04 fracao de dias lambda=0,25 ADAPT30 (extra=acerto de sinal vs phi)",1.0000,1.0000
+T95-PHIm04-ADAPT30T,PHIm04 90d giro mediano ADAPT30 US$ (extra=mediana / mediana oraculo),124582.7804,0.9998
+T95-PHIm04-ADAPT60,PHIm04 90d mediana NAV ADAPT60 US$ (extra=vence lambda=1),89225.8032,0.9955
+T95-PHIm04-ADAPT60ON,"PHIm04 fracao de dias lambda=0,25 ADAPT60 (extra=acerto de sinal vs phi)",1.0000,1.0000
+T95-PHIm04-ADAPT60T,PHIm04 90d giro mediano ADAPT60 US$ (extra=mediana / mediana oraculo),121312.5680,1.0000
+T95-PHIm04-ADAPT90,PHIm04 90d mediana NAV ADAPT90 US$ (extra=vence lambda=1),89225.8032,0.9955
+T95-PHIm04-ADAPT90ON,"PHIm04 fracao de dias lambda=0,25 ADAPT90 (extra=acerto de sinal vs phi)",1.0000,1.0000
+T95-PHIm04-ADAPT90T,PHIm04 90d giro mediano ADAPT90 US$ (extra=mediana / mediana oraculo),121275.8550,1.0000
+T95-PHIm04-ADAPT60T,PHIm04 90d mediana NAV ADAPT60T US$ (extra=vence lambda=1),89228.0265,0.9935
+T95-PHIm04-ADAPT60TON,"PHIm04 fracao de dias lambda=0,25 ADAPT60T (extra=acerto de sinal vs phi)",1.0000,1.0000
+T95-PHIm04-ADAPT60TT,PHIm04 90d giro mediano ADAPT60T US$ (extra=mediana / mediana oraculo),124603.2656,1.0000
+T95-PHI0-L1,PHI0 90d mediana NAV L1 US$ (extra=vence lambda=1),84554.0853,0.0000
+T95-PHI0-L1ON,"PHI0 fracao de dias lambda=0,25 L1 (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHI0-L1T,PHI0 90d giro mediano L1 US$ (extra=mediana / mediana oraculo),435910.5602,1.0000
+T95-PHI0-L025,PHI0 90d mediana NAV L025 US$ (extra=vence lambda=1),84703.1148,0.5380
+T95-PHI0-L025ON,"PHI0 fracao de dias lambda=0,25 L025 (extra=acerto de sinal vs phi)",1.0000,0.0000
+T95-PHI0-L025T,PHI0 90d giro mediano L025 US$ (extra=mediana / mediana oraculo),160358.1392,1.0018
+T95-PHI0-CATRACA,PHI0 90d mediana NAV CATRACA US$ (extra=vence lambda=1),84693.8122,0.6195
+T95-PHI0-CATRACAON,"PHI0 fracao de dias lambda=0,25 CATRACA (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHI0-CATRACAT,PHI0 90d giro mediano CATRACA US$ (extra=mediana / mediana oraculo),327389.6343,1.0017
+T95-PHI0-ORACULO,PHI0 90d mediana NAV ORACULO US$ (extra=vence lambda=1),84554.0853,0.0000
+T95-PHI0-ORACULOON,"PHI0 fracao de dias lambda=0,25 ORACULO (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHI0-ORACULOT,PHI0 90d giro mediano ORACULO US$ (extra=mediana / mediana oraculo),435910.5602,1.0000
+T95-PHI0-ADAPT30,PHI0 90d mediana NAV ADAPT30 US$ (extra=vence lambda=1),84761.2979,0.5050
+T95-PHI0-ADAPT30ON,"PHI0 fracao de dias lambda=0,25 ADAPT30 (extra=acerto de sinal vs phi)",0.5889,0.4111
+T95-PHI0-ADAPT30T,PHI0 90d giro mediano ADAPT30 US$ (extra=mediana / mediana oraculo),281020.5635,1.0025
+T95-PHI0-ADAPT60,PHI0 90d mediana NAV ADAPT60 US$ (extra=vence lambda=1),84780.0615,0.4635
+T95-PHI0-ADAPT60ON,"PHI0 fracao de dias lambda=0,25 ADAPT60 (extra=acerto de sinal vs phi)",0.5889,0.4111
+T95-PHI0-ADAPT60T,PHI0 90d giro mediano ADAPT60 US$ (extra=mediana / mediana oraculo),282704.2252,1.0027
+T95-PHI0-ADAPT90,PHI0 90d mediana NAV ADAPT90 US$ (extra=vence lambda=1),84595.6834,0.4450
+T95-PHI0-ADAPT90ON,"PHI0 fracao de dias lambda=0,25 ADAPT90 (extra=acerto de sinal vs phi)",0.5889,0.4111
+T95-PHI0-ADAPT90T,PHI0 90d giro mediano ADAPT90 US$ (extra=mediana / mediana oraculo),282439.9509,1.0005
+T95-PHI0-ADAPT60T,PHI0 90d mediana NAV ADAPT60T US$ (extra=vence lambda=1),84443.2613,0.2650
+T95-PHI0-ADAPT60TON,"PHI0 fracao de dias lambda=0,25 ADAPT60T (extra=acerto de sinal vs phi)",0.0333,0.9667
+T95-PHI0-ADAPT60TT,PHI0 90d giro mediano ADAPT60T US$ (extra=mediana / mediana oraculo),402701.0980,0.9987
+T95-PHIp04-L1,PHIp04 90d mediana NAV L1 US$ (extra=vence lambda=1),83891.0214,0.0000
+T95-PHIp04-L1ON,"PHIp04 fracao de dias lambda=0,25 L1 (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHIp04-L1T,PHIp04 90d giro mediano L1 US$ (extra=mediana / mediana oraculo),434101.7700,1.0000
+T95-PHIp04-L025,PHIp04 90d mediana NAV L025 US$ (extra=vence lambda=1),77365.0733,0.0095
+T95-PHIp04-L025ON,"PHIp04 fracao de dias lambda=0,25 L025 (extra=acerto de sinal vs phi)",1.0000,0.0000
+T95-PHIp04-L025T,PHIp04 90d giro mediano L025 US$ (extra=mediana / mediana oraculo),207881.1534,0.9222
+T95-PHIp04-CATRACA,PHIp04 90d mediana NAV CATRACA US$ (extra=vence lambda=1),81947.2524,0.0300
+T95-PHIp04-CATRACAON,"PHIp04 fracao de dias lambda=0,25 CATRACA (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHIp04-CATRACAT,PHIp04 90d giro mediano CATRACA US$ (extra=mediana / mediana oraculo),353133.0050,0.9768
+T95-PHIp04-ORACULO,PHIp04 90d mediana NAV ORACULO US$ (extra=vence lambda=1),83891.0214,0.0000
+T95-PHIp04-ORACULOON,"PHIp04 fracao de dias lambda=0,25 ORACULO (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHIp04-ORACULOT,PHIp04 90d giro mediano ORACULO US$ (extra=mediana / mediana oraculo),434101.7700,1.0000
+T95-PHIp04-ADAPT30,PHIp04 90d mediana NAV ADAPT30 US$ (extra=vence lambda=1),83851.5306,0.0830
+T95-PHIp04-ADAPT30ON,"PHIp04 fracao de dias lambda=0,25 ADAPT30 (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHIp04-ADAPT30T,PHIp04 90d giro mediano ADAPT30 US$ (extra=mediana / mediana oraculo),426882.6153,0.9995
+T95-PHIp04-ADAPT60,PHIp04 90d mediana NAV ADAPT60 US$ (extra=vence lambda=1),83891.0214,0.0070
+T95-PHIp04-ADAPT60ON,"PHIp04 fracao de dias lambda=0,25 ADAPT60 (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHIp04-ADAPT60T,PHIp04 90d giro mediano ADAPT60 US$ (extra=mediana / mediana oraculo),433509.5523,1.0000
+T95-PHIp04-ADAPT90,PHIp04 90d mediana NAV ADAPT90 US$ (extra=vence lambda=1),83891.0214,0.0010
+T95-PHIp04-ADAPT90ON,"PHIp04 fracao de dias lambda=0,25 ADAPT90 (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHIp04-ADAPT90T,PHIp04 90d giro mediano ADAPT90 US$ (extra=mediana / mediana oraculo),434013.4282,1.0000
+T95-PHIp04-ADAPT60T,PHIp04 90d mediana NAV ADAPT60T US$ (extra=vence lambda=1),83891.0214,0.0000
+T95-PHIp04-ADAPT60TON,"PHIp04 fracao de dias lambda=0,25 ADAPT60T (extra=acerto de sinal vs phi)",0.0000,1.0000
+T95-PHIp04-ADAPT60TT,PHIp04 90d giro mediano ADAPT60T US$ (extra=mediana / mediana oraculo),434101.7700,1.0000
+T95-TROCAmp-L1,TROCAmp 90d mediana NAV L1 US$ (extra=vence lambda=1),84239.5803,0.0000
+T95-TROCAmp-L1ON,"TROCAmp fracao de dias lambda=0,25 L1 (extra=acerto de sinal vs phi)",0.0000,0.5000
+T95-TROCAmp-L1T,TROCAmp 90d giro mediano L1 US$ (extra=mediana / mediana oraculo),437914.5044,0.9753
+T95-TROCAmp-L025,TROCAmp 90d mediana NAV L025 US$ (extra=vence lambda=1),83715.2694,0.3335
+T95-TROCAmp-L025ON,"TROCAmp fracao de dias lambda=0,25 L025 (extra=acerto de sinal vs phi)",1.0000,0.5000
+T95-TROCAmp-L025T,TROCAmp 90d giro mediano L025 US$ (extra=mediana / mediana oraculo),168326.3096,0.9693
+T95-TROCAmp-CATRACA,TROCAmp 90d mediana NAV CATRACA US$ (extra=vence lambda=1),84181.4427,0.5615
+T95-TROCAmp-CATRACAON,"TROCAmp fracao de dias lambda=0,25 CATRACA (extra=acerto de sinal vs phi)",0.0000,0.5000
+T95-TROCAmp-CATRACAT,TROCAmp 90d giro mediano CATRACA US$ (extra=mediana / mediana oraculo),325774.9762,0.9747
+T95-TROCAmp-ORACULO,TROCAmp 90d mediana NAV ORACULO US$ (extra=vence lambda=1),86369.1677,0.9700
+T95-TROCAmp-ORACULOON,"TROCAmp fracao de dias lambda=0,25 ORACULO (extra=acerto de sinal vs phi)",0.5000,1.0000
+T95-TROCAmp-ORACULOT,TROCAmp 90d giro mediano ORACULO US$ (extra=mediana / mediana oraculo),281056.9370,1.0000
+T95-TROCAmp-ADAPT30,TROCAmp 90d mediana NAV ADAPT30 US$ (extra=vence lambda=1),85632.5004,0.7285
+T95-TROCAmp-ADAPT30ON,"TROCAmp fracao de dias lambda=0,25 ADAPT30 (extra=acerto de sinal vs phi)",0.6778,0.8111
+T95-TROCAmp-ADAPT30T,TROCAmp 90d giro mediano ADAPT30 US$ (extra=mediana / mediana oraculo),245067.0883,0.9915
+T95-TROCAmp-ADAPT60,TROCAmp 90d mediana NAV ADAPT60 US$ (extra=vence lambda=1),84232.3627,0.4815
+T95-TROCAmp-ADAPT60ON,"TROCAmp fracao de dias lambda=0,25 ADAPT60 (extra=acerto de sinal vs phi)",0.8444,0.6556
+T95-TROCAmp-ADAPT60T,TROCAmp 90d giro mediano ADAPT60 US$ (extra=mediana / mediana oraculo),206208.3689,0.9753
+T95-TROCAmp-ADAPT90,TROCAmp 90d mediana NAV ADAPT90 US$ (extra=vence lambda=1),83999.3569,0.3580
+T95-TROCAmp-ADAPT90ON,"TROCAmp fracao de dias lambda=0,25 ADAPT90 (extra=acerto de sinal vs phi)",1.0000,0.5000
+T95-TROCAmp-ADAPT90T,TROCAmp 90d giro mediano ADAPT90 US$ (extra=mediana / mediana oraculo),180895.0727,0.9726
+T95-TROCAmp-ADAPT60T,TROCAmp 90d mediana NAV ADAPT60T US$ (extra=vence lambda=1),85103.2365,0.6680
+T95-TROCAmp-ADAPT60TON,"TROCAmp fracao de dias lambda=0,25 ADAPT60T (extra=acerto de sinal vs phi)",0.7111,0.7667
+T95-TROCAmp-ADAPT60TT,TROCAmp 90d giro mediano ADAPT60T US$ (extra=mediana / mediana oraculo),236019.6772,0.9853
+T95-TROCApm-L1,TROCApm 90d mediana NAV L1 US$ (extra=vence lambda=1),84586.8251,0.0000
+T95-TROCApm-L1ON,"TROCApm fracao de dias lambda=0,25 L1 (extra=acerto de sinal vs phi)",0.0000,0.5000
+T95-TROCApm-L1T,TROCApm 90d giro mediano L1 US$ (extra=mediana / mediana oraculo),434837.2769,0.9738
+T95-TROCApm-L025,TROCApm 90d mediana NAV L025 US$ (extra=vence lambda=1),84203.8652,0.3445
+T95-TROCApm-L025ON,"TROCApm fracao de dias lambda=0,25 L025 (extra=acerto de sinal vs phi)",1.0000,0.5000
+T95-TROCApm-L025T,TROCApm 90d giro mediano L025 US$ (extra=mediana / mediana oraculo),163487.3798,0.9694
+T95-TROCApm-CATRACA,TROCApm 90d mediana NAV CATRACA US$ (extra=vence lambda=1),84919.8487,0.5675
+T95-TROCApm-CATRACAON,"TROCApm fracao de dias lambda=0,25 CATRACA (extra=acerto de sinal vs phi)",0.0000,0.5000
+T95-TROCApm-CATRACAT,TROCApm 90d giro mediano CATRACA US$ (extra=mediana / mediana oraculo),319673.7143,0.9777
+T95-TROCApm-ORACULO,TROCApm 90d mediana NAV ORACULO US$ (extra=vence lambda=1),86860.6248,0.9750
+T95-TROCApm-ORACULOON,"TROCApm fracao de dias lambda=0,25 ORACULO (extra=acerto de sinal vs phi)",0.5000,1.0000
+T95-TROCApm-ORACULOT,TROCApm 90d giro mediano ORACULO US$ (extra=mediana / mediana oraculo),278327.6035,1.0000
+T95-TROCApm-ADAPT30,TROCApm 90d mediana NAV ADAPT30 US$ (extra=vence lambda=1),86192.3243,0.9305
+T95-TROCApm-ADAPT30ON,"TROCApm fracao de dias lambda=0,25 ADAPT30 (extra=acerto de sinal vs phi)",0.3778,0.8444
+T95-TROCApm-ADAPT30T,TROCApm 90d giro mediano ADAPT30 US$ (extra=mediana / mediana oraculo),315280.6679,0.9923
+T95-TROCApm-ADAPT60,TROCApm 90d mediana NAV ADAPT60 US$ (extra=vence lambda=1),85859.4631,0.8170
+T95-TROCApm-ADAPT60ON,"TROCApm fracao de dias lambda=0,25 ADAPT60 (extra=acerto de sinal vs phi)",0.2000,0.7000
+T95-TROCApm-ADAPT60T,TROCApm 90d giro mediano ADAPT60 US$ (extra=mediana / mediana oraculo),368923.0011,0.9885
+T95-TROCApm-ADAPT90,TROCApm 90d mediana NAV ADAPT90 US$ (extra=vence lambda=1),85139.5448,0.4785
+T95-TROCApm-ADAPT90ON,"TROCApm fracao de dias lambda=0,25 ADAPT90 (extra=acerto de sinal vs phi)",0.0333,0.5333
+T95-TROCApm-ADAPT90T,TROCApm 90d giro mediano ADAPT90 US$ (extra=mediana / mediana oraculo),403875.9498,0.9802
+T95-TROCApm-ADAPT60T,TROCApm 90d mediana NAV ADAPT60T US$ (extra=vence lambda=1),85190.2642,0.5610
+T95-TROCApm-ADAPT60TON,"TROCApm fracao de dias lambda=0,25 ADAPT60T (extra=acerto de sinal vs phi)",0.0667,0.5667
+T95-TROCApm-ADAPT60TT,TROCApm 90d giro mediano ADAPT60T US$ (extra=mediana / mediana oraculo),402326.7490,0.9808

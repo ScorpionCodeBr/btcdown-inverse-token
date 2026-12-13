@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 107 scenarios in the
-terminal (26 core scenarios computed here, 27–107 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 108 scenarios in the
+terminal (26 core scenarios computed here, 27–108 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2453,6 +2453,36 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 94).
 
+
+108. T95 adaptive lambda (tese radical T95,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t95_lambda_adaptativo.py`
+   / `results_t95_lambda_adaptativo.csv` and printed as
+   Scenario 108. A trailing-autocorrelation sign rule
+   (window 30/60/90 days; phi-hat < 0 -> lambda=0.25,
+   else lambda=1; threshold variant phi-hat < -0.15)
+   against lambda=1, fixed 0.25, the T92 ratchet and an
+   oracle that knows the day's true phi, over 2,000
+   seeded synthetic 90-day AR(1) paths per regime
+   (sigma 3.5%/day, 90-day warm-up). With phi fixed at
+   +/-0.4 the 60-day window matches the oracle median
+   (phi=-0.4: US$ 89,225.80, +5.55% over lambda=1;
+   phi=+0.4: US$ 83,891.02, equal to lambda=1). At
+   phi=0 the pure sign rule sits at lambda=0.25 on
+   58.89% of days from estimator bias (~-1/(W-1)); the
+   -0.15 threshold cuts that to 3.33%. On a day-45 sign
+   flip the lag decides: -0.4 to +0.4, the 30-day
+   window captures 65.4% of the oracle gain (+2.53%
+   over lambda=1), 60 days captures ~0% and 90 days
+   ends below lambda=1; the reverse flip captures
+   70.6% / 56.0% / 24.3%. Verdict: adaptive lambda
+   needs a short window, a declared negative
+   threshold, and M9 measuring phi level, sign-flip
+   rate and behaviour near phi=0. Decide with T26,
+   T36, T90-T94 and the section-10 package. Full
+   analysis in `teses-radicais/T95_lambda-adaptativo.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 95).
 
 ## Limitations
 

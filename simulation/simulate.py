@@ -735,6 +735,8 @@ T93_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t93_lambda_misto.csv")
 T94_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t94_lambda_autocorrelacao.csv")
+T95_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t95_lambda_adaptativo.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5841,6 +5843,68 @@ def print_t94_comparison():
     print("Decide with T26, T36, T90-T93, section-10.")
 
 
+def print_t95_comparison():
+    """Scenario 108 — T95 adaptive lambda (estimating phi).
+
+    Numbers come from ``sim_t95_lambda_adaptativo.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per regime,
+    sigma 3.5%/day, 90-day warm-up history: with phi fixed
+    at -0.4/+0.4 a 60-day trailing autocorrelation sign
+    rule matches the oracle median; at phi=0 the sign
+    rule sits at lambda=0.25 on 58.89% of days from
+    estimator bias; on a day-45 sign flip the 30-day
+    window captures 65.4%/70.6% of the oracle gain while
+    60/90-day windows give it back on the flip to
+    momentum) and are read back from
+    ``results_t95_lambda_adaptativo.csv``.
+    Full analysis in ``teses-radicais/T95_lambda-adaptativo.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 95).
+    """
+    print("\n== Scenario 108 — T95: adaptive lambda ==")
+    print("Estimating phi works; the regime flip")
+    print("charges for the window lag.")
+    print("Source: sim_t95_lambda_adaptativo.py /")
+    print("results_t95_lambda_adaptativo.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T95_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t95_lambda_adaptativo.csv not found — run sim_t95_lambda_adaptativo.py to generate it.")
+        return
+    wanted = [
+        ("T95-PHIm04-L1", "phi=-0.4 median NAV lambda=1 US$ (extra=beat)"),
+        ("T95-PHIm04-ADAPT60", "phi=-0.4 median NAV adapt60 US$ (extra=beat)"),
+        ("T95-PHIp04-ADAPT60", "phi=+0.4 median NAV adapt60 US$ (extra=beat)"),
+        ("T95-PHI0-ADAPT60ON", "phi=0 share days lambda=0.25 adapt60 (extra=hit)"),
+        ("T95-PHI0-ADAPT60TON", "phi=0 share days lambda=0.25 thr-0.15 (extra=hit)"),
+        ("T95-TROCAmp-ORACULO", "flip - to + median NAV oracle US$ (extra=beat)"),
+        ("T95-TROCAmp-ADAPT30", "flip - to + median NAV adapt30 US$ (extra=beat)"),
+        ("T95-TROCAmp-ADAPT60", "flip - to + median NAV adapt60 US$ (extra=beat)"),
+        ("T95-TROCApm-ORACULO", "flip + to - median NAV oracle US$ (extra=beat)"),
+        ("T95-TROCApm-ADAPT30", "flip + to - median NAV adapt30 US$ (extra=beat)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t95_lambda_adaptativo.csv: {', '.join(missing)} — re-run sim_t95_lambda_adaptativo.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: adaptive lambda needs a short window,")
+    print("a negative threshold, and M9 flip-rate data.")
+    print("Decide with T26, T36, T90-T94, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -6525,6 +6589,9 @@ def main():
 
     # Scenario 107 — T94 lambda under autocorrelation (cross-referenced from sim_t94_lambda_autocorrelacao.py)
     print_t94_comparison()
+
+    # Scenario 108 — T95 adaptive lambda (cross-referenced from sim_t95_lambda_adaptativo.py)
+    print_t95_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
