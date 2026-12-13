@@ -703,6 +703,8 @@ T77_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t77_dca_down.csv")
 T78_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t78_regras_saida.csv")
+T79_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t79_lp_amm.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4875,6 +4877,60 @@ def print_t78_comparison():
     print("section-10 package.")
 
 
+def print_t79_comparison():
+    """Scenario 92 — T79 LP in an AMM (DOWN/USDC vs DOWN/BTC).
+
+    Numbers come from ``sim_t79_lp_amm.py`` (US$ 90,000 constant-
+    product pool, 50/50, vs holding both legs: DOWN/USDC LP is
+    half-DOWN plus short volatility and goes to zero on the +100%
+    day; DOWN/BTC LP destroys the T70 hedge in both directions)
+    and are read back from ``results_t79_lp_amm.csv``. Full
+    analysis in ``teses-radicais/T79_lp-amm.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 79).
+    """
+    print("\n== Scenario 92 — T79: LP in an AMM ==")
+    print("Providing DOWN liquidity is selling")
+    print("volatility -- and, vs BTC, the hedge.")
+    print("Source: sim_t79_lp_amm.py /")
+    print("results_t79_lp_amm.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T79_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t79_lp_amm.csv not found — run sim_t79_lp_amm.py to generate it.")
+        return
+    wanted = [
+        ("T79-A1", "LP DOWN/USDC BTC -50% US$ (extra=hold)"),
+        ("T79-A4", "LP DOWN/USDC BTC +50% US$ (extra=hold)"),
+        ("T79-A6", "LP DOWN/USDC BTC +100% US$ (extra=hold)"),
+        ("T79-C1", "LP DOWN/BTC BTC -50% US$ (extra=hold)"),
+        ("T79-C4", "LP DOWN/BTC BTC +50% US$ (extra=hold)"),
+        ("T79-D3", "sideways +-10% 30d LP US$ (extra=hold)"),
+        ("T79-E2", "sigma 5%/d LVR/yr (extra=turnover/day)"),
+        ("T79-F3", "volume to pay DOWN/BTC IL US$ (extra=x)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t79_lp_amm.csv: {', '.join(missing)} — re-run sim_t79_lp_amm.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: incentivise DOWN/USDC if anything,")
+    print("never DOWN/BTC; show the +100% zero.")
+    print("Decide with T40, T62, T70, T72,")
+    print("section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5511,6 +5567,9 @@ def main():
 
     # Scenario 91 — T78 holder exit rules (cross-referenced from sim_t78_regras_saida.py)
     print_t78_comparison()
+
+    # Scenario 92 — T79 LP in an AMM (cross-referenced from sim_t79_lp_amm.py)
+    print_t79_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

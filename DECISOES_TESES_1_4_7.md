@@ -2699,6 +2699,39 @@ US$ 127.695,39 com stop contra US$ 163.007,64 segurando.
 
 Decidir junto com a T15, T61, T69, T72, T73 e o pacote §10.
 
+## Tese 79 — LP em AMM: fornecer liquidez ao DOWN é vender o hedge (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T79_lp-amm.md`; números de
+`simulation/sim_t79_lp_amm.py` (self-checks OK), cenário 92
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Pool de produto constante de US$ 90.000 (50/50) contra segurar
+as duas pernas. LP DOWN/USDC é meio DOWN mais short de
+volatilidade (valor US$ 90.000·√k): BTC −50% num dia fecha
+US$ 110.227,04 contra US$ 112.500,00 do hold (IL −2,02%); BTC
++50% fecha US$ 63.639,61 contra US$ 67.500,00 (IL −5,72%); e o
+dia de +100% zera o LP inteiro (US$ 0 contra US$ 45.000,00 do
+hold), porque a arbitragem drena o USDC. LP DOWN/BTC destrói
+o hedge da T70 nos dois sentidos (valor escala √(1−r²)): BTC
+−50% ou +50% fecham os dois US$ 77.942,29 contra US$ 90.000,00
+do hold. Lateral de 30 dias a ±10%/dia: LP US$ 78.428,79
+contra hold US$ 79.172,64. LVR ≈ σ²/8 ao dia: a σ = 5%/dia,
+11,41%/ano do pool, exigindo turnover de 10,42%/dia a taxa de
+30 bps (grade) para empatar; no par DOWN/BTC o LVR
+quadruplica. Pagar o IL de um dia de +50% com taxas de 30 bps
+exige 14,30x o pool em volume (44,66x no DOWN/BTC).
+
+### Recomendação: se houver incentivo a LP, só DOWN/USDC, nunca DOWN/BTC, mostrando o zero no dia de +100% e o turnover de equilíbrio por σ; o custo da liquidez da T62 é este LVR
+
+### O que o responsável pelo projeto precisa decidir (Tese 79)
+
+1. Incentivo a LP entra no desenho, e só no par DOWN/USDC?
+2. Material de LP mostra o zero no +100% e o LVR por σ, ou
+   liquidez secundária fica sem incentivo e sem promessa?
+3. LP concentrado (faixa) é desencorajado no material?
+
+Decidir junto com a T40, T62, T70, T72 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -2777,6 +2810,8 @@ Decidir junto com a T15, T61, T69, T72, T73 e o pacote §10.
 - [ ] **Tese 77 (DCA em DOWN):** aporte periódico é metade do relógio (51,67% de exposição média; queda −2%/dia: DCA US$ 124.138,32 contra US$ 163.022,54 do único), crash cedo paga US$ 91.500 contra US$ 135.000 do crash tarde, e no lateral a fase do calendário inverte o sinal (±2%: +0,39% numa fase, −1,58% na outra, único −1,17%). Publicar a tabela honesta se houver aportes programados? Frequência que dilua o custo fixo? Decidir junto com a T53, T61, T63, T69, T72, T73 e o pacote §10.
 - [ ] **Tese 78 (regras de saída):** stop de 20% sai a −21,53% (overshoot diário), no gap de +50% qualquer stop sai a US$ 45.000 igual a segurar, no lateral é temporizador de decay (24,32 dias a ±10%/dia) e no V trava US$ 70.624,51 onde segurar fecha US$ 89.461,51; como hedge, desliga a proteção antes do crash (US$ 127.695,39 contra US$ 163.007,64). Publicar a tabela honesta se houver material de saída? Aviso no material de hedge? Decidir junto com a T15, T61, T69, T72, T73 e o pacote §10.
 
+- [ ] **Tese 79 (LP em AMM):** LP DOWN/USDC é meio DOWN mais short de volatilidade e zera inteiro no dia de +100% (US$ 0 contra US$ 45.000,00 do hold); LP DOWN/BTC destrói o hedge da T70 nos dois sentidos (US$ 77.942,29 contra US$ 90.000,00 a BTC ±50%); LVR a σ = 5%/dia é 11,41%/ano do pool (turnover de equilíbrio de 10,42%/dia a 30 bps, grade) e quadruplica no par com BTC. Incentivar só DOWN/USDC mostrando o zero, ou nenhum incentivo? Decidir junto com a T40, T62, T70, T72 e o pacote §10.
+
 ## O que este material não conseguiu verificar
 
 - **Custo da assincronia (Tese 4):** nenhum cenário modela execução assíncrona; keeper fee, slippage real e latência do keeper do GMX não têm número no repo. Front-running/MEV ganhou quantificação ilustrativa na Tese 31 (cenário 44) — grades `i = f = 1%` sem fonte; a extração real continua sem base até o M4.
@@ -2848,3 +2883,4 @@ Decidir junto com a T15, T61, T69, T72, T73 e o pacote §10.
 - **Tese 76 (short de DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t76_short_down.py` (batem com `results_t76_short_down.csv`), cenário 89 cruza os mesmos números. Ressalvas: LT/taxa de mint/prêmio são grades ilustrativas sem fonte (M4), equilíbrio usa a aproximação da T72 com mu = 0 e funding constante (real é M8), DOWN bruto além do funding (custos internos, desconto T40/T62 na recompra forçada e impostos fora), payoff diário do desenho base sem a fronteira intradiária do short, sem série real (M9).
 - **Tese 77 (DCA em DOWN):** criada e integrada 2026-12-13 — números verificados rodando `sim_t77_dca_down.py` (batem com `results_t77_dca_down.csv`), cenário 90 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9; a fase do ciclo é construída), taxa de mint/custo fixo/funding são grades sem fonte (M4/M8), DOWN bruto além do funding onde dito (custos internos, desconto T40/T62, impostos e rendimento do caixa não aportado fora), payoff diário do desenho base sem a fronteira intradiária do short.
 - **Tese 78 (regras de saída):** criada e integrada 2026-12-13 — números verificados rodando `sim_t78_regras_saida.py` (batem com `results_t78_regras_saida.csv`), cenário 91 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9), regras só no fechamento diário sem reentrada e caixa a zero, taxa de resgate de 10 bps é grade sem fonte (M4/M8), DOWN bruto além da taxa onde dita (custos internos, desconto T40/T62, funding e impostos fora), payoff diário do desenho base sem a fronteira intradiária do short.
+- **Tese 79 (LP em AMM):** criada e integrada 2026-12-13 — números verificados rodando `sim_t79_lp_amm.py` (batem com `results_t79_lp_amm.csv`), cenário 92 cruza os mesmos números. Ressalvas: pool de produto constante sem faixa concentrada, caminhos à mão sem série real (M9), LVR é aproximação de 2ª ordem (σ constante, arbitragem contínua sem gás), taxa de 30 bps é grade sem fonte (M4), volume real/incentivos/desconto T40 fora, DOWN bruto (custos internos, funding, impostos fora), payoff diário do desenho base.

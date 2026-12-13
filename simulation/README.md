@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 91 scenarios in the
-terminal (26 core scenarios computed here, 27–91 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 92 scenarios in the
+terminal (26 core scenarios computed here, 27–92 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2014,6 +2014,33 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package. Full analysis in
    `teses-radicais/T78_regras-de-saida.md`; decision summary
    in `DECISOES_TESES_1_4_7.md` (Tese 78).
+
+92. T79 LP-in-an-AMM comparison (tese radical T79, added
+   2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t79_lp_amm.py` /
+   `results_t79_lp_amm.csv` and printed as Scenario 92.
+   US$ 90,000 constant-product pool, 50/50, vs holding both
+   legs. LP DOWN/USDC is half-DOWN plus short volatility
+   (value 90,000*sqrt(k)): BTC -50% in a day closes
+   US$ 110,227.04 vs US$ 112,500.00 hold (IL -2.02%), BTC
+   +50% closes US$ 63,639.61 vs US$ 67,500.00 (IL -5.72%),
+   and the +100% day zeroes the whole LP (US$ 0 vs
+   US$ 45,000.00 hold) as arbitrage drains the USDC. LP
+   DOWN/BTC destroys the T70 hedge in both directions
+   (value scales sqrt(1-r^2)): BTC -50% or +50% both close
+   US$ 77,942.29 vs US$ 90,000.00 hold. Sideways 30 days at
+   +-10%/day: LP US$ 78,428.79 vs hold US$ 79,172.64 (decay
+   on half the capital plus IL). LVR ~ sigma^2/8 per day:
+   at sigma 5%/day, 11.41%/year of the pool, needing
+   10.42%/day turnover at a 30 bps pool fee (grade) to
+   break even; DOWN/BTC quadruples LVR. Paying one +50%
+   day's IL from 30 bps fees needs 14.30x the pool in
+   volume (44.66x for DOWN/BTC). Verdict: incentivise
+   DOWN/USDC if anything, never DOWN/BTC, and show the
+   +100% zero. Decide with T40, T62, T70, T72 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T79_lp-amm.md`; decision summary in
+   `DECISOES_TESES_1_4_7.md` (Tese 79).
 
 ## Limitations
 
