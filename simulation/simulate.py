@@ -723,6 +723,8 @@ T87_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t87_down_strangle_vendido.csv")
 T88_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t88_iron_condor.csv")
+T89_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t89_asas_assimetricas.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5463,6 +5465,65 @@ def print_t88_comparison():
     print("Decide with T15, T39, T69, T72, T73,")
     print("T81, T82, T83, T84, T85, T86, T87, section-10 package.")
 
+def print_t89_comparison():
+    """Scenario 102 — T89 DOWN + asymmetric wings (the cheap
+    put wing returns the crash; the dear call wing does not
+    return the floor).
+
+    Numbers come from ``sim_t89_asas_assimetricas.py`` (only
+    the put wing over T87's sold strangle: net premium
+    US$ 4,374.57, crash -50% pays US$ 40,374.57, better than
+    T88's US$ 39,286.23, sideways cover back to 20.20% of
+    the +-10%/day decay -- at the price of a naked sold
+    call, equity zero at +55% in a day; only the call wing
+    keeps the crash capped at US$ 12,816.62 and still
+    leaves equity of -US$ 9,000) and are read back from
+    ``results_t89_asas_assimetricas.csv``. Full analysis in
+    ``teses-radicais/T89_asas-assimetricas.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 89).
+    """
+    print("\n== Scenario 102 — T89: DOWN + asymmetric wings ==")
+    print("Cheap put wing returns the crash;")
+    print("dear call wing does not return the floor.")
+    print("Source: sim_t89_asas_assimetricas.py /")
+    print("results_t89_asas_assimetricas.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T89_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t89_asas_assimetricas.csv not found — run sim_t89_asas_assimetricas.py to generate it.")
+        return
+    wanted = [
+        ("T89-A1", "net premium put wing only US$ (extra=% notional)"),
+        ("T89-A2", "net premium call wing only US$ (extra=% notional)"),
+        ("T89-B1", "put wing 1d crash -50% P&L US$ (extra=T88)"),
+        ("T89-B2", "put wing 1d rally +50% P&L US$ (extra=T88)"),
+        ("T89-B4", "call wing 1d crash -50% P&L US$ (extra=T88)"),
+        ("T89-C1", "put wing fall -2%/d 30d P&L US$ (extra=DOWN alone)"),
+        ("T89-C3", "put wing sideways +-10% P&L US$ (extra=T88)"),
+        ("T89-E2", "put wing 75k crash -50% P&L US$ (extra=72k wing)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t89_asas_assimetricas.csv: {', '.join(missing)} — re-run sim_t89_asas_assimetricas.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: insure the crash cheap,")
+    print("or pay double for a cap, not a floor.")
+    print("Decide with T15, T39, T69, T72, T73,")
+    print("T81, T82, T83, T84, T85, T86, T87, T88, section-10 package.")
+
 
 def main():
     scenarios = []
@@ -6130,6 +6191,9 @@ def main():
 
     # Scenario 101 — T88 DOWN + iron condor (cross-referenced from sim_t88_iron_condor.py)
     print_t88_comparison()
+
+    # Scenario 102 — T89 DOWN + asymmetric wings (cross-referenced from sim_t89_asas_assimetricas.py)
+    print_t89_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

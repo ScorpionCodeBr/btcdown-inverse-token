@@ -3077,6 +3077,53 @@ nocional antes de payoffs.
 Decidir junto com a T15, T39, T69, T72, T73, T81, T82,
 T83, T84, T85, T86, T87 e o pacote §10.
 
+## Tese 89 — DOWN + asas assimétricas: a asa barata devolve o crash, a cara não devolve o piso (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T89_asas-assimetricas.md`;
+números de `simulation/sim_t89_asas_assimetricas.py`
+(self-checks OK), cenário 102 cruza os mesmos números.
+Nada aplicado ao contrato.
+
+Comprar só uma asa do condor da T88. As asas não custam o
+mesmo (put US$ 72.000 por US$ 530,40; call US$ 108.000
+por US$ 1.088,34, 2,05x — ±20% aritmético não é
+simétrico em log) nem entregam o mesmo. Só a asa put:
+prêmio líquido US$ 4.374,57 (4,86% do nocional,
+anualizado bruto 58,33% antes de payoffs), crash de −50%
+num dia +US$ 40.374,57 — melhor que os +US$ 39.286,23 da
+T88, desconto de US$ 4.625,43 sobre o DOWN sozinho —,
+tendência de queda +US$ 68.397,11, equilíbrio +4,86%,
+financiamento do decay de volta a 20,20% no lateral
+±10%/dia (combo −US$ 17.280,15) e 4,15x no ±2%/dia
+(+US$ 3.321,54). O preço é a call vendida nua: +50% num
+dia −US$ 76.625,43, patrimônio zero a +55%, +100%
+−US$ 166.625,43, tendência de alta −US$ 100.554,39. Só a
+asa call é o pior dos dois mundos: prêmio líquido
+US$ 3.816,62, crash continua capado em +US$ 12.816,62
+(menos que a T87 sem asa) e a alta extrema ainda deixa
+patrimônio de −US$ 9.000,00 — a asa cara compra teto,
+não piso. Sensibilidade: asa put log-simétrica
+(US$ 75.000) custa US$ 906,95, prêmio líquido
+US$ 3.998,01, mas a largura menor melhora o crash para
++US$ 42.998,01; parte da vantagem é convenção de strike,
+e o skew real de queda corrói o resto.
+
+### Recomendação: comparação de venda de volatilidade declara qual cauda está segurada e qual está nua, com patrimônio na alta extrema ao lado do prêmio; strikes em distância log ou declarados como aritméticos
+
+### O que o responsável pelo projeto precisa decidir (Tese 89)
+
+1. Material mostra a assimetria das asas (crash segurado
+   barato, piso não restaurado pela asa cara) ou só o
+   condor inteiro da T88?
+2. Call vendida nua sobre DOWN é estrutura registrável
+   do detentor ou fora de qualquer material, pelo risco
+   sem teto?
+3. Cotar asas reais com skew e spreads (M4) antes de
+   usar a assimetria da grade como régua?
+
+Decidir junto com a T15, T39, T69, T72, T73, T81, T82,
+T83, T84, T85, T86, T87, T88 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3165,6 +3212,7 @@ T83, T84, T85, T86, T87 e o pacote §10.
 - [ ] **Tese 86 (DOWN + strangle comprado):** strikes ±10% barateiam o prêmio 58,38% (US$ 4.904,97) mas criam zona morta de alta — entre +10% e +100% num dia o combo perde US$ 13.904,97 constantes, mais que os US$ 11.786,26 da T85, e o equilíbrio piora nos dois lados (−7,72%/+115,45%); a economia de US$ 6.881,30 só aparece onde as opções expiram sem valor (lateral ±10%/dia: −US$ 26.559,68 contra −US$ 33.440,98) e em tendência o combo fica US$ 2.118,70 atrás; capital 105,45% do nocional, rolagem 65,40%/ano na grade. Mostrar como aposta de lateral, não volatilidade barata? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85 e o pacote §10.
 - [ ] **Tese 87 (DOWN + strangle vendido):** vender o strangle da T86 recebe US$ 4.904,97 e financia o decay calmo (4,66x a ±2%/dia) mas só 22,65% do violento (±10%/dia), capa qualquer queda de um dia além de −10% em US$ 13.904,97 (crash −50%: contra +US$ 45.000,00 do DOWN sozinho) e descapa a alta (+50%: −US$ 76.095,03; patrimônio zero a +55%; +100%: −US$ 166.095,03); equilíbrio +5,45%, prêmio bruto 65,40%/ano antes de payoffs. Registrar que vender volatilidade vende o próprio produto? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86 e o pacote §10.
 - [ ] **Tese 88 (DOWN + iron condor):** comprar as asas ±20% sobre o strangle vendido da T87 custa US$ 1.618,74 (33,00% do prêmio), prêmio líquido US$ 3.286,23; fora das asas o combo é o DOWN sozinho menos US$ 5.713,77 (crash −50%: +US$ 39.286,23 contra +US$ 13.904,97 da T87), mas a alta extrema perde US$ 95.713,77 com teto — patrimônio de −US$ 9.000,00, piso zero quebrado sem margem extra — e o financiamento do decay cai para 15,18% no lateral ±10%/dia; equilíbrio +3,65%, anualizado bruto 43,82% antes de payoffs. Mostrar como a forma honesta de vender volatilidade? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86, T87 e o pacote §10.
+- [ ] **Tese 89 (DOWN + asas assimétricas):** só a asa put (US$ 530,40, 10,81% do prêmio vendido) devolve o crash melhor que o condor inteiro (+US$ 40.374,57 contra +US$ 39.286,23 da T88), prêmio líquido US$ 4.374,57, decay coberto a 20,20% no lateral ±10%/dia — mas a call vendida fica nua (patrimônio zero a +55% num dia, +100% −US$ 166.625,43); só a asa call (US$ 1.088,34, 2,05x) mantém o crash capado em +US$ 12.816,62 e ainda deixa patrimônio de −US$ 9.000,00 na alta extrema: a asa cara compra teto, não piso, e parte da assimetria é convenção de strike aritmético (asa log-simétrica de US$ 75.000 custa US$ 906,95 e melhora o crash p/ +US$ 42.998,01). Declarar qual cauda está segurada/nua em qualquer material? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86, T87, T88 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3248,3 +3296,4 @@ T83, T84, T85, T86, T87 e o pacote §10.
 - **Tese 86 (DOWN + strangle comprado):** criada e integrada 2026-12-13 — números verificados rodando `sim_t86_down_strangle.py` (batem com `results_t86_down_strangle.csv`), cenário 99 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (put real de US$ 81.000 mais cara e call de US$ 99.000 mais barata que a grade com skew de queda; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85, strikes fixos em ±10% sem varredura de distância, opções exercidas só no vencimento sem venda de valor temporal nem ajuste de delta, rolagem com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 87 (DOWN + strangle vendido):** criada e integrada 2026-12-13 — números verificados rodando `sim_t87_down_strangle_vendido.py` (batem com `results_t87_down_strangle_vendido.csv`), cenário 100 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (com skew de queda a put real rende mais e a call menos que a grade; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85/T86, strikes fixos em ±10% sem varredura de distância, opções exercidas só no vencimento sem margem nem liquidação intradiária (a corretora corta a cauda antes do patrimônio negativo, encerrando no pior momento), sem venda de valor temporal nem ajuste de delta, prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 88 (DOWN + iron condor):** criada e integrada 2026-12-13 — números verificados rodando `sim_t88_iron_condor.py` (batem com `results_t88_iron_condor.csv`), cenário 101 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (puts reais rendem mais e calls menos que a grade com skew de queda, asas com spreads proporcionalmente maiores; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81/T83/T84/T85/T86/T87, strikes fixos em ±10%/±20% sem varredura de distância nem de largura, opções exercidas só no vencimento sem margem nem liquidação intradiária (a margem do condor é exigida desde o início e pode ser chamada no caminho), sem venda de valor temporal nem ajuste de delta, prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
+- **Tese 89 (DOWN + asas assimétricas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t89_asas_assimetricas.py` (batem com `results_t89_asas_assimetricas.csv`), cenário 102 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (com skew de queda a put real custa mais e a call menos que a grade, corroendo a assimetria medida; asas com spreads proporcionalmente maiores; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81–T88, strikes fixos sem varredura além da sensibilidade log-simétrica, opções exercidas só no vencimento sem margem nem liquidação intradiária (a call nua exige margem desde o início e pode ser liquidada no caminho), prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.

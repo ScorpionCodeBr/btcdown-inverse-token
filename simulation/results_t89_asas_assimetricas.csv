@@ -1,0 +1,20 @@
+key,descricao,valor_usd,extra
+T89-A1,premio liquido so asa put US$ (extra=% nocional),4374.5681,0.0486
+T89-A2,premio liquido so asa call US$ (extra=% nocional),3816.6244,0.0424
+T89-A3,custo asa put US$ (extra=% premio vendido),530.3977,0.1081
+T89-A4,custo asa call US$ (extra=razao call/put),1088.3415,2.0519
+T89-A5,premio so asa put anualizado 12x US$ (extra=% nocional),52494.8174,0.5833
+T89-B1,so asa put 1 dia BTC -50%: P&L US$ (extra=P&L T88 US$),40374.5681,39286.2266
+T89-B2,so asa put 1 dia BTC +50%: P&L US$ (extra=P&L T88 US$),-76625.4319,-50713.7734
+T89-B3,so asa put 1 dia BTC +100%: P&L US$ (extra=P&L so asa call US$),-166625.4319,-95183.3756
+T89-B4,so asa call 1 dia BTC -50%: P&L US$ (extra=P&L T88 US$),12816.6244,39286.2266
+T89-B5,so asa call 1 dia BTC +100%: P&L US$ (extra=patrimonio restante US$),-95183.3756,-9000.0000
+T89-C1,so asa put queda -2%/dia 30d: P&L US$ (extra=P&L DOWN sozinho US$),68397.1107,73022.5426
+T89-C2,so asa put alta +2%/dia 30d: P&L US$ (extra=P&L DOWN sozinho US$),-100554.3857,-40906.4113
+T89-C3,so asa put lateral +-10% 30d: P&L US$ (extra=P&L T88 US$),-17280.1460,-18368.4875
+T89-C4,so asa put lateral +-2% 30d: P&L US$ (extra=P&L T88 US$),3321.5380,2233.1966
+T89-D1,premio so asa put / decay lateral +-10% (extra=/ decay lateral +-2%),0.2020,4.1543
+T89-D2,equilibrio alta so asa put % (extra=equilibrio so asa call %),0.0486,0.0424
+T89-D3,alta 1 dia patrimonio zero so asa put % (extra=patrimonio apos +100% US$),0.5500,-81000.0000
+T89-E1,custo asa put log-simetrica 75k US$ (extra=premio liquido US$),906.9512,3998.0146
+T89-E2,asa put 75k crash -50% 1 dia: P&L US$ (extra=P&L so asa put 72k US$),42998.0146,40374.5681

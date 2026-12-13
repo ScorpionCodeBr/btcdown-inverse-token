@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 101 scenarios in the
-terminal (26 core scenarios computed here, 27–101 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 102 scenarios in the
+terminal (26 core scenarios computed here, 27–102 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2283,6 +2283,37 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T88_iron-condor-down.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 88).
+
+102. T89 DOWN-plus-asymmetric-wings comparison (tese
+   radical T89, added 2026-12-13): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t89_asas_assimetricas.py`
+   / `results_t89_asas_assimetricas.csv` and printed as
+   Scenario 102. Buy only one wing of T88's condor: the
+   put wing costs US$ 530.40, the call wing US$ 1,088.34
+   (2.05x — +-20% arithmetic is not log-symmetric).
+   Put wing only: net premium US$ 4,374.57, crash -50%
+   in a day +US$ 40,374.57 (better than T88's
+   +US$ 39,286.23), fall trend +US$ 68,397.11, breakeven
+   +4.86%, decay cover back to 20.20% sideways
+   +-10%/day (combo -US$ 17,280.15) and 4.15x at
+   +-2%/day (+US$ 3,321.54) — at the price of a naked
+   sold call: +50% -US$ 76,625.43, equity zero at +55%,
+   +100% -US$ 166,625.43, rise trend -US$ 100,554.39.
+   Call wing only is the worst of both: net premium
+   US$ 3,816.62, crash still capped at +US$ 12,816.62
+   (less than T87 with no wing) and extreme rally still
+   leaves equity -US$ 9,000 — the dear wing buys a cap,
+   not a floor. Log-symmetric put wing (US$ 75,000)
+   costs US$ 906.95 and improves the crash to
+   +US$ 42,998.01; part of the asymmetry is strike
+   convention, and real downside skew erodes the rest.
+   Verdict: declare which tail is insured and which is
+   naked. Decide with T15, T39, T69, T72, T73, T81, T82,
+   T83, T84, T85, T86, T87, T88 and the section-10
+   package. Full analysis in
+   `teses-radicais/T89_asas-assimetricas.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 89).
 
 ## Limitations
 
