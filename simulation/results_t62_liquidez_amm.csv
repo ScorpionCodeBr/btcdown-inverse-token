@@ -1,0 +1,15 @@
+key,caso,valor_usd,extra
+T62-A1,"LP vs hold, DOWN a US$ 150.00 (IL -2.02%)",-2272.9616,-2.0204
+T62-A2,"LP vs hold, DOWN a US$ 50.00 (IL -5.72%)",-3860.3897,-5.7191
+T62-A3,"LP vs hold, DOWN a US$ 91.23 (IL -0.11%)",-90.5429,-0.1052
+T62-A4,"LP vs hold, DOWN a US$ 10.00 (IL -42.50%)",-21039.5011,-42.504
+T62-A5,"LP vs hold, DOWN a US$ 200.00 (IL -5.72%)",-7720.7794,-5.7191
+T62-B1,venda de US$ 45 no pool (desconto %),0.045,0.0999
+T62-B2,venda de US$ 450 no pool (desconto %),4.4554,0.9901
+T62-B3,venda de US$ 900 no pool (desconto %),17.6471,1.9608
+T62-B4,"venda de US$ 9,000 no pool (desconto %)",1500.0,16.6667
+T62-C1,"pool (lado DOWN, US$) p/ saida de US$ 9.000 a <=0,10%",8991000.0,99.9
+T62-D1,volume p/ cobrir IL (DOWN 50) a taxa 0.05%,7720779.3864,85.7864
+T62-D2,volume p/ cobrir IL (DOWN 50) a taxa 0.30%,1286796.5644,14.2977
+T62-D3,volume p/ cobrir IL (DOWN 50) a taxa 1.00%,386038.9693,4.2893
+T62-E1,"IL da fatia do seguro (5% NAV) no pool, DOWN a 50",-193.0195,4.2893

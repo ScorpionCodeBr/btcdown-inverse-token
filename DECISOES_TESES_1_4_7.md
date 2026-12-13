@@ -1912,6 +1912,51 @@ e fronteira fixa conhecida concentra front-running (T31).
 3. Coortes defasadas (2/4/24) valem custo e fragmentação?
 4. Resultado por fase reportado no backtest do M9?
 
+## Tese 62 — Liquidez secundária: quem paga a saída no AMM (tese radical, 2026-12-13)
+
+### O que é
+
+Mint/resgate ao NAV é a saída primária e a T40 precifica o desconto
+secundário, mas ninguém precificava o provedor de liquidez. Um pool
+de produto constante DOWN/USDC faz o LP vender DOWN quando ele
+valoriza (BTC cai) e comprar quando desvaloriza (BTC sobe): o LP fica
+short do movimento inverso. Análise completa em
+`teses-radicais/T62_liquidez-amm.md`; números de
+`simulation/sim_t62_liquidez_amm.py` (self-checks OK), cenário 75
+cruza os mesmos números.
+
+### Os números já medidos
+
+Pool de US$ 90.000 (450 DOWN a US$ 100 + US$ 45.000): IL contra
+segurar de −2,02% (−US$ 2.272,96) a DOWN US$ 150 (BTC −50%) e
+−5,72% (−US$ 3.860,39) a DOWN US$ 50 (BTC +50%); −0,11% no 91,23 do
+cenário 3 e −42,50% a DOWN US$ 10 — com a deriva secular para baixo
+(T60), o IL não se desfaz. Só vendas até ~US$ 45 batem a taxa de
+resgate de 0,10%; saída de US$ 9.000 desconta 16,67% (US$ 1.500) e
+exigiria lado DOWN de US$ 8.991.000 (99,9x o NAV) para custar
+≤0,10%. Cobrir o IL do dia +50% só com taxas exige volume de
+85,79x/14,30x/4,29x o pool a taxas de 0,05/0,30/1,00% (grades).
+POL do seguro (5% do NAV semeando 5% do pool) queima US$ 193,02 —
+4,29% do fundo — no dia BTC +50%: correlação errada.
+
+### Trade-off
+
+Mercado secundário é conveniência de ticket pequeno, não
+profundidade: sem incentivo o LP não vem (ou sai no movimento
+grande); com incentivo, o custo é diluição/caixa orçado contra o IL;
+com POL do seguro, o fundo paga pela liquidez no dia em que pode ser
+chamado.
+
+### Recomendação: declarar no pacote §10 que a saída prometida é o resgate ao NAV, sem promessa nem incentivo padrão a mercado secundário e sem POL do seguro salvo decisão expressa
+
+### O que o responsável pelo projeto precisa decidir (Tese 62)
+
+1. O produto promete mercado secundário ou só resgate ao NAV?
+2. Incentivo a LP externo entra no orçamento? Teto?
+3. Fundo de seguro pode semear pool (POL) sabendo da correlação?
+4. Faixa concentrada em torno do NAV ou produto constante simples,
+   se houver pool oficial?
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 - [ ] **Pacote §10 (colateral USDC + lote semanal + Hyperliquid maker):** aceita ou recusa? (Muda as Teses 1 e 7 — decidir primeiro.)
@@ -1971,6 +2016,7 @@ e fronteira fixa conhecida concentra front-running (T31).
 - [ ] **Tese 59 (DOWN perdido/supply fantasma):** perder DOWN não beneficia ninguém (fantasma no `totalSupply`, preço parado em US$ 100,00, prêmio de escassez limitado a US$ 100,10 pelo mint) — λ=10% prende US$ 9.000 seguindo o NAV (US$ 13.500 a BTC −50%), λ=25% superestima o float por 1,33x, ativos saindo todos deixam vault fantasma com short 2x e keeper a US$ 260–2.600/ano, perda de 1,0%/ano × 10 anos acumula US$ 8.605,61 presos; sweep de inatividade entrega os US$ 9.000 aos restantes (preço US$ 111,11) ou confisca o dormente, prova de vida a F=5 custa 5,00% de saldo de US$ 100. Destino do DOWN perdido declarado (preso/sweep/encerramento com resgate do seguro, prazo, regra do relógio, exceção p/ contratos)? Decidir junto com o pacote §10, a T38, a T40, a T43 e a T53.
 - [ ] **Tese 60 (denominação):** a unidade de US$ 100 deriva — BTC +1,0%/dia leva o DOWN a US$ 2,55 em um ano e a US$ 1 em 458 dias, BTC −1,0%/dia infla a US$ 3.778,34 em um ano, arrasto de 0,30%/dia chega a US$ 1 em 1.533 dias com BTC parado (pacote §10: US$ 98,45 após um ano), tick de US$ 0,01 é 10,00% do preço a US$ 0,10; corrigir depois é migração de token (fantasma T59), decidir antes é papel (cada 10x no preço inicial compra 229 dias a +1%/dia). Política declarada: nunca split, banda de redenominação com migração, ou preço inicial maior? Decidir junto com o pacote §10, a T38, a T40 e a T59.
 - [ ] **Tese 61 (fase da âncora):** o "dia" é escolha de relógio e a fase decide — ida e volta dentro do dia deixa US$ 100, spike +50% cortado no topo US$ 66,67, crash −50% cortado no fundo US$ 0 (morte com o BTC de volta ao início); fase uniforme de excursão 12h espera US$ 50,00 no crash; coortes defasadas 2/4/24 diluem para US$ 50,00/75,00/95,83 ao preço de N lotes (T53) e fragmentação (T40). Hora da âncora e critério, regra de atraso do keeper, coortes ou fase única, medição por fase no M9? Decidir junto com o pacote §10, a T31, a T34, a T35 e a T37.
+- [ ] **Tese 62 (liquidez secundária/AMM):** o LP fica short do inverso — IL de −2,02% (−US$ 2.272,96) a DOWN US$ 150 e −5,72% (−US$ 3.860,39) a DOWN US$ 50 num pool de US$ 90.000, −42,50% a DOWN US$ 10 (a deriva T60 impede o IL de se desfazer); só vendas até ~US$ 45 batem o resgate de 0,10%, saída de US$ 9.000 desconta 16,67% e exigiria pool 99,9x o NAV para custar ≤0,10%; equilíbrio do LP pede volume de 4,29–85,79x o pool por movimento de ±50%; POL do seguro queima 4,29% do fundo no dia +50%. Saída prometida é só o resgate, incentivo a LP orçado ou não, POL proibido por padrão? Decidir junto com o pacote §10, a T40, a T43 e a T53.
 
 ## O que este material não conseguiu verificar
 
@@ -2026,3 +2072,4 @@ e fronteira fixa conhecida concentra front-running (T31).
 - **Tese 59 (DOWN perdido/supply fantasma):** criada e integrada 2026-12-13 — números verificados rodando `sim_t59_down_perdido.py` (batem com `results_t59_down_perdido.csv`), cenário 72 cruza os mesmos números. Ressalvas mantidas: grades de λ (1–25%), taxa de perda anual (0,1–1,0%/ano), F do keeper/prova de vida (US$ 5/50) sem fonte no repo e fração perdida inobservável por construção (perdido = dormente on-chain), BTC parado salvo nas linhas ±50% (funding/settle fora), resgate dos ativos bruto de taxa, depleção do vault fantasma linear sem custos proporcionais, sweep/prova de vida/encerramento são desenho proposto, não implementado, herança/recuperação social/escheat fora, caminhos à mão sem história real (M9).
 - **Tese 60 (denominação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t60_denominacao.py` (batem com `results_t60_denominacao.csv`), cenário 73 cruza os mesmos números. Ressalvas mantidas: caminhos de retorno diário constante à mão sem história real (M9), arrasto de 0,18/0,30%/dia e pacote −1,55%/ano do repo, tick de US$ 0,01 ilustrativo sem fonte de venue, funding fora salvo onde o arrasto o resume, banda/migração/preço inicial são desenho proposto, não implementado.
 - **Tese 61 (fase da âncora):** criada e integrada 2026-12-13 — números verificados rodando `sim_t61_fase_ancora.py` (batem com `results_t61_fase_ancora.csv`), cenário 74 cruza os mesmos números. Ressalvas: caminhos à mão, fase uniforme e 1-de-N-cortada ilustrativos, sem história real (M9).
+- **Tese 62 (liquidez secundária/AMM):** criada e integrada 2026-12-13 — números verificados rodando `sim_t62_liquidez_amm.py` (batem com `results_t62_liquidez_amm.csv`), cenário 75 cruza os mesmos números. Ressalvas: produto constante sem taxas no IL, arbitragem instantânea ao NAV, pool do tamanho do NAV como escala, grades de taxa 0,05/0,30/1,00% sem fonte de venue, liquidez concentrada e MEV (T31) fora, caminhos à mão sem história real (M9).

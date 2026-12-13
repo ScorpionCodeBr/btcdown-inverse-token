@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 74 scenarios in the
-terminal (26 core scenarios computed here, 27–74 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 75 scenarios in the
+terminal (26 core scenarios computed here, 27–75 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1626,6 +1626,28 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    Decide with the section-10 package, T31, T34, T35, T37. Full
    analysis in `teses-radicais/T61_fase-ancora.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 61).
+
+75. T62 secondary-liquidity (AMM LP) comparison (tese radical T62,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t62_liquidez_amm.py` /
+   `results_t62_liquidez_amm.csv` and printed as Scenario 75. A
+   constant-product DOWN/USDC pool of US$ 90,000 (450 DOWN at 100 +
+   45,000 USDC) makes the LP short the inverse move: impermanent
+   loss vs holding is -2.02% (US$ -2,272.96) at DOWN 150 (BTC -50%)
+   and -5.72% (US$ -3,860.39) at DOWN 50 (BTC +50%), -0.11% at the
+   decayed 91.23 of scenario 3 and -42.50% at DOWN 10 (decay means
+   the IL does not unwind). Only sells up to ~US$ 45 beat the 0.10%
+   redemption fee; a US$ 9,000 exit discounts 16.67% (US$ 1,500)
+   and would need a US$ 8,991,000 DOWN side (99.9x the NAV) to cost
+   at most 0.10%. Covering the DOWN-50 IL from pool fees alone
+   needs volume of 85.79x / 14.30x / 4.29x the pool at fee tiers
+   0.05/0.30/1.00% (illustrative grades). Insurance-fund POL (5% of
+   NAV seeding 5% of the pool) burns US$ 193.02, 4.29% of the fund,
+   on the BTC +50% day. Verdict: promise redemption at NAV, not a
+   secondary market; no insurance POL by default. Decide with the
+   section-10 package, T40, T43, T53. Full analysis in
+   `teses-radicais/T62_liquidez-amm.md`; decision summary in
+   `DECISOES_TESES_1_4_7.md` (Tese 62).
 
 ## Limitations
 

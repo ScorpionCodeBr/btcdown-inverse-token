@@ -669,6 +669,8 @@ T60_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t60_denominacao.csv")
 T61_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t61_fase_ancora.csv")
+T62_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t62_liquidez_amm.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -3860,6 +3862,68 @@ def print_t61_comparison():
     print("section-10 package, T31, T34, T35, T37.")
 
 
+def print_t62_comparison():
+    """Scenario 75 — T62 secondary liquidity (AMM LP cost).
+
+    Numbers come from ``sim_t62_liquidez_amm.py`` (a constant-product
+    DOWN/USDC pool of US$ 90,000 makes the LP short the inverse move:
+    IL vs holding -2.02% at DOWN 150 and -5.72% at DOWN 50, only
+    sells up to ~US$ 45 beat the 0.10% redemption fee, a US$ 9,000
+    exit discounts 16.67% and would need a pool 99.9x the NAV to
+    cost at most 0.10%) and are read back from
+    ``results_t62_liquidez_amm.csv``. Full analysis in
+    ``teses-radicais/T62_liquidez-amm.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 62).
+    """
+    print("\n== Scenario 75 — T62: secondary liquidity (AMM LP) ==")
+    print("Pool US$ 90,000 (450 DOWN at 100 + 45,000 USDC): the LP is")
+    print("short the inverse move. IL vs holding: -2.02% at DOWN 150")
+    print("(BTC -50%), -5.72% at DOWN 50 (BTC +50%), -42.50% at DOWN")
+    print("10 (decay means IL does not unwind). Only sells up to ~US$")
+    print("45 beat the 0.10% redemption fee; a US$ 9,000 exit")
+    print("discounts 16.67% (US$ 1,500) and needs a US$ 8,991,000")
+    print("DOWN side (99.9x NAV) to cost at most 0.10%. LP fee")
+    print("break-even volume: 85.79x/14.30x/4.29x the pool at fee")
+    print("tiers 0.05/0.30/1.00% (illustrative). Insurance POL burns")
+    print("4.29% of the fund on the BTC +50% day. Hand paths, M9.")
+    print("Source: sim_t62_liquidez_amm.py /")
+    print("results_t62_liquidez_amm.csv — cross-referenced")
+    print("here, not recomputed.")
+    try:
+        with open(T62_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t62_liquidez_amm.csv not found — run sim_t62_liquidez_amm.py to generate it.")
+        return
+    wanted = [
+        ("T62-A1", "LP vs hold, DOWN 150 (BTC -50%)"),
+        ("T62-A2", "LP vs hold, DOWN 50 (BTC +50%)"),
+        ("T62-A4", "LP vs hold, DOWN 10 (deep decay)"),
+        ("T62-B4", "sell US$ 9,000 discount cost"),
+        ("T62-C1", "pool DOWN side for 9k exit <=0.10%"),
+        ("T62-D2", "fee volume to cover IL at 0.30%"),
+        ("T62-E1", "insurance POL IL share, DOWN 50"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t62_liquidez_amm.csv: {', '.join(missing)} — re-run sim_t62_liquidez_amm.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: promise redemption at NAV, not a secondary market;")
+    print("no insurance-fund POL by default. Decide with section-10")
+    print("package, T40, T43, T53.")
+
+
 def main():
     scenarios = []
 
@@ -4445,6 +4509,9 @@ def main():
 
     # Scenario 74 — T61 anchor phase (cross-referenced from sim_t61_fase_ancora.py)
     print_t61_comparison()
+
+    # Scenario 75 — T62 secondary liquidity (cross-referenced from sim_t62_liquidez_amm.py)
+    print_t62_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
