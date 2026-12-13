@@ -729,6 +729,8 @@ T90_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t90_frequencia_reset.csv")
 T91_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t91_reset_parcial.csv")
+T92_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t92_lambda_assimetrico.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5653,6 +5655,65 @@ def print_t91_comparison():
     print("execution discount; declare the lagged beta.")
     print("Decide with T26, T36, T90, section-10 package.")
 
+def print_t92_comparison():
+    """Scenario 105 — T92 asymmetric / state-dependent lambda.
+
+    Numbers come from ``sim_t92_lambda_assimetrico.py`` (the
+    safety ratchet lambda=1 after up days, 0.5 after down
+    days keeps both good frontiers: smooth +10%/day ends at
+    3,815.20 exactly like lambda=1, crash+recovery at
+    45,000 like lambda=0.5, sideways 77,758.34 in between;
+    the price is crash compounding, -10%/day 1,074,988.28
+    vs 1,570,446.20; the inverse ratchet zeroes on
+    crash+recovery; a beta>=1.25 trigger never fires
+    sideways, 81,807.09, and nearly matches lambda=1 in
+    the smooth rally, 3,166.59) and are read back from
+    ``results_t92_lambda_assimetrico.csv``. Full analysis in
+    ``teses-radicais/T92_lambda-assimetrico.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 92).
+    """
+    print("\n== Scenario 105 — T92: asymmetric lambda ==")
+    print("The safety ratchet keeps both good frontiers")
+    print("and sells sustained-crash compounding.")
+    print("Source: sim_t92_lambda_assimetrico.py /")
+    print("results_t92_lambda_assimetrico.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T92_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t92_lambda_assimetrico.csv not found — run sim_t92_lambda_assimetrico.py to generate it.")
+        return
+    wanted = [
+        ("T92-A1", "sideways 30d NAV ratchet US$ (extra=return)"),
+        ("T92-A2", "sideways 30d NAV beta-trigger US$ (extra=return)"),
+        ("T92-B1", "smooth +10%/d NAV ratchet US$ (extra=lambda=1)"),
+        ("T92-B3", "crash+recovery NAV ratchet US$ (extra=lambda=1)"),
+        ("T92-B4", "crash+recovery NAV inverse US$ (extra=ratchet)"),
+        ("T92-B5", "smooth +10%/d NAV beta-trigger US$ (extra=lambda=1)"),
+        ("T92-C2", "-10%/d 30d NAV ratchet US$ (extra=lambda=1)"),
+        ("T92-D1", "beta after +10% day ratchet (extra=return)"),
+        ("T92-D2", "beta after -10% day ratchet (extra=return)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t92_lambda_assimetrico.csv: {', '.join(missing)} — re-run sim_t92_lambda_assimetrico.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: state-dependent lambda chooses which")
+    print("payoff to sell; the inverse ratchet is dominated.")
+    print("Decide with T26, T36, T90, T91, section-10 package.")
+
 
 def main():
     scenarios = []
@@ -6329,6 +6390,9 @@ def main():
 
     # Scenario 104 — T91 partial reset (cross-referenced from sim_t91_reset_parcial.py)
     print_t91_comparison()
+
+    # Scenario 105 — T92 asymmetric lambda (cross-referenced from sim_t92_lambda_assimetrico.py)
+    print_t92_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

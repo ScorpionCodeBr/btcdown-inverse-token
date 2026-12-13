@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 104 scenarios in the
-terminal (26 core scenarios computed here, 27–104 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 105 scenarios in the
+terminal (26 core scenarios computed here, 27–105 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2372,6 +2372,31 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package. Full analysis in
    `teses-radicais/T91_reset-parcial.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 91).
+
+105. T92 asymmetric-lambda comparison (tese radical T92,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t92_lambda_assimetrico.py`
+   / `results_t92_lambda_assimetrico.csv` and printed as
+   Scenario 105. Lambda depends on the day's sign or the
+   beta state (the open caveat of T91). The safety ratchet
+   (lambda=1 after up days, 0.5 after down days) keeps
+   both good frontiers: smooth +10%/day for 30 days ends
+   at US$ 3,815.20, exactly lambda=1, and crash -50% +
+   recovery +100% ends at US$ 45,000.00 like lambda=0.5,
+   with sideways in between at US$ 77,758.34 (-13.60%,
+   turnover 55.03% of full). The price is crash
+   compounding: -10%/day for 30 days pays
+   US$ 1,074,988.28 vs US$ 1,570,446.20 at lambda=1. The
+   inverse ratchet is dominated (crash+recovery zeroes).
+   A beta>=1.25 trigger is a return trigger in disguise
+   ((1+r)/(1-r), threshold r>=+11.11%): it never fires
+   sideways (US$ 81,807.09, the pure lambda=0.5) and
+   nearly matches lambda=1 in the smooth rally
+   (US$ 3,166.59). Verdict: state-dependent lambda
+   chooses which payoff to sell. Decide with T26, T36,
+   T90, T91 and the section-10 package. Full analysis in
+   `teses-radicais/T92_lambda-assimetrico.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 92).
 
 ## Limitations
 

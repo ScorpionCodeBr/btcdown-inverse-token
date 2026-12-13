@@ -3206,6 +3206,49 @@ gira 91,43% do λ=1 na queda e 100,39% na alta, contra
 
 Decidir junto com a T26, T36, T90 e o pacote §10.
 
+## Tese 92 — λ assimétrico: a catraca de segurança fica com as duas fronteiras boas e vende o crash (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T92_lambda-assimetrico.md`;
+números de `simulation/sim_t92_lambda_assimetrico.py`
+(self-checks OK), cenário 105 cruza os mesmos números.
+Nada aplicado ao contrato.
+
+λ dependente de estado, a ressalva aberta da T91. A
+catraca de segurança (λ=1 após dia de alta, λ=0,5 após
+dia de queda) fica com as duas fronteiras boas: alta
+suave de +10%/dia por 30 dias termina em US$ 3.815,20,
+exatamente o λ=1, e crash de −50% + recuperação de
++100% termina em US$ 45.000,00 como o λ=0,5, onde o λ=1
+zerava; lateral no meio, US$ 77.758,34 (−13,60%), giro
+de 55,03% do cheio; beta após +10% volta a 1,0000 e o
+defasado só resta do lado da queda (0,9091 após −10%).
+O preço é a composição da queda: −10%/dia por 30 dias
+paga US$ 1.074.988,28 contra US$ 1.570.446,20 do λ=1.
+A catraca inversa está dominada (crash+recuperação
+zera, alta suave rende como o λ=0,5). O gatilho de beta
+≥1,25 é gatilho de retorno disfarçado ((1+r)/(1−r),
+limiar r ≥ +11,11%): nunca dispara no lateral ±10%
+(US$ 81.807,09, o λ=0,5 puro) e quase iguala o λ=1 na
+alta suave (US$ 3.166,59) — nos caminhos à mão, compra
+quase toda a proteção sem o decay extra.
+
+### Recomendação: se alguma variante usar λ<1, a forma defensável é assimétrica para o lado da alta, declarando o beta defasado só na queda e o payoff de crash reduzido; λ fixo e λ inverso estão dominados nos caminhos medidos
+
+### O que o responsável pelo projeto precisa decidir (Tese 92)
+
+1. A catraca (ou o gatilho de beta) entra no desenho de
+   alguma variante, aceitando vender a composição do
+   crash sustentado, ou o reset cheio segue como
+   definição?
+2. Se entrar, o material declara o beta defasado só do
+   lado da queda e o payoff de crash reduzido ao lado
+   do decay menor?
+3. O limiar do gatilho é calibrado com série real (M9)
+   antes de qualquer uso, dado que em retornos mistos
+   ele deixa de ser limpo?
+
+Decidir junto com a T26, T36, T90, T91 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3297,6 +3340,7 @@ Decidir junto com a T26, T36, T90 e o pacote §10.
 - [ ] **Tese 89 (DOWN + asas assimétricas):** só a asa put (US$ 530,40, 10,81% do prêmio vendido) devolve o crash melhor que o condor inteiro (+US$ 40.374,57 contra +US$ 39.286,23 da T88), prêmio líquido US$ 4.374,57, decay coberto a 20,20% no lateral ±10%/dia — mas a call vendida fica nua (patrimônio zero a +55% num dia, +100% −US$ 166.625,43); só a asa call (US$ 1.088,34, 2,05x) mantém o crash capado em +US$ 12.816,62 e ainda deixa patrimônio de −US$ 9.000,00 na alta extrema: a asa cara compra teto, não piso, e parte da assimetria é convenção de strike aritmético (asa log-simétrica de US$ 75.000 custa US$ 906,95 e melhora o crash p/ +US$ 42.998,01). Declarar qual cauda está segurada/nua em qualquer material? Decidir junto com a T15, T39, T69, T72, T73, T81, T82, T83, T84, T85, T86, T87, T88 e o pacote §10.
 - [ ] **Tese 90 (frequência do reset):** mesmo caminho, três relógios — ida e volta intradiária de +10% por 30 dias: diário parado em US$ 90.000,00, 12h em US$ 51.900,87; tendência suave compõe ao contrário (semanal pior nos dois sentidos, 94,20%/92,40% do diário; limite contínuo é o inverso puro); alta suave de +100% num dia: horário US$ 44.081,79 contra zero do diário, mas gap de +50% liquida qualquer frequência; custo cresce com √frequência (horário 4,90x o diário). Frequência vira parâmetro medido com série real (M9) ou o diário segue como ponto declarado? Decidir junto com a T17, T26, T35, T61 e o pacote §10.
 - [ ] **Tese 91 (reset parcial λ):** cada reset move só uma fração λ do gap de delta — lateral 30 dias λ=0,5 US$ 81.807,09 (−9,10%) contra US$ 68.345,29 (−24,06%) do λ=1, mas tendência devolve a composição nos dois sentidos e o beta vira defasado (1,1111 após +10%, 0,9091 após −10% em λ=0,5; aposta em reversão, rótulo −1x só em λ=1); crash+recuperação zera o λ=1 e poupa o λ=0,5 (US$ 45.000,00), alta suave +10%/dia mata λ=0,25 no dia 12; giro em tendência não cai (91,43%/100,39% do cheio). λ vira parâmetro medido com série real (M9) ou o reset cheio segue como definição? Decidir junto com a T26, T36, T90 e o pacote §10.
+- [ ] **Tese 92 (λ assimétrico):** a catraca de segurança (λ=1 após alta, 0,5 após queda) fica com as duas fronteiras boas — alta suave +10%/dia US$ 3.815,20 como o λ=1, crash+recuperação US$ 45.000,00 como o λ=0,5, lateral US$ 77.758,34 — e vende a composição do crash (−10%/dia: US$ 1.074.988,28 contra US$ 1.570.446,20); a inversa está dominada; gatilho de beta ≥1,25 é gatilho de retorno disfarçado (r ≥ +11,11%), nunca dispara no lateral (US$ 81.807,09) e quase iguala o λ=1 na alta suave (US$ 3.166,59). Catraca/gatilho entra em alguma variante ou o reset cheio segue como definição? Decidir junto com a T26, T36, T90, T91 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3383,3 +3427,4 @@ Decidir junto com a T26, T36, T90 e o pacote §10.
 - **Tese 89 (DOWN + asas assimétricas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t89_asas_assimetricas.py` (batem com `results_t89_asas_assimetricas.csv`), cenário 102 cruza os mesmos números. Ressalvas: Black-Scholes europeu r = 0 sem skew/smile nem spread (com skew de queda a put real custa mais e a call menos que a grade, corroendo a assimetria medida; asas com spreads proporcionalmente maiores; nenhuma venue cotada, M4), σ = 3%/dia é a grade da T81–T88, strikes fixos sem varredura além da sensibilidade log-simétrica, opções exercidas só no vencimento sem margem nem liquidação intradiária (a call nua exige margem desde o início e pode ser liquidada no caminho), prêmio anualizado com prêmio constante sobre o nocional cheio, caminhos à mão sem série real (M9), DOWN bruto (custos internos, funding do vault, desconto T40/T62, impostos fora), payoff diário do desenho base com piso zero do NAV.
 - **Tese 90 (frequência do reset):** criada e integrada 2026-12-13 — números verificados rodando `sim_t90_frequencia_reset.py` (batem com `results_t90_frequencia_reset.csv`), cenário 103 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — ida e volta perfeita e tendência perfeitamente suave isolam cada efeito, e a frequência ótima depende da razão variância intradiária/tendência que só a série real mede; amostras de 12h/1h sem varredura intermediária, semanal de 30 dias com último intervalo parcial de 2 dias; custo em grade (maker 1,5 bps/lado, taker 4,5 bps/lado, σ = 3%/dia, nenhuma venue cotada, M4) sem spread, impacto, funding nem custos internos, E|r| gaussiano; liquidação na fronteira C1 de +50% por intervalo sem margem de manutenção nem liquidação parcial; NAV bruto salvo a linha de custo, piso zero do desenho base.
 - **Tese 91 (reset parcial λ):** criada e integrada 2026-12-13 — números verificados rodando `sim_t91_reset_parcial.py` (batem com `results_t91_reset_parcial.csv`), cenário 104 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — ida e volta perfeita, tendência suave e V de dois dias isolam cada efeito, e o λ ótimo depende da razão reversão/tendência que só a série real mede; grade λ ∈ {0; 0,25; 0,5; 1} sem varredura fina nem λ dependente de estado; custo em grade maker de 1,5 bps/lado (nenhuma venue cotada, M4), giro × taxa sem compor no NAV, sem spread, impacto, funding nem custos internos; NAV bruto salvo a linha de giro/custo, piso zero do desenho base, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 92 (λ assimétrico):** criada e integrada 2026-12-13 — números verificados rodando `sim_t92_lambda_assimetrico.py` (batem com `results_t92_lambda_assimetrico.csv`), cenário 105 cruza os mesmos números. Ressalvas: caminhos à mão sem série real (M9) — retornos limpos fazem o gatilho de beta parecer melhor do que seria com retornos mistos; grade λ ∈ {0,5; 1} e um único limiar (1,25) sem varredura; NAV bruto de funding/custos salvo giro, piso zero, liquidação C1 não modelada além do zero do NAV bruto; sinal do dia conhecido no reset, sem modelar latência de execução.

@@ -1,0 +1,17 @@
+key,descricao,valor_usd,extra
+T92-A1,lateral 30d NAV (A1),77758.3361,-0.1360
+T92-A1T,lateral 30d giro (A1),238353.4171,0.5503
+T92-A2,lateral 30d NAV (A2),81807.0906,-0.0910
+T92-A2T,lateral 30d giro (A2),159331.9007,0.3679
+T92-A3,lateral 30d NAV (A3),78478.3207,-0.1280
+T92-A3T,lateral 30d giro (A3),230433.5865,0.5321
+T92-B1,"catraca NAV (B1, extra=lambda=1)",3815.2042,3815.2042
+T92-B2,"catraca NAV (B2, extra=lambda=1)",49093.5887,49093.5887
+T92-B3,"catraca NAV (B3, extra=lambda=1)",45000.0000,0.0000
+T92-B4,inversa crash+recuperacao NAV (extra=catraca),0.0000,45000.0000
+T92-B5,"gatilho beta>=1,25 alta suave +10%/d NAV (extra=lambda=1)",3166.5935,3815.2042
+T92-C1,"catraca NAV queda (C1, extra=lambda=1)",159722.9190,163022.5426
+T92-C2,"catraca NAV queda (C2, extra=lambda=1)",1074988.2757,1570446.2042
+T92-D1,catraca beta apos +10%,1.0000,0.1000
+T92-D2,catraca beta apos -10%,0.9091,-0.1000
+T92-D3,"beta pre-reset dia +10% (extra=limiar r p/ 1,25)",1.2222,0.1111
