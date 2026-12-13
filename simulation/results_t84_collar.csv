@@ -1,0 +1,17 @@
+key,descricao,valor_usd,extra
+T84-A1,premio call ATM 30d sigma 3%/dia US$ (extra=% nocional),5893.1310,0.0655
+T84-A2,"premio put vendida strike 81,000 US$ (extra=fracao do premio da call)",2207.7115,0.3746
+T84-A3,"premio put vendida strike 72,000 US$ (extra=fracao do premio da call)",530.3977,0.0900
+T84-A4,"premio put vendida strike 67,500 US$ (extra=fracao do premio da call)",206.2152,0.0350
+T84-A5,strike put custo zero US$ (extra=queda ate ele),90000.0000,0.0000
+T84-B1,collar 81k premio liquido US$ (extra=capital comprometido US$),3685.4196,93685.4196
+T84-B2,collar 81k 1 dia BTC -50%: P&L US$ (extra=P&L combo T83 US$),5314.5804,39106.8690
+T84-B3,collar 81k 1 dia BTC +50%: P&L US$ (extra=P&L combo T83 US$),-3685.4196,-5893.1310
+T84-C1,custo zero 1 dia BTC -50%: P&L US$ (extra=P&L 1 dia +50% US$),0.0000,0.0000
+T84-C2,custo zero queda -2%/dia 30d: P&L US$ (extra=P&L alta +2%/dia US$),32116.1313,32116.1313
+T84-C3,custo zero lateral +-10% 30d: P&L US$ (extra=decay puro US$),-21654.7141,-21654.7141
+T84-D1,collar 81k queda -2%/dia 30d: P&L US$ (extra=P&L combo T83 US$),37430.7118,67129.4116
+T84-D2,collar 81k alta +2%/dia 30d: P&L US$ (extra=P&L combo T83 US$),28430.7118,26223.0003
+T84-D3,collar 81k lateral +-10% 30d: P&L US$ (extra=P&L combo T83 US$),-25340.1337,-27547.8451
+T84-E1,"capital cash-secured strike 81,000 US$ (extra=% nocional)",174685.4196,1.9409
+T84-E2,"capital cash-secured strike 72,000 US$ (extra=% nocional)",167362.7333,1.8596

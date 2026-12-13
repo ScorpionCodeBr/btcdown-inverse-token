@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 96 scenarios in the
-terminal (26 core scenarios computed here, 27–96 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 97 scenarios in the
+terminal (26 core scenarios computed here, 27–97 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2148,6 +2148,31 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T39, T69, T72, T73, T81, T82 and the section-10 package.
    Full analysis in `teses-radicais/T83_down-mais-call.md`;
    decision summary in `DECISOES_TESES_1_4_7.md` (Tese 83).
+
+97. T84 collar-on-DOWN comparison (tese radical T84,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t84_collar.py` /
+   `results_t84_collar.csv` and printed as Scenario 97.
+   Selling a put to fund the T83 call: on the grade
+   (sigma 3%/day, 30 days) the -10% put (strike
+   US$ 81,000) pays US$ 2,207.71, only 37.46% of the
+   US$ 5,893.13 call premium, and the -20% put pays
+   US$ 530.40 (9.00%). Zero cost requires selling the ATM
+   put, which makes the one-day payoff identically zero
+   (crash -50% and rally +50% both P&L US$ 0.00) — the
+   free cap sells the crash. What remains over 30 days is
+   reset convexity alone: +-2%/day trends both pay
+   US$ 32,116.13, sideways +-10%/day loses US$ 21,654.71
+   (pure decay). The partial collar at 81,000 caps the
+   one-day crash at US$ 5,314.58 vs the T83 combo's
+   US$ 39,106.87 to save US$ 2,207.71 of premium, and
+   cash-secured margin on the sold put takes capital to
+   US$ 174,685.42 (194.09% of notional). Verdict: the cap
+   does not self-fund; a capped series (T81) must charge
+   explicit premium. Decide with T15, T39, T69, T72, T73,
+   T81, T82, T83 and the section-10 package. Full analysis
+   in `teses-radicais/T84_collar-down.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 84).
 
 ## Limitations
 

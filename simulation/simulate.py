@@ -713,6 +713,8 @@ T82_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t82_down_vs_perp.csv")
 T83_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t83_down_call.csv")
+T84_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t84_collar.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5159,6 +5161,63 @@ def print_t83_comparison():
     print("T81, T82, section-10 package.")
 
 
+def print_t84_comparison():
+    """Scenario 97 — T84 collar on DOWN (sell a put to fund
+    the T83 call).
+
+    Numbers come from ``sim_t84_collar.py`` (the -10% put
+    funds only 37.46% of the call premium on the grade;
+    zero cost requires selling the ATM put, which makes the
+    one-day payoff identically zero and leaves only reset
+    convexity over 30 days; cash-secured margin takes capital
+    to 194.09% of notional) and are read back from
+    ``results_t84_collar.csv``. Full analysis in
+    ``teses-radicais/T84_collar-down.md``; decision summary
+    in ``DECISOES_TESES_1_4_7.md`` (Tese 84).
+    """
+    print("\n== Scenario 97 — T84: collar on DOWN ==")
+    print("The free cap sells the crash:")
+    print("zero cost means zero one-day payoff.")
+    print("Source: sim_t84_collar.py /")
+    print("results_t84_collar.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T84_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t84_collar.csv not found — run sim_t84_collar.py to generate it.")
+        return
+    wanted = [
+        ("T84-A2", "put sold strike 81k premium US$ (extra=fraction funded)"),
+        ("T84-A3", "put sold strike 72k premium US$ (extra=fraction funded)"),
+        ("T84-B2", "collar 81k 1d crash -50% P&L US$ (extra=T83 combo P&L)"),
+        ("T84-B3", "collar 81k 1d rally +50% P&L US$ (extra=T83 combo P&L)"),
+        ("T84-C1", "zero-cost 1d crash -50% P&L US$ (extra=1d rally P&L)"),
+        ("T84-C2", "zero-cost fall -2%/d 30d P&L US$ (extra=rise P&L)"),
+        ("T84-C3", "zero-cost sideways +-10% P&L US$ (extra=pure decay)"),
+        ("T84-E1", "cash-secured capital 81k US$ (extra=% notional)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t84_collar.csv: {', '.join(missing)} — re-run sim_t84_collar.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: the cap does not self-fund;")
+    print("selling the put sells the crash.")
+    print("Decide with T15, T39, T69, T72, T73,")
+    print("T81, T82, T83, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5810,6 +5869,9 @@ def main():
 
     # Scenario 96 — T83 DOWN + bought call (cross-referenced from sim_t83_down_call.py)
     print_t83_comparison()
+
+    # Scenario 97 — T84 collar on DOWN (cross-referenced from sim_t84_collar.py)
+    print_t84_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
