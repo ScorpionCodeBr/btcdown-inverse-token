@@ -695,6 +695,8 @@ T73_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t73_kelly.csv")
 T74_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t74_reserva_antiliquidacao.csv")
+T75_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t75_down_cdp.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -4649,6 +4651,62 @@ def print_t74_comparison():
     print("Decide with T15, T39, T68, section-10 package.")
 
 
+
+def print_t75_comparison():
+    """Scenario 88 — T75 DOWN as CDP collateral.
+
+    Numbers come from ``sim_t75_down_cdp.py`` (US$ 90,000 of DOWN
+    collateral, US$ 45,000 dollar debt, 75% liquidation threshold:
+    one-day liquidation mirrors a BTC CDP exactly, BTC +33.33%
+    vs -33.33%, but the path breaks the mirror -- sideways decay
+    liquidates with BTC going nowhere, and liquidations buy BTC,
+    a positive feedback in the rally) and are read back from
+    ``results_t75_down_cdp.csv``. Full analysis in
+    ``teses-radicais/T75_down-cdp.md``; decision summary in
+    ``DECISOES_TESES_1_4_7.md`` (Tese 75).
+    """
+    print("\n== Scenario 88 — T75: DOWN as CDP collateral ==")
+    print("One-day mirror is exact; sideways decay and")
+    print("the flipped cascade break it.")
+    print("Source: sim_t75_down_cdp.py /")
+    print("results_t75_down_cdp.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T75_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t75_down_cdp.csv not found — run sim_t75_down_cdp.py to generate it.")
+        return
+    wanted = [
+        ("T75-A1", "CDP DOWN: liquidation BTC 1d US$ (extra=rise)"),
+        ("T75-A2", "CDP BTC: liquidation BTC 1d US$ (extra=fall)"),
+        ("T75-B1", "rally +10%/d: days to liquidate (extra=BTC cum)"),
+        ("T75-B3", "crash -10%/d x10: collateral US$ (extra=LTV)"),
+        ("T75-C1", "sideways +-10%: days to liquidate (extra=cycle)"),
+        ("T75-C2b", "sideways +-5% 30d: collateral US$ (extra=LTV)"),
+        ("T75-D2", "interest 8% + sideways +-2%: days (extra=coll)"),
+        ("T75-F2", "survive 90d +-10%: max debt US$ (extra=max LTV)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t75_down_cdp.csv: {', '.join(missing)} — re-run sim_t75_down_cdp.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: haircut by horizon/decay budget, not")
+    print("by the one-day LT; cascade buys BTC in rally.")
+    print("Decide with T40, T62, T66, T68, T70, section-10 package.")
+
+
 def main():
     scenarios = []
 
@@ -5273,6 +5331,9 @@ def main():
 
     # Scenario 87 — T74 anti-liquidation reserve (cross-referenced from sim_t74_reserva_antiliquidacao.py)
     print_t74_comparison()
+
+    # Scenario 88 — T75 DOWN as CDP collateral (cross-referenced from sim_t75_down_cdp.py)
+    print_t75_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

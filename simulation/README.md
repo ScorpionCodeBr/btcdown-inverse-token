@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 87 scenarios in the
-terminal (26 core scenarios computed here, 27–87 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 88 scenarios in the
+terminal (26 core scenarios computed here, 27–88 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -1907,6 +1907,30 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    T15, T39, T68 and the section-10 package. Full analysis in
    `teses-radicais/T74_reserva-antiliquidacao.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 74).
+
+88. T75 DOWN-as-CDP-collateral comparison (tese radical
+   T75, added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t75_down_cdp.py` /
+   `results_t75_down_cdp.csv` and printed as Scenario 88.
+   US$ 90,000 of DOWN collateral, US$ 45,000 dollar debt, 75%
+   liquidation threshold. One-day liquidation mirrors a BTC
+   CDP exactly (BTC +33.33% to US$ 120,000 vs -33.33% to
+   US$ 60,000), but the path breaks the mirror: a +10%/day
+   rally liquidates in 3.85 days (BTC +44.31% cumulative), a
+   -10%/day x10 crash lifts collateral to US$ 233,436.82
+   (LTV 19.28%), and volatile sideways liquidates with BTC
+   going nowhere (44.19 days at +-10%, 169.89 at +-5%,
+   1,033.53 at +-2%; 8%/yr interest plus +-2% sideways
+   liquidates in 673 days). Liquidations redeem DOWN and buy
+   BTC to close shorts — a positive feedback in the rally,
+   exactly when the vault nears its own boundary. Surviving
+   90 sideways days without top-up caps initial LTV at
+   60.50% (+-5%) or 32.84% (+-10%). Verdict: haircut by
+   horizon/decay budget, not by the one-day LT; decide
+   whether to support listing at all. Decide with T40, T62,
+   T66, T68, T70 and the section-10 package. Full analysis
+   in `teses-radicais/T75_down-cdp.md`; decision summary in
+   `DECISOES_TESES_1_4_7.md` (Tese 75).
 
 ## Limitations
 
