@@ -4331,6 +4331,47 @@ T103, T104, T105, T106, T107, T108, T109, T110,
 T111, T112, T113, T114, T115, T116, T117, T118 e
 o pacote §10.
 
+## Tese 120 — Reforço também na banda (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T120_reforco-na-banda.md`;
+números de `simulation/sim_t120_reforco_banda.py`
+(self-checks OK, semente fixa 120), cenário 133 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T119: pisos fixos Q50B/Q75B/Q90B
+em toda chamada (banda ou teto) contra o Q50 só-teto,
+as âncoras adaptativas A75/A90 só-teto e o par
+parcial, nos pares BT9D15, BT9D20 e BT12D20, sob gas
+LIN/QUAD a F̄ ∈ {10; 50} US$/chamada, c = 10 bps,
+GEOM, MIN25 e FIXO (média 30), em 2.000 caminhos
+AR(1) de 90 dias por forma. O Q50B é quase
+redundante (fração vencendo o L1 e giro mediano
+idênticos ao Q50 nas 36 células, NAV mediano de
+−US$ 47 a US$ 0): piso q na banda só morde fora do
+teto se banda/q < teto, o que pede q > 0,60 no
+BT9D15/BT12D20 e deixa janela estreita no BT9D20.
+Q75B/Q90B compram fração vencendo o L1 nas 36
+células contra o A75 (+0,15 a +3,30 pontos) e
+desvio médio menor, pagando US$ 8,2–25,6 mil de
+giro, com 1–2 chamadas a menos e NAV mediano
+ambíguo; o p90 do teto não se move.
+
+### Recomendação: reforço na banda só existe acima de q = banda/teto e compra confiabilidade, não a promessa p90 — candidato segue BT9D20A75/A90 ou Q50; Q75B só se a promessa for desvio médio/fração vencendo
+
+### O que o responsável pelo projeto precisa decidir (Tese 120)
+
+1. A promessa declarada é o teto p90 (reforço
+   só-teto basta) ou também desvio médio/fração
+   vencendo o L1 (Q75B entra)?
+2. O giro extra do Q75B compensa a
+   confiabilidade comprada?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116, T117, T118,
+T119 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4450,6 +4491,7 @@ o pacote §10.
 - [ ] **Tese 117 (reset parcial reforçado no teto):** pisos de λ {0,50; 0,75; 0,90} no teto nos pares BT9D15/BT9D20/BT12D20 — o piso 0,50 já entrega o p90 do teto (D20 26,2–28,1% → 19,9% do NAV, reset 19,8%) com US$ 16,5–29,5 mil a menos de giro que o reset total; Q75 empata com o reset em fração vencendo o L1 (36/36 células por piso contra o parcial); NAV mediano ambíguo. Terceiro eixo vira dose (banda, teto, piso). Decidir com a T26, T36, T90–T116 e o pacote §10.
 - [ ] **Tese 118 (piso baixo e adaptativo no teto):** Q25 é exatamente o parcial (mínimo da rampa já é 0,25; zero nas 36 células) e Q35 não entrega o p90 (D20 21,9–22,9% do NAV contra 19,9% do Q50); o adaptativo A75 (resíduo-alvo 75% do teto) entrega o mesmo p90 do Q50 com US$ 2,3–4,4 mil a menos de giro e ~1 ponto a menos de fração vencendo o L1, e o A50 supera o Q50 nessa fração em 34/36 células pagando US$ 0,2–3,4 mil de giro; NAV mediano ambíguo. Dose fixa ou proporcional ao evento? Decidir com a T26, T36, T90–T117 e o pacote §10.
 - [ ] **Tese 119 (resíduo adaptativo fino no teto):** A85/A90 ainda entregam o p90 do teto (D15 14,9%, D20 19,9% do NAV, igual ao Q50) com US$ 0,7–3,3 mil a menos de giro que o A75, ao custo de 0–1 chamada a mais e ~1 ponto de fração vencendo o L1; A100 vaza o teto no p90 (D20 20,1–20,5%) porque o F do dia empurra o resíduo acima dele; A60 supera o A75 em fração vencendo em 35/36 células pagando giro; NAV mediano ambíguo. Qual resíduo-alvo? Decidir com a T26, T36, T90–T118 e o pacote §10.
+- [ ] **Tese 120 (reforço também na banda):** Q50B é quase redundante (fração vencendo o L1 e giro mediano idênticos ao Q50 nas 36 células; piso q na banda só morde fora do teto se banda/q < teto); Q75B/Q90B compram fração vencendo nas 36 células contra o A75 e desvio médio menor pagando US$ 8,2–25,6 mil de giro, NAV mediano ambíguo e p90 do teto imóvel. A promessa é p90 ou também confiabilidade? Decidir com a T26, T36, T90–T119 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4564,3 +4606,4 @@ o pacote §10.
 - **Tese 117 (reset parcial reforçado no teto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t117_reset_parcial_teto.py` (batem com `results_t117_reset_parcial_teto.csv`, semente fixa 117, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, pisos 0,50/0,75/0,90 deixam 11,1%/5,6%/2,2% pós-decisão no salto +10% com λ=0,25 em self-check), cenário 130 cruza os mesmos números; sufixo H nas linhas de disparos corrige a colisão de chaves do CSV da T116 (regenerado, números inalterados). Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), piso < 0,50, piso adaptativo, teto < 15%, BT6/BT15/BT18 com piso e c ≠ 10 bps fora da grade, sinal robusto é p90 já no Q50 e fração vencendo o L1 (36/36 por piso), não o NAV mediano.
 - **Tese 118 (piso baixo e adaptativo no teto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t118_piso_baixo_adaptativo.py` (batem com `results_t118_piso_baixo_adaptativo.csv`, semente fixa 118, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, Q25 não reforça, Q35/Q50 deixam 14,4%/11,1% pós-decisão no salto +10% com λ=0,25 e A75/A50 mantêm o resíduo-alvo no salto +20% onde o Q50 deixa 25,6% e dispara de novo em self-check), cenário 131 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), piso fixo entre 0,35 e 0,50, resíduo fora de {50%; 75%}, teto < 15%, BT6/BT15/BT18 com piso e c ≠ 10 bps fora da grade, sinal robusto é Q25 idêntico ao parcial, p90 do Q35 acima do teto e o do A75/A50 no teto, não o NAV mediano.
 - **Tese 119 (resíduo adaptativo fino no teto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t119_residuo_adaptativo_fino.py` (batem com `results_t119_residuo_adaptativo_fino.csv`, semente fixa 119, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, A90 mantém resíduo ~18,5% no salto +20% sem re-disparo e vale a rampa no salto +10%, A100 mira o teto, o F empurra acima e re-dispara em self-check), cenário 132 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), resíduo entre 90% e 100%, teto < 15%, BT6/BT15/BT18 com resíduo e c ≠ 10 bps fora da grade, sinal robusto é p90 no teto até A90 e acima dele no A100 e a troca giro × confiabilidade monotônica no resíduo, não o NAV mediano.
+- **Tese 120 (reforço também na banda):** criada e integrada 2026-12-14 — números verificados rodando `sim_t120_reforco_banda.py` (batem com `results_t120_reforco_banda.csv`, semente fixa 120, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, Q75B deixa ~3,2% pós-decisão no salto +6% de banda onde o Q75 só-teto deixa ~4,8% e Q50B iguala o Q50 no salto +10% de teto em self-check), cenário 133 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), resíduo adaptativo também na banda, piso entre 0,50 e 0,75, teto < 15%, BT6/BT15/BT18 com reforço e c ≠ 10 bps fora da grade, sinal robusto é a redundância aritmética do Q50B e a troca giro × confiabilidade do Q75B/Q90B, não o NAV mediano.

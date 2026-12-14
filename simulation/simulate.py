@@ -785,6 +785,8 @@ T118_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t118_piso_baixo_adaptativo.csv")
 T119_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t119_residuo_adaptativo_fino.csv")
+T120_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t120_reforco_banda.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7527,6 +7529,78 @@ def print_t119_comparison():
     print("Decide with T26, T36, T90-T118, section-10.")
 
 
+def print_t120_comparison():
+    """Scenario 133 — T120 reinforcement also on band.
+
+    Numbers come from
+    ``sim_t120_reforco_banda.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration
+    shape at the same 30-day mean, sigma 3.5%/day:
+    fixed lambda floors Q50B/Q75B/Q90B applied on
+    every call, band or cap, against the Q50
+    cap-only floor, the A75/A90 cap-only adaptive
+    anchors and the partial pair, in the
+    BT9D15/BT9D20/BT12D20 pairs, under LIN/QUAD
+    correlated gas at Fbar US$ 10/50, c = 10 bps.
+    Q50B is near-redundant (fraction beating L1
+    and median turnover identical to Q50 in all
+    36 cells, median NAV -US$ 47 to US$ 0: a band
+    floor q only bites outside the cap when
+    band/q < cap); Q75B/Q90B buy fraction beating
+    L1 in 36 of 36 cells against A75 and lower
+    mean deviation, at US$ 8.2k-25.6k more
+    turnover, with ambiguous median NAV; the p90
+    cap does not move) and are read back from
+    ``results_t120_reforco_banda.csv``.
+    Full analysis in
+    ``teses-radicais/T120_reforco-na-banda.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 120).
+    """
+    print("\n== Scenario 133 — T120: reinforcement also on band ==")
+    print("Q50B is near-redundant vs Q50; Q75B/Q90B")
+    print("buy reliability with turnover, p90 unmoved.")
+    print("Source: sim_t120_reforco_banda.py /")
+    print("results_t120_reforco_banda.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T120_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t120_reforco_banda.csv not found — run sim_t120_reforco_banda.py to generate it.")
+        return
+    wanted = [
+        ("T120-GEOM-LIN-F50C10-W10L10BT9D20", "GEOM NAV LIN Fbar=50 BT9D20 US$ (extra=beats L1)"),
+        ("T120-GEOM-LIN-F50C10-W10L10BT9D20Q50", "GEOM NAV LIN Fbar=50 BT9D20Q50 US$ (extra=beats)"),
+        ("T120-GEOM-LIN-F50C10-W10L10BT9D20Q50B", "GEOM NAV LIN Fbar=50 BT9D20Q50B US$ (extra=beats)"),
+        ("T120-GEOM-LIN-F50C10-W10L10BT9D20Q75B", "GEOM NAV LIN Fbar=50 BT9D20Q75B US$ (extra=beats)"),
+        ("T120-GEOM-LIN-F50C10-W10L10BT9D20Q90B", "GEOM NAV LIN Fbar=50 BT9D20Q90B US$ (extra=beats)"),
+        ("T120-GEOM-LIN-F50C10-W10L10BT9D20A75", "GEOM NAV LIN Fbar=50 BT9D20A75 US$ (extra=beats)"),
+        ("T120-GEOM-LIN-F50C10-W10L10BT9D20Q75BT", "GEOM turnover LIN Fbar=50 BT9D20Q75B US$ (extra=capture)"),
+        ("T120-GEOM-LIN-F50C10-W10L10BT9D20A75T", "GEOM turnover LIN Fbar=50 BT9D20A75 US$ (extra=capture)"),
+        ("T120-MIN25-QUAD-F10C10-W10L10BT9D20Q75B", "MIN25 NAV QUAD Fbar=10 BT9D20Q75B US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t120_reforco_banda.csv: {', '.join(missing)} — re-run sim_t120_reforco_banda.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: band floor only exists above")
+    print("q = band/cap — Q50B ~ Q50, Q75B buys")
+    print("reliability, not the p90 promise.")
+    print("Decide with T26, T36, T90-T119, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8286,6 +8360,9 @@ def main():
 
     # Scenario 132 — T119 fine adaptive residual on cap (cross-referenced from sim_t119_residuo_adaptativo_fino.py)
     print_t119_comparison()
+
+    # Scenario 133 — T120 reinforcement also on band (cross-referenced from sim_t120_reforco_banda.py)
+    print_t120_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

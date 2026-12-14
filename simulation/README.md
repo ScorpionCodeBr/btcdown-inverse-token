@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 132 scenarios in the
-terminal (26 core scenarios computed here, 27–132 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 133 scenarios in the
+terminal (26 core scenarios computed here, 27–133 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3207,6 +3207,37 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T119_residuo-adaptativo-fino.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 119).
+
+133. T120 reinforcement also on the band
+   (tese radical T120, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t120_reforco_banda.py` /
+   `results_t120_reforco_banda.csv` and
+   printed as Scenario 133. Closes T119's caveat:
+   fixed lambda floors Q50B/Q75B/Q90B applied on
+   every call (band or cap) against the Q50
+   cap-only floor, the A75/A90 cap-only adaptive
+   anchors and the partial pair, in the
+   BT9D15/BT9D20/BT12D20 pairs, under LIN/QUAD
+   correlated gas at Fbar US$ 10/50, c = 10 bps,
+   over 2,000 seeded synthetic 90-day AR(1)
+   paths per shape (GEOM/MIN25/FIXO, same 30-day
+   mean). Q50B is near-redundant (fraction
+   beating L1 and median turnover identical to
+   Q50 in all 36 cells, median NAV -US$ 47 to
+   US$ 0: a band floor q only bites outside the
+   cap when band/q < cap, needing q > 0.60 in
+   BT9D15/BT12D20); Q75B/Q90B buy fraction
+   beating L1 in 36 of 36 cells against A75
+   (+0.15 to +3.30 points) and lower mean
+   deviation, paying US$ 8.2k-25.6k more
+   turnover with 1-2 fewer calls and ambiguous
+   median NAV; the p90 cap does not move.
+   Decide with T26, T36, T90-T119 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T120_reforco-na-banda.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 120).
 
 ## Limitations
 
