@@ -4497,6 +4497,47 @@ T103, T104, T105, T106, T107, T108, T109, T110,
 T111, T112, T113, T114, T115, T116, T117, T118,
 T119, T120, T121, T122 e o pacote §10.
 
+## Tese 124 — Alvo absoluto de resíduo, desacoplado da banda (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T124_residuo-absoluto.md`;
+números de `simulation/sim_t124_residuo_absoluto.py`
+(self-checks OK, semente fixa 124), cenário 137 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T123: pares BT6D20, BT9D20
+(âncora) e BT15D20 em parcial, A75 só-teto, Q75B,
+A75B (fração da banda) e U45/U675/U90 (resíduo-alvo
+absoluto de 4,5%/6,75%/9,0% do NAV em toda chamada,
+A75 mantido no teto), sob gas LIN/QUAD a F̄ ∈ {10; 50}
+US$/chamada, c = 10 bps, GEOM, MIN25 e FIXO
+(média 30), em 2.000 caminhos AR(1) de 90 dias
+por forma. Identidades exatas: BT6D20U45 = A75B e
+BT9D20U675 = A75B. No BT15 o U675 resgata a dose
+(fração vencendo o L1 ganha 11 de 12 contra o A75B,
+desvio médio 0,27–0,31 ponto menor, giro
+US$ 4,5–6,8 mil maior, NAV ambíguo) mas não a
+banda (perde da âncora BT9D20U675 em fração
+vencendo nas 12 células — frequência de gatilho
+manda); no BT6 o U675 barateia a superdose da
+fração da banda (NAV ganha 11 de 12, giro
+US$ 2,1–3,0 mil menor, confiabilidade levemente
+pior); p90 imóvel em 19,8–19,9% do NAV.
+
+### Recomendação: declarar a promessa em % do NAV (resíduo ≤ 6,75%) — candidato BT9D20U675 ≈ A75B ≈ Q75B; largura segue decisão do F real (M4)
+
+### O que o responsável pelo projeto precisa decidir (Tese 124)
+
+1. A promessa declarada é resíduo pós-chamada
+   ≤ 6,75% do NAV (U675) ou piso de λ (Q75B)?
+2. Qual largura, dado que nem a dose forte
+   resgata a confiabilidade da banda larga?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116, T117, T118,
+T119, T120, T121, T122, T123 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4620,6 +4661,7 @@ T119, T120, T121, T122 e o pacote §10.
 - [ ] **Tese 121 (largura da banda com reforço):** p90 do teto imóvel (19,8–19,9% do NAV) nas larguras BT6–BT18 com reforço só-teto; largura troca chamadas/giro por desvio médio e o ranking de NAV mediano inverte com o F̄ (BT15 ganha a F̄ = 50, perde a F̄ = 10; BT6 o inverso); Q75B vence o A75 em fração vencendo nas 48 células mas não resgata a confiabilidade da banda larga. Qual largura, dado o F real do keeper (M4)? Decidir com a T26, T36, T90–T120 e o pacote §10.
 - [ ] **Tese 122 (teto nas larguras extremas):** p90 segue o teto (D15 14,9–15,0% do NAV, D25 23,7–24,8% com A75); teto apertado não resgata a banda larga (BT15D15A75 perde da âncora em NAV mediano em 11/12 células e em fração vencendo em todas); teto folgado largo só ganha NAV a F̄ = 50 pagando promessa. Qual promessa p90 declarada e qual par (banda, teto), dado o F real do keeper (M4)? Decidir com a T26, T36, T90–T121 e o pacote §10.
 - [ ] **Tese 123 (resíduo adaptativo na banda):** A75B empata com Q75B no BT9 (NAV −US$ 132 a +US$ 121, giro US$ 0,4–1,6 mil menor, fração vencendo ligeiramente pior); A50B compra confiabilidade e perde NAV nas 12 células; BT15D20A100B é exatamente o A75. Promessa declarada é resíduo ≤ 6,75% do NAV ou piso de λ? Alvo fração da banda ou absoluto? Decidir com a T26, T36, T90–T122 e o pacote §10.
+- [ ] **Tese 124 (alvo absoluto de resíduo):** identidades exatas BT6D20U45 = A75B e BT9D20U675 = A75B; no BT15 o U675 resgata a dose (fração vencendo ganha 11/12 contra o A75B) mas não a banda (perde da âncora nas 12 — frequência de gatilho manda); no BT6 o U675 barateia a superdose (NAV ganha 11/12, giro US$ 2,1–3,0 mil menor). Promessa em % do NAV ou piso de λ? Qual largura, dado o F real (M4)? Decidir com a T26, T36, T90–T123 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4738,3 +4780,4 @@ T119, T120, T121, T122 e o pacote §10.
 - **Tese 121 (largura da banda com reforço):** criada e integrada 2026-12-14 — números verificados rodando `sim_t121_largura_reforco.py` (batem com `results_t121_largura_reforco.csv`, semente fixa 121, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, BT6D20Q75B deixa ~3,2% pós-decisão no salto +6% onde BT15D20/BT18D20 nem chamam e carregam ~12,8%, e no salto +10% de teto o BT18D20Q75B deixa ~5,6% contra ~16,7% do parcial em self-check), cenário 134 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), teto ≠ 20% nas larguras extremas, resíduo adaptativo também na banda, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto é a escada largura × desvio médio com p90 imóvel e a inversão com o F̄, não o NAV mediano.
 - **Tese 122 (teto nas larguras extremas):** criada e integrada 2026-12-14 — números verificados rodando `sim_t122_teto_extremos.py` (batem com `results_t122_teto_extremos.csv`, semente fixa 122, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, BT6D15Q75B deixa ~3,2% pós-decisão no salto +6% sem disparo onde BT15D15 nem chama e carrega ~12,8%, BT15D25/BT18D25 nem chamam no salto +10% e carregam 22,2% e o BT6D15A75 mira resíduo de 11,25% em self-check), cenário 135 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), teto fora de {15%; 20%; 25%}, resíduo adaptativo também na banda, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto é o p90 seguindo o teto e o BT15D15 perdendo nos outros eixos, não o NAV mediano.
 - **Tese 123 (resíduo adaptativo na banda):** criada e integrada 2026-12-14 — números verificados rodando `sim_t123_residuo_banda.py` (batem com `results_t123_residuo_banda.csv`, semente fixa 123, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, BT6D20A75B mira 4,5% e A50B 3,0% pós-decisão no salto +6%, BT9D20A75B mira 6,75% nos saltos +10%/+20% onde o Q75B deixa ~5,6%/~12,5% e BT15D20A75B nem chama no salto +6% em self-check), cenário 136 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), alvo absoluto desacoplado da banda, alvo entre 75% e 100% da banda, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto é o empate A75B≈Q75B no BT9 e o A100B idêntico ao A75 no BT15, não o NAV mediano.
+- **Tese 124 (alvo absoluto de resíduo):** criada e integrada 2026-12-14 — números verificados rodando `sim_t124_residuo_absoluto.py` (batem com `results_t124_residuo_absoluto.csv`, semente fixa 124, trocas medianas 3 e fração de dias φ<0 de 50,0–51,1% nas três formas, BT6D20U45 mira 4,5% e U675/U90 não mordem além da rampa no salto +6%, BT9D20U675 mira 6,75% no salto +10% e BT15D20U675 mira 6,75% no salto +20% onde o A75B mira 11,25% em self-check), cenário 137 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), alvo absoluto entre os pontos da grade, alvo absoluto também no teto, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto são as identidades exatas, o resgate da dose no BT15 sem resgate da banda e o barateamento no BT6, não o NAV mediano.

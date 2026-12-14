@@ -793,6 +793,8 @@ T122_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t122_teto_extremos.csv")
 T123_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t123_residuo_banda.csv")
+T124_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t124_residuo_absoluto.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7814,6 +7816,75 @@ def print_t123_comparison():
     print("Decide with T26, T36, T90-T122, section-10.")
 
 
+def print_t124_comparison():
+    """Scenario 137 — T124 absolute residual target.
+
+    Numbers come from
+    ``sim_t124_residuo_absoluto.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration
+    shape at the same 30-day mean, sigma 3.5%/day:
+    pairs BT6D20, BT9D20 and BT15D20, each
+    partial, A75 cap-only, Q75B every-call floor,
+    A75B band-fraction residual and U45/U675/U90
+    absolute residual target of 4.5%/6.75%/9.0% of
+    NAV on every call, under LIN/QUAD correlated
+    gas at Fbar US$ 10/50, c = 10 bps. Identities
+    exact: BT6D20U45 = BT6D20A75B and BT9D20U675
+    = BT9D20A75B. At BT15 the U675 rescues the
+    dose (beats A75B on fraction beating L1 in
+    11 of 12 cells) but not the band (still loses
+    to BT9D20U675 in all 12); at BT6 the U675
+    cheapens the overdose (median NAV wins 11 of
+    12 vs A75B, US$ 2.1-3.0k less turnover) and
+    are read back from
+    ``results_t124_residuo_absoluto.csv``.
+    Full analysis in
+    ``teses-radicais/T124_residuo-absoluto.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 124).
+    """
+    print("\n== Scenario 137 — T124: absolute residual target ==")
+    print("Absolute target rescues the BT15 dose and")
+    print("cheapens BT6; trigger frequency still rules.")
+    print("Source: sim_t124_residuo_absoluto.py /")
+    print("results_t124_residuo_absoluto.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T124_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t124_residuo_absoluto.csv not found — run sim_t124_residuo_absoluto.py to generate it.")
+        return
+    wanted = [
+        ("T124-GEOM-LIN-F50C10-W10L10BT9D20A75B", "GEOM NAV LIN Fbar=50 BT9D20A75B US$ (extra=beats L1)"),
+        ("T124-GEOM-LIN-F50C10-W10L10BT9D20U675", "GEOM NAV LIN Fbar=50 BT9D20U675 US$ (extra=beats)"),
+        ("T124-GEOM-LIN-F50C10-W10L10BT15D20A75B", "GEOM NAV LIN Fbar=50 BT15D20A75B US$ (extra=beats)"),
+        ("T124-GEOM-LIN-F50C10-W10L10BT15D20U675", "GEOM NAV LIN Fbar=50 BT15D20U675 US$ (extra=beats)"),
+        ("T124-GEOM-LIN-F50C10-W10L10BT6D20A75B", "GEOM NAV LIN Fbar=50 BT6D20A75B US$ (extra=beats)"),
+        ("T124-GEOM-LIN-F50C10-W10L10BT6D20U675", "GEOM NAV LIN Fbar=50 BT6D20U675 US$ (extra=beats)"),
+        ("T124-GEOM-LIN-F50C10-W10L10BT15D20U675M", "GEOM maxdev LIN Fbar=50 BT15D20U675 (extra=p90)"),
+        ("T124-MIN25-QUAD-F10C10-W10L10BT15D20U45", "MIN25 NAV QUAD Fbar=10 BT15D20U45 US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t124_residuo_absoluto.csv: {', '.join(missing)} — re-run sim_t124_residuo_absoluto.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare the promise in % of NAV")
+    print("(residual <= 6.75%), not % of band.")
+    print("Decide with T26, T36, T90-T123, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8585,6 +8656,9 @@ def main():
 
     # Scenario 136 — T123 adaptive residual also on band (cross-referenced from sim_t123_residuo_banda.py)
     print_t123_comparison()
+
+    # Scenario 137 — T124 absolute residual target (cross-referenced from sim_t124_residuo_absoluto.py)
+    print_t124_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

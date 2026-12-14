@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 136 scenarios in the
-terminal (26 core scenarios computed here, 27–136 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 137 scenarios in the
+terminal (26 core scenarios computed here, 27–137 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3328,6 +3328,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T123_residuo-na-banda.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 123).
+
+137. T124 absolute residual target, decoupled
+   from the band (tese radical T124, added
+   2026-12-14): not computed by `simulate.py` —
+   cross-referenced from
+   `sim_t124_residuo_absoluto.py` /
+   `results_t124_residuo_absoluto.csv` and
+   printed as Scenario 137. Closes T123's caveat:
+   pairs BT6D20, BT9D20 and BT15D20, each
+   partial, A75 cap-only, Q75B every-call floor,
+   A75B band-fraction residual and U45/U675/U90
+   (absolute post-decision residual target of
+   4.5%/6.75%/9.0% of NAV on every call, A75 kept
+   on the cap), under LIN/QUAD correlated gas at
+   Fbar US$ 10/50, c = 10 bps, over 2,000 seeded
+   synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean).
+   Identities exact: BT6D20U45 = BT6D20A75B and
+   BT9D20U675 = BT9D20A75B. At BT15 the U675
+   rescues the dose (fraction beating L1 wins
+   11 of 12 vs A75B, mean deviation 0.27-0.31
+   point lower, US$ 4.5-6.8k more turnover) but
+   not the band (still loses to BT9D20U675 on
+   fraction beating in all 12 cells — trigger
+   frequency rules); at BT6 the U675 cheapens
+   the overdose (median NAV wins 11 of 12 vs
+   A75B, US$ 2.1-3.0k less turnover, reliability
+   slightly worse). Decide with T26, T36,
+   T90-T123 and the section-10 package. Full
+   analysis in `teses-radicais/T124_residuo-absoluto.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 124).
 
 ## Limitations
 
