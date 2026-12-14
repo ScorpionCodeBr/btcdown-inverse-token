@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 115 scenarios in the
-terminal (26 core scenarios computed here, 27–115 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 116 scenarios in the
+terminal (26 core scenarios computed here, 27–116 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2672,6 +2672,30 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package. Full analysis in
    `teses-radicais/T102_forma-duracao.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 102).
+
+116. T103 short window under regular durations
+   (tese radical T103, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t103_janela_curta.py` /
+   `results_t103_janela_curta.csv` and printed as
+   Scenario 116. Closes T102's caveat (shorter
+   window under regular durations unmeasured):
+   ramp 0.10 at windows 10/15/20/30 under GEOM,
+   MIN25 and FIXO shapes (same 30-day mean), over
+   2,000 seeded synthetic 90-day AR(1) paths per
+   shape. Shortening rescues capture
+   monotonically: FIXO -4.9% (window 30) to 55.2%
+   (window 10, beats lambda=1 on 73.8% of paths
+   vs 42.2%), MIN25 -11.9% to 36.4%, GEOM 48.4%
+   to 63.1%. The cost is dose (mean lambda
+   0.57-0.58 at window 10 vs 0.62-0.63 at 30), not
+   turnover. Verdict: match the window to the
+   duration distribution the M9 measures; the
+   blindness was the window's. Decide with T26,
+   T36, T90-T102 and the section-10 package. Full
+   analysis in `teses-radicais/T103_janela-curta.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 103).
 
 ## Limitations
 

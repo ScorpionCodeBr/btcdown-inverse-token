@@ -751,6 +751,8 @@ T101_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t101_duracoes_assimetricas.csv")
 T102_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t102_forma_duracao.csv")
+T103_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t103_janela_curta.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6355,6 +6357,67 @@ def print_t102_comparison():
     print("not just the mean pair (T101).")
     print("Decide with T26, T36, T90-T101, section-10.")
 
+def print_t103_comparison():
+    """Scenario 116 — T103 short window, regular durations.
+
+    Numbers come from ``sim_t103_janela_curta.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: shortening the ramp window rescues
+    capture under regular durations — fixed-30
+    capture goes from -4.9% at window 30 to 55.2%
+    at window 10, minimum-25 from -11.9% to 36.4%,
+    geometric from 48.4% to 63.1%; the cost is dose
+    (mean lambda 0.57-0.58), not turnover) and are
+    read back from ``results_t103_janela_curta.csv``.
+    Full analysis in
+    ``teses-radicais/T103_janela-curta.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 103).
+    """
+    print("\n== Scenario 116 — T103: short window ==")
+    print("A window a third of the typical duration")
+    print("makes even regular regimes readable.")
+    print("Source: sim_t103_janela_curta.py /")
+    print("results_t103_janela_curta.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T103_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t103_janela_curta.csv not found — run sim_t103_janela_curta.py to generate it.")
+        return
+    wanted = [
+        ("T103-FIXO-RAMPA30T", "FIXO turnover ramp30 US$ (extra=capture)"),
+        ("T103-FIXO-RAMPA15T", "FIXO turnover ramp15 US$ (extra=capture)"),
+        ("T103-FIXO-RAMPA10T", "FIXO turnover ramp10 US$ (extra=capture)"),
+        ("T103-MIN25-RAMPA30T", "MIN25 turnover ramp30 US$ (extra=capture)"),
+        ("T103-MIN25-RAMPA10T", "MIN25 turnover ramp10 US$ (extra=capture)"),
+        ("T103-GEOM-RAMPA30T", "GEOM turnover ramp30 US$ (extra=capture)"),
+        ("T103-GEOM-RAMPA10T", "GEOM turnover ramp10 US$ (extra=capture)"),
+        ("T103-FIXO-RAMPA10", "FIXO median NAV ramp10 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t103_janela_curta.csv: {', '.join(missing)} — re-run sim_t103_janela_curta.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: the blindness was the window's, not")
+    print("the adaptive lambda's; match window to the")
+    print("duration distribution the M9 measures.")
+    print("Decide with T26, T36, T90-T102, section-10.")
+
+
 
 def main():
     scenarios = []
@@ -7064,6 +7127,9 @@ def main():
 
     # Scenario 115 — T102 duration shape (cross-referenced from sim_t102_forma_duracao.py)
     print_t102_comparison()
+
+    # Scenario 116 — T103 short window (cross-referenced from sim_t103_janela_curta.py)
+    print_t103_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
