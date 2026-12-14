@@ -3936,6 +3936,49 @@ Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97, T98, T99, T100, T101, T102, T103, T104,
 T105, T106, T107, T108, T109 e o pacote §10.
 
+## Tese 111 — Limiar e teto da espera pelo gas (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T111_limiar-teto-espera.md`;
+números de `simulation/sim_t111_limiar_teto_espera.py`
+(self-checks OK, semente fixa 111), cenário 124 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Varre o par que a T110 deixou arbitrário: BT3E1
+(espera máxima de 1 dia) com limiar ∈ {1,0; 1,25;
+1,5; 2,0; 3,0}×F̄ × teto de desvio ∈ {10%; 20%;
+30%} do NAV, sob gas LIN/QUAD a F̄ ∈ {10; 50}
+US$/chamada, c = 10 bps, GEOM, MIN25 e FIXO
+(média 30), em 2.000 caminhos AR(1) de 90 dias por
+forma. O ótimo está na borda inferior do limiar: a
+F̄ = 50, a melhor das 15 células é limiar 1,0× nas
+seis combinações modo × forma (teto 30% em quatro,
+20% em duas); limiar 1,0×/teto 20% ganha da BT3 em
+US$ 494,86–811,58 de NAV mediano, enquanto o par da
+T110 (1,5×/20%) ganha só US$ 115,26–241,64 sob LIN
+(perto do topo sob QUAD, US$ 690,71–979,28). Teto
+de 10% é interruptor desligado (2–3 adiamentos,
+ganho −US$ 59,14 a +US$ 175,92); limiar 3,0× desliga
+a espera sob LIN (~zero) mas não sob QUAD
+(+US$ 292,33–450,89). Nenhum par resgata F̄ baixo:
+a F̄ = 10, só 3 das 90 células vencem a BT3,
+nenhuma por mais de US$ 100.
+
+### Recomendação: se a espera entrar (F do M4, T110), limiar 1,0–1,25×F̄ e teto de 20% do NAV; teto de 10% equivale a não esperar, e limiar < 1,0× entra na próxima varredura antes de fixar o valor
+
+### O que o responsável pelo projeto precisa decidir (Tese 111)
+
+1. O platô limiar baixo/teto ≥ 20% substitui o par
+   1,5×/20% da T110 como desenho candidato da
+   espera, condicionado ao F do M4?
+2. O teto fica em 20% (prudente) ou 30% (mais NAV
+   mediano sob QUAD, desvio pré-chamada maior
+   durante a espera)?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4046,6 +4089,7 @@ T105, T106, T107, T108, T109 e o pacote §10.
 - [ ] **Tese 108 (banda sobre o desvio de delta):** a banda-trade de 3% sobrevive — a banda-delta de 3% chama 63× contra 38×/trimestre, carrega desvio médio de 2,92–2,99% contra 3,95–4,00% e perde NAV com custo (arrasto US$ 3.315,39–3.363,27 contra US$ 2.038,16–2.097,66 a F = 50, c = 10 bps); BD6 iguala chamadas sem ganhar e BD12 (20 chamadas, desvio médio 5,65–5,67%) vence em NAV com F alto. Mantém BT3 com largura casada ao F do M4, aceitando o desvio médio correspondente? Teto de desvio na promessa exige keeper intradia — entra no M4? Decidir junto com a T26, T36, T90–T107 e o pacote §10.
 - [ ] **Tese 109 (gas correlacionado):** mesmo F médio alocado aos dias voláteis (LIN F ∝ |r|, QUAD F ∝ r²) cobra da banda — F médio/chamada de 1,34–1,51×F̄ na BT3 e até 1,94–1,98×F̄ na BD12/QUAD contra 0,98–1,00×F̄ no diário; arrasto da BT3 a F̄ = 50, c = 10 bps sobe ~US$ 640 (LIN) a ~US$ 920 (QUAD), de ~42% para ~56%/~63% do arrasto do L1, sem inverter o ranking da T108. M4 cota o F condicional aos dias de chamada e o keeper pode esperar o gas cair? Decidir junto com a T26, T36, T90–T108 e o pacote §10.
 - [ ] **Tese 110 (espera pelo gas):** keeper paciente de 1 dia (adia se F_t > 1,5×F̄, teto de desvio 20% do NAV) apaga o prêmio da T109 (F médio/chamada BT3 1,34–1,51×F̄ → 0,89–1,01×F̄, chamadas 38–39 → 31–32, desvio ~4,0% → ~5,2%) e paga a F̄ = 50 (BT3E1 +US$ 323,07–940,72 de NAV mediano a c = 10 bps), mas perde a F̄ = 10 em todas as células; equilíbrio interpolado F̄ ≈ US$ 14–32 nesta escala, segundo dia nunca paga. Espera entra no desenho condicionada ao F do M4? Decidir junto com a T26, T36, T90–T109 e o pacote §10.
+- [ ] **Tese 111 (limiar e teto da espera):** grade limiar {1,0; 1,25; 1,5; 2,0; 3,0}×F̄ × teto {10%; 20%; 30%} do NAV — a F̄ = 50 a melhor célula é limiar 1,0× nas seis combinações modo × forma (1,0×/20% ganha US$ 494,86–811,58 da BT3; o par 1,5×/20% da T110 ganha só US$ 115,26–241,64 sob LIN); teto de 10% desliga a espera e nenhum par resgata F̄ = 10 (3 de 90 células positivas, nenhuma > US$ 100). Platô limiar 1,0–1,25×/teto 20% vira o desenho candidato, condicionado ao F do M4? Decidir junto com a T26, T36, T90–T110 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4151,3 +4195,4 @@ T105, T106, T107, T108, T109 e o pacote §10.
 - **Tese 108 (banda sobre o desvio de delta):** criada e integrada 2026-12-14 — números verificados rodando `sim_t108_banda_delta.py` (batem com `results_t108_banda_delta.csv`, semente fixa 108, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, λ = 1 bandas idênticas em self-check), cenário 121 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F/c/bandas em grade, F/c não são cotação (M4); funding fora; desvio medido no fechamento diário, pico intradia maior; F marginal ~zero se a chamada diária já acontece por outro motivo; gas estocástico correlacionado e fronteira de liquidação com delta derivado não modelados; captura é razão de medianas e só legível contra oráculo da mesma política de chamada; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 109 (gas correlacionado):** criada e integrada 2026-12-14 — números verificados rodando `sim_t109_gas_correlacionado.py` (batem com `results_t109_gas_correlacionado.csv`, semente fixa 109, trocas medianas 3 nas três formas, fração de dias φ<0 de 51,1%/50,0%/50,0%, três modos com o mesmo F médio em self-check), cenário 122 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c e a forma da correlação (LIN/QUAD determinística em |r|) em grade, F̄ não é cotação (M4); funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; espera intradia pelo gas cair não modelada; fronteira de liquidação com delta derivado não medida; captura é razão de medianas contra o oráculo do mesmo modo; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 110 (espera pelo gas):** criada e integrada 2026-12-14 — números verificados rodando `sim_t110_espera_gas.py` (batem com `results_t110_espera_gas.csv`, semente fixa 110, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, E1 adia salto +6% e paga F=0 e teto de 20% força salto +10% em self-check), cenário 123 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c, forma da correlação, limiar 1,5×, espera máxima e teto de 20% em grade, F̄ não é cotação (M4); espera diária é proxy pessimista da espera intradia; funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; fronteira de liquidação durante a espera não medida além do teto; equilíbrio por interpolação linear entre dois F̄; captura é razão de medianas contra oráculo sem espera; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
+- **Tese 111 (limiar e teto da espera):** criada e integrada 2026-12-14 — números verificados rodando `sim_t111_limiar_teto_espera.py` (batem com `results_t111_limiar_teto_espera.csv`, semente fixa 111, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0%/50,0%/50,6%, limiar 3,0× e teto 10% não adiam salto +6% e teto 30% adia salto +10% em self-check), cenário 124 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c, forma da correlação e grade limiar × teto em grade, F̄ não é cotação (M4); limiar < 1,0×, teto > 30%, BD12 com espera e c ≠ 10 bps fora da grade; espera diária é proxy pessimista da espera intradia; vencedor de grade tem viés de seleção; funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; fronteira de liquidação durante a espera não medida além do teto; captura é razão de medianas contra oráculo sem espera; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.

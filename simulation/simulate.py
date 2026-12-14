@@ -767,6 +767,8 @@ T109_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t109_gas_correlacionado.csv")
 T110_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t110_espera_gas.csv")
+T111_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t111_limiar_teto_espera.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6876,6 +6878,71 @@ def print_t110_comparison():
     print("Decide with T26, T36, T90-T109, section-10.")
 
 
+def print_t111_comparison():
+    """Scenario 124 — T111 waiting threshold/cap grid.
+
+    Numbers come from ``sim_t111_limiar_teto_espera.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: BT3E1 patient keeper swept over
+    deferral threshold {1.0, 1.25, 1.5, 2.0, 3.0}x
+    Fbar and deviation cap {10%, 20%, 30%} of NAV,
+    under LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps — the optimum sits at threshold 1.0x
+    in all six mode x shape combinations at
+    Fbar=50, a 10% cap switches waiting off, and
+    no pair rescues Fbar=10, where only 3 of 90
+    cells beat BT3) and are read back from
+    ``results_t111_limiar_teto_espera.csv``.
+    Full analysis in
+    ``teses-radicais/T111_limiar-teto-espera.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 111).
+    """
+    print("\n== Scenario 124 — T111: threshold/cap grid ==")
+    print("Patient-keeper optimum at threshold 1.0x Fbar;")
+    print("10% deviation cap switches waiting off;")
+    print("no pair rescues low Fbar.")
+    print("Source: sim_t111_limiar_teto_espera.py /")
+    print("results_t111_limiar_teto_espera.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T111_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t111_limiar_teto_espera.csv not found — run sim_t111_limiar_teto_espera.py to generate it.")
+        return
+    wanted = [
+        ("T111-GEOM-QUAD-F50C10-W10L10BT3", "GEOM NAV QUAD Fbar=50 BT3 US$ (extra=beats L1)"),
+        ("T111-GEOM-QUAD-F50C10-W10L10BT3E1L100T30", "GEOM NAV QUAD Fbar=50 L1.0/T30 US$ (extra=beats)"),
+        ("T111-GEOM-QUAD-F50C10-W10L10BT3E1L150T20", "GEOM NAV QUAD Fbar=50 L1.5/T20 US$ (extra=beats)"),
+        ("T111-GEOM-QUAD-F50C10-W10L10BT3E1L150T10", "GEOM NAV QUAD Fbar=50 L1.5/T10 US$ (extra=beats)"),
+        ("T111-GEOM-QUAD-F50C10-W10L10BT3E1L100T30G", "GEOM avg F/call QUAD L1.0/T30 US$ (extra=xFbar)"),
+        ("T111-FIXO-LIN-F50C10-W10L10BT3E1L100T20", "FIXO NAV LIN Fbar=50 L1.0/T20 US$ (extra=beats)"),
+        ("T111-MIN25-LIN-F10C10-W10L10BT3E1L100T20", "MIN25 NAV LIN Fbar=10 L1.0/T20 US$ (extra=beats)"),
+        ("T111-MIN25-LIN-F10C10-W10L10BT3", "MIN25 NAV LIN Fbar=10 BT3 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t111_limiar_teto_espera.csv: {', '.join(missing)} — re-run sim_t111_limiar_teto_espera.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: if waiting is adopted (M4 F decides),")
+    print("threshold 1.0-1.25x Fbar, cap 20% of NAV;")
+    print("cap 10% means do not wait.")
+    print("Decide with T26, T36, T90-T110, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -7608,6 +7675,9 @@ def main():
 
     # Scenario 123 — T110 waiting for gas to fall (cross-referenced from sim_t110_espera_gas.py)
     print_t110_comparison()
+
+    # Scenario 124 — T111 waiting threshold/cap grid (cross-referenced from sim_t111_limiar_teto_espera.py)
+    print_t111_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

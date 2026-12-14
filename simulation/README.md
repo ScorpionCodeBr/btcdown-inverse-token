@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 123 scenarios in the
-terminal (26 core scenarios computed here, 27–123 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 124 scenarios in the
+terminal (26 core scenarios computed here, 27–124 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2900,6 +2900,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T110_espera-gas.md`; decision
    summary in `DECISOES_TESES_1_4_7.md`
    (Tese 110).
+
+124. T111 waiting threshold and cap grid
+   (tese radical T111, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t111_limiar_teto_espera.py` /
+   `results_t111_limiar_teto_espera.csv` and
+   printed as Scenario 124. Sweeps the pair the
+   T110 left arbitrary: BT3E1 (1-day patient
+   keeper) with deferral threshold
+   {1.0, 1.25, 1.5, 2.0, 3.0}x Fbar crossed with
+   deviation cap {10%, 20%, 30%} of NAV, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps, over 2,000 seeded synthetic
+   90-day AR(1) paths per shape (GEOM/MIN25/FIXO,
+   same 30-day mean). The optimum sits at the low
+   edge of the threshold: at Fbar=50 the best of
+   the 15 cells is threshold 1.0x in all six
+   mode x shape combinations (cap 30% in four,
+   20% in two); 1.0x/20% beats BT3 by
+   US$ 494.86-811.58 of median NAV, while the
+   T110 pair (1.5x/20%) gains only
+   US$ 115.26-241.64 under LIN. A 10% cap is an
+   off switch (2-3 deferrals, gain -US$ 59.14 to
+   +US$ 175.92); threshold 3.0x disables waiting
+   under LIN (~zero) but not QUAD
+   (+US$ 292.33-450.89). No pair rescues low
+   Fbar: at Fbar=10 only 3 of 90 cells beat BT3,
+   none by over US$ 100. Decide with T26, T36,
+   T90-T110 and the section-10 package. Full
+   analysis in `teses-radicais/T111_limiar-teto-espera.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 111).
 
 ## Limitations
 
