@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 110 scenarios in the
-terminal (26 core scenarios computed here, 27–110 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 111 scenarios in the
+terminal (26 core scenarios computed here, 27–111 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2547,6 +2547,32 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T97_lambda-rampa.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 97).
+
+111. T98 fine ramp and window 60 (tese radical T98,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t98_rampa_janela.py`
+   / `results_t98_rampa_janela.csv` and printed as
+   Scenario 111. Closes T97's two caveats: fine widths
+   0.05/0.075 (window 30) and ramp 0.10/0.15 at
+   window 60, against lambda=1, binary window 30/60
+   and an oracle, over 2,000 seeded synthetic 90-day
+   AR(1) paths per regime (sigma 3.5%/day, 90-day
+   warm-up; phi fixed at -0.4/-0.1/0/+0.1/+0.4 and
+   day-45 sign flips). Fine widths buy ~1 point of
+   capture at phi=-0.4 (96.1% at 0.05 vs 94.9% at
+   0.10; binary 97.2%) and nothing clear at phi=-0.1,
+   at a dose cost when phi >= 0. Window 60 dominates
+   with stable phi (ramp 0.10 captures 100.0% at
+   phi=-0.4, median lambda 0.94 at phi=+0.1; binary
+   W60 captures 87.2% at phi=-0.1) but collapses on
+   regime flips (-2.3%/32.6% capture vs 46.5%/68.7%
+   for window 30). Verdict: width 0.10 stands;
+   window length is a bet on the regime flip rate
+   M9 must measure, window 30 the prudent default.
+   Decide with T26, T36, T90-T97 and the section-10
+   package. Full analysis in
+   `teses-radicais/T98_rampa-fina-janela60.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 98).
 
 ## Limitations
 

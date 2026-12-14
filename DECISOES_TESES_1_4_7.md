@@ -3452,6 +3452,42 @@ momentum (81,5%), mas captura só 32,1% a φ = −0,1.
 Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96 e o pacote §10.
 
+## Tese 98 — Rampa fina e janela 60: a janela decide, a largura não (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T98_rampa-fina-janela60.md`;
+números de `simulation/sim_t98_rampa_janela.py`
+(self-checks OK, semente fixa 98), cenário 111 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Fecha as duas ressalvas da T97: larguras finas
+0,05/0,075 (janela 30) e rampa 0,10/0,15 com janela
+60, contra λ = 1, binário janela 30/60 e oráculo, em
+2.000 caminhos AR(1) de 90 dias por regime (σ
+3,5%/dia, histórico prévio de 90 dias; φ fixo em
+−0,4/−0,1/0/+0,1/+0,4 e troca de sinal no dia 45).
+Largura fina compra ~1 ponto de captura a φ = −0,4
+(96,1% a 0,05 contra 94,9% a 0,10; binário 97,2%) e
+nada claro a φ = −0,1 (68,4%/71,0%/69,6%), cobrando
+dose onde φ ≥ 0 (λ mediano a φ = 0: 0,60/0,63/0,65;
+a φ = +0,1: 0,77/0,79/0,81). Janela 60 com φ estável
+domina (rampa 0,10 captura 100,0% a φ = −0,4, λ
+mediano 0,94 a φ = +0,1; binário janela 60 captura
+87,2% a φ = −0,1), mas na troca de regime colapsa:
+−2,3%/32,6% de captura contra 46,5%/68,7% da janela
+30. Janela é aposta sobre a taxa de troca de regime.
+
+### Recomendação: largura 0,10 fecha como compromisso; janela 30 é o padrão prudente até o M9 medir nível de φ e taxa de troca — janela 60 só com regime demonstradamente duradouro
+
+### O que o responsável pelo projeto precisa decidir (Tese 98)
+
+1. O M9 mede também a taxa de troca de sinal de φ,
+   sem a qual janela 30 vs 60 é chute?
+2. A família λ adaptativo fecha aqui (rampa 0,10,
+   janela 30) como forma de referência para o M9?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3549,6 +3585,7 @@ T95, T96 e o pacote §10.
 - [ ] **Tese 95 (λ adaptativo):** estimar o sinal de φ funciona com |φ| grande e estável (janela 60 empata com o oráculo a φ = ±0,4), mas a φ = 0 a regra de sinal fica em λ = 0,25 em 58,89% dos dias por viés do estimador (limiar −0,15 corta para 3,33%) e na troca de sinal no dia 45 só a janela 30 captura o ganho do oráculo (65,4%/70,6%; janela 60 ~0% na troca para momentum, janela 90 abaixo do λ = 1). M9 mede nível, taxa de troca e φ ≈ 0 antes de qualquer λ adaptativo, com janela curta e limiar obrigatórios? Decidir junto com a T26, T36, T90, T91, T92, T93, T94 e o pacote §10.
 - [ ] **Tese 96 (λ contínuo):** λ proporcional a φ̂ nunca chega ao canto onde φ é negativo (captura 86,3% a φ = −0,4 e 33,9% a φ = −0,1, contra 99,5%/76,5% do binário — que sobrevive ao φ pequeno), mas conserta a dose onde φ ≥ 0 (λ médio 0,85–0,93 contra 0,57–0,72 no canto por viés) e ganha a troca para momentum (62,4% contra 53,5%); EWMA dominado. Se λ adaptativo entrar, dose cheia ou proporcional declarada? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95 e o pacote §10.
 - [ ] **Tese 97 (λ com rampa curta):** rampa de largura 0,10 recupera a captura (97,5% a φ = −0,4, 63,7% a φ = −0,1) com dose intermediária onde φ ≥ 0 (λ médio 0,65–0,79) e trocas equilibradas (66,8%/66,0%); degrau −0,15 tem a melhor dose mas captura só 32,1% a φ = −0,1. Fecha a família na rampa 0,10 como referência para o M9? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95, T96 e o pacote §10.
+- [ ] **Tese 98 (rampa fina e janela 60):** larguras finas 0,05/0,075 compram ~1 ponto de captura a φ = −0,4 (96,1% contra 94,9%) cobrando dose; janela 60 domina com φ estável (captura 100,0% a φ = −0,4, λ mediano 0,94 a φ = +0,1) mas colapsa na troca de regime (−2,3%/32,6% contra 46,5%/68,7% da janela 30). Fecha a família em rampa 0,10/janela 30 e o M9 mede a taxa de troca? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95, T96, T97 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3641,3 +3678,4 @@ T95, T96 e o pacote §10.
 - **Tese 95 (λ adaptativo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t95_lambda_adaptativo.py` (batem com `results_t95_lambda_adaptativo.csv`, semente fixa 95, oráculo idêntico ao fixo nos regimes de φ constante), cenário 108 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ = ±0,4 é grade larga e com |φ| ≲ 0,1 o erro do estimador engole o sinal; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 96 (λ contínuo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t96_lambda_continuo.py` (batem com `results_t96_lambda_continuo.csv`, semente fixa 96, mapa e oráculo conferidos), cenário 109 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; k ∈ {0,9375; 1,875} sem varredura fina nem mapa não-linear; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking (a φ ≥ 0 o robusto é a dose, não o NAV); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 97 (λ com rampa curta):** criada e integrada 2026-12-13 — números verificados rodando `sim_t97_lambda_rampa.py` (batem com `results_t97_lambda_rampa.csv`, semente fixa 97, mapas e oráculo conferidos), cenário 110 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; larguras {0,10; 0,15; 0,20} sem varredura fina nem janela 60; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking (a φ ≥ 0 o robusto é a dose, não o NAV); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 98 (rampa fina e janela 60):** criada e integrada 2026-12-13 — números verificados rodando `sim_t98_rampa_janela.py` (batem com `results_t98_rampa_janela.csv`, semente fixa 98, mapas e oráculo conferidos), cenário 111 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; troca de regime é degrau único no dia 45, taxas intermediárias não medidas, histórico prévio de 90 dias é generoso com a janela 60; diferenças abaixo de ~0,5% não são ranking (larguras finas empatam a φ = −0,1); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.

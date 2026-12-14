@@ -1,0 +1,191 @@
+key,descricao,valor_usd,extra
+T98-S1,"sanidade rampa15 phi_hat=-0,075",0.6250,0.6250
+T98-PHIm04-L1,PHIm04 90d mediana NAV L1 US$ (extra=vence lambda=1),85619.3369,0.0000
+T98-PHIm04-L1L,"PHIm04 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIm04-L1T,PHIm04 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439158.9748,0.0000
+T98-PHIm04-ORACULO,PHIm04 90d mediana NAV ORACULO US$ (extra=vence lambda=1),90429.3572,0.9975
+T98-PHIm04-ORACULOL,"PHIm04 lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm04-ORACULOT,PHIm04 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),122367.4474,1.0000
+T98-PHIm04-BIN30,PHIm04 90d mediana NAV BIN30 US$ (extra=vence lambda=1),90294.1015,0.9950
+T98-PHIm04-BIN30L,"PHIm04 lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm04-BIN30T,PHIm04 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),125344.5200,0.9719
+T98-PHIm04-BIN60,PHIm04 90d mediana NAV BIN60 US$ (extra=vence lambda=1),90429.3572,0.9960
+T98-PHIm04-BIN60L,"PHIm04 lambda medio BIN60 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm04-BIN60T,PHIm04 90d giro mediano BIN60 US$ (extra=captura do ganho do oraculo),122490.1738,1.0000
+T98-PHIm04-RAMPA05,PHIm04 90d mediana NAV RAMPA05 US$ (extra=vence lambda=1),90242.4502,0.9950
+T98-PHIm04-RAMPA05L,"PHIm04 lambda medio RAMPA05 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm04-RAMPA05T,PHIm04 90d giro mediano RAMPA05 US$ (extra=captura do ganho do oraculo),126542.0275,0.9611
+T98-PHIm04-RAMPA075,PHIm04 90d mediana NAV RAMPA075 US$ (extra=vence lambda=1),90209.0790,0.9940
+T98-PHIm04-RAMPA075L,"PHIm04 lambda medio RAMPA075 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm04-RAMPA075T,PHIm04 90d giro mediano RAMPA075 US$ (extra=captura do ganho do oraculo),127497.7698,0.9542
+T98-PHIm04-RAMPA10,PHIm04 90d mediana NAV RAMPA10 US$ (extra=vence lambda=1),90184.5780,0.9950
+T98-PHIm04-RAMPA10L,"PHIm04 lambda medio RAMPA10 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm04-RAMPA10T,PHIm04 90d giro mediano RAMPA10 US$ (extra=captura do ganho do oraculo),128866.6574,0.9491
+T98-PHIm04-RAMPA10W60,PHIm04 90d mediana NAV RAMPA10W60 US$ (extra=vence lambda=1),90429.3572,0.9960
+T98-PHIm04-RAMPA10W60L,"PHIm04 lambda medio RAMPA10W60 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm04-RAMPA10W60T,PHIm04 90d giro mediano RAMPA10W60 US$ (extra=captura do ganho do oraculo),123035.5758,1.0000
+T98-PHIm04-RAMPA15W60,PHIm04 90d mediana NAV RAMPA15W60 US$ (extra=vence lambda=1),90390.9502,0.9950
+T98-PHIm04-RAMPA15W60L,"PHIm04 lambda medio RAMPA15W60 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm04-RAMPA15W60T,PHIm04 90d giro mediano RAMPA15W60 US$ (extra=captura do ganho do oraculo),123717.9093,0.9920
+T98-PHIm01-L1,PHIm01 90d mediana NAV L1 US$ (extra=vence lambda=1),85812.0893,0.0000
+T98-PHIm01-L1L,"PHIm01 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIm01-L1T,PHIm01 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439771.1283,0.0000
+T98-PHIm01-ORACULO,PHIm01 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87784.9831,0.7615
+T98-PHIm01-ORACULOL,"PHIm01 lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T98-PHIm01-ORACULOT,PHIm01 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),151494.6139,1.0000
+T98-PHIm01-BIN30,PHIm01 90d mediana NAV BIN30 US$ (extra=vence lambda=1),87226.7419,0.7215
+T98-PHIm01-BIN30L,"PHIm01 lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.4083,0.7889
+T98-PHIm01-BIN30T,PHIm01 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),219991.4750,0.7170
+T98-PHIm01-BIN60,PHIm01 90d mediana NAV BIN60 US$ (extra=vence lambda=1),87532.6602,0.7185
+T98-PHIm01-BIN60L,"PHIm01 lambda medio BIN60 (extra=fracao dias lambda<0,99)",0.3167,0.9111
+T98-PHIm01-BIN60T,PHIm01 90d giro mediano BIN60 US$ (extra=captura do ganho do oraculo),189330.2306,0.8721
+T98-PHIm01-RAMPA05,PHIm01 90d mediana NAV RAMPA05 US$ (extra=vence lambda=1),87160.7494,0.7135
+T98-PHIm01-RAMPA05L,"PHIm01 lambda medio RAMPA05 (extra=fracao dias lambda<0,99)",0.4447,0.7889
+T98-PHIm01-RAMPA05T,PHIm01 90d giro mediano RAMPA05 US$ (extra=captura do ganho do oraculo),232864.1191,0.6836
+T98-PHIm01-RAMPA075,PHIm01 90d mediana NAV RAMPA075 US$ (extra=vence lambda=1),87213.4963,0.7065
+T98-PHIm01-RAMPA075L,"PHIm01 lambda medio RAMPA075 (extra=fracao dias lambda<0,99)",0.4650,0.7889
+T98-PHIm01-RAMPA075T,PHIm01 90d giro mediano RAMPA075 US$ (extra=captura do ganho do oraculo),239610.7106,0.7103
+T98-PHIm01-RAMPA10,PHIm01 90d mediana NAV RAMPA10 US$ (extra=vence lambda=1),87185.2167,0.7055
+T98-PHIm01-RAMPA10L,"PHIm01 lambda medio RAMPA10 (extra=fracao dias lambda<0,99)",0.4846,0.7889
+T98-PHIm01-RAMPA10T,PHIm01 90d giro mediano RAMPA10 US$ (extra=captura do ganho do oraculo),247192.1746,0.6960
+T98-PHIm01-RAMPA10W60,PHIm01 90d mediana NAV RAMPA10W60 US$ (extra=vence lambda=1),87165.2383,0.6825
+T98-PHIm01-RAMPA10W60L,"PHIm01 lambda medio RAMPA10W60 (extra=fracao dias lambda<0,99)",0.4379,0.9111
+T98-PHIm01-RAMPA10W60T,PHIm01 90d giro mediano RAMPA10W60 US$ (extra=captura do ganho do oraculo),229714.1171,0.6859
+T98-PHIm01-RAMPA15W60,PHIm01 90d mediana NAV RAMPA15W60 US$ (extra=vence lambda=1),87056.2888,0.6635
+T98-PHIm01-RAMPA15W60L,"PHIm01 lambda medio RAMPA15W60 (extra=fracao dias lambda<0,99)",0.5117,0.9111
+T98-PHIm01-RAMPA15W60T,PHIm01 90d giro mediano RAMPA15W60 US$ (extra=captura do ganho do oraculo),254433.1512,0.6306
+T98-PHI0-L1,PHI0 90d mediana NAV L1 US$ (extra=vence lambda=1),86169.2407,0.0000
+T98-PHI0-L1L,"PHI0 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHI0-L1T,PHI0 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439636.9974,0.0000
+T98-PHI0-ORACULO,PHI0 90d mediana NAV ORACULO US$ (extra=vence lambda=1),86169.2407,0.0000
+T98-PHI0-ORACULOL,"PHI0 lambda medio ORACULO (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHI0-ORACULOT,PHI0 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),439636.9974,0.0000
+T98-PHI0-BIN30,PHI0 90d mediana NAV BIN30 US$ (extra=vence lambda=1),86410.9480,0.4960
+T98-PHI0-BIN30L,"PHI0 lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.5583,0.5889
+T98-PHI0-BIN30T,PHI0 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),281920.3885,0.0000
+T98-PHI0-BIN60,PHI0 90d mediana NAV BIN60 US$ (extra=vence lambda=1),86722.1271,0.4705
+T98-PHI0-BIN60L,"PHI0 lambda medio BIN60 (extra=fracao dias lambda<0,99)",0.5583,0.5889
+T98-PHI0-BIN60T,PHI0 90d giro mediano BIN60 US$ (extra=captura do ganho do oraculo),281960.4052,0.0000
+T98-PHI0-RAMPA05,PHI0 90d mediana NAV RAMPA05 US$ (extra=vence lambda=1),86532.2270,0.4895
+T98-PHI0-RAMPA05L,"PHI0 lambda medio RAMPA05 (extra=fracao dias lambda<0,99)",0.6032,0.5889
+T98-PHI0-RAMPA05T,PHI0 90d giro mediano RAMPA05 US$ (extra=captura do ganho do oraculo),298661.5369,0.0000
+T98-PHI0-RAMPA075,PHI0 90d mediana NAV RAMPA075 US$ (extra=vence lambda=1),86471.3360,0.4730
+T98-PHI0-RAMPA075L,"PHI0 lambda medio RAMPA075 (extra=fracao dias lambda<0,99)",0.6282,0.5889
+T98-PHI0-RAMPA075T,PHI0 90d giro mediano RAMPA075 US$ (extra=captura do ganho do oraculo),306214.2492,0.0000
+T98-PHI0-RAMPA10,PHI0 90d mediana NAV RAMPA10 US$ (extra=vence lambda=1),86360.4466,0.4700
+T98-PHI0-RAMPA10L,"PHI0 lambda medio RAMPA10 (extra=fracao dias lambda<0,99)",0.6500,0.5889
+T98-PHI0-RAMPA10T,PHI0 90d giro mediano RAMPA10 US$ (extra=captura do ganho do oraculo),314443.9599,0.0000
+T98-PHI0-RAMPA10W60,PHI0 90d mediana NAV RAMPA10W60 US$ (extra=vence lambda=1),86486.9183,0.4100
+T98-PHI0-RAMPA10W60L,"PHI0 lambda medio RAMPA10W60 (extra=fracao dias lambda<0,99)",0.7136,0.5889
+T98-PHI0-RAMPA10W60T,PHI0 90d giro mediano RAMPA10W60 US$ (extra=captura do ganho do oraculo),326812.8028,0.0000
+T98-PHI0-RAMPA15W60,PHI0 90d mediana NAV RAMPA15W60 US$ (extra=vence lambda=1),86422.9291,0.3710
+T98-PHI0-RAMPA15W60L,"PHI0 lambda medio RAMPA15W60 (extra=fracao dias lambda<0,99)",0.7781,0.5889
+T98-PHI0-RAMPA15W60T,PHI0 90d giro mediano RAMPA15W60 US$ (extra=captura do ganho do oraculo),347273.1287,0.0000
+T98-PHIp01-L1,PHIp01 90d mediana NAV L1 US$ (extra=vence lambda=1),86117.4333,0.0000
+T98-PHIp01-L1L,"PHIp01 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp01-L1T,PHIp01 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439418.8728,0.0000
+T98-PHIp01-ORACULO,PHIp01 90d mediana NAV ORACULO US$ (extra=vence lambda=1),86117.4333,0.0000
+T98-PHIp01-ORACULOL,"PHIp01 lambda medio ORACULO (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp01-ORACULOT,PHIp01 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),439418.8728,0.0000
+T98-PHIp01-BIN30,PHIp01 90d mediana NAV BIN30 US$ (extra=vence lambda=1),86019.0383,0.3220
+T98-PHIp01-BIN30L,"PHIp01 lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.7250,0.3667
+T98-PHIp01-BIN30T,PHIp01 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),344433.2411,0.0000
+T98-PHIp01-BIN60,PHIp01 90d mediana NAV BIN60 US$ (extra=vence lambda=1),86065.3196,0.2655
+T98-PHIp01-BIN60L,"PHIp01 lambda medio BIN60 (extra=fracao dias lambda<0,99)",0.8417,0.2111
+T98-PHIp01-BIN60T,PHIp01 90d giro mediano BIN60 US$ (extra=captura do ganho do oraculo),370533.7668,0.0000
+T98-PHIp01-RAMPA05,PHIp01 90d mediana NAV RAMPA05 US$ (extra=vence lambda=1),85925.2339,0.3100
+T98-PHIp01-RAMPA05L,"PHIp01 lambda medio RAMPA05 (extra=fracao dias lambda<0,99)",0.7654,0.3667
+T98-PHIp01-RAMPA05T,PHIp01 90d giro mediano RAMPA05 US$ (extra=captura do ganho do oraculo),357362.6543,0.0000
+T98-PHIp01-RAMPA075,PHIp01 90d mediana NAV RAMPA075 US$ (extra=vence lambda=1),86005.1514,0.2875
+T98-PHIp01-RAMPA075L,"PHIp01 lambda medio RAMPA075 (extra=fracao dias lambda<0,99)",0.7851,0.3667
+T98-PHIp01-RAMPA075T,PHIp01 90d giro mediano RAMPA075 US$ (extra=captura do ganho do oraculo),364100.9716,0.0000
+T98-PHIp01-RAMPA10,PHIp01 90d mediana NAV RAMPA10 US$ (extra=vence lambda=1),86085.7042,0.2865
+T98-PHIp01-RAMPA10L,"PHIp01 lambda medio RAMPA10 (extra=fracao dias lambda<0,99)",0.8064,0.3667
+T98-PHIp01-RAMPA10T,PHIp01 90d giro mediano RAMPA10 US$ (extra=captura do ganho do oraculo),368851.1722,0.0000
+T98-PHIp01-RAMPA10W60,PHIp01 90d mediana NAV RAMPA10W60 US$ (extra=vence lambda=1),85988.6716,0.1965
+T98-PHIp01-RAMPA10W60L,"PHIp01 lambda medio RAMPA10W60 (extra=fracao dias lambda<0,99)",0.9412,0.2000
+T98-PHIp01-RAMPA10W60T,PHIp01 90d giro mediano RAMPA10W60 US$ (extra=captura do ganho do oraculo),398359.1132,0.0000
+T98-PHIp01-RAMPA15W60,PHIp01 90d mediana NAV RAMPA15W60 US$ (extra=vence lambda=1),86041.4341,0.1675
+T98-PHIp01-RAMPA15W60L,"PHIp01 lambda medio RAMPA15W60 (extra=fracao dias lambda<0,99)",0.9605,0.2000
+T98-PHIp01-RAMPA15W60T,PHIp01 90d giro mediano RAMPA15W60 US$ (extra=captura do ganho do oraculo),406103.1458,0.0000
+T98-PHIp04-L1,PHIp04 90d mediana NAV L1 US$ (extra=vence lambda=1),86571.3141,0.0000
+T98-PHIp04-L1L,"PHIp04 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-L1T,PHIp04 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439251.8973,0.0000
+T98-PHIp04-ORACULO,PHIp04 90d mediana NAV ORACULO US$ (extra=vence lambda=1),86571.3141,0.0000
+T98-PHIp04-ORACULOL,"PHIp04 lambda medio ORACULO (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-ORACULOT,PHIp04 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),439251.8973,0.0000
+T98-PHIp04-BIN30,PHIp04 90d mediana NAV BIN30 US$ (extra=vence lambda=1),86066.6911,0.0805
+T98-PHIp04-BIN30L,"PHIp04 lambda medio BIN30 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-BIN30T,PHIp04 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),430055.5949,0.0000
+T98-PHIp04-BIN60,PHIp04 90d mediana NAV BIN60 US$ (extra=vence lambda=1),86571.3141,0.0065
+T98-PHIp04-BIN60L,"PHIp04 lambda medio BIN60 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-BIN60T,PHIp04 90d giro mediano BIN60 US$ (extra=captura do ganho do oraculo),438687.4735,0.0000
+T98-PHIp04-RAMPA05,PHIp04 90d mediana NAV RAMPA05 US$ (extra=vence lambda=1),86140.2117,0.0720
+T98-PHIp04-RAMPA05L,"PHIp04 lambda medio RAMPA05 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-RAMPA05T,PHIp04 90d giro mediano RAMPA05 US$ (extra=captura do ganho do oraculo),432594.8673,0.0000
+T98-PHIp04-RAMPA075,PHIp04 90d mediana NAV RAMPA075 US$ (extra=vence lambda=1),86263.3851,0.0675
+T98-PHIp04-RAMPA075L,"PHIp04 lambda medio RAMPA075 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-RAMPA075T,PHIp04 90d giro mediano RAMPA075 US$ (extra=captura do ganho do oraculo),433589.3639,0.0000
+T98-PHIp04-RAMPA10,PHIp04 90d mediana NAV RAMPA10 US$ (extra=vence lambda=1),86399.5468,0.0645
+T98-PHIp04-RAMPA10L,"PHIp04 lambda medio RAMPA10 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-RAMPA10T,PHIp04 90d giro mediano RAMPA10 US$ (extra=captura do ganho do oraculo),434221.4224,0.0000
+T98-PHIp04-RAMPA10W60,PHIp04 90d mediana NAV RAMPA10W60 US$ (extra=vence lambda=1),86571.3141,0.0055
+T98-PHIp04-RAMPA10W60L,"PHIp04 lambda medio RAMPA10W60 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-RAMPA10W60T,PHIp04 90d giro mediano RAMPA10W60 US$ (extra=captura do ganho do oraculo),439094.6186,0.0000
+T98-PHIp04-RAMPA15W60,PHIp04 90d mediana NAV RAMPA15W60 US$ (extra=vence lambda=1),86571.3141,0.0045
+T98-PHIp04-RAMPA15W60L,"PHIp04 lambda medio RAMPA15W60 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-PHIp04-RAMPA15W60T,PHIp04 90d giro mediano RAMPA15W60 US$ (extra=captura do ganho do oraculo),439098.2079,0.0000
+T98-TROCAmp-L1,TROCAmp 90d mediana NAV L1 US$ (extra=vence lambda=1),85486.6684,0.0000
+T98-TROCAmp-L1L,"TROCAmp lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-TROCAmp-L1T,TROCAmp 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440863.8698,0.0000
+T98-TROCAmp-ORACULO,TROCAmp 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87577.3288,0.9725
+T98-TROCAmp-ORACULOL,"TROCAmp lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T98-TROCAmp-ORACULOT,TROCAmp 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),283383.5216,1.0000
+T98-TROCAmp-BIN30,TROCAmp 90d mediana NAV BIN30 US$ (extra=vence lambda=1),86336.8473,0.7290
+T98-TROCAmp-BIN30L,"TROCAmp lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.4917,0.6778
+T98-TROCAmp-BIN30T,TROCAmp 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),247044.4437,0.4067
+T98-TROCAmp-BIN60,TROCAmp 90d mediana NAV BIN60 US$ (extra=vence lambda=1),85433.1178,0.4595
+T98-TROCAmp-BIN60L,"TROCAmp lambda medio BIN60 (extra=fracao dias lambda<0,99)",0.3667,0.8444
+T98-TROCAmp-BIN60T,TROCAmp 90d giro mediano BIN60 US$ (extra=captura do ganho do oraculo),210183.3536,-0.0256
+T98-TROCAmp-RAMPA05,TROCAmp 90d mediana NAV RAMPA05 US$ (extra=vence lambda=1),86447.3416,0.7500
+T98-TROCAmp-RAMPA05L,"TROCAmp lambda medio RAMPA05 (extra=fracao dias lambda<0,99)",0.5044,0.6778
+T98-TROCAmp-RAMPA05T,TROCAmp 90d giro mediano RAMPA05 US$ (extra=captura do ganho do oraculo),249249.3399,0.4595
+T98-TROCAmp-RAMPA075,TROCAmp 90d mediana NAV RAMPA075 US$ (extra=vence lambda=1),86454.4862,0.7630
+T98-TROCAmp-RAMPA075L,"TROCAmp lambda medio RAMPA075 (extra=fracao dias lambda<0,99)",0.5092,0.6778
+T98-TROCAmp-RAMPA075T,TROCAmp 90d giro mediano RAMPA075 US$ (extra=captura do ganho do oraculo),250431.5200,0.4629
+T98-TROCAmp-RAMPA10,TROCAmp 90d mediana NAV RAMPA10 US$ (extra=vence lambda=1),86457.8699,0.7735
+T98-TROCAmp-RAMPA10L,"TROCAmp lambda medio RAMPA10 (extra=fracao dias lambda<0,99)",0.5147,0.6778
+T98-TROCAmp-RAMPA10T,TROCAmp 90d giro mediano RAMPA10 US$ (extra=captura do ganho do oraculo),252572.4596,0.4645
+T98-TROCAmp-RAMPA10W60,TROCAmp 90d mediana NAV RAMPA10W60 US$ (extra=vence lambda=1),85439.2851,0.5245
+T98-TROCAmp-RAMPA10W60L,"TROCAmp lambda medio RAMPA10W60 (extra=fracao dias lambda<0,99)",0.4000,0.8444
+T98-TROCAmp-RAMPA10W60T,TROCAmp 90d giro mediano RAMPA10W60 US$ (extra=captura do ganho do oraculo),218417.1562,-0.0227
+T98-TROCAmp-RAMPA15W60,TROCAmp 90d mediana NAV RAMPA15W60 US$ (extra=vence lambda=1),85611.2625,0.5630
+T98-TROCAmp-RAMPA15W60L,"TROCAmp lambda medio RAMPA15W60 (extra=fracao dias lambda<0,99)",0.4166,0.8444
+T98-TROCAmp-RAMPA15W60T,TROCAmp 90d giro mediano RAMPA15W60 US$ (extra=captura do ganho do oraculo),223507.4480,0.0596
+T98-TROCApm-L1,TROCApm 90d mediana NAV L1 US$ (extra=vence lambda=1),85269.1877,0.0000
+T98-TROCApm-L1L,"TROCApm lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T98-TROCApm-L1T,TROCApm 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),434777.5459,0.0000
+T98-TROCApm-ORACULO,TROCApm 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87282.4570,0.9730
+T98-TROCApm-ORACULOL,"TROCApm lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T98-TROCApm-ORACULOT,TROCApm 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),278436.5774,1.0000
+T98-TROCApm-BIN30,TROCApm 90d mediana NAV BIN30 US$ (extra=vence lambda=1),86803.8817,0.9110
+T98-TROCApm-BIN30L,"TROCApm lambda medio BIN30 (extra=fracao dias lambda<0,99)",0.7167,0.3778
+T98-TROCApm-BIN30T,TROCApm 90d giro mediano BIN30 US$ (extra=captura do ganho do oraculo),319108.5471,0.7623
+T98-TROCApm-BIN60,TROCApm 90d mediana NAV BIN60 US$ (extra=vence lambda=1),86231.9009,0.8095
+T98-TROCApm-BIN60L,"TROCApm lambda medio BIN60 (extra=fracao dias lambda<0,99)",0.8500,0.2000
+T98-TROCApm-BIN60T,TROCApm 90d giro mediano BIN60 US$ (extra=captura do ganho do oraculo),370969.5372,0.4782
+T98-TROCApm-RAMPA05,TROCApm 90d mediana NAV RAMPA05 US$ (extra=vence lambda=1),86672.2476,0.9200
+T98-TROCApm-RAMPA05L,"TROCApm lambda medio RAMPA05 (extra=fracao dias lambda<0,99)",0.7293,0.3778
+T98-TROCApm-RAMPA05T,TROCApm 90d giro mediano RAMPA05 US$ (extra=captura do ganho do oraculo),323256.5038,0.6969
+T98-TROCApm-RAMPA075,TROCApm 90d mediana NAV RAMPA075 US$ (extra=vence lambda=1),86649.3100,0.9245
+T98-TROCApm-RAMPA075L,"TROCApm lambda medio RAMPA075 (extra=fracao dias lambda<0,99)",0.7341,0.3778
+T98-TROCApm-RAMPA075T,TROCApm 90d giro mediano RAMPA075 US$ (extra=captura do ganho do oraculo),325251.5547,0.6855
+T98-TROCApm-RAMPA10,TROCApm 90d mediana NAV RAMPA10 US$ (extra=vence lambda=1),86651.4556,0.9255
+T98-TROCApm-RAMPA10L,"TROCApm lambda medio RAMPA10 (extra=fracao dias lambda<0,99)",0.7396,0.3778
+T98-TROCApm-RAMPA10T,TROCApm 90d giro mediano RAMPA10 US$ (extra=captura do ganho do oraculo),327141.2787,0.6866
+T98-TROCApm-RAMPA10W60,TROCApm 90d mediana NAV RAMPA10W60 US$ (extra=vence lambda=1),85924.4510,0.7925
+T98-TROCApm-RAMPA10W60L,"TROCApm lambda medio RAMPA10W60 (extra=fracao dias lambda<0,99)",0.8852,0.1889
+T98-TROCApm-RAMPA10W60T,TROCApm 90d giro mediano RAMPA10W60 US$ (extra=captura do ganho do oraculo),382665.5805,0.3255
+T98-TROCApm-RAMPA15W60,TROCApm 90d mediana NAV RAMPA15W60 US$ (extra=vence lambda=1),85833.5764,0.7875
+T98-TROCApm-RAMPA15W60L,"TROCApm lambda medio RAMPA15W60 (extra=fracao dias lambda<0,99)",0.9007,0.1889
+T98-TROCApm-RAMPA15W60T,TROCApm 90d giro mediano RAMPA15W60 US$ (extra=captura do ganho do oraculo),387290.1925,0.2803

@@ -741,6 +741,8 @@ T96_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t96_lambda_continuo.csv")
 T97_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t97_lambda_rampa.csv")
+T98_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t98_rampa_janela.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6036,6 +6038,71 @@ def print_t97_comparison():
     print("Decide with T26, T36, T90-T96, section-10.")
 
 
+def print_t98_comparison():
+    """Scenario 111 — T98 fine ramp and window 60.
+
+    Numbers come from ``sim_t98_rampa_janela.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per regime,
+    sigma 3.5%/day, 90-day warm-up history: fine ramp
+    widths 0.05/0.075 buy ~1 point of capture at phi=-0.4
+    (96.1% vs 94.9% at width 0.10, binary 97.2%) and
+    nothing clear at phi=-0.1, at a dose cost when
+    phi >= 0; window 60 dominates with stable phi
+    (ramp 0.10 W60 captures 100.0% at phi=-0.4, mean
+    lambda 0.94 at phi=+0.1) but collapses on day-45
+    regime flips (-2.3%/32.6% capture vs 46.5%/68.7%
+    for window 30) -- window length is a bet on the
+    regime flip rate, which M9 must measure) and are
+    read back from ``results_t98_rampa_janela.csv``.
+    Full analysis in ``teses-radicais/T98_rampa-fina-janela60.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 98).
+    """
+    print("\n== Scenario 111 — T98: fine ramp, window 60 ==")
+    print("Width is settled; window is a flip-rate bet:")
+    print("W60 wins stable, collapses on flips.")
+    print("Source: sim_t98_rampa_janela.py /")
+    print("results_t98_rampa_janela.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T98_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t98_rampa_janela.csv not found — run sim_t98_rampa_janela.py to generate it.")
+        return
+    wanted = [
+        ("T98-PHIm04-RAMPA05", "phi=-0.4 median NAV ramp05 US$ (extra=beat)"),
+        ("T98-PHIm04-RAMPA10W60", "phi=-0.4 median NAV ramp10W60 US$ (extra=beat)"),
+        ("T98-PHIm01-BIN60", "phi=-0.1 median NAV binary60 US$ (extra=beat)"),
+        ("T98-PHIm01-RAMPA10W60", "phi=-0.1 median NAV ramp10W60 US$ (extra=beat)"),
+        ("T98-PHI0-RAMPA05L", "phi=0 median lambda ramp05 (extra=low share)"),
+        ("T98-PHIp01-RAMPA10W60L", "phi=+0.1 median lambda ramp10W60 (extra=low share)"),
+        ("T98-TROCAmp-RAMPA10T", "flip - to + turnover ramp10 US$ (extra=capture)"),
+        ("T98-TROCAmp-RAMPA10W60T", "flip - to + turnover ramp10W60 US$ (extra=capture)"),
+        ("T98-TROCApm-RAMPA10T", "flip + to - turnover ramp10 US$ (extra=capture)"),
+        ("T98-TROCApm-RAMPA10W60T", "flip + to - turnover ramp10W60 US$ (extra=capture)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t98_rampa_janela.csv: {', '.join(missing)} — re-run sim_t98_rampa_janela.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: width 0.10 stands; window 30 is the")
+    print("prudent default until M9 measures flip rate.")
+    print("Decide with T26, T36, T90-T97, section-10.")
+
+
+
 
 def main():
     scenarios = []
@@ -6730,6 +6797,9 @@ def main():
 
     # Scenario 110 — T97 short-ramp lambda (cross-referenced from sim_t97_lambda_rampa.py)
     print_t97_comparison()
+
+    # Scenario 111 — T98 fine ramp and window 60 (cross-referenced from sim_t98_rampa_janela.py)
+    print_t98_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
