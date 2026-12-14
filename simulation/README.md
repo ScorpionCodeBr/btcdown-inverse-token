@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 135 scenarios in the
-terminal (26 core scenarios computed here, 27–135 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 136 scenarios in the
+terminal (26 core scenarios computed here, 27–136 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3299,6 +3299,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T122_teto-extremos.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 122).
+
+136. T123 adaptive residual also on the band
+   (tese radical T123, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t123_residuo_banda.py` /
+   `results_t123_residuo_banda.csv` and
+   printed as Scenario 136. Closes T122's caveat:
+   pairs BT6D20, BT9D20 and BT15D20, each
+   partial, A75 cap-only, Q75B every-call floor
+   and A50B/A75B/A100B (post-decision residual
+   target of 50%/75%/100% of the band on every
+   call, A75 kept on the cap), under LIN/QUAD
+   correlated gas at Fbar US$ 10/50, c = 10 bps,
+   over 2,000 seeded synthetic 90-day AR(1)
+   paths per shape (GEOM/MIN25/FIXO, same
+   30-day mean). At BT9 the A75B ties the Q75B
+   on median NAV (-US$ 132 to +US$ 121, wins 7
+   of 12 cells) with US$ 0.4-1.6k less turnover,
+   same 15 calls and slightly worse fraction
+   beating L1; A50B wins fraction beating in
+   10 of 12 but loses median NAV in all 12;
+   A100B buys most of the reliability gain
+   cheaply; BT15D20A100B is exactly the A75
+   (target 15% of NAV = cap target). Decide
+   with T26, T36, T90-T122 and the section-10
+   package. Full analysis in
+   `teses-radicais/T123_residuo-na-banda.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 123).
 
 ## Limitations
 

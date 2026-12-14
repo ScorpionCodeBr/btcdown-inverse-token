@@ -791,6 +791,8 @@ T121_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t121_largura_reforco.csv")
 T122_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t122_teto_extremos.csv")
+T123_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t123_residuo_banda.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7744,6 +7746,73 @@ def print_t122_comparison():
     print("— no extreme pair dominates BT9D20A75.")
     print("Decide with T26, T36, T90-T121, section-10.")
 
+def print_t123_comparison():
+    """Scenario 136 — T123 adaptive residual on band.
+
+    Numbers come from
+    ``sim_t123_residuo_banda.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration
+    shape at the same 30-day mean, sigma 3.5%/day:
+    pairs BT6D20, BT9D20 and BT15D20, each
+    partial, A75 cap-only, Q75B every-call floor
+    and A50B/A75B/A100B adaptive residual target
+    of 50%/75%/100% of the band on every call,
+    under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, c = 10 bps. At BT9 the A75B ties
+    the Q75B on median NAV (-US$ 132 to +US$ 121,
+    wins 7 of 12 cells) with US$ 0.4-1.6k less
+    turnover and slightly worse fraction beating
+    L1; A50B buys reliability and loses median
+    NAV in all 12 cells; BT15D20A100B is exactly
+    the A75) and are read back from
+    ``results_t123_residuo_banda.csv``.
+    Full analysis in
+    ``teses-radicais/T123_residuo-na-banda.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 123).
+    """
+    print("\n== Scenario 136 — T123: adaptive residual also on band ==")
+    print("A75B ties Q75B at BT9 with less turnover;")
+    print("dose form matters less than dose size.")
+    print("Source: sim_t123_residuo_banda.py /")
+    print("results_t123_residuo_banda.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T123_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t123_residuo_banda.csv not found — run sim_t123_residuo_banda.py to generate it.")
+        return
+    wanted = [
+        ("T123-GEOM-LIN-F50C10-W10L10BT9D20A75", "GEOM NAV LIN Fbar=50 BT9D20A75 US$ (extra=beats L1)"),
+        ("T123-GEOM-LIN-F50C10-W10L10BT9D20Q75B", "GEOM NAV LIN Fbar=50 BT9D20Q75B US$ (extra=beats)"),
+        ("T123-GEOM-LIN-F50C10-W10L10BT9D20A75B", "GEOM NAV LIN Fbar=50 BT9D20A75B US$ (extra=beats)"),
+        ("T123-GEOM-LIN-F50C10-W10L10BT9D20A50B", "GEOM NAV LIN Fbar=50 BT9D20A50B US$ (extra=beats)"),
+        ("T123-GEOM-LIN-F50C10-W10L10BT9D20A100B", "GEOM NAV LIN Fbar=50 BT9D20A100B US$ (extra=beats)"),
+        ("T123-GEOM-LIN-F50C10-W10L10BT15D20A75B", "GEOM NAV LIN Fbar=50 BT15D20A75B US$ (extra=beats)"),
+        ("T123-GEOM-LIN-F50C10-W10L10BT9D20A75BM", "GEOM maxdev LIN Fbar=50 BT9D20A75B (extra=p90)"),
+        ("T123-MIN25-QUAD-F10C10-W10L10BT6D20A75B", "MIN25 NAV QUAD Fbar=10 BT6D20A75B US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t123_residuo_banda.csv: {', '.join(missing)} — re-run sim_t123_residuo_banda.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: fixed floor and adaptive residual")
+    print("tie at BT9 — pick by declared promise")
+    print("(residual <= 6.75% of NAV vs lambda).")
+    print("Decide with T26, T36, T90-T122, section-10.")
+
 
 def main():
     scenarios = []
@@ -8513,6 +8582,9 @@ def main():
 
     # Scenario 135 — T122 cap != 20% at extreme widths (cross-referenced from sim_t122_teto_extremos.py)
     print_t122_comparison()
+
+    # Scenario 136 — T123 adaptive residual also on band (cross-referenced from sim_t123_residuo_banda.py)
+    print_t123_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
