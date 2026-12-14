@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 145 scenarios in the
-terminal (26 core scenarios computed here, 27–145 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 146 scenarios in the
+terminal (26 core scenarios computed here, 27–146 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3596,6 +3596,34 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T132_casamento-raiz.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 132).
+
+146. T133 impact exponent between 3/2 and 2 (tese
+   radical T133, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t133_expoente_impacto.py` /
+   `results_t133_expoente_impacto.csv` and
+   printed as Scenario 146. Closes T132's caveat:
+   pairs BT9D15, BT9D20 (anchor) and BT9D25 UT675,
+   UT45 on BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha with alpha in
+   {1.5, 1.75, 2.0} (A150/A175/A200) matched to
+   the quadratic at m = 10% of NAV,
+   gamma-equivalent 0.08, n in {1, 4, 8} slices,
+   over 2,000 seeded synthetic 90-day AR(1) paths
+   per shape (GEOM/MIN25/FIXO, same 30-day mean).
+   The anchor's median edge over daily narrows as
+   alpha rises (US$ 4,574 A150, 4,262 A175, 4,135
+   A200 at n=1) but stays wide, while the TWAP
+   budget rises with alpha (anchor n=4: s*
+   US$ 19.62/30.04/39.82), before T130's (1-p)
+   discount; UT45 below the anchor in median NAV
+   at every alpha; cap unmoved. Decide with T26,
+   T36, T90-T132 and the section-10 package. Full
+   analysis in `teses-radicais/T133_expoente-impacto.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 133).
 
 ## Limitations
 

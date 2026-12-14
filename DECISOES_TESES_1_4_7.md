@@ -4898,6 +4898,51 @@ T111, T112, T113, T114, T115, T116, T117, T118,
 T119, T120, T121, T122, T123, T124, T125, T126,
 T127, T128, T129, T130, T131 e o pacote §10.
 
+## Tese 133 — Expoente do impacto entre 3/2 e 2 (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T133_expoente-impacto.md`;
+números de `simulation/sim_t133_expoente_impacto.py`
+(self-checks OK, semente fixa 133), cenário 146 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T132: pares BT9D15, BT9D20
+(âncora) e BT9D25 em UT675, UT45 nos pares
+BT9D20/BT9D25 e A75 no BT9D20, sob gas LIN/QUAD a
+F̄ ∈ {10; 50} US$/chamada, c = 10 bps linear mais
+impacto γ·m^(2−α)·NAV·x^α com α ∈ {1,5; 1,75; 2,0}
+(A150/A175/A200) casado com a quadrática a
+m = 10% do NAV, γ-eq = 0,08, n ∈ {1; 4; 8} fatias,
+GEOM, MIN25 e FIXO (média 30), em 2.000 caminhos
+AR(1) de 90 dias por forma. A vantagem mediana da
+âncora sobre o L1 a n = 1 estreita com α (US$ 4.574
+A150, US$ 4.262 A175, US$ 4.135 A200) mas segue
+larga — interpolação monótona sem inversão; o
+orçamento de TWAP sobe com α (âncora n = 4: s* US$
+19,62/30,04/39,82), antes do desconto (1−p) da
+T130. UT45 abaixo da âncora em NAV mediano nos
+três α (−US$ 123 a −US$ 178). Teto imóvel (D15
+fração 12/12, D25 0/12, p90 14,9%/24,7% do NAV).
+
+### Recomendação: BT9D20UT675 segue — nenhum expoente entre 3/2 e 2 resgata o diário nem a dose forte; orçamento de TWAP sobe com α, cotar a curva inteira na venue (M4); teto D15/D20 pela promessa declarada
+
+### O que o responsável pelo projeto precisa decidir (Tese 133)
+
+1. A cotação da venue (M4) traz a curva de impacto
+   inteira (expoente α, nível, decomposição
+   permanente p da T130 e custo s por ordem), sem a
+   qual o s* aplicável fica entre ~US$ 20 e ~US$ 40
+   conforme α?
+2. Aceita fechar a ressalva do expoente da T132 com
+   esta grade (α de 3/2 a 2 a m = 10%), ou a
+   decisão espera a curva cotada?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116, T117, T118,
+T119, T120, T121, T122, T123, T124, T125, T126,
+T127, T128, T129, T130, T131, T132 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -5030,6 +5075,7 @@ T127, T128, T129, T130, T131 e o pacote §10.
 - [ ] **Tese 130 (impacto permanente vs. temporário):** a economia de fatiar e o s* escalam com (1−p) (âncora n = 4: s* US$ 38,26 a p = 0 → US$ 19,41 a p = 0,5 → 0 a p = 1) e o resgate do UT45 da T129 não replica com semente nova mesmo a p = 0 (fração 4/12 a n = 4, 6/12 a n = 8). Cotar p na venue (M4) e rebaixar UT45 até evidência fora do ruído, com TWAP como economia do UT675? Decidir com a T26, T36, T90–T129 e o pacote §10.
 - [ ] **Tese 131 (impacto raiz-quadrada/Almgren):** casada a trade de 10% do NAV, a raiz barateia a banda (trade típico ~13,3% do NAV; vantagem mediana sobre o L1 US$ 4.467 contra US$ 3.979 a γ-eq = 0,08, n = 1) mas fatiar paga ~metade do s* quadrático (âncora n = 4: US$ 20,13 contra US$ 38,12, antes do (1−p) da T130); UT45 sem separação robusta e teto imóvel. Cotar a curva inteira na venue (M4) antes de fixar orçamento de TWAP/dose? Decidir com a T26, T36, T90–T130 e o pacote §10.
 - [ ] **Tese 132 (ponto de casamento do impacto raiz):** a vantagem mediana da âncora sobre o L1 cresce com m (US$ 3.765 quadrática → US$ 3.860 R05 → US$ 4.237 R10 → US$ 4.785 R20, n = 1) e o s* de TWAP escala com √m abaixo do quadrático (âncora n = 4: US$ 12,86/18,61/26,02 contra US$ 35,03, antes do (1−p) da T130); UT45 sem separação e teto imóvel. Fecha a ressalva do casamento da T131 e cota a curva inteira na venue (M4)? Decidir com a T26, T36, T90–T131 e o pacote §10.
+- [ ] **Tese 133 (expoente do impacto entre 3/2 e 2):** a vantagem mediana da âncora sobre o L1 estreita com α (US$ 4.574 A150 → US$ 4.262 A175 → US$ 4.135 A200, n = 1) mas segue larga, e o s* de TWAP sobe com α (âncora n = 4: US$ 19,62/30,04/39,82, antes do (1−p) da T130); UT45 abaixo da âncora nos três α e teto imóvel. Fecha a ressalva do expoente da T132 e cota a curva inteira na venue (M4)? Decidir com a T26, T36, T90–T132 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -5157,3 +5203,4 @@ T127, T128, T129, T130, T131 e o pacote §10.
 - **Tese 130 (impacto permanente vs. temporário):** criada e integrada 2026-12-14 — números verificados rodando `sim_t130_impacto_permanente.py` (batem com `results_t130_impacto_permanente.csv`, semente fixa 130, trocas medianas 3 e fração de dias φ<0 de 50,0–51,1% nas três formas, identidades de permanente no salto único +10% — p = 1 torna n irrelevante, p = 0 reproduz a T129, economia a p = 0,5 é metade da de p = 0 — em self-check), cenário 143 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), p estilizado (permanente real pode ser descoberta de preço), hedge parcial e preço durante o TWAP não modelados, forma raiz-quadrada de impacto, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, γ ≠ 0,08 com p > 0, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é o escalonamento (1−p) da economia/s* e o p90 imóvel — a contagem de células do UT45 divergiu entre sementes (T129 9–10/12 × T130 4–6/12 a p = 0), não é ranking.
 - **Tese 131 (impacto raiz-quadrada/Almgren):** criada e integrada 2026-12-14 — números verificados rodando `sim_t131_impacto_raiz.py` (batem com `results_t131_impacto_raiz.csv`, semente fixa 131, trocas medianas 3 e fração de dias φ<0 de 48,9–50,0% nas três formas, identidades da raiz no salto único +10% — casamento exato a trade = 10% do NAV, razão √2 a 5%, fatiar por 4 corta o custo da raiz pela metade — em self-check), cenário 144 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), ponto de casamento de 10% é escolha da grade (outro ponto muda o nível relativo), expoente entre 3/2 e 2 e p > 0 sob a raiz fora da grade, hedge parcial e preço durante o TWAP não modelados, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é o s* da raiz ~metade do quadrático, a vantagem da banda alargando sob Almgren casado a 10% e o p90 imóvel — contagem de células do UT45 é ruído de limiar, não ranking.
 - **Tese 132 (ponto de casamento do impacto raiz):** criada e integrada 2026-12-14 — números verificados rodando `sim_t132_casamento_raiz.py` (batem com `results_t132_casamento_raiz.csv`, semente fixa 132, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, identidades do casamento em m = 5/10/20% — casamento exato a trade = m, razão √(m/x), κ crescente em m, fatiar por 4 corta a raiz pela metade — em self-check, e R20 n = 4 ≡ R05 n = 1 exato no CSV), cenário 145 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ-eq fixo em 0,08, expoente entre 3/2 e 2 e p > 0 sob a raiz fora da grade, hedge parcial e preço durante o TWAP não modelados, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a vantagem da banda crescendo com m, o s* ∝ √m abaixo do quadrático e o p90 imóvel — contagem de células do UT45 é ruído de limiar, não ranking.
+- **Tese 133 (expoente do impacto entre 3/2 e 2):** criada e integrada 2026-12-14 — números verificados rodando `sim_t133_expoente_impacto.py` (batem com `results_t133_expoente_impacto.csv`, semente fixa 133, trocas medianas 3 e fração de dias φ<0 de 48,9–50,0% nas três formas, identidades do expoente em α = 1,5/1,75/2,0 — casamento exato a trade = m = 10% do NAV, razão (m/x)^(2−α), α menor cobra mais abaixo de m e menos acima, fatiar por 4 corta por 1/2, ~0,354 e 1/4 — em self-check), cenário 146 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ-eq fixo em 0,08 e m fixo em 10% (m ≠ 10% com α ≠ 3/2 fora da grade), p > 0 sob α < 2 fora da grade, hedge parcial e preço durante o TWAP não modelados, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a interpolação monótona sem inversão, o s* subindo com α e o p90 imóvel — contagem de células do UT45 é ruído de limiar, não ranking.

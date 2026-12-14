@@ -811,6 +811,8 @@ T131_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t131_impacto_raiz.csv")
 T132_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t132_casamento_raiz.csv")
+T133_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t133_expoente_impacto.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -8441,6 +8443,73 @@ def print_t132_comparison():
     print("quote the whole impact curve (M4).")
     print("Decide with T26, T36, T90-T131, section-10.")
 
+def print_t133_comparison():
+    """Scenario 146 — T133 impact exponent 3/2 to 2.
+
+    Numbers come from
+    ``sim_t133_expoente_impacto.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day: pairs
+    BT9D15, BT9D20 (anchor) and BT9D25 UT675, UT45
+    on BT9D20/BT9D25 and A75 on BT9D20, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps linear plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha with alpha in
+    {1.5, 1.75, 2.0} (A150/A175/A200) matched to
+    the quadratic at a trade of m = 10% of NAV,
+    gamma-equivalent 0.08, n in {1, 4, 8} slices;
+    breakeven s* per extra slice derived per cell).
+    The anchor's median edge over daily narrows as
+    alpha rises (US$ 4,574 A150, 4,262 A175, 4,135
+    A200 at n=1) but stays wide, while the TWAP
+    budget rises with alpha (anchor s* at n=4
+    US$ 19.62/30.04/39.82), and are read back from
+    ``results_t133_expoente_impacto.csv``. Full
+    analysis in ``teses-radicais/T133_expoente-impacto.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 133).
+    """
+    print("\n== Scenario 146 — T133: impact exponent between 3/2 and 2 ==")
+    print("Band edge narrows as alpha rises, stays wide;")
+    print("TWAP s* rises with alpha.")
+    print("Source: sim_t133_expoente_impacto.py /")
+    print("results_t133_expoente_impacto.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T133_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t133_expoente_impacto.csv not found — run sim_t133_expoente_impacto.py to generate it.")
+        return
+    wanted = [
+        ("T133-GEOM-LIN-F50A150G08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 A150 n=1 anchor US$ (extra=beats L1)"),
+        ("T133-GEOM-LIN-F50A175G08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 A175 n=1 anchor US$ (extra=beats)"),
+        ("T133-GEOM-LIN-F50A200G08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 A200 n=1 anchor US$ (extra=beats)"),
+        ("T133-GEOM-LIN-F50A150G08N1-L1", "GEOM NAV LIN Fbar=50 A150 n=1 L1 US$ (extra=beats)"),
+        ("T133-GEOM-LIN-F50A150G08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 n=4 anchor US$ (extra=NAV saved)"),
+        ("T133-GEOM-LIN-F50A200G08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A200 n=4 anchor US$ (extra=NAV saved)"),
+        ("T133-MIN25-QUAD-F10A175G08N4-W10L10BT9D15UT675M", "MIN25 maxdev A175 Fbar=10 n=4 BT9D15UT675 (extra=p90)"),
+        ("T133-MIN25-QUAD-F10A175G08N4-W10L10BT9D25UT675M", "MIN25 maxdev A175 Fbar=10 n=4 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t133_expoente_impacto.csv: {', '.join(missing)} — re-run sim_t133_expoente_impacto.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: no exponent in [3/2, 2] rescues daily;")
+    print("quote the whole impact curve (M4).")
+    print("Decide with T26, T36, T90-T132, section-10.")
+
 
 def main():
     scenarios = []
@@ -9240,6 +9309,7 @@ def main():
 
     # Scenario 145 — T132 square-root impact match point (cross-referenced from sim_t132_casamento_raiz.py)
     print_t132_comparison()
+    print_t133_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
