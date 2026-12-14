@@ -757,6 +757,8 @@ T104_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t104_janela_minima.csv")
 T105_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t105_custo_giro.csv")
+T106_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t106_custo_fixo.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6540,6 +6542,69 @@ def print_t105_comparison():
     print("Decide with T26, T36, T90-T104, section-10.")
 
 
+def print_t106_comparison():
+    """Scenario 119 — T106 fixed cost per call.
+
+    Numbers come from ``sim_t106_custo_fixo.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: fixed US$ 0/0.5/2/10/50 per rebalance
+    call for daily L1, oracle and W10L10 plus band
+    variants that only call when |target trade| is
+    at least 1% or 3% of NAV — the daily fixed cost
+    is a neutral tax because every daily policy pays
+    90 calls, and the 3% band cuts W10L10 to 38 calls
+    at no median NAV cost) and are read back from
+    ``results_t106_custo_fixo.csv``. Full analysis in
+    ``teses-radicais/T106_custo-fixo-chamada.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 106).
+    """
+    print("\n== Scenario 119 — T106: fixed cost per call ==")
+    print("Daily fixed cost is a neutral tax (90 calls")
+    print("for every daily policy); a 3% band cuts")
+    print("W10L10 to 38 calls at no median NAV cost.")
+    print("Source: sim_t106_custo_fixo.py /")
+    print("results_t106_custo_fixo.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T106_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t106_custo_fixo.csv not found — run sim_t106_custo_fixo.py to generate it.")
+        return
+    wanted = [
+        ("T106-GEOM-F0000-W10L10", "GEOM NAV F=0 W10L10 daily US$ (extra=beats L1)"),
+        ("T106-GEOM-F0000-W10L10B3", "GEOM NAV F=0 W10L10B3 US$ (extra=beats L1)"),
+        ("T106-GEOM-F0000-W10L10B3C", "GEOM calls/90d W10L10B3 (extra=calls/90)"),
+        ("T106-GEOM-F0100-W10L10B3T", "GEOM turnover F=10 W10L10B3 US$ (extra=capture)"),
+        ("T106-GEOM-F0500-W10L10B3D", "GEOM drag F=50 W10L10B3 US$ (extra=drag/NAV0)"),
+        ("T106-MIN25-F0500-W10L10B3", "MIN25 NAV F=50 W10L10B3 US$ (extra=beats L1)"),
+        ("T106-FIXO-F0500-L1", "FIXO NAV F=50 L1 daily US$ (extra=beats L1)"),
+        ("T106-FIXO-F0500-W10L10B3", "FIXO NAV F=50 W10L10B3 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t106_custo_fixo.csv: {', '.join(missing)} — re-run sim_t106_custo_fixo.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: fixed cost does not invert the sign")
+    print("against adaptive lambda; band ~3% of NAV")
+    print("is the call policy. Capture >100% at F=50")
+    print("measures the daily oracle ruler, not the rule.")
+    print("Decide with T26, T36, T90-T105, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -7257,6 +7322,9 @@ def main():
 
     # Scenario 118 — T105 turnover cost priced (cross-referenced from sim_t105_custo_giro.py)
     print_t105_comparison()
+
+    # Scenario 119 — T106 fixed cost per call (cross-referenced from sim_t106_custo_fixo.py)
+    print_t106_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

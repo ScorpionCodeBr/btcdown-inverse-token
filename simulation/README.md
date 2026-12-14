@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 118 scenarios in the
-terminal (26 core scenarios computed here, 27–118 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 119 scenarios in the
+terminal (26 core scenarios computed here, 27–119 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2749,6 +2749,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T105_custo-do-giro.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 105).
+
+119. T106 fixed cost per call (keeper/gas)
+   (tese radical T106, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t106_custo_fixo.py` /
+   `results_t106_custo_fixo.csv` and printed as
+   Scenario 119. Closes T105's fixed-cost caveat:
+   fixed US$ 0/0.5/2/10/50 per rebalance call for
+   daily L1, oracle and W10L10 plus band variants
+   (only call when |target trade| >= 1% or 3% of
+   NAV) under GEOM, MIN25 and FIXO shapes (same
+   30-day mean), over 2,000 seeded synthetic 90-day
+   AR(1) paths per shape. The daily fixed cost is a
+   neutral tax: every daily policy pays 90 calls,
+   drag at F=10 is US$ 882.95-902.19 for all, and
+   W10L10 capture barely moves from F=0 to F=10
+   (69.8% to 70.5% GEOM, 49.4% to 50.7% MIN25,
+   54.8% to 53.8% FIXO) — it does not invert the
+   sign against adaptive lambda. A 3% band cuts
+   W10L10 to 38 calls per quarter at no median NAV
+   cost already at F=0, and at F=50 even L1B3 beats
+   daily W10L10 on all three shapes; capture above
+   100% at F=50 measures the daily-oracle ruler,
+   not the rule. Fixed cost is a vault-scale
+   question. Decide with T26, T36, T90-T105 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T106_custo-fixo-chamada.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 106).
 
 ## Limitations
 
