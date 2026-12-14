@@ -799,6 +799,8 @@ T125_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t125_residuo_absoluto_teto.csv")
 T126_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t126_teto_alvo_absoluto.csv")
+T127_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t127_custo_proporcional.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -8025,6 +8027,71 @@ def print_t126_comparison():
     print("Decide with T26, T36, T90-T125, section-10.")
 
 
+def print_t127_comparison():
+    """Scenario 140 — T127 proportional cost c off 10 bps.
+
+    Numbers come from
+    ``sim_t127_custo_proporcional.py`` (2,000
+    seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor),
+    BT9D25, BT6D15 and BT15D25 partial and UT675,
+    UT45 on BT9D20/BT9D25 and A75 on BT9D20, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c in {5, 10, 20, 40} bps. No cap/dose ranking
+    flips between 5 and 40 bps: D15 wins fraction
+    beating L1 and loses median NAV at every c,
+    D25 loses fraction at every c even with UT45,
+    and the max-deviation p90 is flat in c; c only
+    moves band vs daily L1) and are read back from
+    ``results_t127_custo_proporcional.csv``.
+    Full analysis in
+    ``teses-radicais/T127_custo-proporcional.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 127).
+    """
+    print("\n== Scenario 140 — T127: proportional cost c off 10 bps ==")
+    print("No cap/dose ranking flips from 5 to 40 bps;")
+    print("c moves band vs daily L1, not cap vs dose.")
+    print("Source: sim_t127_custo_proporcional.py /")
+    print("results_t127_custo_proporcional.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T127_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t127_custo_proporcional.csv not found — run sim_t127_custo_proporcional.py to generate it.")
+        return
+    wanted = [
+        ("T127-GEOM-LIN-F50C05-W10L10BT9D15UT675", "GEOM NAV LIN Fbar=50 c=5 BT9D15UT675 US$ (extra=beats L1)"),
+        ("T127-GEOM-LIN-F50C05-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 c=5 BT9D20UT675 US$ (extra=beats)"),
+        ("T127-GEOM-LIN-F50C40-W10L10BT9D15UT675", "GEOM NAV LIN Fbar=50 c=40 BT9D15UT675 US$ (extra=beats)"),
+        ("T127-GEOM-LIN-F50C40-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 c=40 BT9D20UT675 US$ (extra=beats)"),
+        ("T127-GEOM-LIN-F50C40-W10L10BT9D25UT45", "GEOM NAV LIN Fbar=50 c=40 BT9D25UT45 US$ (extra=beats)"),
+        ("T127-GEOM-LIN-F50C40-W10L10BT9D20UT45", "GEOM NAV LIN Fbar=50 c=40 BT9D20UT45 US$ (extra=beats)"),
+        ("T127-MIN25-QUAD-F10C40-W10L10BT9D15UT675M", "MIN25 maxdev QUAD Fbar=10 c=40 BT9D15UT675 (extra=p90)"),
+        ("T127-MIN25-QUAD-F10C40-W10L10BT9D25UT675M", "MIN25 maxdev QUAD Fbar=10 c=40 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t127_custo_proporcional.csv: {', '.join(missing)} — re-run sim_t127_custo_proporcional.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: pick cap/dose without waiting for the")
+    print("venue c quote; c prices band vs daily.")
+    print("Decide with T26, T36, T90-T126, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8805,6 +8872,9 @@ def main():
 
     # Scenario 139 — T126 cap != 20% with absolute target (cross-referenced from sim_t126_teto_alvo_absoluto.py)
     print_t126_comparison()
+
+    # Scenario 140 — T127 proportional cost c off 10 bps (cross-referenced from sim_t127_custo_proporcional.py)
+    print_t127_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

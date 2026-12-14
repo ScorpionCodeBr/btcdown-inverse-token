@@ -4617,6 +4617,49 @@ T111, T112, T113, T114, T115, T116, T117, T118,
 T119, T120, T121, T122, T123, T124, T125 e o
 pacote §10.
 
+## Tese 127 — Custo proporcional c fora de 10 bps (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T127_custo-proporcional.md`;
+números de `simulation/sim_t127_custo_proporcional.py`
+(self-checks OK, semente fixa 127), cenário 140 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T126: pares BT9D15, BT9D20
+(âncora), BT9D25, BT6D15 e BT15D25 em parcial e
+UT675, UT45 nos pares BT9D20/BT9D25 e A75 no BT9D20,
+sob gas LIN/QUAD a F̄ ∈ {10; 50} US$/chamada,
+c ∈ {5; 10; 20; 40} bps, GEOM, MIN25 e FIXO (média
+30), em 2.000 caminhos AR(1) de 90 dias por forma.
+Nenhum ranking de teto/dose inverte entre 5 e
+40 bps: D15 ganha fração vencendo o L1 (11–12/12
+por c) e perde NAV mediano (0–1/12), D25 perde
+fração nas 12 células em todo c mesmo com UT45,
+UT45 perde NAV 12/12 e ganha fração 7–9/12 contra
+UT675, e o p90 do desvio máximo é imóvel em c
+(14,9%/19,8%/24,7% do NAV). As diferenças de giro
+entre vizinhos valem US$ 10–43 mesmo a 40 bps. Onde
+c manda é banda × L1 diário: a vantagem mediana da
+âncora sobre o L1 sobe de US$ 2.630 (5 bps) para
+US$ 3.474 (40 bps).
+
+### Recomendação: escolher teto/dose sem esperar a cotação de c da venue (M4) — c precifica banda × diário e o arrasto absoluto, não o ranking; candidato segue BT9D20UT45/UT675
+
+### O que o responsável pelo projeto precisa decidir (Tese 127)
+
+1. A cotação de c da venue (M4) sai da lista de
+   pré-requisitos para escolher teto/dose, ficando
+   só como insumo de viabilidade/arrasto absoluto?
+2. Se c real vier acima de 40 bps ou superlinear no
+   tamanho (impacto), reabrir a grade antes de
+   fixar a dose?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116, T117, T118,
+T119, T120, T121, T122, T123, T124, T125, T126 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4743,6 +4786,7 @@ pacote §10.
 - [ ] **Tese 124 (alvo absoluto de resíduo):** identidades exatas BT6D20U45 = A75B e BT9D20U675 = A75B; no BT15 o U675 resgata a dose (fração vencendo ganha 11/12 contra o A75B) mas não a banda (perde da âncora nas 12 — frequência de gatilho manda); no BT6 o U675 barateia a superdose (NAV ganha 11/12, giro US$ 2,1–3,0 mil menor). Promessa em % do NAV ou piso de λ? Qual largura, dado o F real (M4)? Decidir com a T26, T36, T90–T123 e o pacote §10.
 - [ ] **Tese 125 (alvo absoluto só no teto):** UT675 = U675 exato no BT15 e a ≤US$ 16,20 de NAV no BT9 — a dose só importa no teto; escalonado U90T45 colapsa no UT45 (exato BT9/BT15); UT45 ganha fração vencendo do U675 em 10–11/12 por largura pagando US$ 1,1–3,8 mil de giro. Alvo no teto 4,5% ou 6,75%? Qual largura, dado o F real (M4)? Decidir com a T26, T36, T90–T124 e o pacote §10.
 - [ ] **Tese 126 (teto ≠ 20% com alvo absoluto):** o teto manda no p90 do desvio máximo (D15 14,9%, D20 19,8%, D25 24,6–24,7% do NAV) e a dose manda na confiabilidade (UT675 ganha fração vencendo do A75 em 10–12/12 por par); BT9D15 ganha fração e perde NAV nas 12 células contra a âncora, BT9D25 perde fração nas 12 e nem UT45 resgata. Promessa declara p90 de 15%, 20% ou 25%? Decidir com a T26, T36, T90–T125 e o pacote §10.
+- [ ] **Tese 127 (custo proporcional c):** nenhum ranking de teto/dose inverte entre 5 e 40 bps (D15 ganha fração e perde NAV, D25 perde fração mesmo com UT45, p90 imóvel em c); c só move banda × L1 diário (vantagem mediana da âncora US$ 2.630 → US$ 3.474). Cotação de c (M4) sai dos pré-requisitos de teto/dose e fica só na viabilidade? Reabrir se c > 40 bps ou superlinear? Decidir com a T26, T36, T90–T126 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4864,3 +4908,4 @@ pacote §10.
 - **Tese 124 (alvo absoluto de resíduo):** criada e integrada 2026-12-14 — números verificados rodando `sim_t124_residuo_absoluto.py` (batem com `results_t124_residuo_absoluto.csv`, semente fixa 124, trocas medianas 3 e fração de dias φ<0 de 50,0–51,1% nas três formas, BT6D20U45 mira 4,5% e U675/U90 não mordem além da rampa no salto +6%, BT9D20U675 mira 6,75% no salto +10% e BT15D20U675 mira 6,75% no salto +20% onde o A75B mira 11,25% em self-check), cenário 137 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), alvo absoluto entre os pontos da grade, alvo absoluto também no teto, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto são as identidades exatas, o resgate da dose no BT15 sem resgate da banda e o barateamento no BT6, não o NAV mediano.
 - **Tese 125 (alvo absoluto só no teto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t125_residuo_absoluto_teto.py` (batem com `results_t125_residuo_absoluto_teto.csv`, semente fixa 125, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, UT675 não morde fora do teto no salto +6% e mira 6,75% no salto +10%, U90T45 mira 9,0%/4,5% nos degraus banda/teto e UT15 = A75 no salto +20% em self-check), cenário 138 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), alvo só-teto entre 4,5% e 6,75%, teto ≠ 20% com alvo absoluto, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto são as igualdades exatas UT675 = U675 no BT15 e U90T45 = UT45 no BT9/BT15 e o UT45 ganhando fração vencendo em 10–11 de 12 por largura, não o NAV mediano.
 - **Tese 126 (teto ≠ 20% com alvo absoluto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t126_teto_alvo_absoluto.py` (batem com `results_t126_teto_alvo_absoluto.csv`, semente fixa 126, trocas medianas 3 nas três formas e fração de dias φ<0 de 48,9% GEOM / 50,0% MIN25/FIXO, BT9D15UT675 mira 6,75% e A75 mira 11,25% no salto +10%, BT9D25 não chama no salto +10% com ou sem UT45, UT1125 = A75 a teto 15% e UT1875 = A75 a teto 25% no salto +20% em self-check), cenário 139 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75%, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto são o p90 seguindo o teto, o D15 ganhando fração vencendo e perdendo NAV nas 12 células e o D25/UT45 não resgatando a fração vencendo, não o NAV mediano.
+- **Tese 127 (custo proporcional c):** criada e integrada 2026-12-14 — números verificados rodando `sim_t127_custo_proporcional.py` (batem com `results_t127_custo_proporcional.csv`, semente fixa 127, trocas medianas 3 nas três formas e fração de dias φ<0 de 48,9% GEOM / 50,0% MIN25 / 51,1% FIXO, identidade de c no salto único +10% — chamadas/giro independem de c e o NAV cai exatamente c × giro — em self-check), cenário 140 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), c > 40 bps, c superlinear no tamanho, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a ausência de inversão de ranking entre 5 e 40 bps e o p90 imóvel em c, não o NAV mediano.
