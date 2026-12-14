@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 126 scenarios in the
-terminal (26 core scenarios computed here, 27–126 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 127 scenarios in the
+terminal (26 core scenarios computed here, 27–127 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3006,6 +3006,44 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T113_banda-larga-casada.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 113).
+
+127. T114 extreme width and wide band with waiting
+   (tese radical T114, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t114_largura_extrema_espera.py` /
+   `results_t114_largura_extrema_espera.csv` and
+   printed as Scenario 127. Closes T113's two open
+   edges: BT12/BT15/BT18 beyond BT9, wide band
+   plus 1-day waiting (1.0x/20% and 0/30%), and
+   the maximum carried deviation of each width,
+   under LIN/QUAD correlated gas at Fbar
+   US$ 10/50, c = 10 bps, over 2,000 seeded
+   synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). Gross NAV
+   peaks inside the grid at BT9-BT12 and net NAV
+   at Fbar=10 peaks there too (+US$ 522.04 to
+   +US$ 749.79 over BT3), but at Fbar=50 net NAV
+   still rises to the BT18 edge (+US$ 1,853.50 to
+   +US$ 2,586.36 over BT3, 6 calls) — at high F
+   only the promise limits width: median maximum
+   carried deviation is 16.0-16.4% of NAV for BT3
+   (p90 23.0-23.4%), 23.2-23.3% for BT6,
+   30.5-31.3% for BT9, 32.3-33.3% for BT12 and
+   34.4-35.4% for BT18 (p90 61.7-64.3%), and the
+   fraction beating L1 falls as width grows.
+   Waiting on a wide band does not pay: at
+   Fbar=10 it loses to the same band without
+   waiting in all 30 cells, at Fbar=50 the 1.0x
+   threshold wins only 5 of 18, and threshold 0
+   on BT6 (12 calls) is just another cadence that
+   loses to no-wait BT9. Candidate stays BT6-BT9
+   matched to the M4 F; waiting leaves the
+   candidate design. Decide with T26, T36,
+   T90-T113 and the section-10 package. Full
+   analysis in
+   `teses-radicais/T114_largura-extrema-espera.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 114).
 
 ## Limitations
 

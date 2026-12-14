@@ -773,6 +773,8 @@ T112_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t112_limiar_baixo_espera.csv")
 T113_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t113_banda_larga_casada.csv")
+T114_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t114_largura_extrema_espera.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7082,6 +7084,78 @@ def print_t113_comparison():
     print("Decide with T26, T36, T90-T112, section-10.")
 
 
+def print_t114_comparison():
+    """Scenario 127 — T114 extreme width + waiting.
+
+    Numbers come from
+    ``sim_t114_largura_extrema_espera.py`` (2,000
+    seeded synthetic 90-day AR(1) paths per duration
+    shape at the same 30-day mean, sigma 3.5%/day:
+    BT3/BT6/BT9/BT12/BT15/BT18 without waiting and
+    BT6/BT9/BT12 with 1-day waiting at 1.0x/20% and
+    0/30%, plus each width's maximum carried
+    deviation, under LIN/QUAD correlated gas at
+    Fbar US$ 10/50, c = 10 bps. Gross NAV peaks at
+    BT9-BT12 and net NAV at Fbar=10 peaks there too,
+    but at Fbar=50 net NAV still rises to the BT18
+    edge (6 calls, +US$ 1,853.50 to +US$ 2,586.36
+    over BT3) — only the promise limits width:
+    median maximum carried deviation 16.0-16.4% of
+    NAV for BT3, 30.5-31.3% for BT9, 34.4-35.4%
+    for BT18 (p90 61.7-64.3%). Waiting on a wide
+    band loses to the same band without waiting in
+    all 30 cells at Fbar=10 and wins only 5 of 18
+    at Fbar=50 with the 1.0x threshold) and are read
+    back from
+    ``results_t114_largura_extrema_espera.csv``.
+    Full analysis in
+    ``teses-radicais/T114_largura-extrema-espera.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 114).
+    """
+    print("\n== Scenario 127 — T114: extreme width, wide band + waiting ==")
+    print("Net NAV at Fbar=50 rises to BT18 (6 calls),")
+    print("but median max deviation reaches ~35% of NAV;")
+    print("waiting on a wide band does not pay.")
+    print("Source: sim_t114_largura_extrema_espera.py /")
+    print("results_t114_largura_extrema_espera.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T114_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t114_largura_extrema_espera.csv not found — run sim_t114_largura_extrema_espera.py to generate it.")
+        return
+    wanted = [
+        ("T114-GEOM-LIN-F50C10-W10L10BT9", "GEOM NAV LIN Fbar=50 BT9 US$ (extra=beats L1)"),
+        ("T114-GEOM-LIN-F50C10-W10L10BT18", "GEOM NAV LIN Fbar=50 BT18 US$ (extra=beats L1)"),
+        ("T114-GEOM-LIN-F50C10-W10L10BT18M", "GEOM max deviation LIN Fbar=50 BT18 (extra=p90)"),
+        ("T114-GEOM-CONST-F00C00-W10L10BT3M", "GEOM max deviation gross BT3 (extra=p90)"),
+        ("T114-GEOM-LIN-F10C10-W10L10BT9", "GEOM NAV LIN Fbar=10 BT9 US$ (extra=beats L1)"),
+        ("T114-GEOM-LIN-F10C10-W10L10BT9E1L100T20", "GEOM NAV LIN Fbar=10 BT9+wait US$ (extra=beats)"),
+        ("T114-MIN25-QUAD-F50C10-W10L10BT12", "MIN25 NAV QUAD Fbar=50 BT12 US$ (extra=beats L1)"),
+        ("T114-MIN25-QUAD-F50C10-W10L10BT12E1L100T20", "MIN25 NAV QUAD Fbar=50 BT12+wait (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t114_largura_extrema_espera.csv: {', '.join(missing)} — re-run sim_t114_largura_extrema_espera.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: candidate stays BT6-BT9 matched to M4 F;")
+    print("waiting leaves the candidate design.")
+    print("Decide with T26, T36, T90-T113, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -7823,6 +7897,9 @@ def main():
 
     # Scenario 126 — T113 wide band, matched calls (cross-referenced from sim_t113_banda_larga_casada.py)
     print_t113_comparison()
+
+    # Scenario 127 — T114 extreme width + waiting (cross-referenced from sim_t114_largura_extrema_espera.py)
+    print_t114_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
