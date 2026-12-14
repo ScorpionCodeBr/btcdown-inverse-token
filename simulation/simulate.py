@@ -781,6 +781,8 @@ T116_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t116_reset_teto.csv")
 T117_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t117_reset_parcial_teto.csv")
+T118_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t118_piso_baixo_adaptativo.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7379,6 +7381,78 @@ def print_t117_comparison():
     print("T36, T90-T116, section-10.")
 
 
+def print_t118_comparison():
+    """Scenario 131 — T118 low/adaptive lambda floor.
+
+    Numbers come from
+    ``sim_t118_piso_baixo_adaptativo.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day: fixed
+    floors Q25/Q35 against the Q50 anchor and
+    adaptive floors A50/A75 sized to leave the
+    post-decision deviation at 50%/75% of the
+    nominal cap, in the BT9D15/BT9D20/BT12D20 pairs,
+    under LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps. Q25 is exactly the partial pair (the
+    ramp minimum is already 0.25); Q35 does not
+    deliver the p90 cap (D20 21.9-22.9% of NAV vs
+    19.9% for Q50); adaptive A75 delivers the same
+    p90 as Q50 with US$ 2.3k-4.4k less turnover at
+    ~1 point of fraction beating L1, and A50 beats
+    Q50 on that fraction in 34 of 36 cells; median
+    NAV is ambiguous) and are read back from
+    ``results_t118_piso_baixo_adaptativo.csv``.
+    Full analysis in
+    ``teses-radicais/T118_piso-baixo-adaptativo.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 118).
+    """
+    print("\n== Scenario 131 — T118: low and adaptive lambda floor on cap ==")
+    print("Q25 never binds (ramp minimum is 0.25);")
+    print("Q35 misses the p90 cap, adaptive A75")
+    print("delivers it with less turnover than Q50.")
+    print("Source: sim_t118_piso_baixo_adaptativo.py /")
+    print("results_t118_piso_baixo_adaptativo.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T118_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t118_piso_baixo_adaptativo.csv not found — run sim_t118_piso_baixo_adaptativo.py to generate it.")
+        return
+    wanted = [
+        ("T118-GEOM-LIN-F50C10-W10L10BT9D20", "GEOM NAV LIN Fbar=50 BT9D20 US$ (extra=beats L1)"),
+        ("T118-GEOM-LIN-F50C10-W10L10BT9D20Q35", "GEOM NAV LIN Fbar=50 BT9D20Q35 US$ (extra=beats)"),
+        ("T118-GEOM-LIN-F50C10-W10L10BT9D20Q50", "GEOM NAV LIN Fbar=50 BT9D20Q50 US$ (extra=beats)"),
+        ("T118-GEOM-LIN-F50C10-W10L10BT9D20A75", "GEOM NAV LIN Fbar=50 BT9D20A75 US$ (extra=beats)"),
+        ("T118-GEOM-LIN-F50C10-W10L10BT9D20A50", "GEOM NAV LIN Fbar=50 BT9D20A50 US$ (extra=beats)"),
+        ("T118-GEOM-LIN-F50C10-W10L10BT9D20M", "GEOM max deviation LIN Fbar=50 BT9D20 (extra=p90)"),
+        ("T118-GEOM-LIN-F50C10-W10L10BT9D20Q35M", "GEOM max deviation LIN Fbar=50 BT9D20Q35 (extra=p90)"),
+        ("T118-GEOM-LIN-F50C10-W10L10BT9D20A75M", "GEOM max deviation LIN Fbar=50 BT9D20A75 (extra=p90)"),
+        ("T118-MIN25-QUAD-F10C10-W10L10BT9D20A50", "MIN25 NAV QUAD Fbar=10 BT9D20A50 US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t118_piso_baixo_adaptativo.csv: {', '.join(missing)} — re-run sim_t118_piso_baixo_adaptativo.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: dose form matters — fixed floor")
+    print("near 0.50, or adaptive A75 for the p90")
+    print("promise at least turnover, A50 for")
+    print("reliability/tail. Decide with T26, T36,")
+    print("T90-T117, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8132,6 +8206,9 @@ def main():
 
     # Scenario 130 — T117 reinforced partial reset on cap (cross-referenced from sim_t117_reset_parcial_teto.py)
     print_t117_comparison()
+
+    # Scenario 131 — T118 low/adaptive lambda floor on cap (cross-referenced from sim_t118_piso_baixo_adaptativo.py)
+    print_t118_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

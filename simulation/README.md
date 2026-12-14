@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 130 scenarios in the
-terminal (26 core scenarios computed here, 27–130 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 131 scenarios in the
+terminal (26 core scenarios computed here, 27–131 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3142,6 +3142,41 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T117_reset-parcial-teto.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 117).
+
+131. T118 low and adaptive lambda floor on the cap
+   (tese radical T118, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t118_piso_baixo_adaptativo.py` /
+   `results_t118_piso_baixo_adaptativo.csv` and
+   printed as Scenario 131. Closes T117's caveat:
+   fixed floors Q25/Q35 against the Q50 anchor
+   and adaptive floors A50/A75 (lambda sized to
+   leave the post-decision deviation at 50%/75%
+   of the nominal cap) in the BT9D15/BT9D20/
+   BT12D20 pairs, under LIN/QUAD correlated gas
+   at Fbar US$ 10/50, c = 10 bps, over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). Q25 is
+   exactly the partial pair (the W10L10 ramp
+   minimum is already 0.25, so the floor never
+   binds; zero difference in all 36 cells); Q35
+   does not deliver the p90 cap (D20 21.9-22.9%
+   of NAV vs 19.9% for Q50), so the fixed-floor
+   threshold sits between 0.35 and 0.50; the
+   adaptive A75 delivers the same p90 as Q50
+   (D15 14.9%, D20 19.9%) with US$ 2.3k-4.4k
+   less turnover, at ~1 point of fraction
+   beating L1, and A50 beats Q50 on that
+   fraction in 34 of 36 cells with US$ 0.2k-3.4k
+   more turnover and a bounded residual even on
+   a +20% jump (where Q50 leaves 25.6% and
+   re-triggers next day); median NAV is
+   ambiguous for every variant. Decide with T26,
+   T36, T90-T117 and the section-10 package. Full
+   analysis in
+   `teses-radicais/T118_piso-baixo-adaptativo.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 118).
 
 ## Limitations
 
