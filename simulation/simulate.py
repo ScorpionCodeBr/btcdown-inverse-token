@@ -807,6 +807,8 @@ T129_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t129_fracionamento_twap.csv")
 T130_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t130_impacto_permanente.csv")
+T131_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t131_impacto_raiz.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -8299,6 +8301,76 @@ def print_t130_comparison():
     print("slicing, UT45 only with extra evidence.")
     print("Decide with T26, T36, T90-T129, section-10.")
 
+def print_t131_comparison():
+    """Scenario 144 — T131 square-root (Almgren) impact.
+
+    Numbers come from
+    ``sim_t131_impacto_raiz.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day: pairs
+    BT9D15, BT9D20 (anchor) and BT9D25 UT675, UT45
+    on BT9D20/BT9D25 and A75 on BT9D20, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps linear plus impact in QUAD
+    (gamma*trade^2/NAV) or RAIZ/Almgren
+    (kappa*NAV*(|trade|/NAV)^1.5) form matched at a
+    10%-of-NAV trade, gamma-equivalent in
+    {0.04, 0.08}, n in {1, 4, 8} slices (slicing
+    cuts QUAD by n, RAIZ by sqrt(n)); breakeven s*
+    per extra slice derived per cell). The anchor's
+    typical trade (~13.3% of NAV) sits above the
+    match point and L1's (~5.2%) below, so RAIZ
+    cheapens the band and widens its median edge
+    over daily (US$ 4,467 vs US$ 3,979 at n=1,
+    gamma-eq 0.08), while slicing pays about half
+    the quadratic budget (anchor s* at n=4
+    US$ 20.13 vs US$ 38.12) and are read back from
+    ``results_t131_impacto_raiz.csv``. Full
+    analysis in ``teses-radicais/T131_impacto-raiz-quadrada.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 131).
+    """
+    print("\n== Scenario 144 — T131: square-root (Almgren) impact ==")
+    print("RAIZ cheapens the band, widens its edge;")
+    print("slicing pays ~half the quadratic s*.")
+    print("Source: sim_t131_impacto_raiz.py /")
+    print("results_t131_impacto_raiz.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T131_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t131_impacto_raiz.csv not found — run sim_t131_impacto_raiz.py to generate it.")
+        return
+    wanted = [
+        ("T131-GEOM-LIN-F50QG08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 QUAD g=.08 n=1 anchor US$ (extra=beats L1)"),
+        ("T131-GEOM-LIN-F50RG08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 RAIZ g=.08 n=1 anchor US$ (extra=beats)"),
+        ("T131-GEOM-LIN-F50QG08N1-L1", "GEOM NAV LIN Fbar=50 QUAD g=.08 n=1 L1 US$ (extra=beats)"),
+        ("T131-GEOM-LIN-F50RG08N1-L1", "GEOM NAV LIN Fbar=50 RAIZ g=.08 n=1 L1 US$ (extra=beats)"),
+        ("T131-GEOM-LIN-F50QG08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice QUAD n=4 anchor US$ (extra=NAV saved)"),
+        ("T131-GEOM-LIN-F50RG08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice RAIZ n=4 anchor US$ (extra=NAV saved)"),
+        ("T131-MIN25-QUAD-F10RG08N4-W10L10BT9D15UT675M", "MIN25 maxdev RAIZ Fbar=10 n=4 BT9D15UT675 (extra=p90)"),
+        ("T131-MIN25-QUAD-F10RG08N4-W10L10BT9D25UT675M", "MIN25 maxdev RAIZ Fbar=10 n=4 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t131_impacto_raiz.csv: {', '.join(missing)} — re-run sim_t131_impacto_raiz.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: quote the whole impact curve (M4);")
+    print("TWAP s* ~half under Almgren, UT675 stands.")
+    print("Decide with T26, T36, T90-T130, section-10.")
+
 
 def main():
     scenarios = []
@@ -9092,6 +9164,9 @@ def main():
 
     # Scenario 143 — T130 permanent vs temporary impact (cross-referenced from sim_t130_impacto_permanente.py)
     print_t130_comparison()
+
+    # Scenario 144 — T131 square-root (Almgren) impact (cross-referenced from sim_t131_impacto_raiz.py)
+    print_t131_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

@@ -3533,6 +3533,40 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 130).
 
+144. T131 square-root (Almgren) impact (tese
+   radical T131, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t131_impacto_raiz.py` /
+   `results_t131_impacto_raiz.csv` and
+   printed as Scenario 144. Closes T130's caveat:
+   pairs BT9D15, BT9D20 (anchor) and BT9D25 UT675,
+   UT45 on BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps linear plus impact in QUAD
+   (gamma*trade^2/NAV) or RAIZ/Almgren
+   (kappa*NAV*(|trade|/NAV)^1.5) form matched at a
+   10%-of-NAV trade, gamma-equivalent in
+   {0.04, 0.08}, n in {1, 4, 8} slices (slicing
+   cuts QUAD by n, RAIZ by sqrt(n)), over
+   2,000 seeded synthetic 90-day AR(1) paths per
+   shape (GEOM/MIN25/FIXO, same 30-day mean).
+   The anchor's typical trade (~13.3% of NAV) sits
+   above the match point and L1's (~5.2%) below,
+   so RAIZ cheapens the band (median drag
+   US$ 2,629 vs US$ 3,113 at gamma-eq 0.08, n=1)
+   and widens its median edge over daily
+   (US$ 4,467 vs US$ 3,979), while slicing pays
+   about half the quadratic budget (anchor n=4:
+   saves US$ 906, s* US$ 20.13/extra slice, vs
+   US$ 1,716/US$ 38.12) — before T130's (1-p)
+   discount; UT45 stays below the anchor in
+   median NAV under both forms; cap unmoved.
+   Decide with T26, T36, T90-T130 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T131_impacto-raiz-quadrada.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 131).
+
 ## Limitations
 
 The simulation doesn't model the 0.10% flow fee per operation, slippage or
