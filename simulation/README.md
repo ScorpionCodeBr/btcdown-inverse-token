@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 138 scenarios in the
-terminal (26 core scenarios computed here, 27–138 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 139 scenarios in the
+terminal (26 core scenarios computed here, 27–139 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3388,6 +3388,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T125_residuo-absoluto-no-teto.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 125).
+
+139. T126 cap different from 20% with an absolute
+   residual target on the cap only (tese radical
+   T126, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t126_teto_alvo_absoluto.py` /
+   `results_t126_teto_alvo_absoluto.csv` and
+   printed as Scenario 139. Closes T125's caveat:
+   pairs BT9D15, BT9D20 (anchor), BT9D25, BT6D15
+   and BT15D25, each partial, A75 cap-only (target
+   75% of the cap) and UT675/UT45 (absolute target
+   of 6.75%/4.5% of NAV on cap calls only), under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps, over 2,000 seeded synthetic 90-day
+   AR(1) paths per shape (GEOM/MIN25/FIXO, same
+   30-day mean). The cap sets the promise ceiling
+   (max-deviation p90 14.9%/19.8%/24.6-24.7% of NAV
+   at D15/D20/D25, UT675 and A75 alike) and the
+   dose sets reliability (UT675 beats A75 on
+   fraction beating L1 in 10-12 of 12 cells per
+   pair): BT9D15UT675 wins fraction beating L1 in
+   all 12 cells vs the anchor but loses median NAV
+   in all 12; BT9D25 loses fraction in all 12 and
+   even UT45 does not rescue it. Decide with T26,
+   T36, T90-T125 and the section-10 package. Full
+   analysis in
+   `teses-radicais/T126_teto-alvo-absoluto.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 126).
 
 ## Limitations
 
