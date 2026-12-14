@@ -787,6 +787,8 @@ T119_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t119_residuo_adaptativo_fino.csv")
 T120_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t120_reforco_banda.csv")
+T121_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t121_largura_reforco.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7601,6 +7603,77 @@ def print_t120_comparison():
     print("Decide with T26, T36, T90-T119, section-10.")
 
 
+def print_t121_comparison():
+    """Scenario 134 — T121 band width with reinforcement.
+
+    Numbers come from
+    ``sim_t121_largura_reforco.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration
+    shape at the same 30-day mean, sigma 3.5%/day:
+    pairs BT6D20, BT9D20, BT15D20 and BT18D20,
+    each partial, Q50/A75 cap-only and Q75B/Q90B
+    every-call floors, under LIN/QUAD correlated
+    gas at Fbar US$ 10/50, c = 10 bps. The p90
+    cap holds at 19.8-19.9% of NAV at every width
+    with cap reinforcement; width trades calls
+    and turnover against mean deviation and
+    fraction beating L1, and the NAV-median
+    ranking inverts with Fbar -- BT15D20A75 loses
+    to BT9D20A75 at Fbar=10 in 6 of 6 cells and
+    wins at Fbar=50 in 6 of 6. Q75B beats A75 on
+    fraction beating L1 in 48 of 48 cells but
+    does not rescue wide-band reliability) and
+    are read back from
+    ``results_t121_largura_reforco.csv``.
+    Full analysis in
+    ``teses-radicais/T121_largura-com-reforco.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 121).
+    """
+    print("\n== Scenario 134 — T121: band width with reinforcement ==")
+    print("p90 cap holds at every width; width trades")
+    print("calls/turnover vs mean deviation, Fbar picks.")
+    print("Source: sim_t121_largura_reforco.py /")
+    print("results_t121_largura_reforco.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T121_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t121_largura_reforco.csv not found — run sim_t121_largura_reforco.py to generate it.")
+        return
+    wanted = [
+        ("T121-GEOM-LIN-F50C10-W10L10BT6D20A75", "GEOM NAV LIN Fbar=50 BT6D20A75 US$ (extra=beats L1)"),
+        ("T121-GEOM-LIN-F50C10-W10L10BT9D20A75", "GEOM NAV LIN Fbar=50 BT9D20A75 US$ (extra=beats)"),
+        ("T121-GEOM-LIN-F50C10-W10L10BT15D20A75", "GEOM NAV LIN Fbar=50 BT15D20A75 US$ (extra=beats)"),
+        ("T121-GEOM-LIN-F50C10-W10L10BT15D20Q75B", "GEOM NAV LIN Fbar=50 BT15D20Q75B US$ (extra=beats)"),
+        ("T121-GEOM-LIN-F50C10-W10L10BT18D20Q75B", "GEOM NAV LIN Fbar=50 BT18D20Q75B US$ (extra=beats)"),
+        ("T121-GEOM-LIN-F50C10-W10L10BT6D20Q75B", "GEOM NAV LIN Fbar=50 BT6D20Q75B US$ (extra=beats)"),
+        ("T121-GEOM-LIN-F50C10-W10L10BT15D20A75T", "GEOM turnover LIN Fbar=50 BT15D20A75 US$ (extra=capture)"),
+        ("T121-GEOM-LIN-F50C10-W10L10BT9D20A75T", "GEOM turnover LIN Fbar=50 BT9D20A75 US$ (extra=capture)"),
+        ("T121-MIN25-QUAD-F10C10-W10L10BT15D20Q75B", "MIN25 NAV QUAD Fbar=10 BT15D20Q75B US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t121_largura_reforco.csv: {', '.join(missing)} — re-run sim_t121_largura_reforco.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: reinforcement delivers the p90 at")
+    print("any width, not wide-band reliability —")
+    print("the real keeper F (M4) picks the width.")
+    print("Decide with T26, T36, T90-T120, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8363,6 +8436,9 @@ def main():
 
     # Scenario 133 — T120 reinforcement also on band (cross-referenced from sim_t120_reforco_banda.py)
     print_t120_comparison()
+
+    # Scenario 134 — T121 band width with reinforcement (cross-referenced from sim_t121_largura_reforco.py)
+    print_t121_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 133 scenarios in the
-terminal (26 core scenarios computed here, 27–133 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 134 scenarios in the
+terminal (26 core scenarios computed here, 27–134 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3238,6 +3238,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T120_reforco-na-banda.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 120).
+
+134. T121 band width with reinforcement
+   (tese radical T121, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t121_largura_reforco.py` /
+   `results_t121_largura_reforco.csv` and
+   printed as Scenario 134. Closes T120's caveat:
+   pairs BT6D20, BT9D20, BT15D20 and BT18D20,
+   each partial, Q50/A75 cap-only and Q75B/Q90B
+   every-call floors, under LIN/QUAD correlated
+   gas at Fbar US$ 10/50, c = 10 bps, over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The p90
+   maximum deviation holds at 19.8-19.9% of NAV
+   at every width with cap reinforcement
+   (partial: 26.6-28.1%); width trades calls and
+   turnover against mean deviation (A75: BT6
+   21-22 calls and 5.29%, BT9 16 and 5.96%,
+   BT15 10-11 and 7.34%, BT18 9 and 7.98%) and
+   the median-NAV ranking inverts with Fbar
+   (BT15D20A75 loses to BT9D20A75 at Fbar=10 in
+   6 of 6 cells, wins at Fbar=50 in 6 of 6; BT6
+   the reverse). Q75B beats A75 on fraction
+   beating L1 in 48 of 48 cells for US$ 8.2k-
+   12.2k more turnover but does not rescue
+   wide-band reliability; at BT15/BT18 the floor
+   never bites outside the cap (q <= band/cap).
+   Decide with T26, T36, T90-T120 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T121_largura-com-reforco.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 121).
 
 ## Limitations
 
