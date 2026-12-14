@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 137 scenarios in the
-terminal (26 core scenarios computed here, 27–137 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 138 scenarios in the
+terminal (26 core scenarios computed here, 27–138 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3360,6 +3360,34 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T124_residuo-absoluto.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 124).
+
+138. T125 absolute residual target on the cap
+   only, and tiered (tese radical T125, added
+   2026-12-14): not computed by `simulate.py` —
+   cross-referenced from
+   `sim_t125_residuo_absoluto_teto.py` /
+   `results_t125_residuo_absoluto_teto.csv` and
+   printed as Scenario 138. Closes T124's caveat:
+   pairs BT6D20, BT9D20 and BT15D20, each
+   partial, A75 cap-only, U675 every-call absolute
+   target, UT675/UT45 (absolute target of
+   6.75%/4.5% of NAV on cap calls only) and
+   U90T45 (tiered 9.0% band / 4.5% cap), under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps, over 2,000 seeded synthetic 90-day
+   AR(1) paths per shape (GEOM/MIN25/FIXO, same
+   30-day mean). The dose only matters on the
+   cap: UT675 is exactly U675 at BT15 (all 15
+   cells) and within US$ 16.20 of median NAV at
+   BT9; the tiered U90T45 collapses onto UT45
+   (exact at BT9/BT15). UT45 beats U675 on
+   fraction beating L1 in 10-11 of 12 cells per
+   width for US$ 1.1-3.8k more turnover. Decide
+   with T26, T36, T90-T124 and the section-10
+   package. Full analysis in
+   `teses-radicais/T125_residuo-absoluto-no-teto.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 125).
 
 ## Limitations
 

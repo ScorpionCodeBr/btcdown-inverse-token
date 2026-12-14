@@ -795,6 +795,8 @@ T123_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t123_residuo_banda.csv")
 T124_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t124_residuo_absoluto.csv")
+T125_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t125_residuo_absoluto_teto.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7885,6 +7887,74 @@ def print_t124_comparison():
     print("Decide with T26, T36, T90-T123, section-10.")
 
 
+def print_t125_comparison():
+    """Scenario 138 — T125 absolute target on cap only.
+
+    Numbers come from
+    ``sim_t125_residuo_absoluto_teto.py`` (2,000
+    seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT6D20, BT9D20 and BT15D20,
+    each partial, A75 cap-only, U675 every-call
+    absolute target, UT675/UT45 absolute target of
+    6.75%/4.5% of NAV on cap calls only and
+    U90T45 tiered 9.0% band / 4.5% cap, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps. The dose only matters on the cap:
+    UT675 is exactly U675 at BT15 (all 15 cells)
+    and within US$ 16.20 of median NAV at BT9;
+    the tiered U90T45 collapses onto UT45 (exact
+    at BT9/BT15); UT45 beats U675 on fraction
+    beating L1 in 10-11 of 12 cells per width)
+    and are read back from
+    ``results_t125_residuo_absoluto_teto.csv``.
+    Full analysis in
+    ``teses-radicais/T125_residuo-absoluto-no-teto.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 125).
+    """
+    print("\n== Scenario 138 — T125: absolute target on cap only ==")
+    print("Dose only matters on the cap: UT675 = U675")
+    print("at BT15, tiered U90T45 collapses onto UT45.")
+    print("Source: sim_t125_residuo_absoluto_teto.py /")
+    print("results_t125_residuo_absoluto_teto.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T125_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t125_residuo_absoluto_teto.csv not found — run sim_t125_residuo_absoluto_teto.py to generate it.")
+        return
+    wanted = [
+        ("T125-GEOM-LIN-F50C10-W10L10BT9D20U675", "GEOM NAV LIN Fbar=50 BT9D20U675 US$ (extra=beats L1)"),
+        ("T125-GEOM-LIN-F50C10-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 BT9D20UT675 US$ (extra=beats)"),
+        ("T125-GEOM-LIN-F50C10-W10L10BT9D20UT45", "GEOM NAV LIN Fbar=50 BT9D20UT45 US$ (extra=beats)"),
+        ("T125-GEOM-LIN-F50C10-W10L10BT15D20U675", "GEOM NAV LIN Fbar=50 BT15D20U675 US$ (extra=beats)"),
+        ("T125-GEOM-LIN-F50C10-W10L10BT15D20UT675", "GEOM NAV LIN Fbar=50 BT15D20UT675 US$ (extra=beats)"),
+        ("T125-GEOM-LIN-F50C10-W10L10BT15D20U90T45", "GEOM NAV LIN Fbar=50 BT15D20U90T45 US$ (extra=beats)"),
+        ("T125-GEOM-LIN-F50C10-W10L10BT6D20UT675", "GEOM NAV LIN Fbar=50 BT6D20UT675 US$ (extra=beats)"),
+        ("T125-MIN25-QUAD-F10C10-W10L10BT9D20UT45M", "MIN25 maxdev QUAD Fbar=10 BT9D20UT45 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t125_residuo_absoluto_teto.csv: {', '.join(missing)} — re-run sim_t125_residuo_absoluto_teto.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: declare the promise on the cap only")
+    print("(residual <= 6.75% or 4.5% of NAV there).")
+    print("Decide with T26, T36, T90-T124, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8659,6 +8729,9 @@ def main():
 
     # Scenario 137 — T124 absolute residual target (cross-referenced from sim_t124_residuo_absoluto.py)
     print_t124_comparison()
+
+    # Scenario 138 — T125 absolute target on cap only (cross-referenced from sim_t125_residuo_absoluto_teto.py)
+    print_t125_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
