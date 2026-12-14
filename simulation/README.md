@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 122 scenarios in the
-terminal (26 core scenarios computed here, 27–122 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 123 scenarios in the
+terminal (26 core scenarios computed here, 27–123 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2868,6 +2868,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T109_gas-correlacionado.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 109).
+
+123. T110 waiting for gas to fall
+   (tese radical T110, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t110_espera_gas.py` /
+   `results_t110_espera_gas.csv` and printed
+   as Scenario 123. Closes the T109 caveat:
+   BT3/BD12 bands with a patient keeper that
+   defers a triggered call up to 1-2 days when
+   the day's F exceeds 1.5x Fbar (hard cap at
+   20% NAV deviation), under LIN/QUAD correlated
+   gas at Fbar US$ 10/50 crossed with c 0/10 bps,
+   over 2,000 seeded synthetic 90-day AR(1) paths
+   per shape (GEOM/MIN25/FIXO, same 30-day mean).
+   Waiting erases the T109 selection premium:
+   BT3 mean F per call falls from 1.34-1.35x
+   (LIN) and 1.49-1.51x (QUAD) Fbar to
+   1.00-1.01x and 0.89-0.91x, calls drop from
+   38-39 to 31-32, carried deviation rises from
+   ~4.0% to ~5.2%. It pays only at high Fbar:
+   at Fbar=50, c=10 bps BT3E1 median NAV beats
+   BT3 by US$ 323.07-513.70 (LIN) and
+   US$ 688.07-940.72 (QUAD), but at Fbar=10 it
+   loses in every cell (-US$ 57.55 to
+   -US$ 478.94); breakeven Fbar ~US$ 14-32 at
+   this NAV scale by linear interpolation. The
+   second waiting day never pays. Decide with
+   T26, T36, T90-T109 and the section-10
+   package. Full analysis in
+   `teses-radicais/T110_espera-gas.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 110).
 
 ## Limitations
 

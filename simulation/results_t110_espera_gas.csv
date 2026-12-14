@@ -1,0 +1,1140 @@
+key,descricao,valor_usd,extra
+T110-S1,"sanidade rampa phi_hat=-0,05",0.6250,0.6250
+T110-S2,sanidade salto +6% QUAD Fbar=10 F pago BT3 US$ (extra=F pago BT3E1 US$),29.3698,0.0000
+T110-GEOM-TROCAS,forma GEOM media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T110-GEOM-CONST-F00C00-L1,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),84077.3359,0.0000
+T110-GEOM-CONST-F00C00-L1T,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),439933.7513,0.0000
+T110-GEOM-CONST-F00C00-L1D,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-GEOM-CONST-F00C00-L1C,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0000
+T110-GEOM-CONST-F00C00-L1G,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-GEOM-CONST-F00C00-L1W,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),85498.5038,0.6440
+T110-GEOM-CONST-F00C00-W10L10BT3T,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232510.5562,0.5833
+T110-GEOM-CONST-F00C00-W10L10BT3D,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3C,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0397
+T110-GEOM-CONST-F00C00-W10L10BT3G,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3W,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3E1,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),85498.5038,0.6440
+T110-GEOM-CONST-F00C00-W10L10BT3E1T,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),232510.5562,0.5833
+T110-GEOM-CONST-F00C00-W10L10BT3E1D,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3E1C,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),38.0000,0.0397
+T110-GEOM-CONST-F00C00-W10L10BT3E1G,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3E1W,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3E2,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),85498.5038,0.6440
+T110-GEOM-CONST-F00C00-W10L10BT3E2T,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),232510.5562,0.5833
+T110-GEOM-CONST-F00C00-W10L10BT3E2D,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3E2C,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),38.0000,0.0397
+T110-GEOM-CONST-F00C00-W10L10BT3E2G,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BT3E2W,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BD12,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),85111.0276,0.5260
+T110-GEOM-CONST-F00C00-W10L10BD12T,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),168629.7882,0.4242
+T110-GEOM-CONST-F00C00-W10L10BD12D,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BD12C,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0566
+T110-GEOM-CONST-F00C00-W10L10BD12G,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BD12W,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BD12E1,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),85111.0276,0.5260
+T110-GEOM-CONST-F00C00-W10L10BD12E1T,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),168629.7882,0.4242
+T110-GEOM-CONST-F00C00-W10L10BD12E1D,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BD12E1C,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),20.0000,0.0566
+T110-GEOM-CONST-F00C00-W10L10BD12E1G,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-GEOM-CONST-F00C00-W10L10BD12E1W,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-GEOM-CONST-F00C00-ORABT3,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),86513.8765,0.8815
+T110-GEOM-CONST-F00C00-ORABT3T,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),236437.1418,1.0000
+T110-GEOM-CONST-F00C00-ORABT3D,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-GEOM-CONST-F00C00-ORABT3C,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-GEOM-CONST-F00C00-ORABT3G,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-GEOM-CONST-F00C00-ORABT3W,forma GEOM gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-GEOM-LIN-F10C00-L1,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),83207.6077,0.0000
+T110-GEOM-LIN-F10C00-L1T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),437820.4875,0.0000
+T110-GEOM-LIN-F10C00-L1D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),871.1626,0.0097
+T110-GEOM-LIN-F10C00-L1C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0001
+T110-GEOM-LIN-F10C00-L1G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.9664,0.9966
+T110-GEOM-LIN-F10C00-L1W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-GEOM-LIN-F10C00-W10L10BT3,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),85093.4371,0.6985
+T110-GEOM-LIN-F10C00-W10L10BT3T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),231784.8594,0.6703
+T110-GEOM-LIN-F10C00-W10L10BT3D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),495.8912,0.0055
+T110-GEOM-LIN-F10C00-W10L10BT3C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0398
+T110-GEOM-LIN-F10C00-W10L10BT3G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),13.5246,1.3525
+T110-GEOM-LIN-F10C00-W10L10BT3W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3667
+T110-GEOM-LIN-F10C00-W10L10BT3E1,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),85024.7185,0.5415
+T110-GEOM-LIN-F10C00-W10L10BT3E1T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),209618.0101,0.6458
+T110-GEOM-LIN-F10C00-W10L10BT3E1D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1056.9502,0.0117
+T110-GEOM-LIN-F10C00-W10L10BT3E1C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),31.0000,0.0521
+T110-GEOM-LIN-F10C00-W10L10BT3E1G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),10.0650,1.0065
+T110-GEOM-LIN-F10C00-W10L10BT3E1W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1154
+T110-GEOM-LIN-F10C00-W10L10BT3E2,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84987.0641,0.5385
+T110-GEOM-LIN-F10C00-W10L10BT3E2T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),208777.8307,0.6325
+T110-GEOM-LIN-F10C00-W10L10BT3E2D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1093.5761,0.0122
+T110-GEOM-LIN-F10C00-W10L10BT3E2C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0528
+T110-GEOM-LIN-F10C00-W10L10BT3E2G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),9.9481,0.9948
+T110-GEOM-LIN-F10C00-W10L10BT3E2W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1053
+T110-GEOM-LIN-F10C00-W10L10BD12,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),84867.6825,0.5960
+T110-GEOM-LIN-F10C00-W10L10BD12T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),168308.6345,0.5900
+T110-GEOM-LIN-F10C00-W10L10BD12D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),294.0869,0.0033
+T110-GEOM-LIN-F10C00-W10L10BD12C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0567
+T110-GEOM-LIN-F10C00-W10L10BD12G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),15.5011,1.5501
+T110-GEOM-LIN-F10C00-W10L10BD12W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4815
+T110-GEOM-LIN-F10C00-W10L10BD12E1,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),85035.3571,0.5500
+T110-GEOM-LIN-F10C00-W10L10BD12E1T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157407.7225,0.6496
+T110-GEOM-LIN-F10C00-W10L10BD12E1D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),543.2575,0.0060
+T110-GEOM-LIN-F10C00-W10L10BD12E1C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0651
+T110-GEOM-LIN-F10C00-W10L10BD12E1G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),11.4900,1.1490
+T110-GEOM-LIN-F10C00-W10L10BD12E1W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2174
+T110-GEOM-LIN-F10C00-ORABT3,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),86021.1694,0.9105
+T110-GEOM-LIN-F10C00-ORABT3T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),235954.0742,1.0000
+T110-GEOM-LIN-F10C00-ORABT3D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),508.3029,0.0056
+T110-GEOM-LIN-F10C00-ORABT3C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-GEOM-LIN-F10C00-ORABT3G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),13.5191,1.3519
+T110-GEOM-LIN-F10C00-ORABT3W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3617
+T110-GEOM-QUAD-F10C00-L1,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),83232.5733,0.0000
+T110-GEOM-QUAD-F10C00-L1T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),437873.6899,0.0000
+T110-GEOM-QUAD-F10C00-L1D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),857.1233,0.0095
+T110-GEOM-QUAD-F10C00-L1C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0001
+T110-GEOM-QUAD-F10C00-L1G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.8799,0.9880
+T110-GEOM-QUAD-F10C00-L1W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-GEOM-QUAD-F10C00-W10L10BT3,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),85035.8282,0.6850
+T110-GEOM-QUAD-F10C00-W10L10BT3T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),231683.0705,0.6648
+T110-GEOM-QUAD-F10C00-W10L10BT3D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),556.2043,0.0062
+T110-GEOM-QUAD-F10C00-W10L10BT3C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0398
+T110-GEOM-QUAD-F10C00-W10L10BT3G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),15.1506,1.5151
+T110-GEOM-QUAD-F10C00-W10L10BT3W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3514
+T110-GEOM-QUAD-F10C00-W10L10BT3E1,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),84954.5457,0.5520
+T110-GEOM-QUAD-F10C00-W10L10BT3E1T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),210907.0963,0.6348
+T110-GEOM-QUAD-F10C00-W10L10BT3E1D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1048.6305,0.0117
+T110-GEOM-QUAD-F10C00-W10L10BT3E1C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0518
+T110-GEOM-QUAD-F10C00-W10L10BT3E1G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),9.0760,0.9076
+T110-GEOM-QUAD-F10C00-W10L10BT3E1W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1111
+T110-GEOM-QUAD-F10C00-W10L10BT3E2,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84966.9295,0.5465
+T110-GEOM-QUAD-F10C00-W10L10BT3E2T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),210481.1192,0.6394
+T110-GEOM-QUAD-F10C00-W10L10BT3E2D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1087.2081,0.0121
+T110-GEOM-QUAD-F10C00-W10L10BT3E2C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0523
+T110-GEOM-QUAD-F10C00-W10L10BT3E2G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),8.8768,0.8877
+T110-GEOM-QUAD-F10C00-W10L10BT3E2W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1000
+T110-GEOM-QUAD-F10C00-W10L10BD12,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),84817.3793,0.5805
+T110-GEOM-QUAD-F10C00-W10L10BD12T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),168212.2008,0.5843
+T110-GEOM-QUAD-F10C00-W10L10BD12D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),376.7668,0.0042
+T110-GEOM-QUAD-F10C00-W10L10BD12C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0567
+T110-GEOM-QUAD-F10C00-W10L10BD12G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),19.6827,1.9683
+T110-GEOM-QUAD-F10C00-W10L10BD12W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4667
+T110-GEOM-QUAD-F10C00-W10L10BD12E1,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),85071.3283,0.5425
+T110-GEOM-QUAD-F10C00-W10L10BD12E1T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157793.4488,0.6779
+T110-GEOM-QUAD-F10C00-W10L10BD12E1D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),560.7773,0.0062
+T110-GEOM-QUAD-F10C00-W10L10BD12E1C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0647
+T110-GEOM-QUAD-F10C00-W10L10BD12E1G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),12.3058,1.2306
+T110-GEOM-QUAD-F10C00-W10L10BD12E1W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-GEOM-QUAD-F10C00-ORABT3,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),85944.9968,0.9015
+T110-GEOM-QUAD-F10C00-ORABT3T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),235824.4219,1.0000
+T110-GEOM-QUAD-F10C00-ORABT3D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),565.6741,0.0063
+T110-GEOM-QUAD-F10C00-ORABT3C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-GEOM-QUAD-F10C00-ORABT3G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),14.9925,1.4993
+T110-GEOM-QUAD-F10C00-ORABT3W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3448
+T110-GEOM-LIN-F10C10-L1,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),82786.8905,0.0000
+T110-GEOM-LIN-F10C10-L1T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),436740.8540,0.0000
+T110-GEOM-LIN-F10C10-L1D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1285.6442,0.0143
+T110-GEOM-LIN-F10C10-L1C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0002
+T110-GEOM-LIN-F10C10-L1G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.9664,0.9966
+T110-GEOM-LIN-F10C10-L1W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-GEOM-LIN-F10C10-W10L10BT3,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),84870.8510,0.7190
+T110-GEOM-LIN-F10C10-W10L10BT3T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),231353.0267,0.6956
+T110-GEOM-LIN-F10C10-W10L10BT3D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),711.5288,0.0079
+T110-GEOM-LIN-F10C10-W10L10BT3C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0398
+T110-GEOM-LIN-F10C10-W10L10BT3G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),13.5262,1.3526
+T110-GEOM-LIN-F10C10-W10L10BT3W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3667
+T110-GEOM-LIN-F10C10-W10L10BT3E1,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),84813.2988,0.5760
+T110-GEOM-LIN-F10C10-W10L10BT3E1T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),209357.0341,0.6764
+T110-GEOM-LIN-F10C10-W10L10BT3E1D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1239.7706,0.0138
+T110-GEOM-LIN-F10C10-W10L10BT3E1C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),31.5000,0.0521
+T110-GEOM-LIN-F10C10-W10L10BT3E1G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),10.0693,1.0069
+T110-GEOM-LIN-F10C10-W10L10BT3E1W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1154
+T110-GEOM-LIN-F10C10-W10L10BT3E2,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84748.1551,0.5665
+T110-GEOM-LIN-F10C10-W10L10BT3E2T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),208595.2195,0.6547
+T110-GEOM-LIN-F10C10-W10L10BT3E2D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1275.8798,0.0142
+T110-GEOM-LIN-F10C10-W10L10BT3E2C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0529
+T110-GEOM-LIN-F10C10-W10L10BT3E2G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),9.9481,0.9948
+T110-GEOM-LIN-F10C10-W10L10BT3E2W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1053
+T110-GEOM-LIN-F10C10-W10L10BD12,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),84710.2434,0.6285
+T110-GEOM-LIN-F10C10-W10L10BD12T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),167426.3487,0.6420
+T110-GEOM-LIN-F10C10-W10L10BD12D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),454.1234,0.0050
+T110-GEOM-LIN-F10C10-W10L10BD12C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0567
+T110-GEOM-LIN-F10C10-W10L10BD12G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),15.5100,1.5510
+T110-GEOM-LIN-F10C10-W10L10BD12W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4815
+T110-GEOM-LIN-F10C10-W10L10BD12E1,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84877.6069,0.5760
+T110-GEOM-LIN-F10C10-W10L10BD12E1T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157393.3501,0.6979
+T110-GEOM-LIN-F10C10-W10L10BD12E1D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),701.1246,0.0078
+T110-GEOM-LIN-F10C10-W10L10BD12E1C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0651
+T110-GEOM-LIN-F10C10-W10L10BD12E1G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),11.5079,1.1508
+T110-GEOM-LIN-F10C10-W10L10BD12E1W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2174
+T110-GEOM-LIN-F10C10-ORABT3,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),85782.6832,0.9190
+T110-GEOM-LIN-F10C10-ORABT3T,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),235649.9234,1.0000
+T110-GEOM-LIN-F10C10-ORABT3D,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),729.0674,0.0081
+T110-GEOM-LIN-F10C10-ORABT3C,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-GEOM-LIN-F10C10-ORABT3G,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),13.5144,1.3514
+T110-GEOM-LIN-F10C10-ORABT3W,forma GEOM gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3617
+T110-GEOM-QUAD-F10C10-L1,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),82830.9459,0.0000
+T110-GEOM-QUAD-F10C10-L1T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),436916.5117,0.0000
+T110-GEOM-QUAD-F10C10-L1D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1278.7877,0.0142
+T110-GEOM-QUAD-F10C10-L1C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0002
+T110-GEOM-QUAD-F10C10-L1G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.8799,0.9880
+T110-GEOM-QUAD-F10C10-L1W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-GEOM-QUAD-F10C10-W10L10BT3,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),84843.1113,0.7100
+T110-GEOM-QUAD-F10C10-W10L10BT3T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),231389.5963,0.7070
+T110-GEOM-QUAD-F10C10-W10L10BT3D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),779.3578,0.0087
+T110-GEOM-QUAD-F10C10-W10L10BT3C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0398
+T110-GEOM-QUAD-F10C10-W10L10BT3G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),15.1640,1.5164
+T110-GEOM-QUAD-F10C10-W10L10BT3W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3514
+T110-GEOM-QUAD-F10C10-W10L10BT3E1,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),84740.1746,0.5830
+T110-GEOM-QUAD-F10C10-W10L10BT3E1T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),210646.0369,0.6708
+T110-GEOM-QUAD-F10C10-W10L10BT3E1D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1230.4539,0.0137
+T110-GEOM-QUAD-F10C10-W10L10BT3E1C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0518
+T110-GEOM-QUAD-F10C10-W10L10BT3E1G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),9.0713,0.9071
+T110-GEOM-QUAD-F10C10-W10L10BT3E1W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1111
+T110-GEOM-QUAD-F10C10-W10L10BT3E2,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84775.0400,0.5710
+T110-GEOM-QUAD-F10C10-W10L10BT3E2T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),210277.2236,0.6831
+T110-GEOM-QUAD-F10C10-W10L10BT3E2D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1277.5236,0.0142
+T110-GEOM-QUAD-F10C10-W10L10BT3E2C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0524
+T110-GEOM-QUAD-F10C10-W10L10BT3E2G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),8.8724,0.8872
+T110-GEOM-QUAD-F10C10-W10L10BT3E2W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1000
+T110-GEOM-QUAD-F10C10-W10L10BD12,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),84659.9643,0.6165
+T110-GEOM-QUAD-F10C10-W10L10BD12T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),167172.6490,0.6426
+T110-GEOM-QUAD-F10C10-W10L10BD12D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),539.9784,0.0060
+T110-GEOM-QUAD-F10C10-W10L10BD12C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0567
+T110-GEOM-QUAD-F10C10-W10L10BD12G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),19.6923,1.9692
+T110-GEOM-QUAD-F10C10-W10L10BD12W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4667
+T110-GEOM-QUAD-F10C10-W10L10BD12E1,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84943.5415,0.5715
+T110-GEOM-QUAD-F10C10-W10L10BD12E1T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157733.3775,0.7423
+T110-GEOM-QUAD-F10C10-W10L10BD12E1D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),712.2479,0.0079
+T110-GEOM-QUAD-F10C10-W10L10BD12E1C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0648
+T110-GEOM-QUAD-F10C10-W10L10BD12E1G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),12.3227,1.2323
+T110-GEOM-QUAD-F10C10-W10L10BD12E1W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-GEOM-QUAD-F10C10-ORABT3,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),85677.1112,0.9105
+T110-GEOM-QUAD-F10C10-ORABT3T,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),235521.7092,1.0000
+T110-GEOM-QUAD-F10C10-ORABT3D,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),788.4930,0.0088
+T110-GEOM-QUAD-F10C10-ORABT3C,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-GEOM-QUAD-F10C10-ORABT3G,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),14.9941,1.4994
+T110-GEOM-QUAD-F10C10-ORABT3W,forma GEOM gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3455
+T110-GEOM-LIN-F50C00-L1,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),79911.2591,0.0000
+T110-GEOM-LIN-F50C00-L1T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),429455.5794,0.0000
+T110-GEOM-LIN-F50C00-L1D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4355.8129,0.0484
+T110-GEOM-LIN-F50C00-L1C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-GEOM-LIN-F50C00-L1G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.8318,0.9966
+T110-GEOM-LIN-F50C00-L1W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-GEOM-LIN-F50C00-W10L10BT3,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),83255.9814,0.8365
+T110-GEOM-LIN-F50C00-W10L10BT3T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),228877.4311,0.8086
+T110-GEOM-LIN-F50C00-W10L10BT3D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2472.3777,0.0275
+T110-GEOM-LIN-F50C00-W10L10BT3C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0399
+T110-GEOM-LIN-F50C00-W10L10BT3G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),67.6261,1.3525
+T110-GEOM-LIN-F50C00-W10L10BT3W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3659
+T110-GEOM-LIN-F50C00-W10L10BT3E1,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83731.8282,0.7680
+T110-GEOM-LIN-F50C00-W10L10BT3E1T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),208288.2011,0.9236
+T110-GEOM-LIN-F50C00-W10L10BT3E1D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2286.4460,0.0254
+T110-GEOM-LIN-F50C00-W10L10BT3E1C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0523
+T110-GEOM-LIN-F50C00-W10L10BT3E1G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),50.3465,1.0069
+T110-GEOM-LIN-F50C00-W10L10BT3E1W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1154
+T110-GEOM-LIN-F50C00-W10L10BT3E2,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83724.8496,0.7630
+T110-GEOM-LIN-F50C00-W10L10BT3E2T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),207385.4267,0.9219
+T110-GEOM-LIN-F50C00-W10L10BT3E2D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2289.9659,0.0254
+T110-GEOM-LIN-F50C00-W10L10BT3E2C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0530
+T110-GEOM-LIN-F50C00-W10L10BT3E2G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),49.7100,0.9942
+T110-GEOM-LIN-F50C00-W10L10BT3E2W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1053
+T110-GEOM-LIN-F50C00-W10L10BD12,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83778.2963,0.8340
+T110-GEOM-LIN-F50C00-W10L10BD12T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),166786.7831,0.9348
+T110-GEOM-LIN-F50C00-W10L10BD12D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1478.9191,0.0164
+T110-GEOM-LIN-F50C00-W10L10BD12C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-GEOM-LIN-F50C00-W10L10BD12G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),77.4166,1.5483
+T110-GEOM-LIN-F50C00-W10L10BD12W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4828
+T110-GEOM-LIN-F50C00-W10L10BD12E1,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84300.1494,0.7940
+T110-GEOM-LIN-F50C00-W10L10BD12E1T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157203.0883,1.0610
+T110-GEOM-LIN-F50C00-W10L10BD12E1D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1355.7479,0.0151
+T110-GEOM-LIN-F50C00-W10L10BD12E1C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0651
+T110-GEOM-LIN-F50C00-W10L10BD12E1G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),57.5242,1.1505
+T110-GEOM-LIN-F50C00-W10L10BD12E1W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2174
+T110-GEOM-LIN-F50C00-ORABT3,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),84047.9409,0.9700
+T110-GEOM-LIN-F50C00-ORABT3T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),233183.1565,1.0000
+T110-GEOM-LIN-F50C00-ORABT3D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2545.9986,0.0283
+T110-GEOM-LIN-F50C00-ORABT3C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0354
+T110-GEOM-LIN-F50C00-ORABT3G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),67.5357,1.3507
+T110-GEOM-LIN-F50C00-ORABT3W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3606
+T110-GEOM-QUAD-F50C00-L1,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),80048.4727,0.0000
+T110-GEOM-QUAD-F50C00-L1T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),429448.1107,0.0000
+T110-GEOM-QUAD-F50C00-L1D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4285.6167,0.0476
+T110-GEOM-QUAD-F50C00-L1C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-GEOM-QUAD-F50C00-L1G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.3994,0.9880
+T110-GEOM-QUAD-F50C00-L1W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-GEOM-QUAD-F50C00-W10L10BT3,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),82820.3393,0.7955
+T110-GEOM-QUAD-F50C00-W10L10BT3T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),229060.9144,0.7528
+T110-GEOM-QUAD-F50C00-W10L10BT3D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2791.6147,0.0310
+T110-GEOM-QUAD-F50C00-W10L10BT3C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0399
+T110-GEOM-QUAD-F50C00-W10L10BT3G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),75.6490,1.5130
+T110-GEOM-QUAD-F50C00-W10L10BT3W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3514
+T110-GEOM-QUAD-F50C00-W10L10BT3E1,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83827.9888,0.7735
+T110-GEOM-QUAD-F50C00-W10L10BT3E1T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),209086.0802,1.0264
+T110-GEOM-QUAD-F50C00-W10L10BT3E1D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2169.5174,0.0241
+T110-GEOM-QUAD-F50C00-W10L10BT3E1C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0518
+T110-GEOM-QUAD-F50C00-W10L10BT3E1G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),45.2860,0.9057
+T110-GEOM-QUAD-F50C00-W10L10BT3E1W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1111
+T110-GEOM-QUAD-F50C00-W10L10BT3E2,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83807.8673,0.7740
+T110-GEOM-QUAD-F50C00-W10L10BT3E2T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),209011.3367,1.0210
+T110-GEOM-QUAD-F50C00-W10L10BT3E2D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2191.6953,0.0244
+T110-GEOM-QUAD-F50C00-W10L10BT3E2C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0525
+T110-GEOM-QUAD-F50C00-W10L10BT3E2G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),44.3714,0.8874
+T110-GEOM-QUAD-F50C00-W10L10BT3E2W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1000
+T110-GEOM-QUAD-F50C00-W10L10BD12,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83386.2325,0.7860
+T110-GEOM-QUAD-F50C00-W10L10BD12T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),166856.6847,0.9065
+T110-GEOM-QUAD-F50C00-W10L10BD12D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1916.0310,0.0213
+T110-GEOM-QUAD-F50C00-W10L10BD12C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-GEOM-QUAD-F50C00-W10L10BD12G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),98.3966,1.9679
+T110-GEOM-QUAD-F50C00-W10L10BD12W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4706
+T110-GEOM-QUAD-F50C00-W10L10BD12E1,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84197.5770,0.7840
+T110-GEOM-QUAD-F50C00-W10L10BD12E1T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157410.2921,1.1268
+T110-GEOM-QUAD-F50C00-W10L10BD12E1D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1452.8082,0.0161
+T110-GEOM-QUAD-F50C00-W10L10BD12E1C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0647
+T110-GEOM-QUAD-F50C00-W10L10BD12E1G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),61.8591,1.2372
+T110-GEOM-QUAD-F50C00-W10L10BD12E1W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2143
+T110-GEOM-QUAD-F50C00-ORABT3,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),83730.7038,0.9420
+T110-GEOM-QUAD-F50C00-ORABT3T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232291.4186,1.0000
+T110-GEOM-QUAD-F50C00-ORABT3D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2842.8776,0.0316
+T110-GEOM-QUAD-F50C00-ORABT3C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0355
+T110-GEOM-QUAD-F50C00-ORABT3G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),74.7454,1.4949
+T110-GEOM-QUAD-F50C00-ORABT3W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3448
+T110-GEOM-LIN-F50C10-L1,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),79503.0481,0.0000
+T110-GEOM-LIN-F50C10-L1T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),428445.3107,0.0000
+T110-GEOM-LIN-F50C10-L1D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4754.4715,0.0528
+T110-GEOM-LIN-F50C10-L1C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-GEOM-LIN-F50C10-L1G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.8318,0.9966
+T110-GEOM-LIN-F50C10-L1W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-GEOM-LIN-F50C10-W10L10BT3,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),82978.6745,0.8465
+T110-GEOM-LIN-F50C10-W10L10BT3T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),228678.8402,0.8092
+T110-GEOM-LIN-F50C10-W10L10BT3D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2686.0815,0.0298
+T110-GEOM-LIN-F50C10-W10L10BT3C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0400
+T110-GEOM-LIN-F50C10-W10L10BT3G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),67.6231,1.3525
+T110-GEOM-LIN-F50C10-W10L10BT3W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3659
+T110-GEOM-LIN-F50C10-W10L10BT3E1,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83463.5409,0.7780
+T110-GEOM-LIN-F50C10-W10L10BT3E1T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),208309.1265,0.9221
+T110-GEOM-LIN-F50C10-W10L10BT3E1D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2483.4670,0.0276
+T110-GEOM-LIN-F50C10-W10L10BT3E1C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0524
+T110-GEOM-LIN-F50C10-W10L10BT3E1G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),50.3525,1.0071
+T110-GEOM-LIN-F50C10-W10L10BT3E1W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1154
+T110-GEOM-LIN-F50C10-W10L10BT3E2,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83460.7010,0.7715
+T110-GEOM-LIN-F50C10-W10L10BT3E2T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),207302.9050,0.9215
+T110-GEOM-LIN-F50C10-W10L10BT3E2D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2490.2245,0.0277
+T110-GEOM-LIN-F50C10-W10L10BT3E2C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0531
+T110-GEOM-LIN-F50C10-W10L10BT3E2G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),49.7100,0.9942
+T110-GEOM-LIN-F50C10-W10L10BT3E2W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1053
+T110-GEOM-LIN-F50C10-W10L10BD12,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83632.8162,0.8495
+T110-GEOM-LIN-F50C10-W10L10BD12T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),166810.0471,0.9615
+T110-GEOM-LIN-F50C10-W10L10BD12D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1637.6528,0.0182
+T110-GEOM-LIN-F50C10-W10L10BD12C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-GEOM-LIN-F50C10-W10L10BD12G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),77.4166,1.5483
+T110-GEOM-LIN-F50C10-W10L10BD12W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4828
+T110-GEOM-LIN-F50C10-W10L10BD12E1,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84157.2537,0.8110
+T110-GEOM-LIN-F50C10-W10L10BD12E1T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157123.8353,1.0836
+T110-GEOM-LIN-F50C10-W10L10BD12E1D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1504.6505,0.0167
+T110-GEOM-LIN-F50C10-W10L10BD12E1C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0652
+T110-GEOM-LIN-F50C10-W10L10BD12E1G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),57.5218,1.1504
+T110-GEOM-LIN-F50C10-W10L10BD12E1W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2198
+T110-GEOM-LIN-F50C10-ORABT3,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),83798.0132,0.9735
+T110-GEOM-LIN-F50C10-ORABT3T,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),233002.0633,1.0000
+T110-GEOM-LIN-F50C10-ORABT3D,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2763.5040,0.0307
+T110-GEOM-LIN-F50C10-ORABT3C,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0354
+T110-GEOM-LIN-F50C10-ORABT3G,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),67.5408,1.3508
+T110-GEOM-LIN-F50C10-ORABT3W,forma GEOM gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3600
+T110-GEOM-QUAD-F50C10-L1,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),79632.9363,0.0000
+T110-GEOM-QUAD-F50C10-L1T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),428405.8102,0.0000
+T110-GEOM-QUAD-F50C10-L1D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4700.1624,0.0522
+T110-GEOM-QUAD-F50C10-L1C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-GEOM-QUAD-F50C10-L1G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.3994,0.9880
+T110-GEOM-QUAD-F50C10-L1W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-GEOM-QUAD-F50C10-W10L10BT3,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),82684.9798,0.8070
+T110-GEOM-QUAD-F50C10-W10L10BT3T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),228851.7773,0.7928
+T110-GEOM-QUAD-F50C10-W10L10BT3D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),3013.8409,0.0335
+T110-GEOM-QUAD-F50C10-W10L10BT3C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0399
+T110-GEOM-QUAD-F50C10-W10L10BT3G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),75.6268,1.5125
+T110-GEOM-QUAD-F50C10-W10L10BT3W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3514
+T110-GEOM-QUAD-F50C10-W10L10BT3E1,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83625.7021,0.7870
+T110-GEOM-QUAD-F50C10-W10L10BT3E1T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),209211.2435,1.0371
+T110-GEOM-QUAD-F50C10-W10L10BT3E1D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2378.2720,0.0264
+T110-GEOM-QUAD-F50C10-W10L10BT3E1C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0518
+T110-GEOM-QUAD-F50C10-W10L10BT3E1G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),45.2860,0.9057
+T110-GEOM-QUAD-F50C10-W10L10BT3E1W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1111
+T110-GEOM-QUAD-F50C10-W10L10BT3E2,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83594.5316,0.7850
+T110-GEOM-QUAD-F50C10-W10L10BT3E2T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),208801.1614,1.0290
+T110-GEOM-QUAD-F50C10-W10L10BT3E2D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2395.5448,0.0266
+T110-GEOM-QUAD-F50C10-W10L10BT3E2C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0525
+T110-GEOM-QUAD-F50C10-W10L10BT3E2G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),44.3838,0.8877
+T110-GEOM-QUAD-F50C10-W10L10BT3E2W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1000
+T110-GEOM-QUAD-F50C10-W10L10BD12,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83236.9104,0.8065
+T110-GEOM-QUAD-F50C10-W10L10BD12T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),166542.9782,0.9361
+T110-GEOM-QUAD-F50C10-W10L10BD12D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),2072.3512,0.0230
+T110-GEOM-QUAD-F50C10-W10L10BD12C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-GEOM-QUAD-F50C10-W10L10BD12G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),98.6684,1.9734
+T110-GEOM-QUAD-F50C10-W10L10BD12W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4706
+T110-GEOM-QUAD-F50C10-W10L10BD12E1,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84020.3365,0.7980
+T110-GEOM-QUAD-F50C10-W10L10BD12E1T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157320.2697,1.1396
+T110-GEOM-QUAD-F50C10-W10L10BD12E1D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1603.8240,0.0178
+T110-GEOM-QUAD-F50C10-W10L10BD12E1C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0648
+T110-GEOM-QUAD-F50C10-W10L10BD12E1G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),61.8358,1.2367
+T110-GEOM-QUAD-F50C10-W10L10BD12E1W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2143
+T110-GEOM-QUAD-F50C10-ORABT3,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),83482.7806,0.9480
+T110-GEOM-QUAD-F50C10-ORABT3T,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232008.8856,1.0000
+T110-GEOM-QUAD-F50C10-ORABT3D,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),3069.1997,0.0341
+T110-GEOM-QUAD-F50C10-ORABT3C,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0355
+T110-GEOM-QUAD-F50C10-ORABT3G,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),74.6610,1.4932
+T110-GEOM-QUAD-F50C10-ORABT3W,forma GEOM gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3438
+T110-MIN25-TROCAS,forma MIN25 media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T110-MIN25-CONST-F00C00-L1,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),84928.9156,0.0000
+T110-MIN25-CONST-F00C00-L1T,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),434900.3262,0.0000
+T110-MIN25-CONST-F00C00-L1D,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-MIN25-CONST-F00C00-L1C,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0000
+T110-MIN25-CONST-F00C00-L1G,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-MIN25-CONST-F00C00-L1W,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),85894.1672,0.6965
+T110-MIN25-CONST-F00C00-W10L10BT3T,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),233171.3946,0.4290
+T110-MIN25-CONST-F00C00-W10L10BT3D,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3C,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0398
+T110-MIN25-CONST-F00C00-W10L10BT3G,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3W,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3E1,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),85894.1672,0.6965
+T110-MIN25-CONST-F00C00-W10L10BT3E1T,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),233171.3946,0.4290
+T110-MIN25-CONST-F00C00-W10L10BT3E1D,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3E1C,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),38.0000,0.0398
+T110-MIN25-CONST-F00C00-W10L10BT3E1G,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3E1W,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3E2,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),85894.1672,0.6965
+T110-MIN25-CONST-F00C00-W10L10BT3E2T,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),233171.3946,0.4290
+T110-MIN25-CONST-F00C00-W10L10BT3E2D,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3E2C,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),38.0000,0.0398
+T110-MIN25-CONST-F00C00-W10L10BT3E2G,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BT3E2W,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BD12,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),85549.3121,0.5740
+T110-MIN25-CONST-F00C00-W10L10BD12T,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),165016.9459,0.2757
+T110-MIN25-CONST-F00C00-W10L10BD12D,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BD12C,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-MIN25-CONST-F00C00-W10L10BD12G,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BD12W,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BD12E1,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),85549.3121,0.5740
+T110-MIN25-CONST-F00C00-W10L10BD12E1T,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),165016.9459,0.2757
+T110-MIN25-CONST-F00C00-W10L10BD12E1D,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BD12E1C,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),20.0000,0.0569
+T110-MIN25-CONST-F00C00-W10L10BD12E1G,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-MIN25-CONST-F00C00-W10L10BD12E1W,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-MIN25-CONST-F00C00-ORABT3,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),87179.0426,0.9350
+T110-MIN25-CONST-F00C00-ORABT3T,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),235151.2688,1.0000
+T110-MIN25-CONST-F00C00-ORABT3D,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-MIN25-CONST-F00C00-ORABT3C,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0351
+T110-MIN25-CONST-F00C00-ORABT3G,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-MIN25-CONST-F00C00-ORABT3W,forma MIN25 gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-MIN25-LIN-F10C00-L1,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),84011.7019,0.0000
+T110-MIN25-LIN-F10C00-L1T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),432703.7016,0.0000
+T110-MIN25-LIN-F10C00-L1D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),873.6988,0.0097
+T110-MIN25-LIN-F10C00-L1C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0001
+T110-MIN25-LIN-F10C00-L1G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.9482,0.9948
+T110-MIN25-LIN-F10C00-L1W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-MIN25-LIN-F10C00-W10L10BT3,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),85233.1878,0.7545
+T110-MIN25-LIN-F10C00-W10L10BT3T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232535.7096,0.4669
+T110-MIN25-LIN-F10C00-W10L10BT3D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),496.8610,0.0055
+T110-MIN25-LIN-F10C00-W10L10BT3C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0398
+T110-MIN25-LIN-F10C00-W10L10BT3G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),13.4054,1.3405
+T110-MIN25-LIN-F10C00-W10L10BT3W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3590
+T110-MIN25-LIN-F10C00-W10L10BT3E1,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),84847.8107,0.6035
+T110-MIN25-LIN-F10C00-W10L10BT3E1T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),206925.2151,0.3196
+T110-MIN25-LIN-F10C00-W10L10BT3E1D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1089.0076,0.0121
+T110-MIN25-LIN-F10C00-W10L10BT3E1C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),31.0000,0.0519
+T110-MIN25-LIN-F10C00-W10L10BT3E1G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),10.0160,1.0016
+T110-MIN25-LIN-F10C00-W10L10BT3E1W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1111
+T110-MIN25-LIN-F10C00-W10L10BT3E2,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84763.0140,0.5970
+T110-MIN25-LIN-F10C00-W10L10BT3E2T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),205691.3500,0.2872
+T110-MIN25-LIN-F10C00-W10L10BT3E2D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1154.2810,0.0128
+T110-MIN25-LIN-F10C00-W10L10BT3E2C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0524
+T110-MIN25-LIN-F10C00-W10L10BT3E2G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),9.9042,0.9904
+T110-MIN25-LIN-F10C00-W10L10BT3E2W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1000
+T110-MIN25-LIN-F10C00-W10L10BD12,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),85229.5686,0.6725
+T110-MIN25-LIN-F10C00-W10L10BD12T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),164880.9998,0.4655
+T110-MIN25-LIN-F10C00-W10L10BD12D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),294.8127,0.0033
+T110-MIN25-LIN-F10C00-W10L10BD12C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-MIN25-LIN-F10C00-W10L10BD12G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),15.2866,1.5287
+T110-MIN25-LIN-F10C00-W10L10BD12W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4737
+T110-MIN25-LIN-F10C00-W10L10BD12E1,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84644.9467,0.5810
+T110-MIN25-LIN-F10C00-W10L10BD12E1T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155960.2413,0.2421
+T110-MIN25-LIN-F10C00-W10L10BD12E1D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),682.7218,0.0076
+T110-MIN25-LIN-F10C00-W10L10BD12E1C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0647
+T110-MIN25-LIN-F10C00-W10L10BD12E1G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),11.4380,1.1438
+T110-MIN25-LIN-F10C00-W10L10BD12E1W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-MIN25-LIN-F10C00-ORABT3,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),86627.8612,0.9555
+T110-MIN25-LIN-F10C00-ORABT3T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),234480.2949,1.0000
+T110-MIN25-LIN-F10C00-ORABT3D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),507.8300,0.0056
+T110-MIN25-LIN-F10C00-ORABT3C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-MIN25-LIN-F10C00-ORABT3G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),13.3645,1.3365
+T110-MIN25-LIN-F10C00-ORABT3W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3507
+T110-MIN25-QUAD-F10C00-L1,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),83963.7290,0.0000
+T110-MIN25-QUAD-F10C00-L1T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),432921.7909,0.0000
+T110-MIN25-QUAD-F10C00-L1D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),860.1703,0.0096
+T110-MIN25-QUAD-F10C00-L1C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0001
+T110-MIN25-QUAD-F10C00-L1G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.8363,0.9836
+T110-MIN25-QUAD-F10C00-L1W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-MIN25-QUAD-F10C00-W10L10BT3,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),85204.8502,0.7460
+T110-MIN25-QUAD-F10C00-W10L10BT3T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232459.7735,0.4635
+T110-MIN25-QUAD-F10C00-W10L10BT3D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),555.2771,0.0062
+T110-MIN25-QUAD-F10C00-W10L10BT3C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0398
+T110-MIN25-QUAD-F10C00-W10L10BT3G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),14.9308,1.4931
+T110-MIN25-QUAD-F10C00-W10L10BT3W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3429
+T110-MIN25-QUAD-F10C00-W10L10BT3E1,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),84813.3608,0.6065
+T110-MIN25-QUAD-F10C00-W10L10BT3E1T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),208572.8457,0.3173
+T110-MIN25-QUAD-F10C00-W10L10BT3E1D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1049.1250,0.0117
+T110-MIN25-QUAD-F10C00-W10L10BT3E1C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0515
+T110-MIN25-QUAD-F10C00-W10L10BT3E1G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),8.8828,0.8883
+T110-MIN25-QUAD-F10C00-W10L10BT3E1W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),9.0000,0.1034
+T110-MIN25-QUAD-F10C00-W10L10BT3E2,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84730.1274,0.6045
+T110-MIN25-QUAD-F10C00-W10L10BT3E2T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),207390.9893,0.2862
+T110-MIN25-QUAD-F10C00-W10L10BT3E2D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1117.2531,0.0124
+T110-MIN25-QUAD-F10C00-W10L10BT3E2C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0520
+T110-MIN25-QUAD-F10C00-W10L10BT3E2G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),8.7085,0.8708
+T110-MIN25-QUAD-F10C00-W10L10BT3E2W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.0968
+T110-MIN25-QUAD-F10C00-W10L10BD12,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),85132.3189,0.6520
+T110-MIN25-QUAD-F10C00-W10L10BD12T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),164820.4380,0.4364
+T110-MIN25-QUAD-F10C00-W10L10BD12D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),377.3738,0.0042
+T110-MIN25-QUAD-F10C00-W10L10BD12C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-MIN25-QUAD-F10C00-W10L10BD12G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),19.3321,1.9332
+T110-MIN25-QUAD-F10C00-W10L10BD12W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4583
+T110-MIN25-QUAD-F10C00-W10L10BD12E1,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84673.8546,0.5750
+T110-MIN25-QUAD-F10C00-W10L10BD12E1T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),156143.1634,0.2652
+T110-MIN25-QUAD-F10C00-W10L10BD12E1D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),694.9843,0.0077
+T110-MIN25-QUAD-F10C00-W10L10BD12E1C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0645
+T110-MIN25-QUAD-F10C00-W10L10BD12E1G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),12.0878,1.2088
+T110-MIN25-QUAD-F10C00-W10L10BD12E1W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2000
+T110-MIN25-QUAD-F10C00-ORABT3,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),86641.5668,0.9500
+T110-MIN25-QUAD-F10C00-ORABT3T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),234437.1774,1.0000
+T110-MIN25-QUAD-F10C00-ORABT3D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),560.7712,0.0062
+T110-MIN25-QUAD-F10C00-ORABT3C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-MIN25-QUAD-F10C00-ORABT3G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),14.5811,1.4581
+T110-MIN25-QUAD-F10C00-ORABT3W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3333
+T110-MIN25-LIN-F10C10-L1,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),83579.6155,0.0000
+T110-MIN25-LIN-F10C10-L1T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),431687.1345,0.0000
+T110-MIN25-LIN-F10C10-L1D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1299.7775,0.0144
+T110-MIN25-LIN-F10C10-L1C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0002
+T110-MIN25-LIN-F10C10-L1G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.9482,0.9948
+T110-MIN25-LIN-F10C10-L1W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-MIN25-LIN-F10C10-W10L10BT3,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),85035.4457,0.7775
+T110-MIN25-LIN-F10C10-W10L10BT3T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232301.1905,0.5109
+T110-MIN25-LIN-F10C10-W10L10BT3D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),719.8200,0.0080
+T110-MIN25-LIN-F10C10-W10L10BT3C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0398
+T110-MIN25-LIN-F10C10-W10L10BT3G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),13.4139,1.3414
+T110-MIN25-LIN-F10C10-W10L10BT3W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3590
+T110-MIN25-LIN-F10C10-W10L10BT3E1,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),84646.9848,0.6355
+T110-MIN25-LIN-F10C10-W10L10BT3E1T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),206988.4205,0.3746
+T110-MIN25-LIN-F10C10-W10L10BT3E1D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1286.3151,0.0143
+T110-MIN25-LIN-F10C10-W10L10BT3E1C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),31.0000,0.0519
+T110-MIN25-LIN-F10C10-W10L10BT3E1G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),10.0135,1.0014
+T110-MIN25-LIN-F10C10-W10L10BT3E1W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1111
+T110-MIN25-LIN-F10C10-W10L10BT3E2,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84548.4443,0.6285
+T110-MIN25-LIN-F10C10-W10L10BT3E2T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),205608.5666,0.3400
+T110-MIN25-LIN-F10C10-W10L10BT3E2D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1349.0819,0.0150
+T110-MIN25-LIN-F10C10-W10L10BT3E2C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0524
+T110-MIN25-LIN-F10C10-W10L10BT3E2G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),9.8994,0.9899
+T110-MIN25-LIN-F10C10-W10L10BT3E2W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1000
+T110-MIN25-LIN-F10C10-W10L10BD12,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),85072.5110,0.7050
+T110-MIN25-LIN-F10C10-W10L10BD12T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),164795.6633,0.5239
+T110-MIN25-LIN-F10C10-W10L10BD12D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),458.3009,0.0051
+T110-MIN25-LIN-F10C10-W10L10BD12C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-MIN25-LIN-F10C10-W10L10BD12G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),15.2599,1.5260
+T110-MIN25-LIN-F10C10-W10L10BD12W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4737
+T110-MIN25-LIN-F10C10-W10L10BD12E1,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84544.5532,0.6245
+T110-MIN25-LIN-F10C10-W10L10BD12E1T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155721.6880,0.3386
+T110-MIN25-LIN-F10C10-W10L10BD12E1D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),825.5199,0.0092
+T110-MIN25-LIN-F10C10-W10L10BD12E1C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0647
+T110-MIN25-LIN-F10C10-W10L10BD12E1G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),11.4411,1.1441
+T110-MIN25-LIN-F10C10-W10L10BD12E1W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-MIN25-LIN-F10C10-ORABT3,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),86428.9813,0.9630
+T110-MIN25-LIN-F10C10-ORABT3T,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),234184.2136,1.0000
+T110-MIN25-LIN-F10C10-ORABT3D,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),737.0175,0.0082
+T110-MIN25-LIN-F10C10-ORABT3C,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-MIN25-LIN-F10C10-ORABT3G,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),13.3641,1.3364
+T110-MIN25-LIN-F10C10-ORABT3W,forma MIN25 gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3500
+T110-MIN25-QUAD-F10C10-L1,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),83551.1771,0.0000
+T110-MIN25-QUAD-F10C10-L1T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),431912.7171,0.0000
+T110-MIN25-QUAD-F10C10-L1D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1278.1227,0.0142
+T110-MIN25-QUAD-F10C10-L1C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0002
+T110-MIN25-QUAD-F10C10-L1G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.8363,0.9836
+T110-MIN25-QUAD-F10C10-L1W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-MIN25-QUAD-F10C10-W10L10BT3,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),84977.8608,0.7680
+T110-MIN25-QUAD-F10C10-W10L10BT3T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232107.6778,0.5019
+T110-MIN25-QUAD-F10C10-W10L10BT3D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),782.6573,0.0087
+T110-MIN25-QUAD-F10C10-W10L10BT3C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0399
+T110-MIN25-QUAD-F10C10-W10L10BT3G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),14.9271,1.4927
+T110-MIN25-QUAD-F10C10-W10L10BT3W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3429
+T110-MIN25-QUAD-F10C10-W10L10BT3E1,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),84599.3366,0.6400
+T110-MIN25-QUAD-F10C10-W10L10BT3E1T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),208306.7453,0.3687
+T110-MIN25-QUAD-F10C10-W10L10BT3E1D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1265.3323,0.0141
+T110-MIN25-QUAD-F10C10-W10L10BT3E1C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0515
+T110-MIN25-QUAD-F10C10-W10L10BT3E1G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),8.8823,0.8882
+T110-MIN25-QUAD-F10C10-W10L10BT3E1W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),9.0000,0.1034
+T110-MIN25-QUAD-F10C10-W10L10BT3E2,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84514.0392,0.6385
+T110-MIN25-QUAD-F10C10-W10L10BT3E2T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),207124.4599,0.3387
+T110-MIN25-QUAD-F10C10-W10L10BT3E2D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1315.6596,0.0146
+T110-MIN25-QUAD-F10C10-W10L10BT3E2C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0520
+T110-MIN25-QUAD-F10C10-W10L10BT3E2G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),8.7047,0.8705
+T110-MIN25-QUAD-F10C10-W10L10BT3E2W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.0968
+T110-MIN25-QUAD-F10C10-W10L10BD12,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),84968.0352,0.6910
+T110-MIN25-QUAD-F10C10-W10L10BD12T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),164793.0232,0.4985
+T110-MIN25-QUAD-F10C10-W10L10BD12D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),544.7680,0.0061
+T110-MIN25-QUAD-F10C10-W10L10BD12C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-MIN25-QUAD-F10C10-W10L10BD12G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),19.3194,1.9319
+T110-MIN25-QUAD-F10C10-W10L10BD12W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4583
+T110-MIN25-QUAD-F10C10-W10L10BD12E1,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84491.9456,0.6185
+T110-MIN25-QUAD-F10C10-W10L10BD12E1T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155983.1660,0.3310
+T110-MIN25-QUAD-F10C10-W10L10BD12E1D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),843.7109,0.0094
+T110-MIN25-QUAD-F10C10-W10L10BD12E1C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0645
+T110-MIN25-QUAD-F10C10-W10L10BD12E1G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),12.0897,1.2090
+T110-MIN25-QUAD-F10C10-W10L10BD12E1W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2000
+T110-MIN25-QUAD-F10C10-ORABT3,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),86393.6778,0.9585
+T110-MIN25-QUAD-F10C10-ORABT3T,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),234091.6875,1.0000
+T110-MIN25-QUAD-F10C10-ORABT3D,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),796.2494,0.0088
+T110-MIN25-QUAD-F10C10-ORABT3C,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-MIN25-QUAD-F10C10-ORABT3G,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),14.5843,1.4584
+T110-MIN25-QUAD-F10C10-ORABT3W,forma MIN25 gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3333
+T110-MIN25-LIN-F50C00-L1,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),80276.4529,0.0000
+T110-MIN25-LIN-F50C00-L1T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),424407.5852,0.0000
+T110-MIN25-LIN-F50C00-L1D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4368.4938,0.0485
+T110-MIN25-LIN-F50C00-L1C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-MIN25-LIN-F50C00-L1G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.7410,0.9948
+T110-MIN25-LIN-F50C00-L1W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-MIN25-LIN-F50C00-W10L10BT3,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),83258.5852,0.9020
+T110-MIN25-LIN-F50C00-W10L10BT3T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),229610.4544,0.6917
+T110-MIN25-LIN-F50C00-W10L10BT3D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2485.6444,0.0276
+T110-MIN25-LIN-F50C00-W10L10BT3C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0400
+T110-MIN25-LIN-F50C00-W10L10BT3G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),67.0283,1.3406
+T110-MIN25-LIN-F50C00-W10L10BT3W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3590
+T110-MIN25-LIN-F50C00-W10L10BT3E1,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83533.9289,0.8720
+T110-MIN25-LIN-F50C00-W10L10BT3E1T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),205988.8015,0.7556
+T110-MIN25-LIN-F50C00-W10L10BT3E1D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2288.5350,0.0254
+T110-MIN25-LIN-F50C00-W10L10BT3E1C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),31.0000,0.0521
+T110-MIN25-LIN-F50C00-W10L10BT3E1G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),50.0553,1.0011
+T110-MIN25-LIN-F50C00-W10L10BT3E1W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1111
+T110-MIN25-LIN-F50C00-W10L10BT3E2,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83316.0268,0.8610
+T110-MIN25-LIN-F50C00-W10L10BT3E2T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),204294.1112,0.7051
+T110-MIN25-LIN-F50C00-W10L10BT3E2D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2316.3558,0.0257
+T110-MIN25-LIN-F50C00-W10L10BT3E2C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0526
+T110-MIN25-LIN-F50C00-W10L10BT3E2G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),49.5209,0.9904
+T110-MIN25-LIN-F50C00-W10L10BT3E2W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1000
+T110-MIN25-LIN-F50C00-W10L10BD12,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83891.9842,0.8950
+T110-MIN25-LIN-F50C00-W10L10BD12T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),164035.4772,0.8387
+T110-MIN25-LIN-F50C00-W10L10BD12D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1471.4991,0.0163
+T110-MIN25-LIN-F50C00-W10L10BD12C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-MIN25-LIN-F50C00-W10L10BD12G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),76.4912,1.5298
+T110-MIN25-LIN-F50C00-W10L10BD12W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4737
+T110-MIN25-LIN-F50C00-W10L10BD12E1,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),83979.6181,0.8770
+T110-MIN25-LIN-F50C00-W10L10BD12E1T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155435.1151,0.8590
+T110-MIN25-LIN-F50C00-W10L10BD12E1D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1460.7568,0.0162
+T110-MIN25-LIN-F50C00-W10L10BD12E1C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0647
+T110-MIN25-LIN-F50C00-W10L10BD12E1G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),57.1199,1.1424
+T110-MIN25-LIN-F50C00-W10L10BD12E1W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-MIN25-LIN-F50C00-ORABT3,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),84587.4806,0.9905
+T110-MIN25-LIN-F50C00-ORABT3T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232298.4718,1.0000
+T110-MIN25-LIN-F50C00-ORABT3D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2540.6340,0.0282
+T110-MIN25-LIN-F50C00-ORABT3C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0354
+T110-MIN25-LIN-F50C00-ORABT3G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),66.8194,1.3364
+T110-MIN25-LIN-F50C00-ORABT3W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3500
+T110-MIN25-QUAD-F50C00-L1,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),80369.2349,0.0000
+T110-MIN25-QUAD-F50C00-L1T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),424614.9967,0.0000
+T110-MIN25-QUAD-F50C00-L1D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4300.8517,0.0478
+T110-MIN25-QUAD-F50C00-L1C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-MIN25-QUAD-F50C00-L1G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.1815,0.9836
+T110-MIN25-QUAD-F50C00-L1W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-MIN25-QUAD-F50C00-W10L10BT3,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),82897.0708,0.8700
+T110-MIN25-QUAD-F50C00-W10L10BT3T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),229443.9864,0.6500
+T110-MIN25-QUAD-F50C00-W10L10BT3D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2780.9793,0.0309
+T110-MIN25-QUAD-F50C00-W10L10BT3C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0401
+T110-MIN25-QUAD-F50C00-W10L10BT3G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),74.5735,1.4915
+T110-MIN25-QUAD-F50C00-W10L10BT3W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3429
+T110-MIN25-QUAD-F50C00-W10L10BT3E1,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83539.9886,0.8755
+T110-MIN25-QUAD-F50C00-W10L10BT3E1T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),207426.9924,0.8153
+T110-MIN25-QUAD-F50C00-W10L10BT3E1D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2170.4932,0.0241
+T110-MIN25-QUAD-F50C00-W10L10BT3E1C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0516
+T110-MIN25-QUAD-F50C00-W10L10BT3E1G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),44.3561,0.8871
+T110-MIN25-QUAD-F50C00-W10L10BT3E1W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),9.0000,0.1034
+T110-MIN25-QUAD-F50C00-W10L10BT3E2,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83497.9920,0.8690
+T110-MIN25-QUAD-F50C00-W10L10BT3E2T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),205846.1539,0.8045
+T110-MIN25-QUAD-F50C00-W10L10BT3E2D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2173.6265,0.0242
+T110-MIN25-QUAD-F50C00-W10L10BT3E2C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0522
+T110-MIN25-QUAD-F50C00-W10L10BT3E2G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),43.4861,0.8697
+T110-MIN25-QUAD-F50C00-W10L10BT3E2W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.0968
+T110-MIN25-QUAD-F50C00-W10L10BD12,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83353.8733,0.8585
+T110-MIN25-QUAD-F50C00-W10L10BD12T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),163817.6879,0.7675
+T110-MIN25-QUAD-F50C00-W10L10BD12D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1888.1476,0.0210
+T110-MIN25-QUAD-F50C00-W10L10BD12C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0570
+T110-MIN25-QUAD-F50C00-W10L10BD12G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),96.6077,1.9322
+T110-MIN25-QUAD-F50C00-W10L10BD12W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4545
+T110-MIN25-QUAD-F50C00-W10L10BD12E1,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),83782.3317,0.8655
+T110-MIN25-QUAD-F50C00-W10L10BD12E1T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155615.7407,0.8777
+T110-MIN25-QUAD-F50C00-W10L10BD12E1D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1527.7472,0.0170
+T110-MIN25-QUAD-F50C00-W10L10BD12E1C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0645
+T110-MIN25-QUAD-F50C00-W10L10BD12E1G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),60.4392,1.2088
+T110-MIN25-QUAD-F50C00-W10L10BD12E1W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2000
+T110-MIN25-QUAD-F50C00-ORABT3,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),84258.0671,0.9810
+T110-MIN25-QUAD-F50C00-ORABT3T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),231699.7828,1.0000
+T110-MIN25-QUAD-F50C00-ORABT3D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2807.2979,0.0312
+T110-MIN25-QUAD-F50C00-ORABT3C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0354
+T110-MIN25-QUAD-F50C00-ORABT3G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),72.7786,1.4556
+T110-MIN25-QUAD-F50C00-ORABT3W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3333
+T110-MIN25-LIN-F50C10-L1,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),79855.4575,0.0000
+T110-MIN25-LIN-F50C10-L1T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),423397.6028,0.0000
+T110-MIN25-LIN-F50C10-L1D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4790.3656,0.0532
+T110-MIN25-LIN-F50C10-L1C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-MIN25-LIN-F50C10-L1G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.7410,0.9948
+T110-MIN25-LIN-F50C10-L1W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-MIN25-LIN-F50C10-W10L10BT3,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),83008.5827,0.9115
+T110-MIN25-LIN-F50C10-W10L10BT3T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),229389.2336,0.7028
+T110-MIN25-LIN-F50C10-W10L10BT3D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2711.5154,0.0301
+T110-MIN25-LIN-F50C10-W10L10BT3C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0400
+T110-MIN25-LIN-F50C10-W10L10BT3G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),66.9911,1.3398
+T110-MIN25-LIN-F50C10-W10L10BT3W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3590
+T110-MIN25-LIN-F50C10-W10L10BT3E1,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83331.6529,0.8830
+T110-MIN25-LIN-F50C10-W10L10BT3E1T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),205783.7925,0.7748
+T110-MIN25-LIN-F50C10-W10L10BT3E1D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2496.8823,0.0277
+T110-MIN25-LIN-F50C10-W10L10BT3E1C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),31.0000,0.0521
+T110-MIN25-LIN-F50C10-W10L10BT3E1G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),50.0364,1.0007
+T110-MIN25-LIN-F50C10-W10L10BT3E1W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1111
+T110-MIN25-LIN-F50C10-W10L10BT3E2,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83123.6731,0.8750
+T110-MIN25-LIN-F50C10-W10L10BT3E2T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),204131.4149,0.7284
+T110-MIN25-LIN-F50C10-W10L10BT3E2D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2518.0123,0.0280
+T110-MIN25-LIN-F50C10-W10L10BT3E2C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0526
+T110-MIN25-LIN-F50C10-W10L10BT3E2G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),49.5207,0.9904
+T110-MIN25-LIN-F50C10-W10L10BT3E2W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1000
+T110-MIN25-LIN-F50C10-W10L10BD12,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83735.0260,0.9080
+T110-MIN25-LIN-F50C10-W10L10BD12T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),164034.4690,0.8647
+T110-MIN25-LIN-F50C10-W10L10BD12D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1634.2918,0.0182
+T110-MIN25-LIN-F50C10-W10L10BD12C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0570
+T110-MIN25-LIN-F50C10-W10L10BD12G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),76.5146,1.5303
+T110-MIN25-LIN-F50C10-W10L10BD12W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4737
+T110-MIN25-LIN-F50C10-W10L10BD12E1,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),83742.1692,0.8955
+T110-MIN25-LIN-F50C10-W10L10BD12E1T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155289.1579,0.8663
+T110-MIN25-LIN-F50C10-W10L10BD12E1D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1612.8360,0.0179
+T110-MIN25-LIN-F50C10-W10L10BD12E1C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0648
+T110-MIN25-LIN-F50C10-W10L10BD12E1G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),57.1553,1.1431
+T110-MIN25-LIN-F50C10-W10L10BD12E1W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-MIN25-LIN-F50C10-ORABT3,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),84342.0053,0.9930
+T110-MIN25-LIN-F50C10-ORABT3T,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),231761.3829,1.0000
+T110-MIN25-LIN-F50C10-ORABT3D,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2773.2620,0.0308
+T110-MIN25-LIN-F50C10-ORABT3C,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0355
+T110-MIN25-LIN-F50C10-ORABT3G,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),66.8301,1.3366
+T110-MIN25-LIN-F50C10-ORABT3W,forma MIN25 gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3500
+T110-MIN25-QUAD-F50C10-L1,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),79960.4224,0.0000
+T110-MIN25-QUAD-F50C10-L1T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),423621.2310,0.0000
+T110-MIN25-QUAD-F50C10-L1D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4712.8782,0.0524
+T110-MIN25-QUAD-F50C10-L1C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-MIN25-QUAD-F50C10-L1G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.1815,0.9836
+T110-MIN25-QUAD-F50C10-L1W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-MIN25-QUAD-F50C10-W10L10BT3,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),82637.5126,0.8830
+T110-MIN25-QUAD-F50C10-W10L10BT3T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),229178.9254,0.6620
+T110-MIN25-QUAD-F50C10-W10L10BT3D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),3004.3984,0.0334
+T110-MIN25-QUAD-F50C10-W10L10BT3C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),38.0000,0.0401
+T110-MIN25-QUAD-F50C10-W10L10BT3G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),74.5890,1.4918
+T110-MIN25-QUAD-F50C10-W10L10BT3W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3421
+T110-MIN25-QUAD-F50C10-W10L10BT3E1,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83325.5754,0.8860
+T110-MIN25-QUAD-F50C10-W10L10BT3E1T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),207141.6777,0.8321
+T110-MIN25-QUAD-F50C10-W10L10BT3E1D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2363.8174,0.0263
+T110-MIN25-QUAD-F50C10-W10L10BT3E1C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0517
+T110-MIN25-QUAD-F50C10-W10L10BT3E1G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),44.3670,0.8873
+T110-MIN25-QUAD-F50C10-W10L10BT3E1W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),9.0000,0.1034
+T110-MIN25-QUAD-F50C10-W10L10BT3E2,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83264.7473,0.8800
+T110-MIN25-QUAD-F50C10-W10L10BT3E2T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),205633.6560,0.8170
+T110-MIN25-QUAD-F50C10-W10L10BT3E2D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2372.0061,0.0264
+T110-MIN25-QUAD-F50C10-W10L10BT3E2C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0523
+T110-MIN25-QUAD-F50C10-W10L10BT3E2G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),43.4933,0.8699
+T110-MIN25-QUAD-F50C10-W10L10BT3E2W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.0960
+T110-MIN25-QUAD-F50C10-W10L10BD12,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83248.1682,0.8760
+T110-MIN25-QUAD-F50C10-W10L10BD12T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),163550.5785,0.8129
+T110-MIN25-QUAD-F50C10-W10L10BD12D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),2043.6033,0.0227
+T110-MIN25-QUAD-F50C10-W10L10BD12C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0571
+T110-MIN25-QUAD-F50C10-W10L10BD12G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),96.7441,1.9349
+T110-MIN25-QUAD-F50C10-W10L10BD12W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4545
+T110-MIN25-QUAD-F50C10-W10L10BD12E1,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),83602.6030,0.8810
+T110-MIN25-QUAD-F50C10-W10L10BD12E1T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155452.4470,0.9006
+T110-MIN25-QUAD-F50C10-W10L10BD12E1D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1687.1206,0.0187
+T110-MIN25-QUAD-F50C10-W10L10BD12E1C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0645
+T110-MIN25-QUAD-F50C10-W10L10BD12E1G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),60.4509,1.2090
+T110-MIN25-QUAD-F50C10-W10L10BD12E1W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2000
+T110-MIN25-QUAD-F50C10-ORABT3,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),84004.6614,0.9840
+T110-MIN25-QUAD-F50C10-ORABT3T,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),231307.1895,1.0000
+T110-MIN25-QUAD-F50C10-ORABT3D,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),3040.1138,0.0338
+T110-MIN25-QUAD-F50C10-ORABT3C,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0355
+T110-MIN25-QUAD-F50C10-ORABT3G,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),72.7682,1.4554
+T110-MIN25-QUAD-F50C10-ORABT3W,forma MIN25 gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3333
+T110-FIXO-TROCAS,forma FIXO media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T110-FIXO-CONST-F00C00-L1,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),83519.8970,0.0000
+T110-FIXO-CONST-F00C00-L1T,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),436945.5416,0.0000
+T110-FIXO-CONST-F00C00-L1D,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-FIXO-CONST-F00C00-L1C,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0000
+T110-FIXO-CONST-F00C00-L1G,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-FIXO-CONST-F00C00-L1W,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),84910.4813,0.7025
+T110-FIXO-CONST-F00C00-W10L10BT3T,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),235404.1727,0.5957
+T110-FIXO-CONST-F00C00-W10L10BT3D,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3C,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0394
+T110-FIXO-CONST-F00C00-W10L10BT3G,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3W,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3E1,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),84910.4813,0.7025
+T110-FIXO-CONST-F00C00-W10L10BT3E1T,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),235404.1727,0.5957
+T110-FIXO-CONST-F00C00-W10L10BT3E1D,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3E1C,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),39.0000,0.0394
+T110-FIXO-CONST-F00C00-W10L10BT3E1G,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3E1W,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3E2,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),84910.4813,0.7025
+T110-FIXO-CONST-F00C00-W10L10BT3E2T,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),235404.1727,0.5957
+T110-FIXO-CONST-F00C00-W10L10BT3E2D,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3E2C,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),39.0000,0.0394
+T110-FIXO-CONST-F00C00-W10L10BT3E2G,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BT3E2W,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BD12,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),84465.1578,0.5645
+T110-FIXO-CONST-F00C00-W10L10BD12T,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),167823.4736,0.4049
+T110-FIXO-CONST-F00C00-W10L10BD12D,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BD12C,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-FIXO-CONST-F00C00-W10L10BD12G,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BD12W,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BD12E1,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),84465.1578,0.5645
+T110-FIXO-CONST-F00C00-W10L10BD12E1T,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),167823.4736,0.4049
+T110-FIXO-CONST-F00C00-W10L10BD12E1D,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BD12E1C,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),20.0000,0.0569
+T110-FIXO-CONST-F00C00-W10L10BD12E1G,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-FIXO-CONST-F00C00-W10L10BD12E1W,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-FIXO-CONST-F00C00-ORABT3,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),85854.1887,0.9285
+T110-FIXO-CONST-F00C00-ORABT3T,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),236869.9285,1.0000
+T110-FIXO-CONST-F00C00-ORABT3D,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T110-FIXO-CONST-F00C00-ORABT3C,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0351
+T110-FIXO-CONST-F00C00-ORABT3G,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),0.0000,0.0000
+T110-FIXO-CONST-F00C00-ORABT3W,forma FIXO gas CONST Fbar=US$ 0.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.0000
+T110-FIXO-LIN-F10C00-L1,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),82617.5481,0.0000
+T110-FIXO-LIN-F10C00-L1T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),434787.1227,0.0000
+T110-FIXO-LIN-F10C00-L1D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),868.2233,0.0096
+T110-FIXO-LIN-F10C00-L1C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0001
+T110-FIXO-LIN-F10C00-L1G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.9823,0.9982
+T110-FIXO-LIN-F10C00-L1W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-FIXO-LIN-F10C00-W10L10BT3,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),84408.3440,0.7570
+T110-FIXO-LIN-F10C00-W10L10BT3T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),234893.3916,0.6451
+T110-FIXO-LIN-F10C00-W10L10BT3D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),497.2289,0.0055
+T110-FIXO-LIN-F10C00-W10L10BT3C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0394
+T110-FIXO-LIN-F10C00-W10L10BT3G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),13.4481,1.3448
+T110-FIXO-LIN-F10C00-W10L10BT3W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3600
+T110-FIXO-LIN-F10C00-W10L10BT3E1,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83885.1272,0.6105
+T110-FIXO-LIN-F10C00-W10L10BT3E1T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),210848.4113,0.4567
+T110-FIXO-LIN-F10C00-W10L10BT3E1D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1101.4285,0.0122
+T110-FIXO-LIN-F10C00-W10L10BT3E1C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0521
+T110-FIXO-LIN-F10C00-W10L10BT3E1G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),10.0467,1.0047
+T110-FIXO-LIN-F10C00-W10L10BT3E1W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1143
+T110-FIXO-LIN-F10C00-W10L10BT3E2,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83819.4738,0.5995
+T110-FIXO-LIN-F10C00-W10L10BT3E2T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),209281.0652,0.4330
+T110-FIXO-LIN-F10C00-W10L10BT3E2D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1131.2039,0.0126
+T110-FIXO-LIN-F10C00-W10L10BT3E2C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0527
+T110-FIXO-LIN-F10C00-W10L10BT3E2G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),9.9464,0.9946
+T110-FIXO-LIN-F10C00-W10L10BT3E2W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1026
+T110-FIXO-LIN-F10C00-W10L10BD12,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),84107.2940,0.6725
+T110-FIXO-LIN-F10C00-W10L10BD12T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),167510.2558,0.5367
+T110-FIXO-LIN-F10C00-W10L10BD12D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),295.9969,0.0033
+T110-FIXO-LIN-F10C00-W10L10BD12C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-FIXO-LIN-F10C00-W10L10BD12G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),15.4235,1.5423
+T110-FIXO-LIN-F10C00-W10L10BD12W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4800
+T110-FIXO-LIN-F10C00-W10L10BD12E1,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),83787.3267,0.5790
+T110-FIXO-LIN-F10C00-W10L10BD12E1T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155995.6957,0.4214
+T110-FIXO-LIN-F10C00-W10L10BD12E1D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),680.0710,0.0076
+T110-FIXO-LIN-F10C00-W10L10BD12E1C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0653
+T110-FIXO-LIN-F10C00-W10L10BD12E1G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),11.4814,1.1481
+T110-FIXO-LIN-F10C00-W10L10BD12E1W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2143
+T110-FIXO-LIN-F10C00-ORABT3,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),85393.3364,0.9525
+T110-FIXO-LIN-F10C00-ORABT3T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),236187.4839,1.0000
+T110-FIXO-LIN-F10C00-ORABT3D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),513.7476,0.0057
+T110-FIXO-LIN-F10C00-ORABT3C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-FIXO-LIN-F10C00-ORABT3G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),13.4706,1.3471
+T110-FIXO-LIN-F10C00-ORABT3W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3542
+T110-FIXO-QUAD-F10C00-L1,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),82640.7938,0.0000
+T110-FIXO-QUAD-F10C00-L1T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),434914.7910,0.0000
+T110-FIXO-QUAD-F10C00-L1D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),859.3433,0.0095
+T110-FIXO-QUAD-F10C00-L1C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0001
+T110-FIXO-QUAD-F10C00-L1G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.8966,0.9897
+T110-FIXO-QUAD-F10C00-L1W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-FIXO-QUAD-F10C00-W10L10BT3,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),84319.4597,0.7470
+T110-FIXO-QUAD-F10C00-W10L10BT3T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),234879.3673,0.6398
+T110-FIXO-QUAD-F10C00-W10L10BT3D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),558.9389,0.0062
+T110-FIXO-QUAD-F10C00-W10L10BT3C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0394
+T110-FIXO-QUAD-F10C00-W10L10BT3G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),15.0434,1.5043
+T110-FIXO-QUAD-F10C00-W10L10BT3W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3438
+T110-FIXO-QUAD-F10C00-W10L10BT3E1,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83924.9655,0.6090
+T110-FIXO-QUAD-F10C00-W10L10BT3E1T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),212106.7656,0.4894
+T110-FIXO-QUAD-F10C00-W10L10BT3E1D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1082.6334,0.0120
+T110-FIXO-QUAD-F10C00-W10L10BT3E1C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0517
+T110-FIXO-QUAD-F10C00-W10L10BT3E1G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),8.9535,0.8953
+T110-FIXO-QUAD-F10C00-W10L10BT3E1W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1076
+T110-FIXO-QUAD-F10C00-W10L10BT3E2,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83878.1208,0.5990
+T110-FIXO-QUAD-F10C00-W10L10BT3E2T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),210894.3768,0.4716
+T110-FIXO-QUAD-F10C00-W10L10BT3E2D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1102.5903,0.0123
+T110-FIXO-QUAD-F10C00-W10L10BT3E2C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0521
+T110-FIXO-QUAD-F10C00-W10L10BT3E2G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),8.8016,0.8802
+T110-FIXO-QUAD-F10C00-W10L10BT3E2W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.0968
+T110-FIXO-QUAD-F10C00-W10L10BD12,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),84031.9181,0.6520
+T110-FIXO-QUAD-F10C00-W10L10BD12T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),167828.8218,0.5302
+T110-FIXO-QUAD-F10C00-W10L10BD12D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),378.5419,0.0042
+T110-FIXO-QUAD-F10C00-W10L10BD12C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-FIXO-QUAD-F10C00-W10L10BD12G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),19.5144,1.9514
+T110-FIXO-QUAD-F10C00-W10L10BD12W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4706
+T110-FIXO-QUAD-F10C00-W10L10BD12E1,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),83702.9922,0.5765
+T110-FIXO-QUAD-F10C00-W10L10BD12E1T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),157127.8724,0.4048
+T110-FIXO-QUAD-F10C00-W10L10BD12E1D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),704.7600,0.0078
+T110-FIXO-QUAD-F10C00-W10L10BD12E1C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0650
+T110-FIXO-QUAD-F10C00-W10L10BD12E1G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),12.4069,1.2407
+T110-FIXO-QUAD-F10C00-W10L10BD12E1W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-FIXO-QUAD-F10C00-ORABT3,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),85264.7011,0.9440
+T110-FIXO-QUAD-F10C00-ORABT3T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),236321.7431,1.0000
+T110-FIXO-QUAD-F10C00-ORABT3D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),563.6402,0.0063
+T110-FIXO-QUAD-F10C00-ORABT3C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.0000,0.0352
+T110-FIXO-QUAD-F10C00-ORABT3G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),14.8071,1.4807
+T110-FIXO-QUAD-F10C00-ORABT3W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3365
+T110-FIXO-LIN-F10C10-L1,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),82244.6008,0.0000
+T110-FIXO-LIN-F10C10-L1T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),433801.4219,0.0000
+T110-FIXO-LIN-F10C10-L1D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1284.4060,0.0143
+T110-FIXO-LIN-F10C10-L1C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0002
+T110-FIXO-LIN-F10C10-L1G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.9823,0.9982
+T110-FIXO-LIN-F10C10-L1W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-FIXO-LIN-F10C10-W10L10BT3,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),84174.5943,0.7805
+T110-FIXO-LIN-F10C10-W10L10BT3T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),234624.4275,0.6612
+T110-FIXO-LIN-F10C10-W10L10BT3D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),731.4735,0.0081
+T110-FIXO-LIN-F10C10-W10L10BT3C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0394
+T110-FIXO-LIN-F10C10-W10L10BT3G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),13.4490,1.3449
+T110-FIXO-LIN-F10C10-W10L10BT3W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3600
+T110-FIXO-LIN-F10C10-W10L10BT3E1,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83695.6538,0.6440
+T110-FIXO-LIN-F10C10-W10L10BT3E1T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),210615.8080,0.4971
+T110-FIXO-LIN-F10C10-W10L10BT3E1D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1293.7678,0.0144
+T110-FIXO-LIN-F10C10-W10L10BT3E1C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0521
+T110-FIXO-LIN-F10C10-W10L10BT3E1G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),10.0476,1.0048
+T110-FIXO-LIN-F10C10-W10L10BT3E1W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1143
+T110-FIXO-LIN-F10C10-W10L10BT3E2,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83665.7036,0.6335
+T110-FIXO-LIN-F10C10-W10L10BT3E2T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),209225.4845,0.4868
+T110-FIXO-LIN-F10C10-W10L10BT3E2D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1312.9220,0.0146
+T110-FIXO-LIN-F10C10-W10L10BT3E2C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0527
+T110-FIXO-LIN-F10C10-W10L10BT3E2G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),9.9481,0.9948
+T110-FIXO-LIN-F10C10-W10L10BT3E2W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1026
+T110-FIXO-LIN-F10C10-W10L10BD12,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83931.4033,0.7085
+T110-FIXO-LIN-F10C10-W10L10BD12T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),167864.4194,0.5779
+T110-FIXO-LIN-F10C10-W10L10BD12D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),460.1202,0.0051
+T110-FIXO-LIN-F10C10-W10L10BD12C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-FIXO-LIN-F10C10-W10L10BD12G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),15.4225,1.5423
+T110-FIXO-LIN-F10C10-W10L10BD12W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4800
+T110-FIXO-LIN-F10C10-W10L10BD12E1,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),83561.4291,0.6235
+T110-FIXO-LIN-F10C10-W10L10BD12E1T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155913.4595,0.4511
+T110-FIXO-LIN-F10C10-W10L10BD12E1D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),809.0684,0.0090
+T110-FIXO-LIN-F10C10-W10L10BD12E1C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0653
+T110-FIXO-LIN-F10C10-W10L10BD12E1G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),11.4771,1.1477
+T110-FIXO-LIN-F10C10-W10L10BD12E1W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2143
+T110-FIXO-LIN-F10C10-ORABT3,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),85163.6552,0.9605
+T110-FIXO-LIN-F10C10-ORABT3T,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),236052.8891,1.0000
+T110-FIXO-LIN-F10C10-ORABT3D,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),742.3649,0.0082
+T110-FIXO-LIN-F10C10-ORABT3C,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),40.0000,0.0352
+T110-FIXO-LIN-F10C10-ORABT3G,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),13.4675,1.3467
+T110-FIXO-LIN-F10C10-ORABT3W,forma FIXO gas LIN Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3542
+T110-FIXO-QUAD-F10C10-L1,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),82269.2372,0.0000
+T110-FIXO-QUAD-F10C10-L1T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),433761.4522,0.0000
+T110-FIXO-QUAD-F10C10-L1D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1281.1980,0.0142
+T110-FIXO-QUAD-F10C10-L1C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0002
+T110-FIXO-QUAD-F10C10-L1G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),9.8966,0.9897
+T110-FIXO-QUAD-F10C10-L1W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-FIXO-QUAD-F10C10-W10L10BT3,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),84075.6070,0.7665
+T110-FIXO-QUAD-F10C10-W10L10BT3T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),234871.3465,0.6473
+T110-FIXO-QUAD-F10C10-W10L10BT3D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),793.2139,0.0088
+T110-FIXO-QUAD-F10C10-W10L10BT3C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0394
+T110-FIXO-QUAD-F10C10-W10L10BT3G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),15.0391,1.5039
+T110-FIXO-QUAD-F10C10-W10L10BT3W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3438
+T110-FIXO-QUAD-F10C10-W10L10BT3E1,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),83751.7945,0.6490
+T110-FIXO-QUAD-F10C10-W10L10BT3E1T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),211916.2000,0.5313
+T110-FIXO-QUAD-F10C10-W10L10BT3E1D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),1274.7178,0.0142
+T110-FIXO-QUAD-F10C10-W10L10BT3E1C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0518
+T110-FIXO-QUAD-F10C10-W10L10BT3E1G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),8.9552,0.8955
+T110-FIXO-QUAD-F10C10-W10L10BT3E1W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1076
+T110-FIXO-QUAD-F10C10-W10L10BT3E2,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),83702.2714,0.6390
+T110-FIXO-QUAD-F10C10-W10L10BT3E2T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),210709.0728,0.5135
+T110-FIXO-QUAD-F10C10-W10L10BT3E2D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),1274.7178,0.0142
+T110-FIXO-QUAD-F10C10-W10L10BT3E2C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0522
+T110-FIXO-QUAD-F10C10-W10L10BT3E2G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),8.7956,0.8796
+T110-FIXO-QUAD-F10C10-W10L10BT3E2W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.0968
+T110-FIXO-QUAD-F10C10-W10L10BD12,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83950.0317,0.6950
+T110-FIXO-QUAD-F10C10-W10L10BD12T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),167293.5829,0.6023
+T110-FIXO-QUAD-F10C10-W10L10BD12D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),542.7618,0.0060
+T110-FIXO-QUAD-F10C10-W10L10BD12C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0569
+T110-FIXO-QUAD-F10C10-W10L10BD12G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),19.5122,1.9512
+T110-FIXO-QUAD-F10C10-W10L10BD12W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4706
+T110-FIXO-QUAD-F10C10-W10L10BD12E1,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),83548.0147,0.6280
+T110-FIXO-QUAD-F10C10-W10L10BD12E1T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),156716.9361,0.4583
+T110-FIXO-QUAD-F10C10-W10L10BD12E1D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),843.9783,0.0094
+T110-FIXO-QUAD-F10C10-W10L10BD12E1C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0650
+T110-FIXO-QUAD-F10C10-W10L10BD12E1G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),12.4098,1.2410
+T110-FIXO-QUAD-F10C10-W10L10BD12E1W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-FIXO-QUAD-F10C10-ORABT3,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),85059.7901,0.9560
+T110-FIXO-QUAD-F10C10-ORABT3T,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),236078.1801,1.0000
+T110-FIXO-QUAD-F10C10-ORABT3D,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),801.9776,0.0089
+T110-FIXO-QUAD-F10C10-ORABT3C,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),39.5000,0.0352
+T110-FIXO-QUAD-F10C10-ORABT3G,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),14.8071,1.4807
+T110-FIXO-QUAD-F10C10-ORABT3W,forma FIXO gas QUAD Fbar=US$ 10.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3333
+T110-FIXO-LIN-F50C00-L1,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),79152.0085,0.0000
+T110-FIXO-LIN-F50C00-L1T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),426092.1170,0.0000
+T110-FIXO-LIN-F50C00-L1D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4341.1166,0.0482
+T110-FIXO-LIN-F50C00-L1C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-FIXO-LIN-F50C00-L1G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.9113,0.9982
+T110-FIXO-LIN-F50C00-L1W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-FIXO-LIN-F50C00-W10L10BT3,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),82349.7538,0.9015
+T110-FIXO-LIN-F50C00-W10L10BT3T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232990.6542,0.7672
+T110-FIXO-LIN-F50C00-W10L10BT3D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2493.7038,0.0277
+T110-FIXO-LIN-F50C00-W10L10BT3C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0396
+T110-FIXO-LIN-F50C00-W10L10BT3G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),67.2718,1.3454
+T110-FIXO-LIN-F50C00-W10L10BT3W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3590
+T110-FIXO-LIN-F50C00-W10L10BT3E1,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),82854.9954,0.8655
+T110-FIXO-LIN-F50C00-W10L10BT3E1T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),209368.7505,0.8884
+T110-FIXO-LIN-F50C00-W10L10BT3E1D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2321.1823,0.0258
+T110-FIXO-LIN-F50C00-W10L10BT3E1C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0522
+T110-FIXO-LIN-F50C00-W10L10BT3E1G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),50.1904,1.0038
+T110-FIXO-LIN-F50C00-W10L10BT3E1W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1143
+T110-FIXO-LIN-F50C00-W10L10BT3E2,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),82782.1022,0.8635
+T110-FIXO-LIN-F50C00-W10L10BT3E2T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),208049.7918,0.8709
+T110-FIXO-LIN-F50C00-W10L10BT3E2D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2309.2635,0.0257
+T110-FIXO-LIN-F50C00-W10L10BT3E2C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0528
+T110-FIXO-LIN-F50C00-W10L10BT3E2G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),49.7404,0.9948
+T110-FIXO-LIN-F50C00-W10L10BT3E2W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1034
+T110-FIXO-LIN-F50C00-W10L10BD12,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),83023.8339,0.9040
+T110-FIXO-LIN-F50C00-W10L10BD12T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),166890.7864,0.9289
+T110-FIXO-LIN-F50C00-W10L10BD12D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1476.9743,0.0164
+T110-FIXO-LIN-F50C00-W10L10BD12C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0570
+T110-FIXO-LIN-F50C00-W10L10BD12G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),76.9212,1.5384
+T110-FIXO-LIN-F50C00-W10L10BD12W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4800
+T110-FIXO-LIN-F50C00-W10L10BD12E1,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),82952.8582,0.8740
+T110-FIXO-LIN-F50C00-W10L10BD12E1T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155521.8407,0.9119
+T110-FIXO-LIN-F50C00-W10L10BD12E1D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1437.1228,0.0160
+T110-FIXO-LIN-F50C00-W10L10BD12E1C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0653
+T110-FIXO-LIN-F50C00-W10L10BD12E1G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),57.5204,1.1504
+T110-FIXO-LIN-F50C00-W10L10BD12E1W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2143
+T110-FIXO-LIN-F50C00-ORABT3,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),83320.1820,0.9890
+T110-FIXO-LIN-F50C00-ORABT3T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),233859.7602,1.0000
+T110-FIXO-LIN-F50C00-ORABT3D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2558.1130,0.0284
+T110-FIXO-LIN-F50C00-ORABT3C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),40.0000,0.0354
+T110-FIXO-LIN-F50C00-ORABT3G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),67.3181,1.3464
+T110-FIXO-LIN-F50C00-ORABT3W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3542
+T110-FIXO-QUAD-F50C00-L1,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),79065.1681,0.0000
+T110-FIXO-QUAD-F50C00-L1T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),426094.0434,0.0000
+T110-FIXO-QUAD-F50C00-L1D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4296.7163,0.0477
+T110-FIXO-QUAD-F50C00-L1C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-FIXO-QUAD-F50C00-L1G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.4832,0.9897
+T110-FIXO-QUAD-F50C00-L1W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-FIXO-QUAD-F50C00-W10L10BT3,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),82104.0849,0.8710
+T110-FIXO-QUAD-F50C00-W10L10BT3T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232584.7662,0.7420
+T110-FIXO-QUAD-F50C00-W10L10BT3D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2807.1539,0.0312
+T110-FIXO-QUAD-F50C00-W10L10BT3C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0396
+T110-FIXO-QUAD-F50C00-W10L10BT3G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),75.1816,1.5036
+T110-FIXO-QUAD-F50C00-W10L10BT3W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3438
+T110-FIXO-QUAD-F50C00-W10L10BT3E1,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),82898.3536,0.8645
+T110-FIXO-QUAD-F50C00-W10L10BT3E1T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),210812.8367,0.9360
+T110-FIXO-QUAD-F50C00-W10L10BT3E1D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2209.3372,0.0245
+T110-FIXO-QUAD-F50C00-W10L10BT3E1C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0519
+T110-FIXO-QUAD-F50C00-W10L10BT3E1G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),44.7960,0.8959
+T110-FIXO-QUAD-F50C00-W10L10BT3E1W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1081
+T110-FIXO-QUAD-F50C00-W10L10BT3E2,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),82839.4872,0.8605
+T110-FIXO-QUAD-F50C00-W10L10BT3E2T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),209307.7333,0.9216
+T110-FIXO-QUAD-F50C00-W10L10BT3E2D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2180.6680,0.0242
+T110-FIXO-QUAD-F50C00-W10L10BT3E2C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0523
+T110-FIXO-QUAD-F50C00-W10L10BT3E2G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),44.0393,0.8808
+T110-FIXO-QUAD-F50C00-W10L10BT3E2W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.0968
+T110-FIXO-QUAD-F50C00-W10L10BD12,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),82647.7482,0.8700
+T110-FIXO-QUAD-F50C00-W10L10BD12T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),166671.6493,0.8748
+T110-FIXO-QUAD-F50C00-W10L10BD12D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1883.7984,0.0209
+T110-FIXO-QUAD-F50C00-W10L10BD12C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0571
+T110-FIXO-QUAD-F50C00-W10L10BD12G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),96.8104,1.9362
+T110-FIXO-QUAD-F50C00-W10L10BD12W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4697
+T110-FIXO-QUAD-F50C00-W10L10BD12E1,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),82913.0122,0.8560
+T110-FIXO-QUAD-F50C00-W10L10BD12E1T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),156321.1005,0.9396
+T110-FIXO-QUAD-F50C00-W10L10BD12E1D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1538.3773,0.0171
+T110-FIXO-QUAD-F50C00-W10L10BD12E1C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0651
+T110-FIXO-QUAD-F50C00-W10L10BD12E1G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),62.0812,1.2416
+T110-FIXO-QUAD-F50C00-W10L10BD12E1W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-FIXO-QUAD-F50C00-ORABT3,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),83160.4921,0.9785
+T110-FIXO-QUAD-F50C00-ORABT3T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232988.5853,1.0000
+T110-FIXO-QUAD-F50C00-ORABT3D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2832.3440,0.0315
+T110-FIXO-QUAD-F50C00-ORABT3C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),40.0000,0.0354
+T110-FIXO-QUAD-F50C00-ORABT3G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),74.0241,1.4805
+T110-FIXO-QUAD-F50C00-ORABT3W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=0.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3333
+T110-FIXO-LIN-F50C10-L1,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),78711.9682,0.0000
+T110-FIXO-LIN-F50C10-L1T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),425085.0587,0.0000
+T110-FIXO-LIN-F50C10-L1D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4741.4329,0.0527
+T110-FIXO-LIN-F50C10-L1C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-FIXO-LIN-F50C10-L1G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.9113,0.9982
+T110-FIXO-LIN-F50C10-L1W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2333
+T110-FIXO-LIN-F50C10-W10L10BT3,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),82159.7072,0.9110
+T110-FIXO-LIN-F50C10-W10L10BT3T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232724.8235,0.7833
+T110-FIXO-LIN-F50C10-W10L10BT3D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),2722.8519,0.0303
+T110-FIXO-LIN-F50C10-W10L10BT3C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0396
+T110-FIXO-LIN-F50C10-W10L10BT3G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),67.2750,1.3455
+T110-FIXO-LIN-F50C10-W10L10BT3W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3590
+T110-FIXO-LIN-F50C10-W10L10BT3E1,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),82673.4130,0.8790
+T110-FIXO-LIN-F50C10-W10L10BT3E1T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),209154.6691,0.9000
+T110-FIXO-LIN-F50C10-W10L10BT3E1D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2504.5415,0.0278
+T110-FIXO-LIN-F50C10-W10L10BT3E1C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0522
+T110-FIXO-LIN-F50C10-W10L10BT3E1G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),50.2032,1.0041
+T110-FIXO-LIN-F50C10-W10L10BT3E1W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1143
+T110-FIXO-LIN-F50C10-W10L10BT3E2,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),82623.2366,0.8775
+T110-FIXO-LIN-F50C10-W10L10BT3E2T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),207811.3482,0.8886
+T110-FIXO-LIN-F50C10-W10L10BT3E2D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2496.6102,0.0277
+T110-FIXO-LIN-F50C10-W10L10BT3E2C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),31.0000,0.0528
+T110-FIXO-LIN-F50C10-W10L10BT3E2G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),49.7550,0.9951
+T110-FIXO-LIN-F50C10-W10L10BT3E2W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.1034
+T110-FIXO-LIN-F50C10-W10L10BD12,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),82818.5335,0.9155
+T110-FIXO-LIN-F50C10-W10L10BD12T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),166785.6135,0.9330
+T110-FIXO-LIN-F50C10-W10L10BD12D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),1648.1699,0.0183
+T110-FIXO-LIN-F50C10-W10L10BD12C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0570
+T110-FIXO-LIN-F50C10-W10L10BD12G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),77.0031,1.5401
+T110-FIXO-LIN-F50C10-W10L10BD12W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4800
+T110-FIXO-LIN-F50C10-W10L10BD12E1,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),82792.2966,0.8880
+T110-FIXO-LIN-F50C10-W10L10BD12E1T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),155469.7805,0.9270
+T110-FIXO-LIN-F50C10-W10L10BD12E1D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1575.5983,0.0175
+T110-FIXO-LIN-F50C10-W10L10BD12E1C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0654
+T110-FIXO-LIN-F50C10-W10L10BD12E1G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),57.5163,1.1503
+T110-FIXO-LIN-F50C10-W10L10BD12E1W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2143
+T110-FIXO-LIN-F50C10-ORABT3,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),83113.6054,0.9890
+T110-FIXO-LIN-F50C10-ORABT3T,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),233374.3634,1.0000
+T110-FIXO-LIN-F50C10-ORABT3D,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),2780.8574,0.0309
+T110-FIXO-LIN-F50C10-ORABT3C,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),40.0000,0.0354
+T110-FIXO-LIN-F50C10-ORABT3G,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),67.2990,1.3460
+T110-FIXO-LIN-F50C10-ORABT3W,forma FIXO gas LIN Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3542
+T110-FIXO-QUAD-F50C10-L1,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario mesmo modo),78684.6183,0.0000
+T110-FIXO-QUAD-F50C10-L1T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida vs ORABT3 mesmo modo),425043.5956,0.0000
+T110-FIXO-QUAD-F50C10-L1D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4706.6425,0.0523
+T110-FIXO-QUAD-F50C10-L1C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=desvio medio carregado),90.0000,0.0006
+T110-FIXO-QUAD-F50C10-L1G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada L1 US$ (extra=F medio/Fbar),49.4832,0.9897
+T110-FIXO-QUAD-F50C10-L1W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d L1 (extra=fracao de chamadas caras),0.0000,0.2222
+T110-FIXO-QUAD-F50C10-W10L10BT3,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3 US$ (extra=vence L1 diario mesmo modo),81892.5638,0.8830
+T110-FIXO-QUAD-F50C10-W10L10BT3T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232342.8602,0.7548
+T110-FIXO-QUAD-F50C10-W10L10BT3D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3 US$ (extra=arrasto/NAV inicial),3029.9750,0.0337
+T110-FIXO-QUAD-F50C10-W10L10BT3C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3 (extra=desvio medio carregado),39.0000,0.0397
+T110-FIXO-QUAD-F50C10-W10L10BT3G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3 US$ (extra=F medio/Fbar),75.2010,1.5040
+T110-FIXO-QUAD-F50C10-W10L10BT3W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3 (extra=fracao de chamadas caras),0.0000,0.3438
+T110-FIXO-QUAD-F50C10-W10L10BT3E1,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E1 US$ (extra=vence L1 diario mesmo modo),82717.5468,0.8765
+T110-FIXO-QUAD-F50C10-W10L10BT3E1T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),210834.0851,0.9489
+T110-FIXO-QUAD-F50C10-W10L10BT3E1D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E1 US$ (extra=arrasto/NAV inicial),2397.1712,0.0266
+T110-FIXO-QUAD-F50C10-W10L10BT3E1C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E1 (extra=desvio medio carregado),32.0000,0.0519
+T110-FIXO-QUAD-F50C10-W10L10BT3E1G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E1 US$ (extra=F medio/Fbar),44.7960,0.8959
+T110-FIXO-QUAD-F50C10-W10L10BT3E1W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E1 (extra=fracao de chamadas caras),10.0000,0.1081
+T110-FIXO-QUAD-F50C10-W10L10BT3E2,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BT3E2 US$ (extra=vence L1 diario mesmo modo),82677.3997,0.8735
+T110-FIXO-QUAD-F50C10-W10L10BT3E2T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BT3E2 US$ (extra=captura liquida vs ORABT3 mesmo modo),209174.8982,0.9394
+T110-FIXO-QUAD-F50C10-W10L10BT3E2D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BT3E2 US$ (extra=arrasto/NAV inicial),2377.4429,0.0264
+T110-FIXO-QUAD-F50C10-W10L10BT3E2C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BT3E2 (extra=desvio medio carregado),32.0000,0.0523
+T110-FIXO-QUAD-F50C10-W10L10BT3E2G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BT3E2 US$ (extra=F medio/Fbar),44.0998,0.8820
+T110-FIXO-QUAD-F50C10-W10L10BT3E2W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BT3E2 (extra=fracao de chamadas caras),10.0000,0.0968
+T110-FIXO-QUAD-F50C10-W10L10BD12,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12 US$ (extra=vence L1 diario mesmo modo),82511.0602,0.8845
+T110-FIXO-QUAD-F50C10-W10L10BD12T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12 US$ (extra=captura liquida vs ORABT3 mesmo modo),166435.3804,0.9003
+T110-FIXO-QUAD-F50C10-W10L10BD12D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12 US$ (extra=arrasto/NAV inicial),2034.8498,0.0226
+T110-FIXO-QUAD-F50C10-W10L10BD12C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12 (extra=desvio medio carregado),20.0000,0.0571
+T110-FIXO-QUAD-F50C10-W10L10BD12G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12 US$ (extra=F medio/Fbar),96.8516,1.9370
+T110-FIXO-QUAD-F50C10-W10L10BD12W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12 (extra=fracao de chamadas caras),0.0000,0.4706
+T110-FIXO-QUAD-F50C10-W10L10BD12E1,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10BD12E1 US$ (extra=vence L1 diario mesmo modo),82776.3222,0.8765
+T110-FIXO-QUAD-F50C10-W10L10BD12E1T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano W10L10BD12E1 US$ (extra=captura liquida vs ORABT3 mesmo modo),156245.0075,0.9627
+T110-FIXO-QUAD-F50C10-W10L10BD12E1D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10BD12E1 US$ (extra=arrasto/NAV inicial),1686.7373,0.0187
+T110-FIXO-QUAD-F50C10-W10L10BD12E1C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10BD12E1 (extra=desvio medio carregado),17.0000,0.0651
+T110-FIXO-QUAD-F50C10-W10L10BD12E1G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada W10L10BD12E1 US$ (extra=F medio/Fbar),62.1410,1.2428
+T110-FIXO-QUAD-F50C10-W10L10BD12E1W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d W10L10BD12E1 (extra=fracao de chamadas caras),6.0000,0.2105
+T110-FIXO-QUAD-F50C10-ORABT3,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORABT3 US$ (extra=vence L1 diario mesmo modo),82934.9132,0.9840
+T110-FIXO-QUAD-F50C10-ORABT3T,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps giro mediano ORABT3 US$ (extra=captura liquida vs ORABT3 mesmo modo),232540.3615,1.0000
+T110-FIXO-QUAD-F50C10-ORABT3D,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps arrasto mediano ORABT3 US$ (extra=arrasto/NAV inicial),3059.8142,0.0340
+T110-FIXO-QUAD-F50C10-ORABT3C,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORABT3 (extra=desvio medio carregado),40.0000,0.0354
+T110-FIXO-QUAD-F50C10-ORABT3G,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps F medio pago por chamada ORABT3 US$ (extra=F medio/Fbar),74.0093,1.4802
+T110-FIXO-QUAD-F50C10-ORABT3W,forma FIXO gas QUAD Fbar=US$ 50.0/chamada c=10.0bps adiamentos medianos em 90d ORABT3 (extra=fracao de chamadas caras),0.0000,0.3333

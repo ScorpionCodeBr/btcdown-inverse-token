@@ -765,6 +765,8 @@ T108_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t108_banda_delta.csv")
 T109_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t109_gas_correlacionado.csv")
+T110_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t110_espera_gas.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6807,6 +6809,72 @@ def print_t109_comparison():
     print("band ~3% and the T108 ranking survive.")
     print("Decide with T26, T36, T90-T108, section-10.")
 
+def print_t110_comparison():
+    """Scenario 123 — T110 waiting for gas to fall.
+
+    Numbers come from ``sim_t110_espera_gas.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: BT3/BD12 bands with a patient keeper
+    that defers a triggered call up to 1-2 days when
+    the day's F exceeds 1.5x Fbar, hard cap at 20%
+    NAV deviation, under LIN/QUAD correlated gas at
+    Fbar US$ 10/50 crossed with c 0/10 bps — waiting
+    erases the T109 selection premium (BT3 mean F per
+    call 1.34-1.51x Fbar down to 0.89-1.01x) and
+    pays at Fbar=50 (BT3E1 median NAV +US$ 323-941
+    over BT3 at c=10 bps) but loses at Fbar=10 in
+    every cell; the second waiting day never pays)
+    and are read back from
+    ``results_t110_espera_gas.csv``.
+    Full analysis in
+    ``teses-radicais/T110_espera-gas.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 110).
+    """
+    print("\n== Scenario 123 — T110: waiting for gas ==")
+    print("Patient keeper (defer 1 day if F > 1.5x Fbar,")
+    print("20% deviation cap) erases the T109 premium;")
+    print("pays at Fbar=50, loses at Fbar=10.")
+    print("Source: sim_t110_espera_gas.py /")
+    print("results_t110_espera_gas.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T110_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t110_espera_gas.csv not found — run sim_t110_espera_gas.py to generate it.")
+        return
+    wanted = [
+        ("T110-GEOM-QUAD-F50C10-W10L10BT3", "GEOM NAV QUAD Fbar=50 c=10 BT3 US$ (extra=beats L1)"),
+        ("T110-GEOM-QUAD-F50C10-W10L10BT3E1", "GEOM NAV QUAD Fbar=50 c=10 BT3E1 US$ (extra=beats L1)"),
+        ("T110-GEOM-QUAD-F50C10-W10L10BT3E1G", "GEOM avg F/call QUAD BT3E1 US$ (extra=xFbar)"),
+        ("T110-GEOM-QUAD-F50C10-W10L10BT3E1W", "GEOM deferrals QUAD BT3E1 (extra=expensive-call share)"),
+        ("T110-MIN25-LIN-F10C10-W10L10BT3E1", "MIN25 NAV LIN Fbar=10 c=10 BT3E1 US$ (extra=beats L1)"),
+        ("T110-MIN25-LIN-F10C10-W10L10BT3", "MIN25 NAV LIN Fbar=10 c=10 BT3 US$ (extra=beats L1)"),
+        ("T110-FIXO-QUAD-F50C10-W10L10BD12E1", "FIXO NAV QUAD Fbar=50 c=10 BD12E1 US$ (extra=beats L1)"),
+        ("T110-FIXO-QUAD-F50C10-W10L10BD12", "FIXO NAV QUAD Fbar=50 c=10 BD12 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t110_espera_gas.csv: {', '.join(missing)} — re-run sim_t110_espera_gas.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: patient keeper only above the breakeven")
+    print("Fbar (~US$ 14-32 at this NAV scale, M4 quotes);")
+    print("one waiting day, not two.")
+    print("Decide with T26, T36, T90-T109, section-10.")
+
 
 def main():
     scenarios = []
@@ -7537,6 +7605,9 @@ def main():
 
     # Scenario 122 — T109 volatility-correlated gas (cross-referenced from sim_t109_gas_correlacionado.py)
     print_t109_comparison()
+
+    # Scenario 123 — T110 waiting for gas to fall (cross-referenced from sim_t110_espera_gas.py)
+    print_t110_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
