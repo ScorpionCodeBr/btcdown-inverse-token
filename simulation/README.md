@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 129 scenarios in the
-terminal (26 core scenarios computed here, 27–129 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 130 scenarios in the
+terminal (26 core scenarios computed here, 27–130 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3109,6 +3109,39 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T116_reset-total-teto.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 116).
+
+130. T117 reinforced partial reset on the cap
+   (tese radical T117, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t117_reset_parcial_teto.py` /
+   `results_t117_reset_parcial_teto.csv` and
+   printed as Scenario 130. Closes T116's caveat:
+   lambda floors {0.50; 0.75; 0.90} on the cap
+   trigger (trade = max(ramp lambda, floor) x
+   deviation) in the BT9D15/BT9D20/BT12D20 pairs,
+   against the partial pair and the full reset,
+   under LIN/QUAD correlated gas at Fbar
+   US$ 10/50, c = 10 bps, over 2,000 seeded
+   synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The 0.50
+   floor already delivers the cap at p90 (D15
+   24.2-25.6% -> 15.0-15.2% of NAV vs 14.9% for
+   the full reset; D20 26.2-28.1% -> 19.9% vs
+   19.8%) with US$ 16.5k-29.5k less turnover than
+   the reset; the 0.75 floor ties the reset on
+   fraction beating L1 (36/36 cells per floor vs
+   the partial pair) with US$ 9.5k-21.1k less
+   turnover; median NAV is ambiguous for every
+   variant. The third axis is dose, not binary:
+   (band, cap, lambda floor). Also fixes the
+   T116/T117 CSV key collision (hit-count rows
+   renamed R -> H, unique-key assert, both CSVs
+   regenerated, no T116 number changes). Decide
+   with T26, T36, T90-T116 and the section-10
+   package. Full analysis in
+   `teses-radicais/T117_reset-parcial-teto.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 117).
 
 ## Limitations
 

@@ -4205,6 +4205,47 @@ T94, T95, T96, T97, T98, T99, T100, T101, T102,
 T103, T104, T105, T106, T107, T108, T109, T110,
 T111, T112, T113, T114, T115 e o pacote §10.
 
+## Tese 117 — Reset parcial reforçado no teto (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T117_reset-parcial-teto.md`;
+números de `simulation/sim_t117_reset_parcial_teto.py`
+(self-checks OK, semente fixa 117), cenário 130 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T116: pisos de λ {0,50; 0,75;
+0,90} só no gatilho de teto (trade = max(λ da rampa,
+piso) × desvio) nos pares BT9D15, BT9D20 e BT12D20,
+contra o par parcial e o reset total, sob gas
+LIN/QUAD a F̄ ∈ {10; 50} US$/chamada, c = 10 bps,
+GEOM, MIN25 e FIXO (média 30), em 2.000 caminhos
+AR(1) de 90 dias por forma. O piso 0,50 já entrega o
+teto no p90 (D15 24,2–25,6% → 15,0–15,2% do NAV
+contra 14,9% do reset total; D20 26,2–28,1% → 19,9%
+contra 19,8%) com US$ 16,5–29,5 mil a menos de giro
+que o reset; o piso 0,75 empata com o reset em
+fração vencendo o L1 (36/36 células por piso contra
+o parcial) com US$ 9,5–21,1 mil a menos de giro;
+NAV mediano ambíguo em todas as variantes. Correção
+de medição: sufixo das linhas de disparos do CSV
+T116/T117 trocado de R para H (colidia com o nome da
+regra de reset, 90 chaves duplicadas na T116), assert
+de chaves únicas, CSVs regenerados, nenhum número da
+T116 muda.
+
+### Recomendação: terceiro eixo é dose (banda, teto, piso de λ) — Q50 se a promessa é p90 com giro mínimo, Q75 como compromisso de confiabilidade, reset total só se a promessa for desvio pós-decisão zerado ou desvio médio mínimo; candidato BT9D20Q50/Q75
+
+### O que o responsável pelo projeto precisa decidir (Tese 117)
+
+1. Qual piso de λ no teto (0,50/0,75/0,90/1) entra
+   no desenho candidato, dada a promessa declarada?
+2. O giro economizado pelo piso compensa o desvio
+   médio carregado maior que o do reset total?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4321,6 +4362,7 @@ T111, T112, T113, T114, T115 e o pacote §10.
 - [ ] **Tese 114 (largura extrema e espera):** NAV bruto e líquido a F̄ = 10 têm pico interior em BT9–BT12, mas a F̄ = 50 o líquido sobe até a BT18 (6 chamadas, +US$ 1.853,50 a +US$ 2.586,36 sobre a BT3) — quem limita a largura é a promessa: desvio máximo carregado mediano de 16,0–16,4% do NAV na BT3, 30,5–31,3% na BT9 e 34,4–35,4% na BT18 (p90 até 64,3%). Espera sobre banda larga perde nas 30 células a F̄ = 10 e vence só 5 das 18 a F̄ = 50 (limiar 1,0×). Candidato BT6–BT9 casado ao F do M4, espera fora do desenho e teto de largura definido pelo desvio que a promessa tolera? Decidir junto com a T26, T36, T90–T113 e o pacote §10.
 - [ ] **Tese 115 (banda larga com teto de desvio):** BT6/BT9/BT12 com teto de desvio pré-chamada de 15–30% do NAV como gatilho OR — o desvio máximo mediano da BT9 cai de 30,6–31,0% para 19,9% com teto de 20% (16–17 chamadas contra 14), custando US$ 84,33–252,20 de NAV mediano a F̄ = 10 e US$ 214,34–521,16 a F̄ = 50; a F̄ = 50, BT12D20 (13 chamadas, 19,9%) domina a BT6 (21 chamadas, 23,2%) nos três eixos nas 6 células; teto ≥ banda/0,25 nunca morde. Candidato vira par (banda, teto) casado ao F do M4 e ao desvio prometido? Decidir junto com a T26, T36, T90–T114 e o pacote §10.
 - [ ] **Tese 116 (reset total no gatilho de teto):** pares da T115 com λ = 1 só no teto — p90 do desvio máximo cai para logo abaixo do teto nominal em todos os pares (D20 27,3–28,1% → 19,8% do NAV), mediana mal se move no D20/D25, chamadas caem 1–3, giro sobe US$ 12,6–38,0 mil/90 dias, NAV mediano ambíguo (−US$ 859,43 a +US$ 370,67) e fração vencendo o L1 sobe nas 72 células; BT12D20R perde da BT6 a F̄ = 10 nas 6 células. Candidato vira (banda, teto, reset?) conforme a promessa ser p90 ou mediana. Decidir com a T26, T36, T90–T115 e o pacote §10.
+- [ ] **Tese 117 (reset parcial reforçado no teto):** pisos de λ {0,50; 0,75; 0,90} no teto nos pares BT9D15/BT9D20/BT12D20 — o piso 0,50 já entrega o p90 do teto (D20 26,2–28,1% → 19,9% do NAV, reset 19,8%) com US$ 16,5–29,5 mil a menos de giro que o reset total; Q75 empata com o reset em fração vencendo o L1 (36/36 células por piso contra o parcial); NAV mediano ambíguo. Terceiro eixo vira dose (banda, teto, piso). Decidir com a T26, T36, T90–T116 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4432,3 +4474,4 @@ T111, T112, T113, T114, T115 e o pacote §10.
 - **Tese 114 (largura extrema e espera):** criada e integrada 2026-12-14 — números verificados rodando `sim_t114_largura_extrema_espera.py` (batem com `results_t114_largura_extrema_espera.csv`, semente fixa 114, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, BT12 chama e BT15 não no salto +6%, BT18 chama no salto +10%, desvio máximo BT15 de 12,8% no salto +6% e zero sem movimento, BT6 com espera adia e paga F=0 em self-check), cenário 127 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c, forma da correlação e larguras/esperas em grade, F̄ não é cotação (M4); BT24+, espera intradia de verdade, teto de desvio com keeper intradia e c ≠ 10 bps fora da grade; espera diária é proxy pessimista da espera intradia; vencedor de grade tem viés de seleção; desvio máximo só no fechamento diário pós-decisão, pico intradia maior; parte do ganho da banda larga é dose de λ até BT9–BT12, não economia de custo; funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; fronteira de liquidação com delta derivado não medida além do desvio; captura é razão de medianas contra oráculo sem espera; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 115 (banda larga com teto de desvio):** criada e integrada 2026-12-14 — números verificados rodando `sim_t115_banda_teto_desvio.py` (batem com `results_t115_banda_teto_desvio.csv`, semente fixa 115, trocas medianas 3 nas três formas, fração de dias φ<0 de 51,1%/50,0%/50,0%, híbrido BT9+teto10 chama no salto +6% com λ=0,25 e teto15 não, desvio pós-decisão de 9,6% após trade parcial e teto20 chama no salto +10% em self-check), cenário 128 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c, forma da correlação e bandas/tetos em grade, F̄ não é cotação (M4); teto com keeper intradia, teto < 15%, BT15/BT18 com teto, reset total só no gatilho de teto e c ≠ 10 bps fora da grade; vencedor de grade tem viés de seleção e a dominância BT12D20 × BT6 tem células dentro do ruído; desvio máximo só no fechamento diário pós-decisão, pico intradia maior e teto nominal vazado pelo trade parcial; parte do ganho da banda larga é dose de λ, não economia de custo; funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; fronteira de liquidação com delta derivado não medida além do desvio; captura é razão de medianas contra oráculo sem teto; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 116 (reset total no gatilho de teto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t116_reset_teto.py` (batem com `results_t116_reset_teto.csv`, semente fixa 116, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/50,0%, reset zera o desvio pós-decisão no salto +10% com λ=0,25 e não dispara quando só a banda chama no salto +6% em self-check), cenário 129 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), keeper intradia, teto < 15%, BT15/BT18 com teto/reset, reset parcial reforçado e c ≠ 10 bps fora da grade, sinal robusto é p90 e fração vencendo o L1 (72/72), não o NAV mediano.
+- **Tese 117 (reset parcial reforçado no teto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t117_reset_parcial_teto.py` (batem com `results_t117_reset_parcial_teto.csv`, semente fixa 117, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, pisos 0,50/0,75/0,90 deixam 11,1%/5,6%/2,2% pós-decisão no salto +10% com λ=0,25 em self-check), cenário 130 cruza os mesmos números; sufixo H nas linhas de disparos corrige a colisão de chaves do CSV da T116 (regenerado, números inalterados). Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), piso < 0,50, piso adaptativo, teto < 15%, BT6/BT15/BT18 com piso e c ≠ 10 bps fora da grade, sinal robusto é p90 já no Q50 e fração vencendo o L1 (36/36 por piso), não o NAV mediano.

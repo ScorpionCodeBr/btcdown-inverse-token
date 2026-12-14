@@ -779,6 +779,8 @@ T115_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t115_banda_teto_desvio.csv")
 T116_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t116_reset_teto.csv")
+T117_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t117_reset_parcial_teto.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7305,6 +7307,78 @@ def print_t116_comparison():
     print("Decide with T26, T36, T90-T115, section-10.")
 
 
+def print_t117_comparison():
+    """Scenario 130 — T117 reinforced partial reset.
+
+    Numbers come from
+    ``sim_t117_reset_parcial_teto.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day: lambda
+    floors {0.50; 0.75; 0.90} on the deviation-cap
+    trigger in the BT9D15/BT9D20/BT12D20 pairs,
+    against the partial pair and the full reset,
+    under LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps. The 0.50 floor already delivers the
+    cap at p90 (D15 24.2-25.6% -> 15.0-15.2% of NAV
+    vs 14.9% for the full reset; D20 26.2-28.1% ->
+    19.9% vs 19.8%) with US$ 16.5k-29.5k less
+    turnover than the reset; the 0.75 floor ties
+    the reset on fraction beating L1 (36/36 cells
+    per floor vs the partial pair) with
+    US$ 9.5k-21.1k less turnover; median NAV is
+    ambiguous for every variant) and are read back
+    from ``results_t117_reset_parcial_teto.csv``.
+    Full analysis in
+    ``teses-radicais/T117_reset-parcial-teto.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 117).
+    """
+    print("\n== Scenario 130 — T117: reinforced partial reset on cap ==")
+    print("Lambda floor 0.50 on the cap already delivers")
+    print("the p90 cap (D20: 26.2-28.1% -> 19.9% of NAV,")
+    print("reset 19.8%) with far less turnover; floor")
+    print("0.75 ties the reset on beating L1 (36/36).")
+    print("Source: sim_t117_reset_parcial_teto.py /")
+    print("results_t117_reset_parcial_teto.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T117_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t117_reset_parcial_teto.csv not found — run sim_t117_reset_parcial_teto.py to generate it.")
+        return
+    wanted = [
+        ("T117-GEOM-LIN-F50C10-W10L10BT9D20", "GEOM NAV LIN Fbar=50 BT9D20 US$ (extra=beats L1)"),
+        ("T117-GEOM-LIN-F50C10-W10L10BT9D20Q50", "GEOM NAV LIN Fbar=50 BT9D20Q50 US$ (extra=beats)"),
+        ("T117-GEOM-LIN-F50C10-W10L10BT9D20Q75", "GEOM NAV LIN Fbar=50 BT9D20Q75 US$ (extra=beats)"),
+        ("T117-GEOM-LIN-F50C10-W10L10BT9D20R", "GEOM NAV LIN Fbar=50 BT9D20R US$ (extra=beats)"),
+        ("T117-GEOM-LIN-F50C10-W10L10BT9D20M", "GEOM max deviation LIN Fbar=50 BT9D20 (extra=p90)"),
+        ("T117-GEOM-LIN-F50C10-W10L10BT9D20Q50M", "GEOM max deviation LIN Fbar=50 BT9D20Q50 (extra=p90)"),
+        ("T117-GEOM-LIN-F50C10-W10L10BT9D20RM", "GEOM max deviation LIN Fbar=50 BT9D20R (extra=p90)"),
+        ("T117-MIN25-QUAD-F10C10-W10L10BT9D20Q75", "MIN25 NAV QUAD Fbar=10 BT9D20Q75 US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t117_reset_parcial_teto.csv: {', '.join(missing)} — re-run sim_t117_reset_parcial_teto.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: third axis is dose (band, cap, lambda")
+    print("floor) — Q50 for p90 at least turnover,")
+    print("Q75 as compromise, reset only for zero")
+    print("post-decision deviation. Decide with T26,")
+    print("T36, T90-T116, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8055,6 +8129,9 @@ def main():
 
     # Scenario 129 — T116 full reset on cap trigger (cross-referenced from sim_t116_reset_teto.py)
     print_t116_comparison()
+
+    # Scenario 130 — T117 reinforced partial reset on cap (cross-referenced from sim_t117_reset_parcial_teto.py)
+    print_t117_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

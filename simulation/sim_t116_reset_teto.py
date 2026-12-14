@@ -487,7 +487,7 @@ for shape in SHAPES:
                 f"{name} (extra=p90 do desvio maximo)",
                 statistics.median(devmaxs),
                 statistics.quantiles(devmaxs, n=10)[8])
-            add(f"T116-{shape}-{tag}-{name}R",
+            add(f"T116-{shape}-{tag}-{name}H",
                 f"forma {shape} gas {mode} Fbar=US$ {fbar}/chamada "
                 f"c={bps}bps resets totais medianos em 90d {name} "
                 f"(extra=resets/chamadas medianas)",
@@ -496,6 +496,9 @@ for shape in SHAPES:
                 / statistics.median(calls)
                 if statistics.median(calls) else 0.0)
 
+# chaves unicas: sufixo H (disparos) nao colide
+# com o nome da regra de reset (sufixo R)
+assert len({r["key"] for r in rows}) == len(rows)
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                    "results_t116_reset_teto.csv")
 with open(out, "w", newline="", encoding="utf-8") as f:
