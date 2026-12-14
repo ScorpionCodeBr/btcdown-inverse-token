@@ -3551,6 +3551,39 @@ a janela 60 perde em toda a grade.
 Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97, T98, T99 e o pacote §10.
 
+## Tese 101 — Durações assimétricas: quem é longo manda (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T101_duracoes-assimetricas.md`;
+números de `simulation/sim_t101_duracoes_assimetricas.py`
+(self-checks OK, semente fixa 101), cenário 114 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T100 (Markov simétrico): durações
+médias (D−, D+) de φ = −0,4/+0,4 em {(15,15); (15,60);
+(60,15); (30,90); (90,30)} dias, em 2.000 caminhos
+AR(1) de 90 dias por par. Quem é longo manda, não a
+média: a rampa 30 captura 3,8% do ganho do oráculo em
+(15,60) contra 85,4% em (60,15), e 37,0% em (30,90)
+contra 87,6% em (90,30). O prêmio do oráculo é
+US$ 868,37 em (15,60) contra US$ 4.028,74 em (60,15);
+em (15,60) a rampa vence o λ = 1 em só 25,6% dos
+caminhos. A janela dupla ressuscita sob assimetria
+(19,0%/91,3% nos pares de soma 75).
+
+### Recomendação: o M9 mede o par (D−, D+); reversão curta e rara deixa o λ = 1 como resposta por falta de prêmio, reversão longa reabre até a janela dupla
+
+### O que o responsável pelo projeto precisa decidir (Tese 101)
+
+1. O M9 mede o par de durações (D−, D+) — ou a fração
+   de dias em reversão e a duração de cada lado — em
+   vez de uma duração média única?
+2. Se a reversão for o regime curto e raro, o λ
+   adaptativo é arquivado por falta de prêmio; se for
+   o longo, a janela dupla volta à mesa?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97, T98, T99, T100 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3651,6 +3684,7 @@ T95, T96, T97, T98, T99 e o pacote §10.
 - [ ] **Tese 98 (rampa fina e janela 60):** larguras finas 0,05/0,075 compram ~1 ponto de captura a φ = −0,4 (96,1% contra 94,9%) cobrando dose; janela 60 domina com φ estável (captura 100,0% a φ = −0,4, λ mediano 0,94 a φ = +0,1) mas colapsa na troca de regime (−2,3%/32,6% contra 46,5%/68,7% da janela 30). Fecha a família em rampa 0,10/janela 30 e o M9 mede a taxa de troca? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95, T96, T97 e o pacote §10.
 - [ ] **Tese 99 (janela dupla):** discordância de sinal φ̂30/φ̂60 como alarme recupera a troca (54,3%/54,3% contra 11,9%/34,7% da janela 60), melhor na troca a cada 30 dias (44,8%), tudo colapsa a cada 15 dias (≤9,8%). Fecha a família na janela dupla p/ o M9, com λ = 1 se a troca for ≤15 dias? Decidir junto com a T26, T36, T90–T98 e o pacote §10.
 - [ ] **Tese 100 (troca aleatória/Markov):** com duração média D = 15 aleatória a captura é 32,9% (rampa 30) / 26,8% (dupla), não o colapso ≤9,8% do relógio da T99; a dupla não vence a rampa 30 em nenhum D. Arquiva a dupla, volta a rampa 30 como referência e o M9 mede a distribuição de durações? Decidir junto com a T26, T36, T90–T99 e o pacote §10.
+- [ ] **Tese 101 (durações assimétricas):** quem é longo manda — captura da rampa 30 de 3,8% em (15,60) contra 85,4% em (60,15) e 37,0% em (30,90) contra 87,6% em (90,30); prêmio do oráculo US$ 868,37 contra US$ 4.028,74; a dupla ressuscita sob assimetria (19,0%/91,3%). O M9 mede o par (D−, D+) e a decisão λ adaptativo/dupla espera esse par? Decidir junto com a T26, T36, T90–T100 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3746,3 +3780,4 @@ T95, T96, T97, T98, T99 e o pacote §10.
 - **Tese 98 (rampa fina e janela 60):** criada e integrada 2026-12-13 — números verificados rodando `sim_t98_rampa_janela.py` (batem com `results_t98_rampa_janela.csv`, semente fixa 98, mapas e oráculo conferidos), cenário 111 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; troca de regime é degrau único no dia 45, taxas intermediárias não medidas, histórico prévio de 90 dias é generoso com a janela 60; diferenças abaixo de ~0,5% não são ranking (larguras finas empatam a φ = −0,1); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 99 (janela dupla):** criada e integrada 2026-12-13 — números verificados rodando `sim_t99_janela_dupla.py` (batem com `results_t99_janela_dupla.csv`, semente fixa 99, mapas e oráculo conferidos), cenário 112 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ e períodos de troca 15/30/45 dias são grade; troca periódica determinística não é processo aleatório; histórico prévio de 90 dias generoso com janela 60/dupla; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 100 (troca aleatória/Markov):** criada e integrada 2026-12-13 — números verificados rodando `sim_t100_troca_markov.py` (batem com `results_t100_troca_markov.csv`, semente fixa 100, rampa e oráculo conferidos), cenário 113 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/D em grade; Markov simétrico de dois estados com durações geométricas é o processo aleatório mais simples, não o real; comparação com a T99 entre processos diferentes (estacionário 50/50 aqui, início em −0,4 lá); diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 101 (durações assimétricas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t101_duracoes_assimetricas.py` (batem com `results_t101_duracoes_assimetricas.csv`, semente fixa 101, rampa e oráculo conferidos, frações medianas de dias φ<0 conferem com a estacionária de cada par), cenário 114 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/pares em grade; durações geométricas sem duração mínima nem φ contínuo; captura é razão de medianas e instável com prêmio pequeno ((15,60): denominador US$ 868,37, ler com a taxa de vitória de 25,6%); diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.

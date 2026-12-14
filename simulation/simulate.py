@@ -747,6 +747,8 @@ T99_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t99_janela_dupla.csv")
 T100_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t100_troca_markov.csv")
+T101_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t101_duracoes_assimetricas.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6230,6 +6232,66 @@ def print_t100_comparison():
     print("again; M9 measures duration distribution.")
     print("Decide with T26, T36, T90-T99, section-10.")
 
+def print_t101_comparison():
+    """Scenario 114 — T101 asymmetric regime durations.
+
+    Numbers come from ``sim_t101_duracoes_assimetricas.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration pair (D-, D+) in {(15,15), (15,60),
+    (60,15), (30,90), (90,30)} days, sigma 3.5%/day,
+    90-day warm-up from the same process: which regime
+    is long decides — ramp-30 captures 3.8% of the
+    oracle gain at (15,60) vs 85.4% at (60,15), and
+    37.0% at (30,90) vs 87.6% at (90,30); the dual
+    window revives under asymmetry) and are read back
+    from ``results_t101_duracoes_assimetricas.csv``.
+    Full analysis in
+    ``teses-radicais/T101_duracoes-assimetricas.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 101).
+    """
+    print("\n== Scenario 114 — T101: asymmetric durations ==")
+    print("Which regime is long decides the capture,")
+    print("not the mean duration.")
+    print("Source: sim_t101_duracoes_assimetricas.py /")
+    print("results_t101_duracoes_assimetricas.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T101_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t101_duracoes_assimetricas.csv not found — run sim_t101_duracoes_assimetricas.py to generate it.")
+        return
+    wanted = [
+        ("T101-D15x15-RAMPA30T", "D-=15 D+=15 turnover ramp30 US$ (extra=capture)"),
+        ("T101-D15x60-RAMPA30T", "D-=15 D+=60 turnover ramp30 US$ (extra=capture)"),
+        ("T101-D15x60-DUPLAT", "D-=15 D+=60 turnover dual US$ (extra=capture)"),
+        ("T101-D60x15-RAMPA30T", "D-=60 D+=15 turnover ramp30 US$ (extra=capture)"),
+        ("T101-D60x15-DUPLAT", "D-=60 D+=15 turnover dual US$ (extra=capture)"),
+        ("T101-D30x90-RAMPA30T", "D-=30 D+=90 turnover ramp30 US$ (extra=capture)"),
+        ("T101-D90x30-RAMPA30T", "D-=90 D+=30 turnover ramp30 US$ (extra=capture)"),
+        ("T101-D15x60-RAMPA30", "D-=15 D+=60 median NAV ramp30 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t101_duracoes_assimetricas.csv: {', '.join(missing)} — re-run sim_t101_duracoes_assimetricas.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<44} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 118)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<44} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: M9 measures the (D-, D+) pair; short")
+    print("rare reversal has almost no prize to capture.")
+    print("Decide with T26, T36, T90-T100, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -6932,6 +6994,9 @@ def main():
 
     # Scenario 113 — T100 Markov switching (cross-referenced from sim_t100_troca_markov.py)
     print_t100_comparison()
+
+    # Scenario 114 — T101 asymmetric durations (cross-referenced from sim_t101_duracoes_assimetricas.py)
+    print_t101_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

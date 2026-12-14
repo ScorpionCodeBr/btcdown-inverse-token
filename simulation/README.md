@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 113 scenarios in the
-terminal (26 core scenarios computed here, 27–113 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 114 scenarios in the
+terminal (26 core scenarios computed here, 27–114 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2620,6 +2620,32 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    and the section-10 package. Full analysis in
    `teses-radicais/T100_troca-markov.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 100).
+
+114. T101 asymmetric regime durations (tese
+   radical T101, added 2026-12-13): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t101_duracoes_assimetricas.py` /
+   `results_t101_duracoes_assimetricas.csv` and
+   printed as Scenario 114. Closes T100's caveat
+   (symmetric Markov): mean durations (D-, D+) for
+   phi=-0.4/+0.4 in {(15,15), (15,60), (60,15),
+   (30,90), (90,30)} days, over 2,000 seeded
+   synthetic 90-day AR(1) paths per pair. Which
+   regime is long decides, not the mean: ramp-30
+   captures 3.8% of the oracle gain at (15,60) vs
+   85.4% at (60,15), and 37.0% at (30,90) vs 87.6%
+   at (90,30); the oracle prize itself is US$ 868.37
+   at (15,60) vs US$ 4,028.74 at (60,15), and the
+   ramp beats lambda=1 on only 25.6% of paths at
+   (15,60). The dual window revives under asymmetry
+   (19.0% and 91.3% on the sum-75 pairs). Verdict:
+   the M9 must measure the (D-, D+) pair; short rare
+   reversal leaves lambda=1 as the answer for lack
+   of prize. Decide with T26, T36, T90-T100 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T101_duracoes-assimetricas.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 101).
 
 ## Limitations
 

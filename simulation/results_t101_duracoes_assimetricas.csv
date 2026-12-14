@@ -1,0 +1,67 @@
+key,descricao,valor_usd,extra
+T101-S1,"sanidade rampa phi_hat=-0,05",0.6250,0.6250
+T101-D15x15-TROCAS,D-=15d D+=15d trocas medianas em 90d (extra=fracao mediana de dias phi<0),6.0000,0.5111
+T101-D15x15-L1,D-=15d D+=15d 90d mediana NAV L1 US$ (extra=vence lambda=1),84726.3687,0.0000
+T101-D15x15-L1L,"D-=15d D+=15d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T101-D15x15-L1T,D-=15d D+=15d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440885.3850,0.0000
+T101-D15x15-ORACULO,D-=15d D+=15d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87041.8382,0.9325
+T101-D15x15-ORACULOL,"D-=15d D+=15d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6167,0.5111
+T101-D15x15-ORACULOT,D-=15d D+=15d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),281971.4379,1.0000
+T101-D15x15-RAMPA30,D-=15d D+=15d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),85445.3851,0.5415
+T101-D15x15-RAMPA30L,"D-=15d D+=15d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.6281,0.5556
+T101-D15x15-RAMPA30T,D-=15d D+=15d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),296607.4560,0.3105
+T101-D15x15-DUPLA,D-=15d D+=15d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),85374.4910,0.5240
+T101-D15x15-DUPLAL,"D-=15d D+=15d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.6417,0.5556
+T101-D15x15-DUPLAT,D-=15d D+=15d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),300501.4313,0.2799
+T101-D15x60-TROCAS,D-=15d D+=60d trocas medianas em 90d (extra=fracao mediana de dias phi<0),2.0000,0.1444
+T101-D15x60-L1,D-=15d D+=60d 90d mediana NAV L1 US$ (extra=vence lambda=1),84249.1874,0.0000
+T101-D15x60-L1L,"D-=15d D+=60d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T101-D15x60-L1T,D-=15d D+=60d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),441783.0807,0.0000
+T101-D15x60-ORACULO,D-=15d D+=60d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),85117.5606,0.6715
+T101-D15x60-ORACULOL,"D-=15d D+=60d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.8917,0.1444
+T101-D15x60-ORACULOT,D-=15d D+=60d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),376549.7274,1.0000
+T101-D15x60-RAMPA30,D-=15d D+=60d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),84282.5211,0.2555
+T101-D15x60-RAMPA30L,"D-=15d D+=60d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.9043,0.1778
+T101-D15x60-RAMPA30T,D-=15d D+=60d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),383914.3845,0.0384
+T101-D15x60-DUPLA,D-=15d D+=60d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),84414.5319,0.2555
+T101-D15x60-DUPLAL,"D-=15d D+=60d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.9105,0.1778
+T101-D15x60-DUPLAT,D-=15d D+=60d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),388386.6702,0.1904
+T101-D60x15-TROCAS,D-=60d D+=15d trocas medianas em 90d (extra=fracao mediana de dias phi<0),2.0000,0.8556
+T101-D60x15-L1,D-=60d D+=15d 90d mediana NAV L1 US$ (extra=vence lambda=1),84826.3159,0.0000
+T101-D60x15-L1L,"D-=60d D+=15d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T101-D60x15-L1T,D-=60d D+=15d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),441240.1018,0.0000
+T101-D60x15-ORACULO,D-=60d D+=15d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),88855.0640,0.9810
+T101-D60x15-ORACULOL,"D-=60d D+=15d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.3583,0.8556
+T101-D60x15-ORACULOT,D-=60d D+=15d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),174071.0161,1.0000
+T101-D60x15-RAMPA30,D-=60d D+=15d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),88265.4089,0.8490
+T101-D60x15-RAMPA30L,"D-=60d D+=15d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.3636,0.9000
+T101-D60x15-RAMPA30T,D-=60d D+=15d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),184303.7819,0.8536
+T101-D60x15-DUPLA,D-=60d D+=15d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),88504.0978,0.8440
+T101-D60x15-DUPLAL,"D-=60d D+=15d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.3454,0.9000
+T101-D60x15-DUPLAT,D-=60d D+=15d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),180170.3759,0.9129
+T101-D30x90-TROCAS,D-=30d D+=90d trocas medianas em 90d (extra=fracao mediana de dias phi<0),1.0000,0.1667
+T101-D30x90-L1,D-=30d D+=90d 90d mediana NAV L1 US$ (extra=vence lambda=1),85043.0747,0.0000
+T101-D30x90-L1L,"D-=30d D+=90d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T101-D30x90-L1T,D-=30d D+=90d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),442648.3066,0.0000
+T101-D30x90-ORACULO,D-=30d D+=90d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),86536.4200,0.6355
+T101-D30x90-ORACULOL,"D-=30d D+=90d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.8750,0.1667
+T101-D30x90-ORACULOT,D-=30d D+=90d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),361585.4521,1.0000
+T101-D30x90-RAMPA30,D-=30d D+=90d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),85595.4926,0.3385
+T101-D30x90-RAMPA30L,"D-=30d D+=90d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.8908,0.1889
+T101-D30x90-RAMPA30T,D-=30d D+=90d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),369606.4713,0.3699
+T101-D30x90-DUPLA,D-=30d D+=90d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),85592.1757,0.3265
+T101-D30x90-DUPLAL,"D-=30d D+=90d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.8928,0.1889
+T101-D30x90-DUPLAT,D-=30d D+=90d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),371776.3450,0.3677
+T101-D90x30-TROCAS,D-=90d D+=30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),1.0000,0.8444
+T101-D90x30-L1,D-=90d D+=30d 90d mediana NAV L1 US$ (extra=vence lambda=1),84442.1536,0.0000
+T101-D90x30-L1L,"D-=90d D+=30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T101-D90x30-L1T,D-=90d D+=30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440998.6702,0.0000
+T101-D90x30-ORACULO,D-=90d D+=30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),88381.4700,0.9655
+T101-D90x30-ORACULOL,"D-=90d D+=30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.3667,0.8444
+T101-D90x30-ORACULOT,D-=90d D+=30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),177481.4336,1.0000
+T101-D90x30-RAMPA30,D-=90d D+=30d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),87893.4403,0.8240
+T101-D90x30-RAMPA30L,"D-=90d D+=30d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.3844,0.8667
+T101-D90x30-RAMPA30T,D-=90d D+=30d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),191075.0630,0.8761
+T101-D90x30-DUPLA,D-=90d D+=30d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),87773.4952,0.8225
+T101-D90x30-DUPLAL,"D-=90d D+=30d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.3703,0.8667
+T101-D90x30-DUPLAT,D-=90d D+=30d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),188534.7484,0.8457
