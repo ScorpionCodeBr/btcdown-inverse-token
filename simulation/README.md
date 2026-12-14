@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 125 scenarios in the
-terminal (26 core scenarios computed here, 27–125 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 126 scenarios in the
+terminal (26 core scenarios computed here, 27–126 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2967,6 +2967,45 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T112_limiar-baixo-espera.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 112).
+
+126. T113 wide band without waiting, matched calls
+   (tese radical T113, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t113_banda_larga_casada.py` /
+   `results_t113_banda_larga_casada.csv` and
+   printed as Scenario 126. The comparison T112
+   asked for: threshold 0/cap 30% patient keeper
+   (20 calls in 90 days) against no-wait rules at
+   matched call count — wide trade bands
+   BT4.5/BT6/BT9, wide delta bands BD9/BD12/BD18
+   and fixed calendar cadences CAD2/CAD3/
+   CAD2LIVRE — under LIN/QUAD correlated gas at
+   Fbar US$ 10/50, c = 10 bps, over 2,000 seeded
+   synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). At
+   Fbar=50 BT6 (21 calls) ties threshold 0 (3 of
+   6 mode x shape wins, -US$ 463.37 to
+   +US$ 455.78 of median NAV) with lower carried
+   deviation (5.8-6.0% vs 6.4-6.6% of NAV), a
+   higher fraction beating L1 (83.5-90.9% vs
+   80.2-88.7%) and no real-time gas quote, paying
+   1.52-1.84x Fbar per call vs 0.97-1.01x; part
+   of the gain is lambda dose (higher gross NAV),
+   not cost saving. BT9 (14 calls, deviation
+   7.1-7.3%) beats threshold 0 in 5 of 6. BD12 at
+   exactly 20 calls loses in 5 of 6, CAD2 in 4 of
+   6. At Fbar=10 the wide trade bands beat BT3 in
+   all 6 combinations (+US$ 149.02 to
+   +US$ 475.38) while waiting loses in all 6 —
+   the 3% width itself is in question. Band width
+   becomes the main axis (BT6-BT9, matched to the
+   M4 F and the deviation cap in the promise);
+   waiting is an optional refinement. Decide with
+   T26, T36, T90-T112 and the section-10 package.
+   Full analysis in
+   `teses-radicais/T113_banda-larga-casada.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 113).
 
 ## Limitations
 

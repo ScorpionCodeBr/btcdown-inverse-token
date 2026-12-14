@@ -4023,6 +4023,54 @@ T94, T95, T96, T97, T98, T99, T100, T101, T102,
 T103, T104, T105, T106, T107, T108, T109, T110,
 T111 e o pacote §10.
 
+
+## Tese 113 — Banda larga sem espera, chamadas casadas (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T113_banda-larga-casada.md`;
+números de `simulation/sim_t113_banda_larga_casada.py`
+(self-checks OK, semente fixa 113), cenário 126 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+A comparação que a T112 pediu: limiar 0/teto 30%
+(20 chamadas em 90 dias) contra regras sem espera e
+sem cotação de gas em tempo real, com chamadas
+casadas — banda-trade larga BT4,5/BT6/BT9,
+banda-delta larga BD9/BD12/BD18 e cadência fixa de
+calendário CAD2/CAD3/CAD2LIVRE — sob gas LIN/QUAD a
+F̄ ∈ {10; 50} US$/chamada, c = 10 bps, GEOM, MIN25
+e FIXO (média 30), em 2.000 caminhos AR(1) de 90
+dias por forma. A F̄ = 50, BT6 (21 chamadas) empata
+com o limiar 0 (vence 3 das 6 combinações modo ×
+forma, −US$ 463,37 a +US$ 455,78 de NAV mediano),
+com desvio médio carregado menor (5,8–6,0% contra
+6,4–6,6% do NAV), fração vencendo o L1 maior
+(83,5–90,9% contra 80,2–88,7%) e F médio/chamada de
+1,52–1,84×F̄ contra 0,97–1,01×F̄ — parte do ganho é
+dose de λ (NAV bruto maior), não economia de custo.
+BT9 (14 chamadas, desvio 7,1–7,3%) ganha do limiar
+0 em 5 das 6 combinações. BD12, com exatamente 20
+chamadas, perde em 5 das 6; CAD2 perde em 4 das 6.
+A F̄ = 10, BT4,5/BT6/BT9 ganham da BT3 nas 6
+combinações (+US$ 149,02 a +US$ 475,38) enquanto a
+espera perde nas 6: a largura de 3% é que está em
+questão, não só o F alto.
+
+### Recomendação: largura de banda vira o eixo principal (BT6–BT9, casada ao F do M4 e ao teto de desvio da promessa); keeper paciente só como refinamento opcional, se banda larga + espera vencer a banda larga sozinha (não medido)
+
+### O que o responsável pelo projeto precisa decidir (Tese 113)
+
+1. O eixo de desenho passa a ser a largura da
+   banda (BT6–BT9), com a espera rebaixada a
+   refinamento opcional condicionado ao F do M4?
+2. Desvio médio de 5,8–7,3% do NAV é preço
+   aceitável, ou a promessa fixa um teto de desvio
+   que exige keeper intradia (T108)?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4135,6 +4183,7 @@ T111 e o pacote §10.
 - [ ] **Tese 110 (espera pelo gas):** keeper paciente de 1 dia (adia se F_t > 1,5×F̄, teto de desvio 20% do NAV) apaga o prêmio da T109 (F médio/chamada BT3 1,34–1,51×F̄ → 0,89–1,01×F̄, chamadas 38–39 → 31–32, desvio ~4,0% → ~5,2%) e paga a F̄ = 50 (BT3E1 +US$ 323,07–940,72 de NAV mediano a c = 10 bps), mas perde a F̄ = 10 em todas as células; equilíbrio interpolado F̄ ≈ US$ 14–32 nesta escala, segundo dia nunca paga. Espera entra no desenho condicionada ao F do M4? Decidir junto com a T26, T36, T90–T109 e o pacote §10.
 - [ ] **Tese 111 (limiar e teto da espera):** grade limiar {1,0; 1,25; 1,5; 2,0; 3,0}×F̄ × teto {10%; 20%; 30%} do NAV — a F̄ = 50 a melhor célula é limiar 1,0× nas seis combinações modo × forma (1,0×/20% ganha US$ 494,86–811,58 da BT3; o par 1,5×/20% da T110 ganha só US$ 115,26–241,64 sob LIN); teto de 10% desliga a espera e nenhum par resgata F̄ = 10 (3 de 90 células positivas, nenhuma > US$ 100). Platô limiar 1,0–1,25×/teto 20% vira o desenho candidato, condicionado ao F do M4? Decidir junto com a T26, T36, T90–T110 e o pacote §10.
 - [ ] **Tese 112 (limiar abaixo de 1,0×):** grade limiar {0; 0,5; 0,75; 1,0; 1,25}×F̄ × teto {20%; 30%; 40%} do NAV — a F̄ = 50 a melhor célula é limiar 0 (adiar sempre) em quatro das seis combinações modo × forma (0/30% ganha US$ 705,46–1.388,96 da BT3), mas pagando 0,94–1,22×F̄ por chamada e chamando 19–20× contra 38–39×: é cadência de reset, não timing de gas, com desvio médio de 6,1–6,6% e fração de vitória menor; a F̄ = 10, zero de 90 células vence a BT3. Comparar limiar 0/teto 30% contra banda larga sem espera com chamadas casadas antes de adotar o keeper paciente? Decidir junto com a T26, T36, T90–T111 e o pacote §10.
+- [ ] **Tese 113 (banda larga casada):** com chamadas casadas, BT6 (21×) empata com o limiar 0/teto 30% (20×) a F̄ = 50 (3 de 6 combinações, −US$ 463,37 a +US$ 455,78), com desvio médio menor (5,8–6,0% contra 6,4–6,6%), fração de vitória maior e sem cotação de gas em tempo real; BT9 (14×) ganha em 5 de 6; BD12 (20×) e CAD2 perdem; a F̄ = 10 a banda larga ganha da BT3 nas 6 combinações e a espera perde nas 6. Largura de banda vira o eixo principal (BT6–BT9) e a espera, refinamento opcional? Decidir junto com a T26, T36, T90–T112 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4242,3 +4291,4 @@ T111 e o pacote §10.
 - **Tese 110 (espera pelo gas):** criada e integrada 2026-12-14 — números verificados rodando `sim_t110_espera_gas.py` (batem com `results_t110_espera_gas.csv`, semente fixa 110, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, E1 adia salto +6% e paga F=0 e teto de 20% força salto +10% em self-check), cenário 123 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c, forma da correlação, limiar 1,5×, espera máxima e teto de 20% em grade, F̄ não é cotação (M4); espera diária é proxy pessimista da espera intradia; funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; fronteira de liquidação durante a espera não medida além do teto; equilíbrio por interpolação linear entre dois F̄; captura é razão de medianas contra oráculo sem espera; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 111 (limiar e teto da espera):** criada e integrada 2026-12-14 — números verificados rodando `sim_t111_limiar_teto_espera.py` (batem com `results_t111_limiar_teto_espera.csv`, semente fixa 111, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0%/50,0%/50,6%, limiar 3,0× e teto 10% não adiam salto +6% e teto 30% adia salto +10% em self-check), cenário 124 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c, forma da correlação e grade limiar × teto em grade, F̄ não é cotação (M4); limiar < 1,0×, teto > 30%, BD12 com espera e c ≠ 10 bps fora da grade; espera diária é proxy pessimista da espera intradia; vencedor de grade tem viés de seleção; funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; fronteira de liquidação durante a espera não medida além do teto; captura é razão de medianas contra oráculo sem espera; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 112 (limiar abaixo de 1,0×):** criada e integrada 2026-12-14 — números verificados rodando `sim_t112_limiar_baixo_espera.py` (batem com `results_t112_limiar_baixo_espera.csv`, semente fixa 112, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/50,0%, CONST limiar 0 adia sempre e dia +2% LIN separa limiares 0,75×/0,5× em self-check), cenário 125 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c, forma da correlação e grade limiar × teto em grade, F̄ não é cotação (M4); banda larga sem espera com chamadas casadas, BD12 com espera e c ≠ 10 bps fora da grade; espera diária é proxy pessimista da espera intradia; vencedor de grade tem viés de seleção; funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; fronteira de liquidação durante a espera não medida além do teto; captura é razão de medianas contra oráculo sem espera; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
+- **Tese 113 (banda larga casada):** criada e integrada 2026-12-14 — números verificados rodando `sim_t113_banda_larga_casada.py` (batem com `results_t113_banda_larga_casada.csv`, semente fixa 113, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0% nas três, BT9/BD12 chamam e BD18 não no salto +6%, CAD2 só checa dias pares e CAD2LIVRE chama 45× em self-check), cenário 126 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F̄/c, forma da correlação e larguras/cadências em grade, F̄ não é cotação (M4); BT12/BT15, banda larga com espera e c ≠ 10 bps fora da grade; espera diária é proxy pessimista da espera intradia; vencedor de grade tem viés de seleção e o empate BT6 × limiar 0 está dentro do ruído; parte do ganho da banda larga é dose de λ, não economia de custo; funding fora; F marginal ~zero se a chamada diária já acontece por outro motivo; fronteira de liquidação com delta derivado não medida além do desvio médio; captura é razão de medianas contra oráculo sem espera; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.

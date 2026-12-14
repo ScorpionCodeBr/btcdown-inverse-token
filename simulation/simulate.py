@@ -771,6 +771,8 @@ T111_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t111_limiar_teto_espera.csv")
 T112_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t112_limiar_baixo_espera.csv")
+T113_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t113_banda_larga_casada.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7011,6 +7013,75 @@ def print_t112_comparison():
     print("Decide with T26, T36, T90-T111, section-10.")
 
 
+def print_t113_comparison():
+    """Scenario 126 — T113 wide band, matched calls.
+
+    Numbers come from ``sim_t113_banda_larga_casada.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: threshold-0/cap-30% patient keeper
+    (20 calls) against no-wait rules at matched call
+    count — wide trade bands BT4.5/BT6/BT9, wide
+    delta bands BD9/BD12/BD18 and fixed calendar
+    cadences CAD2/CAD3/CAD2LIVRE — under LIN/QUAD
+    correlated gas at Fbar US$ 10/50, c = 10 bps.
+    BT6 (21 calls) ties threshold 0 at Fbar=50
+    (3 of 6 mode x shape wins, -US$ 463.37 to
+    +US$ 455.78) with lower carried deviation and a
+    higher fraction beating L1, and no real-time gas
+    quote; BT9 (14 calls) beats it in 5 of 6; BD12
+    at exactly 20 calls loses in 5 of 6; at Fbar=10
+    the wide bands beat BT3 in all 6 combinations
+    while waiting loses in all 6) and are read back
+    from ``results_t113_banda_larga_casada.csv``.
+    Full analysis in
+    ``teses-radicais/T113_banda-larga-casada.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 113).
+    """
+    print("\n== Scenario 126 — T113: wide band, matched calls ==")
+    print("BT6 ties threshold-0 waiting at matched calls,")
+    print("with lower deviation and no gas quote;")
+    print("BT9 beats it calling 14x; BD12/CAD2 lose.")
+    print("Source: sim_t113_banda_larga_casada.py /")
+    print("results_t113_banda_larga_casada.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T113_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t113_banda_larga_casada.csv not found — run sim_t113_banda_larga_casada.py to generate it.")
+        return
+    wanted = [
+        ("T113-GEOM-LIN-F50C10-W10L10BT3E1L000T30", "GEOM NAV LIN Fbar=50 L0/T30 US$ (extra=beats L1)"),
+        ("T113-GEOM-LIN-F50C10-W10L10BT6", "GEOM NAV LIN Fbar=50 BT6 US$ (extra=beats L1)"),
+        ("T113-GEOM-LIN-F50C10-W10L10BT9", "GEOM NAV LIN Fbar=50 BT9 US$ (extra=beats L1)"),
+        ("T113-GEOM-LIN-F50C10-W10L10BT6C", "GEOM calls LIN BT6 (extra=carried deviation)"),
+        ("T113-MIN25-QUAD-F50C10-W10L10BT3E1L000T30", "MIN25 NAV QUAD Fbar=50 L0/T30 US$ (extra=beats)"),
+        ("T113-MIN25-QUAD-F50C10-W10L10BD12", "MIN25 NAV QUAD Fbar=50 BD12 US$ (extra=beats L1)"),
+        ("T113-GEOM-LIN-F10C10-W10L10BT6", "GEOM NAV LIN Fbar=10 BT6 US$ (extra=beats L1)"),
+        ("T113-GEOM-LIN-F10C10-W10L10BT3", "GEOM NAV LIN Fbar=10 BT3 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t113_banda_larga_casada.csv: {', '.join(missing)} — re-run sim_t113_banda_larga_casada.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: band width is the main axis (BT6-BT9);")
+    print("waiting becomes an optional refinement.")
+    print("Decide with T26, T36, T90-T112, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -7749,6 +7820,9 @@ def main():
 
     # Scenario 125 — T112 threshold below 1.0x (cross-referenced from sim_t112_limiar_baixo_espera.py)
     print_t112_comparison()
+
+    # Scenario 126 — T113 wide band, matched calls (cross-referenced from sim_t113_banda_larga_casada.py)
+    print_t113_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
