@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 109 scenarios in the
-terminal (26 core scenarios computed here, 27–109 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 110 scenarios in the
+terminal (26 core scenarios computed here, 27–110 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2516,6 +2516,37 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    Full analysis in `teses-radicais/T96_lambda-continuo.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 96).
+
+110. T97 short-ramp lambda (tese radical T97,
+   added 2026-12-13): not computed by `simulate.py` —
+   cross-referenced from `sim_t97_lambda_rampa.py`
+   / `results_t97_lambda_rampa.csv` and printed as
+   Scenario 110. Short ramps of width 0.10/0.15/0.20
+   (lambda=0.25 already at phi-hat <= -width, 1 at
+   phi-hat >= 0, window 30) and a pure -0.15 step,
+   against lambda=1, the T95 binary rule, the T96
+   linear rule and an oracle, over 2,000 seeded
+   synthetic 90-day AR(1) paths per regime (sigma
+   3.5%/day, 90-day warm-up; phi fixed at
+   -0.4/-0.1/0/+0.1/+0.4 and day-45 sign flips).
+   Width 0.10 recovers the capture: 97.5% of the
+   oracle gain at phi=-0.4 (US$ 90,548.04) and 63.7%
+   at phi=-0.1, against 99.1%/69.8% for the binary
+   rule and 78.7%/33.4% for the linear rule; wider
+   ramps dilute monotonically. When phi >= 0 the dose
+   sits in the middle (mean lambda 0.65 at phi=0,
+   0.79 at phi=+0.1, between binary 0.55/0.72 and
+   linear 0.84/0.93), and flips are the most balanced
+   (66.8%/66.0%). The pure -0.15 step has the cleanest
+   dose (0.82/0.94) and best momentum-flip exit
+   (81.5%) but captures only 32.1% at phi=-0.1.
+   Verdict: ramp 0.10 is the family's most defensible
+   compromise if adaptive lambda ships — walking the
+   T96 frontier, not breaking it; M9 either way.
+   Decide with T26, T36, T90-T96 and the section-10
+   package. Full analysis in
+   `teses-radicais/T97_lambda-rampa.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 97).
 
 ## Limitations
 

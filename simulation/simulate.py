@@ -739,6 +739,8 @@ T95_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t95_lambda_adaptativo.csv")
 T96_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t96_lambda_continuo.csv")
+T97_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t97_lambda_rampa.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -5970,6 +5972,71 @@ def print_t96_comparison():
     print("Decide with T26, T36, T90-T95, section-10.")
 
 
+def print_t97_comparison():
+    """Scenario 110 — T97 short-ramp lambda.
+
+    Numbers come from ``sim_t97_lambda_rampa.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per regime,
+    sigma 3.5%/day, 90-day warm-up history: a short ramp
+    -- lambda=0.25 already at phi-hat <= -width, 1 at
+    phi-hat >= 0 -- recovers the capture the T96 linear
+    rule diluted: width 0.10 captures 97.5% of the oracle
+    gain at phi=-0.4 and 63.7% at phi=-0.1, against the
+    binary rule's 99.1%/69.8% and the linear rule's
+    78.7%/33.4%, with intermediate dose when phi >= 0
+    and the most balanced regime flips; the pure -0.15
+    step has the cleanest dose but captures only 32.1%
+    at phi=-0.1) and are read back from
+    ``results_t97_lambda_rampa.csv``.
+    Full analysis in ``teses-radicais/T97_lambda-rampa.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 97).
+    """
+    print("\n== Scenario 110 — T97: short-ramp lambda ==")
+    print("Capture back, dose in the middle:")
+    print("width 0.10 walks the T96 frontier.")
+    print("Source: sim_t97_lambda_rampa.py /")
+    print("results_t97_lambda_rampa.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T97_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t97_lambda_rampa.csv not found — run sim_t97_lambda_rampa.py to generate it.")
+        return
+    wanted = [
+        ("T97-PHIm04-BIN30", "phi=-0.4 median NAV binary30 US$ (extra=beat)"),
+        ("T97-PHIm04-RAMPA10", "phi=-0.4 median NAV ramp10 US$ (extra=beat)"),
+        ("T97-PHIm01-RAMPA10", "phi=-0.1 median NAV ramp10 US$ (extra=beat)"),
+        ("T97-PHIm01-DEGRAU15", "phi=-0.1 median NAV step15 US$ (extra=beat)"),
+        ("T97-PHI0-RAMPA10L", "phi=0 mean lambda ramp10 (extra=low share)"),
+        ("T97-PHI0-DEGRAU15L", "phi=0 mean lambda step15 (extra=low share)"),
+        ("T97-PHIp01-RAMPA10", "phi=+0.1 median NAV ramp10 US$ (extra=beat)"),
+        ("T97-PHIp01-CONT30", "phi=+0.1 median NAV cont30 US$ (extra=beat)"),
+        ("T97-TROCAmp-RAMPA10T", "flip - to + turnover ramp10 US$ (extra=capture)"),
+        ("T97-TROCApm-RAMPA10T", "flip + to - turnover ramp10 US$ (extra=capture)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t97_lambda_rampa.csv: {', '.join(missing)} — re-run sim_t97_lambda_rampa.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: ramp 0.10 is the family compromise;")
+    print("M9 either way.")
+    print("Decide with T26, T36, T90-T96, section-10.")
+
+
+
 def main():
     scenarios = []
 
@@ -6660,6 +6727,9 @@ def main():
 
     # Scenario 109 — T96 continuous lambda (cross-referenced from sim_t96_lambda_continuo.py)
     print_t96_comparison()
+
+    # Scenario 110 — T97 short-ramp lambda (cross-referenced from sim_t97_lambda_rampa.py)
+    print_t97_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

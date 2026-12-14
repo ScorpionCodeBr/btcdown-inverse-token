@@ -3414,6 +3414,44 @@ contrária); suavizar o λ por EWMA é atraso puro
 Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95 e o pacote §10.
 
+## Tese 97 — λ com rampa curta: captura de volta, dose no meio (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T97_lambda-rampa.md`;
+números de `simulation/sim_t97_lambda_rampa.py`
+(self-checks OK, semente fixa 97), cenário 110 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Rampas de largura 0,10/0,15/0,20 (canto 0,25 em
+φ̂ ≤ −largura, 1 em φ̂ ≥ 0, janela 30) e degrau puro
+em −0,15, contra λ = 1, binário da T95, contínuo da
+T96 e oráculo, em 2.000 caminhos AR(1) de 90 dias por
+regime (σ 3,5%/dia, histórico prévio de 90 dias; φ
+fixo em −0,4/−0,1/0/+0,1/+0,4 e troca de sinal no dia
+45). A rampa 0,10 recupera a captura: 97,5% a
+φ = −0,4 (US$ 90.548,04) e 63,7% a φ = −0,1, contra
+99,1%/69,8% do binário e 78,7%/33,4% do contínuo
+linear; largura maior dilui monotonicamente. Onde
+φ ≥ 0 a dose fica no meio (λ médio 0,65 a φ = 0 e
+0,79 a φ = +0,1, entre binário 0,55/0,72 e contínuo
+0,84/0,93). Nas trocas é a mais equilibrada
+(66,8%/66,0%, sem sentido fraco); o degrau −0,15 tem
+a melhor dose (0,82/0,94) e a melhor saída para
+momentum (81,5%), mas captura só 32,1% a φ = −0,1.
+
+### Recomendação: se λ adaptativo entrar, rampa de largura 0,10 é o compromisso mais defensável da família (perto do binário em captura, dose melhor, trocas equilibradas) — mas é andar sobre a fronteira da T96, não quebrá-la; M9 continua prévio
+
+### O que o responsável pelo projeto precisa decidir (Tese 97)
+
+1. A família λ adaptativo fecha na rampa 0,10 como
+   forma de referência para o M9 testar, ou segue
+   varrendo larguras/janelas em sintético?
+2. O M9 mede φ com resolução para distinguir
+   |φ| ≈ 0,1, onde rampa e binário ainda capturam
+   63,7%/69,8% e o degrau desaba para 32,1%?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3510,6 +3548,7 @@ T95 e o pacote §10.
 - [ ] **Tese 94 (λ sob autocorrelação):** a φ=0 as medianas quase coincidem (replica a T93); a φ=−0,4 a mediana cai monotonicamente com λ (0,25: +5,43% sobre o λ=1, catraca vence em 99,85% dos caminhos) e a φ=+0,4 o sinal inverte (λ=1 melhor, catraca vence em 2,95%); não há λ interior ótimo — o canto troca com o sinal de φ. A medição do φ real (M9) vira pré-requisito de qualquer λ<1, e sem φ negativo demonstrado o reset cheio fecha a questão? Decidir junto com a T26, T36, T90, T91, T92, T93 e o pacote §10.
 - [ ] **Tese 95 (λ adaptativo):** estimar o sinal de φ funciona com |φ| grande e estável (janela 60 empata com o oráculo a φ = ±0,4), mas a φ = 0 a regra de sinal fica em λ = 0,25 em 58,89% dos dias por viés do estimador (limiar −0,15 corta para 3,33%) e na troca de sinal no dia 45 só a janela 30 captura o ganho do oráculo (65,4%/70,6%; janela 60 ~0% na troca para momentum, janela 90 abaixo do λ = 1). M9 mede nível, taxa de troca e φ ≈ 0 antes de qualquer λ adaptativo, com janela curta e limiar obrigatórios? Decidir junto com a T26, T36, T90, T91, T92, T93, T94 e o pacote §10.
 - [ ] **Tese 96 (λ contínuo):** λ proporcional a φ̂ nunca chega ao canto onde φ é negativo (captura 86,3% a φ = −0,4 e 33,9% a φ = −0,1, contra 99,5%/76,5% do binário — que sobrevive ao φ pequeno), mas conserta a dose onde φ ≥ 0 (λ médio 0,85–0,93 contra 0,57–0,72 no canto por viés) e ganha a troca para momentum (62,4% contra 53,5%); EWMA dominado. Se λ adaptativo entrar, dose cheia ou proporcional declarada? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95 e o pacote §10.
+- [ ] **Tese 97 (λ com rampa curta):** rampa de largura 0,10 recupera a captura (97,5% a φ = −0,4, 63,7% a φ = −0,1) com dose intermediária onde φ ≥ 0 (λ médio 0,65–0,79) e trocas equilibradas (66,8%/66,0%); degrau −0,15 tem a melhor dose mas captura só 32,1% a φ = −0,1. Fecha a família na rampa 0,10 como referência para o M9? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95, T96 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3601,3 +3640,4 @@ T95 e o pacote §10.
 - **Tese 94 (λ sob autocorrelação):** criada e integrada 2026-12-13 — números verificados rodando `sim_t94_lambda_autocorrelacao.py` (batem com `results_t94_lambda_autocorrelacao.csv`, semente fixa 94, autocorrelação amostral confere com φ), cenário 107 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade larga de estresse, não estimativa; φ fixo por 90 dias, sem cauda gorda, agrupamento de volatilidade nem gap; erro de amostragem de 2.000 caminhos torna diferenças abaixo de ~0,5% não-ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 95 (λ adaptativo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t95_lambda_adaptativo.py` (batem com `results_t95_lambda_adaptativo.csv`, semente fixa 95, oráculo idêntico ao fixo nos regimes de φ constante), cenário 108 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ = ±0,4 é grade larga e com |φ| ≲ 0,1 o erro do estimador engole o sinal; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 96 (λ contínuo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t96_lambda_continuo.py` (batem com `results_t96_lambda_continuo.csv`, semente fixa 96, mapa e oráculo conferidos), cenário 109 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; k ∈ {0,9375; 1,875} sem varredura fina nem mapa não-linear; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking (a φ ≥ 0 o robusto é a dose, não o NAV); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 97 (λ com rampa curta):** criada e integrada 2026-12-13 — números verificados rodando `sim_t97_lambda_rampa.py` (batem com `results_t97_lambda_rampa.csv`, semente fixa 97, mapas e oráculo conferidos), cenário 110 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; larguras {0,10; 0,15; 0,20} sem varredura fina nem janela 60; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking (a φ ≥ 0 o robusto é a dose, não o NAV); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
