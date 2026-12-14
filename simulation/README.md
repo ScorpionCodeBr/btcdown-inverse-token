@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 131 scenarios in the
-terminal (26 core scenarios computed here, 27–131 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 132 scenarios in the
+terminal (26 core scenarios computed here, 27–132 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3177,6 +3177,36 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T118_piso-baixo-adaptativo.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 118).
+
+132. T119 fine adaptive residual on the cap
+   (tese radical T119, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t119_residuo_adaptativo_fino.py` /
+   `results_t119_residuo_adaptativo_fino.csv` and
+   printed as Scenario 132. Closes T118's caveat:
+   adaptive residuals A60/A85/A90/A100 against the
+   A50/A75 anchors, the Q50 fixed floor and the
+   partial pair, in the BT9D15/BT9D20/BT12D20
+   pairs, under LIN/QUAD correlated gas at Fbar
+   US$ 10/50, c = 10 bps, over 2,000 seeded
+   synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). A85/A90
+   still deliver the p90 cap (D15 14.9%, D20
+   19.9% of NAV, same as Q50) with US$ 0.7k-3.3k
+   less turnover than A75, at 0-1 extra call and
+   ~1 point of fraction beating L1; A100, which
+   targets a residual equal to the cap, leaks it
+   (p90 D15 15.1-15.6%, D20 20.1-20.5%) because
+   the day's fixed cost pushes the post-decision
+   deviation above the cap and re-triggers; A60
+   beats A75 on fraction beating L1 in 35 of 36
+   cells for US$ 2.3k-5.4k more turnover; median
+   NAV is ambiguous. Decide with T26, T36,
+   T90-T118 and the section-10 package. Full
+   analysis in
+   `teses-radicais/T119_residuo-adaptativo-fino.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 119).
 
 ## Limitations
 

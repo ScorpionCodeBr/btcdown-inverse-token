@@ -783,6 +783,8 @@ T117_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t117_reset_parcial_teto.csv")
 T118_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t118_piso_baixo_adaptativo.csv")
+T119_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t119_residuo_adaptativo_fino.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7453,6 +7455,78 @@ def print_t118_comparison():
     print("T90-T117, section-10.")
 
 
+
+def print_t119_comparison():
+    """Scenario 132 — T119 fine adaptive residual.
+
+    Numbers come from
+    ``sim_t119_residuo_adaptativo_fino.py`` (2,000
+    seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: adaptive residuals A60/A85/A90/A100
+    against the A50/A75 anchors, the Q50 fixed
+    floor and the partial pair, in the
+    BT9D15/BT9D20/BT12D20 pairs, under LIN/QUAD
+    correlated gas at Fbar US$ 10/50, c = 10 bps.
+    A85/A90 still deliver the p90 cap (D15 14.9%,
+    D20 19.9% of NAV, same as Q50) with
+    US$ 0.7k-3.3k less turnover than A75 at 0-1
+    extra call and ~1 point of fraction beating
+    L1; A100 leaks the cap (p90 D20 20.1-20.5%)
+    because the day's fixed cost pushes the
+    residual above it; A60 beats A75 on fraction
+    beating L1 in 35 of 36 cells; median NAV is
+    ambiguous) and are read back from
+    ``results_t119_residuo_adaptativo_fino.csv``.
+    Full analysis in
+    ``teses-radicais/T119_residuo-adaptativo-fino.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 119).
+    """
+    print("\n== Scenario 132 — T119: fine adaptive residual on cap ==")
+    print("A85/A90 still deliver the p90 cap with")
+    print("less turnover than A75; A100 leaks it.")
+    print("Source: sim_t119_residuo_adaptativo_fino.py /")
+    print("results_t119_residuo_adaptativo_fino.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T119_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t119_residuo_adaptativo_fino.csv not found — run sim_t119_residuo_adaptativo_fino.py to generate it.")
+        return
+    wanted = [
+        ("T119-GEOM-LIN-F50C10-W10L10BT9D20", "GEOM NAV LIN Fbar=50 BT9D20 US$ (extra=beats L1)"),
+        ("T119-GEOM-LIN-F50C10-W10L10BT9D20Q50", "GEOM NAV LIN Fbar=50 BT9D20Q50 US$ (extra=beats)"),
+        ("T119-GEOM-LIN-F50C10-W10L10BT9D20A60", "GEOM NAV LIN Fbar=50 BT9D20A60 US$ (extra=beats)"),
+        ("T119-GEOM-LIN-F50C10-W10L10BT9D20A75", "GEOM NAV LIN Fbar=50 BT9D20A75 US$ (extra=beats)"),
+        ("T119-GEOM-LIN-F50C10-W10L10BT9D20A90", "GEOM NAV LIN Fbar=50 BT9D20A90 US$ (extra=beats)"),
+        ("T119-GEOM-LIN-F50C10-W10L10BT9D20A100", "GEOM NAV LIN Fbar=50 BT9D20A100 US$ (extra=beats)"),
+        ("T119-GEOM-LIN-F50C10-W10L10BT9D20A90M", "GEOM max deviation LIN Fbar=50 BT9D20A90 (extra=p90)"),
+        ("T119-GEOM-LIN-F50C10-W10L10BT9D20A100M", "GEOM max deviation LIN Fbar=50 BT9D20A100 (extra=p90)"),
+        ("T119-MIN25-QUAD-F10C10-W10L10BT9D20A90", "MIN25 NAV QUAD Fbar=10 BT9D20A90 US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t119_residuo_adaptativo_fino.csv: {', '.join(missing)} — re-run sim_t119_residuo_adaptativo_fino.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: residual 50-90% of cap delivers the")
+    print("same p90 — A85/A90 for least turnover,")
+    print("A60/A50 for reliability, A100 leaks.")
+    print("Decide with T26, T36, T90-T118, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8209,6 +8283,9 @@ def main():
 
     # Scenario 131 — T118 low/adaptive lambda floor on cap (cross-referenced from sim_t118_piso_baixo_adaptativo.py)
     print_t118_comparison()
+
+    # Scenario 132 — T119 fine adaptive residual on cap (cross-referenced from sim_t119_residuo_adaptativo_fino.py)
+    print_t119_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
