@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 134 scenarios in the
-terminal (26 core scenarios computed here, 27–134 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 135 scenarios in the
+terminal (26 core scenarios computed here, 27–135 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3270,6 +3270,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T121_largura-com-reforco.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 121).
+
+135. T122 cap != 20% at extreme widths
+   (tese radical T122, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t122_teto_extremos.py` /
+   `results_t122_teto_extremos.csv` and
+   printed as Scenario 135. Closes T121's caveat:
+   pairs BT6D15, BT6D25, BT9D20, BT15D15,
+   BT15D25 and BT18D25, each partial, A75
+   cap-only and Q75B every-call floor, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps, over 2,000 seeded synthetic
+   90-day AR(1) paths per shape (GEOM/MIN25/
+   FIXO, same 30-day mean). The p90 maximum
+   deviation follows the cap (14.9-15.0% of NAV
+   at D15, 19.8-19.9% at BT9D20, 23.7-24.8% at
+   D25 with A75); a tight cap does not rescue
+   the wide band (BT15D15A75 loses to
+   BT9D20A75 on median NAV in 11 of 12 cells
+   and on fraction beating L1 in all, with
+   higher mean deviation) and a loose cap on a
+   wide band (BT15D25/BT18D25) only wins median
+   NAV at Fbar=50 in 6 of 6 cells, paying p90
+   24.8%, mean deviation 7.9-8.9% and lower
+   fraction beating L1. Decide with T26, T36,
+   T90-T121 and the section-10 package. Full
+   analysis in `teses-radicais/T122_teto-extremos.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 122).
 
 ## Limitations
 

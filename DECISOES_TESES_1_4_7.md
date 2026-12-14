@@ -4416,6 +4416,48 @@ T103, T104, T105, T106, T107, T108, T109, T110,
 T111, T112, T113, T114, T115, T116, T117, T118,
 T119, T120 e o pacote §10.
 
+## Tese 122 — Teto diferente de 20% nas larguras extremas (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T122_teto-extremos.md`;
+números de `simulation/sim_t122_teto_extremos.py`
+(self-checks OK, semente fixa 122), cenário 135 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T121: pares BT6D15, BT6D25,
+BT9D20 (âncora), BT15D15, BT15D25 e BT18D25 em
+parcial, A75 só-teto e Q75B em toda chamada, sob
+gas LIN/QUAD a F̄ ∈ {10; 50} US$/chamada,
+c = 10 bps, GEOM, MIN25 e FIXO (média 30), em
+2.000 caminhos AR(1) de 90 dias por forma. O p90
+do desvio máximo segue o teto (14,9–15,0% do NAV
+nos pares D15, 19,8–19,9% no BT9D20, 23,7–24,8%
+nos D25 com A75); teto apertado não resgata a
+banda larga (BT15D15A75 perde da âncora BT9D20A75
+em NAV mediano em 11 de 12 células e em fração
+vencendo o L1 em todas, com desvio médio maior);
+teto folgado na banda larga (BT15D25/BT18D25) só
+ganha NAV mediano a F̄ = 50 nas 6 células,
+pagando p90 de 24,8%, desvio médio de 7,9–8,9%
+e fração vencendo menor; BT6D15 compra a
+promessa mais forte e perde NAV a F̄ = 50 nas 6
+células.
+
+### Recomendação: banda, teto e dose não se substituem — candidato segue BT9D20A75/Q75B; par extremo só com promessa declarada e F̄ real cotado (M4)
+
+### O que o responsável pelo projeto precisa decidir (Tese 122)
+
+1. A promessa declarada é p90 ≤ 15%, ~20% ou
+   ~25% do NAV — e ela vale o NAV/confiabilidade
+   que cada par extremo cobra?
+2. Qual par (banda, teto), dado o F̄ real do
+   keeper (M4)?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116, T117, T118,
+T119, T120, T121 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4537,6 +4579,7 @@ T119, T120 e o pacote §10.
 - [ ] **Tese 119 (resíduo adaptativo fino no teto):** A85/A90 ainda entregam o p90 do teto (D15 14,9%, D20 19,9% do NAV, igual ao Q50) com US$ 0,7–3,3 mil a menos de giro que o A75, ao custo de 0–1 chamada a mais e ~1 ponto de fração vencendo o L1; A100 vaza o teto no p90 (D20 20,1–20,5%) porque o F do dia empurra o resíduo acima dele; A60 supera o A75 em fração vencendo em 35/36 células pagando giro; NAV mediano ambíguo. Qual resíduo-alvo? Decidir com a T26, T36, T90–T118 e o pacote §10.
 - [ ] **Tese 120 (reforço também na banda):** Q50B é quase redundante (fração vencendo o L1 e giro mediano idênticos ao Q50 nas 36 células; piso q na banda só morde fora do teto se banda/q < teto); Q75B/Q90B compram fração vencendo nas 36 células contra o A75 e desvio médio menor pagando US$ 8,2–25,6 mil de giro, NAV mediano ambíguo e p90 do teto imóvel. A promessa é p90 ou também confiabilidade? Decidir com a T26, T36, T90–T119 e o pacote §10.
 - [ ] **Tese 121 (largura da banda com reforço):** p90 do teto imóvel (19,8–19,9% do NAV) nas larguras BT6–BT18 com reforço só-teto; largura troca chamadas/giro por desvio médio e o ranking de NAV mediano inverte com o F̄ (BT15 ganha a F̄ = 50, perde a F̄ = 10; BT6 o inverso); Q75B vence o A75 em fração vencendo nas 48 células mas não resgata a confiabilidade da banda larga. Qual largura, dado o F real do keeper (M4)? Decidir com a T26, T36, T90–T120 e o pacote §10.
+- [ ] **Tese 122 (teto nas larguras extremas):** p90 segue o teto (D15 14,9–15,0% do NAV, D25 23,7–24,8% com A75); teto apertado não resgata a banda larga (BT15D15A75 perde da âncora em NAV mediano em 11/12 células e em fração vencendo em todas); teto folgado largo só ganha NAV a F̄ = 50 pagando promessa. Qual promessa p90 declarada e qual par (banda, teto), dado o F real do keeper (M4)? Decidir com a T26, T36, T90–T121 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4653,3 +4696,4 @@ T119, T120 e o pacote §10.
 - **Tese 119 (resíduo adaptativo fino no teto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t119_residuo_adaptativo_fino.py` (batem com `results_t119_residuo_adaptativo_fino.csv`, semente fixa 119, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, A90 mantém resíduo ~18,5% no salto +20% sem re-disparo e vale a rampa no salto +10%, A100 mira o teto, o F empurra acima e re-dispara em self-check), cenário 132 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), resíduo entre 90% e 100%, teto < 15%, BT6/BT15/BT18 com resíduo e c ≠ 10 bps fora da grade, sinal robusto é p90 no teto até A90 e acima dele no A100 e a troca giro × confiabilidade monotônica no resíduo, não o NAV mediano.
 - **Tese 120 (reforço também na banda):** criada e integrada 2026-12-14 — números verificados rodando `sim_t120_reforco_banda.py` (batem com `results_t120_reforco_banda.csv`, semente fixa 120, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, Q75B deixa ~3,2% pós-decisão no salto +6% de banda onde o Q75 só-teto deixa ~4,8% e Q50B iguala o Q50 no salto +10% de teto em self-check), cenário 133 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), resíduo adaptativo também na banda, piso entre 0,50 e 0,75, teto < 15%, BT6/BT15/BT18 com reforço e c ≠ 10 bps fora da grade, sinal robusto é a redundância aritmética do Q50B e a troca giro × confiabilidade do Q75B/Q90B, não o NAV mediano.
 - **Tese 121 (largura da banda com reforço):** criada e integrada 2026-12-14 — números verificados rodando `sim_t121_largura_reforco.py` (batem com `results_t121_largura_reforco.csv`, semente fixa 121, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, BT6D20Q75B deixa ~3,2% pós-decisão no salto +6% onde BT15D20/BT18D20 nem chamam e carregam ~12,8%, e no salto +10% de teto o BT18D20Q75B deixa ~5,6% contra ~16,7% do parcial em self-check), cenário 134 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), teto ≠ 20% nas larguras extremas, resíduo adaptativo também na banda, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto é a escada largura × desvio médio com p90 imóvel e a inversão com o F̄, não o NAV mediano.
+- **Tese 122 (teto nas larguras extremas):** criada e integrada 2026-12-14 — números verificados rodando `sim_t122_teto_extremos.py` (batem com `results_t122_teto_extremos.csv`, semente fixa 122, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, BT6D15Q75B deixa ~3,2% pós-decisão no salto +6% sem disparo onde BT15D15 nem chama e carrega ~12,8%, BT15D25/BT18D25 nem chamam no salto +10% e carregam 22,2% e o BT6D15A75 mira resíduo de 11,25% em self-check), cenário 135 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), teto fora de {15%; 20%; 25%}, resíduo adaptativo também na banda, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto é o p90 seguindo o teto e o BT15D15 perdendo nos outros eixos, não o NAV mediano.

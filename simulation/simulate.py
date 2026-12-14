@@ -789,6 +789,8 @@ T120_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t120_reforco_banda.csv")
 T121_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t121_largura_reforco.csv")
+T122_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t122_teto_extremos.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7673,6 +7675,75 @@ def print_t121_comparison():
     print("the real keeper F (M4) picks the width.")
     print("Decide with T26, T36, T90-T120, section-10.")
 
+def print_t122_comparison():
+    """Scenario 135 — T122 cap != 20% at extreme widths.
+
+    Numbers come from
+    ``sim_t122_teto_extremos.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration
+    shape at the same 30-day mean, sigma 3.5%/day:
+    pairs BT6D15, BT6D25, BT9D20, BT15D15,
+    BT15D25 and BT18D25, each partial, A75
+    cap-only and Q75B every-call floor, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps. The p90 maximum deviation follows
+    the cap (14.9-15.0% of NAV at D15, 19.8-19.9%
+    at BT9D20, 23.7-24.8% at D25 with A75); a
+    tight cap does not rescue the wide band
+    (BT15D15A75 loses to BT9D20A75 on median NAV
+    in 11 of 12 cells and on fraction beating L1
+    in all) and a loose cap on a wide band only
+    wins median NAV at Fbar=50, paying a weaker
+    promise) and are read back from
+    ``results_t122_teto_extremos.csv``.
+    Full analysis in
+    ``teses-radicais/T122_teto-extremos.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 122).
+    """
+    print("\n== Scenario 135 — T122: cap != 20% at extreme widths ==")
+    print("p90 follows the cap; tight cap does not")
+    print("rescue the wide band, loose cap pays promise.")
+    print("Source: sim_t122_teto_extremos.py /")
+    print("results_t122_teto_extremos.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T122_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t122_teto_extremos.csv not found — run sim_t122_teto_extremos.py to generate it.")
+        return
+    wanted = [
+        ("T122-GEOM-LIN-F50C10-W10L10BT9D20A75", "GEOM NAV LIN Fbar=50 BT9D20A75 US$ (extra=beats L1)"),
+        ("T122-GEOM-LIN-F50C10-W10L10BT15D15A75", "GEOM NAV LIN Fbar=50 BT15D15A75 US$ (extra=beats)"),
+        ("T122-GEOM-LIN-F50C10-W10L10BT15D25A75", "GEOM NAV LIN Fbar=50 BT15D25A75 US$ (extra=beats)"),
+        ("T122-GEOM-LIN-F50C10-W10L10BT18D25A75", "GEOM NAV LIN Fbar=50 BT18D25A75 US$ (extra=beats)"),
+        ("T122-GEOM-LIN-F50C10-W10L10BT6D15A75", "GEOM NAV LIN Fbar=50 BT6D15A75 US$ (extra=beats)"),
+        ("T122-GEOM-LIN-F50C10-W10L10BT6D25A75", "GEOM NAV LIN Fbar=50 BT6D25A75 US$ (extra=beats)"),
+        ("T122-GEOM-LIN-F50C10-W10L10BT15D15A75M", "GEOM maxdev LIN Fbar=50 BT15D15A75 (extra=p90)"),
+        ("T122-GEOM-LIN-F50C10-W10L10BT18D25A75M", "GEOM maxdev LIN Fbar=50 BT18D25A75 (extra=p90)"),
+        ("T122-MIN25-QUAD-F10C10-W10L10BT6D15Q75B", "MIN25 NAV QUAD Fbar=10 BT6D15Q75B US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t122_teto_extremos.csv: {', '.join(missing)} — re-run sim_t122_teto_extremos.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: cap sets the p90 promise, width sets")
+    print("calls/mean deviation, dose buys reliability")
+    print("— no extreme pair dominates BT9D20A75.")
+    print("Decide with T26, T36, T90-T121, section-10.")
+
 
 def main():
     scenarios = []
@@ -8439,6 +8510,9 @@ def main():
 
     # Scenario 134 — T121 band width with reinforcement (cross-referenced from sim_t121_largura_reforco.py)
     print_t121_comparison()
+
+    # Scenario 135 — T122 cap != 20% at extreme widths (cross-referenced from sim_t122_teto_extremos.py)
+    print_t122_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
