@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 149 scenarios in the
-terminal (26 core scenarios computed here, 27–149 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 150 scenarios in the
+terminal (26 core scenarios computed here, 27–150 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3717,6 +3717,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    the section-10 package. Full analysis in
    `teses-radicais/T136_casamento-alfa.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 136).
+
+150. T137 gamma level under alpha < 2 (tese radical
+   T137, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t137_gamma_alfa.py` /
+   `results_t137_gamma_alfa.csv` and printed as
+   Scenario 150. Closes T136's caveat (gamma-eq
+   != 0.08 under alpha < 2 off-grid): pairs
+   BT9D15, BT9D20 (anchor) and BT9D25 UT675, UT45
+   on BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent in {0.04, 0.08, 0.16}
+   (G04/G08/G16), m = 10% of NAV, p in {0, 0.5}
+   (P00/P50), n in {1, 4} slices (redundant cells
+   not simulated), over 2,000 seeded synthetic
+   90-day AR(1) paths per shape (GEOM/MIN25/FIXO,
+   same 30-day mean). The s*(gamma)/s*(0.08) ratio
+   follows gamma/0.08 in both alpha, slightly
+   superlinear (anchor n=4, p=0 medians 0.53/2.18
+   A150 and 0.51/2.13 A175 against 0.50/2.00
+   predicted); anchor advantage over L1 grows with
+   gamma (US$ 3,663 to 5,463 A150, US$ 3,551 to
+   4,965 A175); UT45 negative in all 18
+   combinations this seed (median -US$ 245 to
+   -49 — sign flipped across seeds 134-137); cap
+   unmoved. Decide with T26, T36, T90-T136 and
+   the section-10 package. Full analysis in
+   `teses-radicais/T137_gamma-alfa.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 137).
 
 ## Limitations
 
