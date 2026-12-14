@@ -801,6 +801,8 @@ T126_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t126_teto_alvo_absoluto.csv")
 T127_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t127_custo_proporcional.csv")
+T128_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t128_impacto_superlinear.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -8092,6 +8094,72 @@ def print_t127_comparison():
     print("Decide with T26, T36, T90-T126, section-10.")
 
 
+def print_t128_comparison():
+    """Scenario 141 — T128 superlinear impact in trade size.
+
+    Numbers come from
+    ``sim_t128_impacto_superlinear.py`` (2,000
+    seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor),
+    BT9D25, BT6D15 and BT15D25 partial and UT675,
+    UT45 on BT9D20/BT9D25 and A75 on BT9D20, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps linear plus quadratic impact
+    gamma*trade^2/NAV, gamma in {0, 0.01, 0.04,
+    0.08}. The cap ranking does not flip and the
+    tight cap improves with gamma, but strong dose
+    erodes: UT45 wins fraction beating L1 in 8/12
+    cells at gamma=0 and only 2/12 at gamma=0.08)
+    and are read back from
+    ``results_t128_impacto_superlinear.csv``.
+    Full analysis in
+    ``teses-radicais/T128_impacto-superlinear.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 128).
+    """
+    print("\n== Scenario 141 — T128: superlinear impact in trade size ==")
+    print("Cap ranking holds; strong dose (UT45) erodes")
+    print("as quadratic impact gamma grows.")
+    print("Source: sim_t128_impacto_superlinear.py /")
+    print("results_t128_impacto_superlinear.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T128_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t128_impacto_superlinear.csv not found — run sim_t128_impacto_superlinear.py to generate it.")
+        return
+    wanted = [
+        ("T128-GEOM-LIN-F50G00-W10L10BT9D15UT675", "GEOM NAV LIN Fbar=50 g=0 BT9D15UT675 US$ (extra=beats L1)"),
+        ("T128-GEOM-LIN-F50G00-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 g=0 BT9D20UT675 US$ (extra=beats)"),
+        ("T128-GEOM-LIN-F50G08-W10L10BT9D15UT675", "GEOM NAV LIN Fbar=50 g=.08 BT9D15UT675 US$ (extra=beats)"),
+        ("T128-GEOM-LIN-F50G08-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 g=.08 BT9D20UT675 US$ (extra=beats)"),
+        ("T128-GEOM-LIN-F50G08-W10L10BT9D25UT45", "GEOM NAV LIN Fbar=50 g=.08 BT9D25UT45 US$ (extra=beats)"),
+        ("T128-GEOM-LIN-F50G08-W10L10BT9D20UT45", "GEOM NAV LIN Fbar=50 g=.08 BT9D20UT45 US$ (extra=beats)"),
+        ("T128-MIN25-QUAD-F10G08-W10L10BT9D15UT675M", "MIN25 maxdev QUAD Fbar=10 g=.08 BT9D15UT675 (extra=p90)"),
+        ("T128-MIN25-QUAD-F10G08-W10L10BT9D25UT675M", "MIN25 maxdev QUAD Fbar=10 g=.08 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t128_impacto_superlinear.csv: {', '.join(missing)} — re-run sim_t128_impacto_superlinear.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: UT45 only under weak impact; UT675")
+    print("under strong impact. Cap by declared promise.")
+    print("Decide with T26, T36, T90-T127, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -8875,6 +8943,9 @@ def main():
 
     # Scenario 140 — T127 proportional cost c off 10 bps (cross-referenced from sim_t127_custo_proporcional.py)
     print_t127_comparison()
+
+    # Scenario 141 — T128 superlinear impact in trade size (cross-referenced from sim_t128_impacto_superlinear.py)
+    print_t128_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 140 scenarios in the
-terminal (26 core scenarios computed here, 27–140 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 141 scenarios in the
+terminal (26 core scenarios computed here, 27–141 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3444,6 +3444,36 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T127_custo-proporcional.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 127).
+
+141. T128 superlinear impact in trade size (tese
+   radical T128, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t128_impacto_superlinear.py` /
+   `results_t128_impacto_superlinear.csv` and
+   printed as Scenario 141. Closes T127's caveat:
+   pairs BT9D15, BT9D20 (anchor), BT9D25, BT6D15
+   and BT15D25 partial and UT675, UT45 on
+   BT9D20/BT9D25 and A75 on BT9D20, under LIN/QUAD
+   correlated gas at Fbar US$ 10/50, c = 10 bps
+   linear plus quadratic impact gamma*trade^2/NAV,
+   gamma in {0, 0.01, 0.04, 0.08} (0/10/40/80 extra
+   bps on a 10%-of-NAV trade), over 2,000 seeded
+   synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The cap
+   ranking does not flip and the tight cap improves
+   (D15 wins fraction beating L1 11/12 cells at
+   gamma=0, 12/12 at gamma>=0.04, loses median
+   NAV; D25 loses fraction in all 12 at every
+   gamma; max-deviation p90 flat in gamma
+   14.9%/19.8%/24.7% of NAV), but strong dose
+   erodes: UT45 vs UT675 wins fraction 8/12 cells
+   at gamma=0 and only 2/12 at gamma=0.08, median
+   NAV 5/12 to 0/12. Decide with T26, T36,
+   T90-T127 and the section-10 package. Full
+   analysis in
+   `teses-radicais/T128_impacto-superlinear.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 128).
 
 ## Limitations
 

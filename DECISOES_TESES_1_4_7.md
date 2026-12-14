@@ -4660,6 +4660,52 @@ T111, T112, T113, T114, T115, T116, T117, T118,
 T119, T120, T121, T122, T123, T124, T125, T126 e o
 pacote §10.
 
+## Tese 128 — Impacto superlinear no tamanho do trade (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T128_impacto-superlinear.md`;
+números de `simulation/sim_t128_impacto_superlinear.py`
+(self-checks OK, semente fixa 128), cenário 141 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T127: pares BT9D15, BT9D20
+(âncora), BT9D25, BT6D15 e BT15D25 em parcial e
+UT675, UT45 nos pares BT9D20/BT9D25 e A75 no BT9D20,
+sob gas LIN/QUAD a F̄ ∈ {10; 50} US$/chamada,
+c = 10 bps linear mais impacto quadrático
+γ·trade²/NAV, γ ∈ {0; 0,01; 0,04; 0,08} (0/10/40/80
+bps extras num trade de 10% do NAV), GEOM, MIN25 e
+FIXO (média 30), em 2.000 caminhos AR(1) de 90 dias
+por forma. O ranking de teto não inverte e o
+apertado melhora (D15 ganha fração vencendo o L1
+11/12 células a γ = 0 e 12/12 a γ ≥ 0,04, perdendo
+NAV mediano; D25 perde fração nas 12 em todo γ;
+p90 do desvio máximo imóvel em γ:
+14,9%/19,8%/24,7% do NAV), mas a dose forte erode:
+UT45 contra UT675 ganha fração vencendo em 8/12
+células a γ = 0 e só 2/12 a γ = 0,08, NAV mediano
+5/12 → 0/12; o A75 (dose fraca) empata a fração
+6/12 a γ = 0,08. Quadrático premia fracionar e taxa
+o trade grande do disparo.
+
+### Recomendação: dose condicional ao impacto cotado (M4) — UT45 só sob impacto fraco (γ ≲ 0,01), UT675 sob impacto forte; teto D15/D20 pela promessa declarada, como na T126
+
+### O que o responsável pelo projeto precisa decidir (Tese 128)
+
+1. A curva de impacto da venue (M4) entra nos
+   pré-requisitos da dose (não do teto), com UT45
+   condicionado a impacto fraco?
+2. A execução pode fracionar a chamada do disparo
+   no tempo (TWAP), cortando o termo quadrático e
+   resgatando a dose forte — ou o disparo é trade
+   único?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116, T117, T118,
+T119, T120, T121, T122, T123, T124, T125, T126,
+T127 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4787,6 +4833,7 @@ pacote §10.
 - [ ] **Tese 125 (alvo absoluto só no teto):** UT675 = U675 exato no BT15 e a ≤US$ 16,20 de NAV no BT9 — a dose só importa no teto; escalonado U90T45 colapsa no UT45 (exato BT9/BT15); UT45 ganha fração vencendo do U675 em 10–11/12 por largura pagando US$ 1,1–3,8 mil de giro. Alvo no teto 4,5% ou 6,75%? Qual largura, dado o F real (M4)? Decidir com a T26, T36, T90–T124 e o pacote §10.
 - [ ] **Tese 126 (teto ≠ 20% com alvo absoluto):** o teto manda no p90 do desvio máximo (D15 14,9%, D20 19,8%, D25 24,6–24,7% do NAV) e a dose manda na confiabilidade (UT675 ganha fração vencendo do A75 em 10–12/12 por par); BT9D15 ganha fração e perde NAV nas 12 células contra a âncora, BT9D25 perde fração nas 12 e nem UT45 resgata. Promessa declara p90 de 15%, 20% ou 25%? Decidir com a T26, T36, T90–T125 e o pacote §10.
 - [ ] **Tese 127 (custo proporcional c):** nenhum ranking de teto/dose inverte entre 5 e 40 bps (D15 ganha fração e perde NAV, D25 perde fração mesmo com UT45, p90 imóvel em c); c só move banda × L1 diário (vantagem mediana da âncora US$ 2.630 → US$ 3.474). Cotação de c (M4) sai dos pré-requisitos de teto/dose e fica só na viabilidade? Reabrir se c > 40 bps ou superlinear? Decidir com a T26, T36, T90–T126 e o pacote §10.
+- [ ] **Tese 128 (impacto superlinear):** teto não inverte e o apertado melhora com γ (D15 fração 11/12 → 12/12, D25 perde fração 12/12 em todo γ, p90 imóvel), mas a dose forte erode (UT45 fração 8/12 → 2/12 e NAV 5/12 → 0/12 de γ = 0 a 0,08; A75 empata 6/12). Dose condicional à curva de impacto cotada (M4) e/ou fracionar a chamada (TWAP)? Decidir com a T26, T36, T90–T127 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4909,3 +4956,4 @@ pacote §10.
 - **Tese 125 (alvo absoluto só no teto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t125_residuo_absoluto_teto.py` (batem com `results_t125_residuo_absoluto_teto.csv`, semente fixa 125, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, UT675 não morde fora do teto no salto +6% e mira 6,75% no salto +10%, U90T45 mira 9,0%/4,5% nos degraus banda/teto e UT15 = A75 no salto +20% em self-check), cenário 138 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), alvo só-teto entre 4,5% e 6,75%, teto ≠ 20% com alvo absoluto, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto são as igualdades exatas UT675 = U675 no BT15 e U90T45 = UT45 no BT9/BT15 e o UT45 ganhando fração vencendo em 10–11 de 12 por largura, não o NAV mediano.
 - **Tese 126 (teto ≠ 20% com alvo absoluto):** criada e integrada 2026-12-14 — números verificados rodando `sim_t126_teto_alvo_absoluto.py` (batem com `results_t126_teto_alvo_absoluto.csv`, semente fixa 126, trocas medianas 3 nas três formas e fração de dias φ<0 de 48,9% GEOM / 50,0% MIN25/FIXO, BT9D15UT675 mira 6,75% e A75 mira 11,25% no salto +10%, BT9D25 não chama no salto +10% com ou sem UT45, UT1125 = A75 a teto 15% e UT1875 = A75 a teto 25% no salto +20% em self-check), cenário 139 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas (M4), teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75%, piso entre 0,50 e 0,75 e c ≠ 10 bps fora da grade, sinal robusto são o p90 seguindo o teto, o D15 ganhando fração vencendo e perdendo NAV nas 12 células e o D25/UT45 não resgatando a fração vencendo, não o NAV mediano.
 - **Tese 127 (custo proporcional c):** criada e integrada 2026-12-14 — números verificados rodando `sim_t127_custo_proporcional.py` (batem com `results_t127_custo_proporcional.csv`, semente fixa 127, trocas medianas 3 nas três formas e fração de dias φ<0 de 48,9% GEOM / 50,0% MIN25 / 51,1% FIXO, identidade de c no salto único +10% — chamadas/giro independem de c e o NAV cai exatamente c × giro — em self-check), cenário 140 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), c > 40 bps, c superlinear no tamanho, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a ausência de inversão de ranking entre 5 e 40 bps e o p90 imóvel em c, não o NAV mediano.
+- **Tese 128 (impacto superlinear):** criada e integrada 2026-12-14 — números verificados rodando `sim_t128_impacto_superlinear.py` (batem com `results_t128_impacto_superlinear.csv`, semente fixa 128, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, identidades de c e de γ no salto único +10% — γ = 0 reproduz o linear exato e o NAV cai exatamente c·giro + γ·giro²/NAV pré-custo — em self-check), cenário 141 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ > 0,08, forma raiz-quadrada de impacto, impacto como fração do NAV (capacidade T43), fracionamento/TWAP dentro da chamada, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a erosão monotônica do UT45 em γ (8→7→5→2 células) e o p90 imóvel, não o NAV mediano.
