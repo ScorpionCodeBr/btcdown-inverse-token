@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 128 scenarios in the
-terminal (26 core scenarios computed here, 27–128 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 129 scenarios in the
+terminal (26 core scenarios computed here, 27–129 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3079,6 +3079,36 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T115_banda-teto-desvio.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 115).
+
+129. T116 full reset on the cap trigger (tese
+   radical T116, added 2026-12-14): not computed
+   by `simulate.py` — cross-referenced from
+   `sim_t116_reset_teto.py` /
+   `results_t116_reset_teto.csv` and printed as
+   Scenario 129. Closes T115's caveat: the T115
+   (band, cap) pairs with a full reset (lambda=1)
+   only when the deviation cap triggers, band-only
+   calls staying partial, under LIN/QUAD
+   correlated gas at Fbar US$ 10/50, c = 10 bps,
+   over 2,000 seeded synthetic 90-day AR(1) paths
+   per shape (GEOM/MIN25/FIXO, same 30-day mean).
+   The reset delivers the cap at p90, not at the
+   median: maximum carried deviation p90 falls to
+   just under the nominal cap in every pair (D15
+   24.8-25.8% -> 14.9% of NAV, D20 27.3-28.1% ->
+   19.8%, D25 30.0-30.9% -> 24.7%) while the
+   median barely moves at D20/D25 (19.9% ->
+   18.8-18.9%); calls fall 1-3, turnover rises
+   US$ 12.6k-38.0k, median NAV vs the partial
+   pair is ambiguous (-US$ 859.43 to +US$ 370.67)
+   and the fraction beating L1 rises in all 72
+   cells. BT12D20R loses to plain BT6 at Fbar=10
+   in all 6 cells. Candidate gains a third axis
+   (band, cap, reset?). Decide with T26, T36,
+   T90-T115 and the section-10 package. Full
+   analysis in `teses-radicais/T116_reset-total-teto.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 116).
 
 ## Limitations
 

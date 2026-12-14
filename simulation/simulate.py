@@ -777,6 +777,8 @@ T114_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t114_largura_extrema_espera.csv")
 T115_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t115_banda_teto_desvio.csv")
+T116_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t116_reset_teto.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7227,6 +7229,81 @@ def print_t115_comparison():
     print("matched to M4 F and the promised deviation.")
     print("Decide with T26, T36, T90-T114, section-10.")
 
+def print_t116_comparison():
+    """Scenario 129 — T116 full reset on the cap trigger.
+
+    Numbers come from
+    ``sim_t116_reset_teto.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day: the
+    T115 (band, cap) pairs with a full reset
+    (lambda = 1) only when the deviation cap
+    triggers, band-only calls staying partial,
+    under LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps. The reset delivers the cap at p90,
+    not at the median: maximum carried deviation
+    p90 falls to just under the nominal cap in
+    every pair (D15 24.8-25.8% -> 14.9% of NAV,
+    D20 27.3-28.1% -> 19.8%, D25 30.0-30.9% ->
+    24.7%) while the median barely moves at
+    D20/D25; calls fall 1-3, turnover rises
+    US$ 12.6k-38.0k, median NAV is ambiguous
+    (-US$ 859.43 to +US$ 370.67 vs the partial
+    pair) and the fraction beating L1 rises in
+    all 72 pair x mode x shape x Fbar cells.
+    BT12D20R loses to plain BT6 at Fbar=10 in all
+    6 cells — the T115 dominance was the partial
+    pair's) and are read back from
+    ``results_t116_reset_teto.csv``.
+    Full analysis in
+    ``teses-radicais/T116_reset-total-teto.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 116).
+    """
+    print("\n== Scenario 129 — T116: full reset on cap trigger ==")
+    print("Reset delivers the deviation cap at p90")
+    print("(D20: 27.3-28.1% -> 19.8% of NAV), not at")
+    print("the median; calls fall, turnover rises,")
+    print("fraction beating L1 rises in 72/72 cells.")
+    print("Source: sim_t116_reset_teto.py /")
+    print("results_t116_reset_teto.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T116_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t116_reset_teto.csv not found — run sim_t116_reset_teto.py to generate it.")
+        return
+    wanted = [
+        ("T116-GEOM-LIN-F50C10-W10L10BT9D20", "GEOM NAV LIN Fbar=50 BT9D20 US$ (extra=beats L1)"),
+        ("T116-GEOM-LIN-F50C10-W10L10BT9D20R", "GEOM NAV LIN Fbar=50 BT9D20R US$ (extra=beats)"),
+        ("T116-GEOM-LIN-F50C10-W10L10BT9D20M", "GEOM max deviation LIN Fbar=50 BT9D20 (extra=p90)"),
+        ("T116-GEOM-LIN-F50C10-W10L10BT9D20RM", "GEOM max deviation LIN Fbar=50 BT9D20R (extra=p90)"),
+        ("T116-GEOM-LIN-F50C10-W10L10BT12D20R", "GEOM NAV LIN Fbar=50 BT12D20R US$ (extra=beats)"),
+        ("T116-GEOM-LIN-F50C10-W10L10BT12D20", "GEOM NAV LIN Fbar=50 BT12D20 US$ (extra=beats)"),
+        ("T116-MIN25-QUAD-F10C10-W10L10BT9D20R", "MIN25 NAV QUAD Fbar=10 BT9D20R US$ (extra=beats)"),
+        ("T116-MIN25-QUAD-F10C10-W10L10BT9D20", "MIN25 NAV QUAD Fbar=10 BT9D20 US$ (extra=beats)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t116_reset_teto.csv: {', '.join(missing)} — re-run sim_t116_reset_teto.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: candidate gains a third axis")
+    print("(band, cap, reset?) — reset if the promise")
+    print("is p90 deviation, partial if median.")
+    print("Decide with T26, T36, T90-T115, section-10.")
+
 
 def main():
     scenarios = []
@@ -7975,6 +8052,9 @@ def main():
 
     # Scenario 128 — T115 wide band + deviation cap (cross-referenced from sim_t115_banda_teto_desvio.py)
     print_t115_comparison()
+
+    # Scenario 129 — T116 full reset on cap trigger (cross-referenced from sim_t116_reset_teto.py)
+    print_t116_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
