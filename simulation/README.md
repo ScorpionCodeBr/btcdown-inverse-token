@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 127 scenarios in the
-terminal (26 core scenarios computed here, 27–127 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 128 scenarios in the
+terminal (26 core scenarios computed here, 27–128 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3044,6 +3044,41 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T114_largura-extrema-espera.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 114).
+
+128. T115 wide band with a deviation cap (OR trigger)
+   (tese radical T115, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t115_banda_teto_desvio.py` /
+   `results_t115_banda_teto_desvio.csv` and
+   printed as Scenario 128. Prices the promise
+   T114 left open: BT6/BT9/BT12 plus a pre-call
+   deviation cap of 15/20/25/30% of NAV as an OR
+   trigger (the trade band alone needs deviation
+   >= band/lambda — BT9 at lambda=0.25 only calls
+   at 36% deviation), under LIN/QUAD correlated
+   gas at Fbar US$ 10/50, c = 10 bps, over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The cap
+   delivers: BT9 median maximum carried deviation
+   falls from 30.6-31.0% of NAV (p90 35.9-36.7%)
+   to 19.9% (p90 27.4-28.1%) with a 20% cap,
+   calling 16-17x vs 14x and costing US$ 84.33 to
+   US$ 252.20 of median NAV at Fbar=10 and
+   US$ 214.34 to US$ 521.16 at Fbar=50, while the
+   fraction beating L1 rises with the cap. At
+   Fbar=50 BT12D20 (13 calls, 19.9% max deviation)
+   dominates BT6 (21 calls, 23.2%) on NAV, calls
+   and deviation in all 6 mode x shape cells
+   (+US$ 80.05 to +US$ 412.02); at Fbar=10 the
+   sign flips in 5 of 6. Caps at or above
+   band/0.25 never bind (BT6D25/BT6D30 identical
+   to BT6). Candidate becomes a (band, cap) pair
+   matched to the M4 F and the promised deviation.
+   Decide with T26, T36, T90-T114 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T115_banda-teto-desvio.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 115).
 
 ## Limitations
 

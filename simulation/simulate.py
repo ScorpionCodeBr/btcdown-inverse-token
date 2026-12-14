@@ -775,6 +775,8 @@ T113_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t113_banda_larga_casada.csv")
 T114_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t114_largura_extrema_espera.csv")
+T115_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t115_banda_teto_desvio.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -7156,6 +7158,76 @@ def print_t114_comparison():
     print("Decide with T26, T36, T90-T113, section-10.")
 
 
+def print_t115_comparison():
+    """Scenario 128 — T115 wide band + deviation cap.
+
+    Numbers come from
+    ``sim_t115_banda_teto_desvio.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day:
+    BT6/BT9/BT12 with a pre-call deviation cap of
+    15/20/25/30% of NAV as an OR trigger, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps. The cap buys the promise back:
+    BT9 median maximum carried deviation falls from
+    30.6-31.0% of NAV to 19.9% with a 20% cap
+    (16-17 calls vs 14), costing US$ 84.33 to
+    US$ 252.20 of median NAV at Fbar=10 and
+    US$ 214.34 to US$ 521.16 at Fbar=50; BT12D20
+    (13 calls, 19.9%) dominates BT6 (21 calls,
+    23.2%) on NAV, calls and deviation in all 6
+    mode x shape cells at Fbar=50, and caps at or
+    above band/0.25 never bind — BT6D25/BT6D30 are
+    identical to BT6) and are read back from
+    ``results_t115_banda_teto_desvio.csv``.
+    Full analysis in
+    ``teses-radicais/T115_banda-teto-desvio.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 115).
+    """
+    print("\n== Scenario 128 — T115: wide band + deviation cap (OR) ==")
+    print("A 20% deviation cap cuts BT9 max deviation")
+    print("from ~31% to ~20% of NAV for a modest NAV cost;")
+    print("BT12D20 dominates BT6 at Fbar=50.")
+    print("Source: sim_t115_banda_teto_desvio.py /")
+    print("results_t115_banda_teto_desvio.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T115_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t115_banda_teto_desvio.csv not found — run sim_t115_banda_teto_desvio.py to generate it.")
+        return
+    wanted = [
+        ("T115-GEOM-LIN-F50C10-W10L10BT9", "GEOM NAV LIN Fbar=50 BT9 US$ (extra=beats L1)"),
+        ("T115-GEOM-LIN-F50C10-W10L10BT9D20", "GEOM NAV LIN Fbar=50 BT9D20 US$ (extra=beats)"),
+        ("T115-GEOM-LIN-F50C10-W10L10BT9M", "GEOM max deviation LIN Fbar=50 BT9 (extra=p90)"),
+        ("T115-GEOM-LIN-F50C10-W10L10BT9D20M", "GEOM max deviation LIN Fbar=50 BT9D20 (extra=p90)"),
+        ("T115-GEOM-LIN-F50C10-W10L10BT12D20", "GEOM NAV LIN Fbar=50 BT12D20 US$ (extra=beats)"),
+        ("T115-GEOM-LIN-F50C10-W10L10BT6", "GEOM NAV LIN Fbar=50 BT6 US$ (extra=beats L1)"),
+        ("T115-MIN25-QUAD-F10C10-W10L10BT9D20", "MIN25 NAV QUAD Fbar=10 BT9D20 US$ (extra=beats)"),
+        ("T115-MIN25-QUAD-F10C10-W10L10BT9", "MIN25 NAV QUAD Fbar=10 BT9 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t115_banda_teto_desvio.csv: {', '.join(missing)} — re-run sim_t115_banda_teto_desvio.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: candidate becomes a (band, cap) pair")
+    print("matched to M4 F and the promised deviation.")
+    print("Decide with T26, T36, T90-T114, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -7900,6 +7972,9 @@ def main():
 
     # Scenario 127 — T114 extreme width + waiting (cross-referenced from sim_t114_largura_extrema_espera.py)
     print_t114_comparison()
+
+    # Scenario 128 — T115 wide band + deviation cap (cross-referenced from sim_t115_banda_teto_desvio.py)
+    print_t115_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
