@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 121 scenarios in the
-terminal (26 core scenarios computed here, 27–121 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 122 scenarios in the
+terminal (26 core scenarios computed here, 27–122 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2838,6 +2838,36 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T108_banda-delta.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 108).
+
+122. T109 volatility-correlated gas
+   (tese radical T109, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t109_gas_correlacionado.py` /
+   `results_t109_gas_correlacionado.csv` and printed
+   as Scenario 122. Closes the T106-T108 caveat:
+   same mean call cost Fbar allocated as CONST,
+   LIN (F proportional to |r|) or QUAD (F
+   proportional to r^2), for L1/W10L10 daily,
+   W10L10 under BT3/BD3/BD12 and the BT3 oracle,
+   at Fbar US$ 10/50 crossed with c 0/10 bps, over
+   2,000 seeded synthetic 90-day AR(1) paths per
+   shape (GEOM/MIN25/FIXO, same 30-day mean). The
+   correlation is a selective tax on the band: mean
+   F paid per call is 0.98-1.00x Fbar for daily
+   policies, 1.34-1.35x (LIN) and 1.50-1.51x
+   (QUAD) under BT3, up to 1.94-1.98x under
+   BD12/QUAD; BT3 drag at Fbar=50, c=10 bps rises
+   from US$ 2,079.53-2,100.04 (CONST) to
+   US$ 2,713.92-2,748.93 (LIN) and
+   US$ 2,994.97-3,028.32 (QUAD), from ~42% to
+   ~56%/~63% of the daily L1 drag. The T108 ranking
+   (BD12 > BT3 > BD3 > daily) never inverts; quote
+   F conditional on call days at M4, not the
+   calendar mean. Decide with T26, T36, T90-T108
+   and the section-10 package. Full analysis in
+   `teses-radicais/T109_gas-correlacionado.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 109).
 
 ## Limitations
 

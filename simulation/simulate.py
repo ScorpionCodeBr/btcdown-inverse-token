@@ -763,6 +763,8 @@ T107_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t107_custo_combinado.csv")
 T108_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t108_banda_delta.csv")
+T109_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t109_gas_correlacionado.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6739,6 +6741,73 @@ def print_t108_comparison():
     print("Decide with T26, T36, T90-T107, section-10.")
 
 
+def print_t109_comparison():
+    """Scenario 122 — T109 volatility-correlated gas.
+
+    Numbers come from ``sim_t109_gas_correlacionado.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: same mean call cost Fbar allocated as
+    CONST, LIN (F proportional to |r|) or QUAD
+    (F proportional to r^2), for L1/W10L10 daily,
+    W10L10 under BT3/BD3/BD12 and the BT3 oracle, at
+    Fbar US$ 10/50 crossed with c 0/10 bps — the band
+    pays 1.34-1.51x Fbar per call under BT3 and up to
+    ~2x under BD12/QUAD while daily policies pay
+    ~1x, the BT3 drag rises ~US$ 640 (LIN) to ~US$ 920
+    (QUAD) at Fbar=50, c=10 bps, and the T108 ranking
+    never inverts) and are read back from
+    ``results_t109_gas_correlacionado.csv``.
+    Full analysis in
+    ``teses-radicais/T109_gas-correlacionado.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 109).
+    """
+    print("\n== Scenario 122 — T109: correlated gas ==")
+    print("Same mean F, allocated to volatile days:")
+    print("the band pays 1.34-1.51x Fbar per call")
+    print("(BT3; BD12 up to ~2x), daily pays ~1x;")
+    print("the T108 ranking never inverts.")
+    print("Source: sim_t109_gas_correlacionado.py /")
+    print("results_t109_gas_correlacionado.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T109_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t109_gas_correlacionado.csv not found — run sim_t109_gas_correlacionado.py to generate it.")
+        return
+    wanted = [
+        ("T109-GEOM-CONST-F50C10-W10L10BT3D", "GEOM drag CONST Fbar=50 c=10 BT3 US$ (extra=drag/NAV0)"),
+        ("T109-GEOM-LIN-F50C10-W10L10BT3D", "GEOM drag LIN Fbar=50 c=10 BT3 US$ (extra=drag/NAV0)"),
+        ("T109-GEOM-QUAD-F50C10-W10L10BT3D", "GEOM drag QUAD Fbar=50 c=10 BT3 US$ (extra=drag/NAV0)"),
+        ("T109-GEOM-QUAD-F50C10-W10L10BT3G", "GEOM avg F/call QUAD BT3 US$ (extra=xFbar)"),
+        ("T109-GEOM-QUAD-F50C10-L1G", "GEOM avg F/call QUAD L1 daily US$ (extra=xFbar)"),
+        ("T109-MIN25-QUAD-F50C10-W10L10BD12", "MIN25 NAV QUAD Fbar=50 c=10 BD12 US$ (extra=beats L1)"),
+        ("T109-FIXO-QUAD-F50C10-W10L10BT3", "FIXO NAV QUAD Fbar=50 c=10 BT3 US$ (extra=beats L1)"),
+        ("T109-FIXO-QUAD-F50C10-W10L10BD12G", "FIXO avg F/call QUAD BD12 US$ (extra=xFbar)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t109_gas_correlacionado.csv: {', '.join(missing)} — re-run sim_t109_gas_correlacionado.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: quote F conditional on call days")
+    print("(1.3-2.0x the calendar mean) at M4;")
+    print("band ~3% and the T108 ranking survive.")
+    print("Decide with T26, T36, T90-T108, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -7465,6 +7534,9 @@ def main():
 
     # Scenario 121 — T108 band on delta deviation (cross-referenced from sim_t108_banda_delta.py)
     print_t108_comparison()
+
+    # Scenario 122 — T109 volatility-correlated gas (cross-referenced from sim_t109_gas_correlacionado.py)
+    print_t109_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
