@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 114 scenarios in the
-terminal (26 core scenarios computed here, 27–114 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 115 scenarios in the
+terminal (26 core scenarios computed here, 27–115 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2646,6 +2646,32 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T101_duracoes-assimetricas.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 101).
+
+115. T102 duration-distribution shape (tese
+   radical T102, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t102_forma_duracao.py` /
+   `results_t102_forma_duracao.csv` and printed as
+   Scenario 115. Closes T101's caveat (geometric
+   durations, no minimum): five shapes at the same
+   30-day mean in both regimes (geometric, minimum
+   15, minimum 25, fixed 30, 5/55-day mixture),
+   over 2,000 seeded synthetic 90-day AR(1) paths
+   per shape. Regularity blinds the estimator:
+   ramp-30 captures 45.6% of the oracle gain under
+   geometric durations and 50.6% under the mixture,
+   but 5.1% (minimum 15), -3.2% (minimum 25) and
+   -17.5% (fixed, beats lambda=1 on only 41.2% of
+   paths); the oracle prize stays US$ 2,251.20-
+   2,521.36 in every shape. Capture follows the
+   share of days in regimes longer than the window
+   (91.7% mixture, 72.3% geometric, 54.6%, 40.2%,
+   0% fixed). Verdict: the M9 must measure the
+   duration distribution, not just the mean pair.
+   Decide with T26, T36, T90-T101 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T102_forma-duracao.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 102).
 
 ## Limitations
 

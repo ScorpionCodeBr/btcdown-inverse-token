@@ -3584,6 +3584,42 @@ caminhos. A janela dupla ressuscita sob assimetria
 Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97, T98, T99, T100 e o pacote §10.
 
+## Tese 102 — Forma da duração: regime regular cega o estimador (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T102_forma-duracao.md`;
+números de `simulation/sim_t102_forma_duracao.py`
+(self-checks OK, semente fixa 102), cenário 115 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T101 (geométrica sem mínimo): mesma
+duração média de 30 dias nos dois regimes, cinco formas
+(GEOM, MIN15, MIN25, FIXO, MISTURA 5/55), em 2.000
+caminhos AR(1) de 90 dias por forma. Regularidade
+destrói a captura da rampa 30: GEOM 45,6% e MISTURA
+50,6% do ganho do oráculo contra MIN15 5,1%, MIN25
+−3,2% e FIXO −17,5% (vence o λ = 1 em só 41,2% dos
+caminhos; a dupla não resgata, −19,9%). O prêmio do
+oráculo fica entre US$ 2.251,20 e US$ 2.521,36 em
+todas as formas — some a visão, não o prêmio. A
+captura segue a fração de dias em regimes mais longos
+que a janela (MISTURA 91,7%, GEOM 72,3%, MIN15 54,6%,
+MIN25 40,2%, FIXO 0%): a cauda longa é o que dá
+janelas puras ao estimador.
+
+### Recomendação: o M9 mede a distribuição de durações — sobretudo a fração de dias em regimes mais longos que a janela — e não só o par de médias da T101; a geométrica das T100–T101 era generosa com o estimador
+
+### O que o responsável pelo projeto precisa decidir (Tese 102)
+
+1. O M9 mede a forma da distribuição de durações
+   (fração de dias em regimes > janela), além do par
+   (D−, D+) da T101?
+2. Se a duração típica real for regular e perto da
+   janela, o λ adaptativo com essa janela é arquivado
+   (ou a janela encolhe — pergunta não medida)?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97, T98, T99, T100, T101 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3685,6 +3721,7 @@ T95, T96, T97, T98, T99, T100 e o pacote §10.
 - [ ] **Tese 99 (janela dupla):** discordância de sinal φ̂30/φ̂60 como alarme recupera a troca (54,3%/54,3% contra 11,9%/34,7% da janela 60), melhor na troca a cada 30 dias (44,8%), tudo colapsa a cada 15 dias (≤9,8%). Fecha a família na janela dupla p/ o M9, com λ = 1 se a troca for ≤15 dias? Decidir junto com a T26, T36, T90–T98 e o pacote §10.
 - [ ] **Tese 100 (troca aleatória/Markov):** com duração média D = 15 aleatória a captura é 32,9% (rampa 30) / 26,8% (dupla), não o colapso ≤9,8% do relógio da T99; a dupla não vence a rampa 30 em nenhum D. Arquiva a dupla, volta a rampa 30 como referência e o M9 mede a distribuição de durações? Decidir junto com a T26, T36, T90–T99 e o pacote §10.
 - [ ] **Tese 101 (durações assimétricas):** quem é longo manda — captura da rampa 30 de 3,8% em (15,60) contra 85,4% em (60,15) e 37,0% em (30,90) contra 87,6% em (90,30); prêmio do oráculo US$ 868,37 contra US$ 4.028,74; a dupla ressuscita sob assimetria (19,0%/91,3%). O M9 mede o par (D−, D+) e a decisão λ adaptativo/dupla espera esse par? Decidir junto com a T26, T36, T90–T100 e o pacote §10.
+- [ ] **Tese 102 (forma da duração):** mesma média de 30 dias, regularidade cega o estimador — captura da rampa 30 de 45,6% (GEOM) e 50,6% (MISTURA 5/55) contra 5,1% (MIN15), −3,2% (MIN25) e −17,5% (FIXO); prêmio do oráculo estável (US$ 2.251,20–2.521,36). O M9 mede a distribuição (fração de dias em regimes > janela), não só o par de médias? Decidir junto com a T26, T36, T90–T101 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3781,3 +3818,4 @@ T95, T96, T97, T98, T99, T100 e o pacote §10.
 - **Tese 99 (janela dupla):** criada e integrada 2026-12-13 — números verificados rodando `sim_t99_janela_dupla.py` (batem com `results_t99_janela_dupla.csv`, semente fixa 99, mapas e oráculo conferidos), cenário 112 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ e períodos de troca 15/30/45 dias são grade; troca periódica determinística não é processo aleatório; histórico prévio de 90 dias generoso com janela 60/dupla; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 100 (troca aleatória/Markov):** criada e integrada 2026-12-13 — números verificados rodando `sim_t100_troca_markov.py` (batem com `results_t100_troca_markov.csv`, semente fixa 100, rampa e oráculo conferidos), cenário 113 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/D em grade; Markov simétrico de dois estados com durações geométricas é o processo aleatório mais simples, não o real; comparação com a T99 entre processos diferentes (estacionário 50/50 aqui, início em −0,4 lá); diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 101 (durações assimétricas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t101_duracoes_assimetricas.py` (batem com `results_t101_duracoes_assimetricas.csv`, semente fixa 101, rampa e oráculo conferidos, frações medianas de dias φ<0 conferem com a estacionária de cada par), cenário 114 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/pares em grade; durações geométricas sem duração mínima nem φ contínuo; captura é razão de medianas e instável com prêmio pequeno ((15,60): denominador US$ 868,37, ler com a taxa de vitória de 25,6%); diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 102 (forma da duração):** criada e integrada 2026-12-14 — números verificados rodando `sim_t102_forma_duracao.py` (batem com `results_t102_forma_duracao.csv`, semente fixa 102, médias de duração conferidas analítica e empiricamente, trocas medianas 3 e fração de dias φ<0 entre 49,4% e 50,0% em todas as formas), cenário 115 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas em grade; janela (30) igual à duração média (30) maximiza a ressonância da FIXO e janela menor sob duração regular não foi medida; φ e durações simétricos entre regimes; captura é razão de medianas; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.

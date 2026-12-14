@@ -749,6 +749,8 @@ T100_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t100_troca_markov.csv")
 T101_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t101_duracoes_assimetricas.csv")
+T102_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t102_forma_duracao.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6292,6 +6294,68 @@ def print_t101_comparison():
     print("Decide with T26, T36, T90-T100, section-10.")
 
 
+def print_t102_comparison():
+    """Scenario 115 — T102 duration-distribution shape.
+
+    Numbers come from ``sim_t102_forma_duracao.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean in both
+    regimes, sigma 3.5%/day, 90-day warm-up from the
+    same process: regular durations blind the
+    estimator — ramp-30 captures 45.6% of the oracle
+    gain under geometric durations and 50.6% under a
+    5/55-day mixture, but 5.1% with a 15-day minimum,
+    -3.2% with a 25-day minimum and -17.5% at fixed
+    30 days; capture follows the share of days in
+    regimes longer than the window) and are read back
+    from ``results_t102_forma_duracao.csv``.
+    Full analysis in
+    ``teses-radicais/T102_forma-duracao.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 102).
+    """
+    print("\n== Scenario 115 — T102: duration shape ==")
+    print("Regular regimes blind the estimator;")
+    print("the long tail is what it sees.")
+    print("Source: sim_t102_forma_duracao.py /")
+    print("results_t102_forma_duracao.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T102_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t102_forma_duracao.csv not found — run sim_t102_forma_duracao.py to generate it.")
+        return
+    wanted = [
+        ("T102-GEOM-RAMPA30T", "GEOM turnover ramp30 US$ (extra=capture)"),
+        ("T102-MISTURA-RAMPA30T", "MISTURA 5/55 turnover ramp30 US$ (extra=capture)"),
+        ("T102-MIN15-RAMPA30T", "MIN15 turnover ramp30 US$ (extra=capture)"),
+        ("T102-MIN25-RAMPA30T", "MIN25 turnover ramp30 US$ (extra=capture)"),
+        ("T102-FIXO-RAMPA30T", "FIXO turnover ramp30 US$ (extra=capture)"),
+        ("T102-FIXO-DUPLAT", "FIXO turnover dual US$ (extra=capture)"),
+        ("T102-FIXO-RAMPA30", "FIXO median NAV ramp30 US$ (extra=beats L1)"),
+        ("T102-MISTURA-RAMPA30", "MISTURA median NAV ramp30 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t102_forma_duracao.csv: {', '.join(missing)} — re-run sim_t102_forma_duracao.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: M9 measures the duration distribution,")
+    print("not just the mean pair (T101).")
+    print("Decide with T26, T36, T90-T101, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -6997,6 +7061,9 @@ def main():
 
     # Scenario 114 — T101 asymmetric durations (cross-referenced from sim_t101_duracoes_assimetricas.py)
     print_t101_comparison()
+
+    # Scenario 115 — T102 duration shape (cross-referenced from sim_t102_forma_duracao.py)
+    print_t102_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

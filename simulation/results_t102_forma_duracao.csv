@@ -1,0 +1,67 @@
+key,descricao,valor_usd,extra
+T102-S1,"sanidade rampa phi_hat=-0,05",0.6250,0.6250
+T102-GEOM-TROCAS,forma GEOM media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T102-GEOM-L1,forma GEOM media 30d 90d mediana NAV L1 US$ (extra=vence lambda=1),86048.8182,0.0000
+T102-GEOM-L1L,"forma GEOM media 30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T102-GEOM-L1T,forma GEOM media 30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),441451.1142,0.0000
+T102-GEOM-ORACULO,forma GEOM media 30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),88300.0196,0.9115
+T102-GEOM-ORACULOL,"forma GEOM media 30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T102-GEOM-ORACULOT,forma GEOM media 30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),278507.9197,1.0000
+T102-GEOM-RAMPA30,forma GEOM media 30d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),87075.4105,0.5795
+T102-GEOM-RAMPA30L,"forma GEOM media 30d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.6427,0.5333
+T102-GEOM-RAMPA30T,forma GEOM media 30d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),293607.8300,0.4560
+T102-GEOM-DUPLA,forma GEOM media 30d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),86995.8575,0.5590
+T102-GEOM-DUPLAL,"forma GEOM media 30d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.6563,0.5333
+T102-GEOM-DUPLAT,forma GEOM media 30d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),299119.7564,0.4207
+T102-MIN15-TROCAS,forma MIN15 media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.4944
+T102-MIN15-L1,forma MIN15 media 30d 90d mediana NAV L1 US$ (extra=vence lambda=1),85301.1507,0.0000
+T102-MIN15-L1L,"forma MIN15 media 30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T102-MIN15-L1T,forma MIN15 media 30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),434849.1006,0.0000
+T102-MIN15-ORACULO,forma MIN15 media 30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87725.9901,0.9540
+T102-MIN15-ORACULOL,"forma MIN15 media 30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6292,0.4944
+T102-MIN15-ORACULOT,forma MIN15 media 30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),277451.6462,1.0000
+T102-MIN15-RAMPA30,forma MIN15 media 30d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),85425.7077,0.4750
+T102-MIN15-RAMPA30L,"forma MIN15 media 30d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.6337,0.5444
+T102-MIN15-RAMPA30T,forma MIN15 media 30d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),297392.3996,0.0514
+T102-MIN15-DUPLA,forma MIN15 media 30d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),85525.6290,0.4695
+T102-MIN15-DUPLAL,"forma MIN15 media 30d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.6524,0.5444
+T102-MIN15-DUPLAT,forma MIN15 media 30d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),303489.1058,0.0926
+T102-MIN25-TROCAS,forma MIN25 media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T102-MIN25-L1,forma MIN25 media 30d 90d mediana NAV L1 US$ (extra=vence lambda=1),85017.7574,0.0000
+T102-MIN25-L1L,"forma MIN25 media 30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T102-MIN25-L1T,forma MIN25 media 30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),437880.0758,0.0000
+T102-MIN25-ORACULO,forma MIN25 media 30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87539.1178,0.9615
+T102-MIN25-ORACULOL,"forma MIN25 media 30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T102-MIN25-ORACULOT,forma MIN25 media 30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),282426.8200,1.0000
+T102-MIN25-RAMPA30,forma MIN25 media 30d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),84936.3677,0.4285
+T102-MIN25-RAMPA30L,"forma MIN25 media 30d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.6391,0.5444
+T102-MIN25-RAMPA30T,forma MIN25 media 30d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),305152.3545,-0.0323
+T102-MIN25-DUPLA,forma MIN25 media 30d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),85094.2953,0.4140
+T102-MIN25-DUPLAL,"forma MIN25 media 30d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.6697,0.5444
+T102-MIN25-DUPLAT,forma MIN25 media 30d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),316122.9507,0.0304
+T102-FIXO-TROCAS,forma FIXO media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T102-FIXO-L1,forma FIXO media 30d 90d mediana NAV L1 US$ (extra=vence lambda=1),85081.5913,0.0000
+T102-FIXO-L1L,"forma FIXO media 30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T102-FIXO-L1T,forma FIXO media 30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439303.1578,0.0000
+T102-FIXO-ORACULO,forma FIXO media 30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87398.3091,0.9590
+T102-FIXO-ORACULOL,"forma FIXO media 30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T102-FIXO-ORACULOT,forma FIXO media 30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),283008.7755,1.0000
+T102-FIXO-RAMPA30,forma FIXO media 30d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),84677.1310,0.4115
+T102-FIXO-RAMPA30L,"forma FIXO media 30d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.6237,0.5556
+T102-FIXO-RAMPA30T,forma FIXO media 30d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),303132.4166,-0.1746
+T102-FIXO-DUPLA,forma FIXO media 30d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),84619.8930,0.4165
+T102-FIXO-DUPLAL,"forma FIXO media 30d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.6602,0.5556
+T102-FIXO-DUPLAT,forma FIXO media 30d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),314812.1504,-0.1993
+T102-MISTURA-TROCAS,forma MISTURA media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T102-MISTURA-L1,forma MISTURA media 30d 90d mediana NAV L1 US$ (extra=vence lambda=1),84926.1711,0.0000
+T102-MISTURA-L1L,"forma MISTURA media 30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T102-MISTURA-L1T,forma MISTURA media 30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440657.8838,0.0000
+T102-MISTURA-ORACULO,forma MISTURA media 30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87215.0371,0.9250
+T102-MISTURA-ORACULOL,"forma MISTURA media 30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T102-MISTURA-ORACULOT,forma MISTURA media 30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),280339.0401,1.0000
+T102-MISTURA-RAMPA30,forma MISTURA media 30d 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),86084.9571,0.6650
+T102-MISTURA-RAMPA30L,"forma MISTURA media 30d lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.6316,0.5333
+T102-MISTURA-RAMPA30T,forma MISTURA media 30d 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),290505.3036,0.5063
+T102-MISTURA-DUPLA,forma MISTURA media 30d 90d mediana NAV DUPLA US$ (extra=vence lambda=1),86073.6731,0.6340
+T102-MISTURA-DUPLAL,"forma MISTURA media 30d lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.6454,0.5222
+T102-MISTURA-DUPLAT,forma MISTURA media 30d 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),293645.9427,0.5013
