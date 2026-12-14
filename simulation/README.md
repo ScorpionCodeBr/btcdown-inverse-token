@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 147 scenarios in the
-terminal (26 core scenarios computed here, 27–147 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 148 scenarios in the
+terminal (26 core scenarios computed here, 27–148 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3657,6 +3657,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T134_permanente-expoente.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 134).
+
+148. T135 fine p under alpha < 2 (tese radical T135,
+   added 2026-12-14): not computed by `simulate.py`
+   — cross-referenced from `sim_t135_p_fino.py` /
+   `results_t135_p_fino.csv` and printed as
+   Scenario 148. Closes T134's caveat (fine p
+   0.25/0.75 off-grid): pairs BT9D15, BT9D20
+   (anchor) and BT9D25 UT675, UT45 on
+   BT9D20/BT9D25 and A75 on BT9D20, under LIN/QUAD
+   correlated gas at Fbar US$ 10/50, c = 10 bps
+   linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175), p in
+   {0, 0.25, 0.5, 0.75} (P00/P25/P50/P75) matched
+   to the quadratic at m = 10% of NAV,
+   gamma-equivalent 0.08, n in {1, 4, 8} slices
+   (redundant cells not simulated), over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). No
+   curvature: the s*(p)/s*(0) ratio follows (1-p)
+   at the quarters (anchor n=4 medians
+   0.72/0.49/0.25 A150 and 0.72/0.47/0.24 A175
+   against 0.75/0.50/0.25 predicted). UT45
+   unseparated (median difference -US$ 77 to
+   +US$ 5; T134 found -247 to -171 — seed noise);
+   cap unmoved. Decide with T26, T36, T90-T134 and
+   the section-10 package. Full analysis in
+   `teses-radicais/T135_p-fino.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 135).
 
 ## Limitations
 
