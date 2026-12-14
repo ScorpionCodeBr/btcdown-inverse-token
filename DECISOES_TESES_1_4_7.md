@@ -3488,6 +3488,38 @@ mediano 0,94 a φ = +0,1; binário janela 60 captura
 Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97 e o pacote §10.
 
+## Tese 99 — Janela dupla: discordância de sinal como alarme de troca (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T99_janela-dupla.md`;
+números de `simulation/sim_t99_janela_dupla.py`
+(self-checks OK, semente fixa 99), cenário 112 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T98 (troca única no dia 45, taxas
+intermediárias não medidas): janela dupla (rampa 0,10
+sobre φ̂60, cai para φ̂30 quando os sinais discordam)
+e trocas periódicas a cada 30/15 dias, em 2.000
+caminhos AR(1) de 90 dias por regime. A dupla recupera
+quase toda a perda da janela 60 na troca única
+(54,3%/54,3% de captura contra 61,5%/56,4% da janela
+30 e 11,9%/34,7% da 60), é a melhor na troca a cada
+30 dias (44,8%) e tudo colapsa na troca a cada 15 dias
+(dupla 8,1%, janela 30 9,8%, janela 60 −0,6%). Com φ
+estável captura 98,7% a φ = −0,4; a dose a φ = +0,1
+volta para perto da janela 30.
+
+### Recomendação: janela dupla é a forma de referência da família se a taxa de troca for de 30 dias ou mais; troca a cada 15 dias ou menos desliga o λ adaptativo inteiro (λ = 1) — o M9 mede a taxa antes de qualquer adoção
+
+### O que o responsável pelo projeto precisa decidir (Tese 99)
+
+1. A família λ adaptativo fecha na janela dupla como
+   forma de referência para o M9 testar?
+2. Se o M9 medir troca de sinal a cada ≤15 dias, o
+   λ adaptativo é arquivado e o reset cheio segue?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97, T98 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3586,6 +3618,7 @@ T95, T96, T97 e o pacote §10.
 - [ ] **Tese 96 (λ contínuo):** λ proporcional a φ̂ nunca chega ao canto onde φ é negativo (captura 86,3% a φ = −0,4 e 33,9% a φ = −0,1, contra 99,5%/76,5% do binário — que sobrevive ao φ pequeno), mas conserta a dose onde φ ≥ 0 (λ médio 0,85–0,93 contra 0,57–0,72 no canto por viés) e ganha a troca para momentum (62,4% contra 53,5%); EWMA dominado. Se λ adaptativo entrar, dose cheia ou proporcional declarada? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95 e o pacote §10.
 - [ ] **Tese 97 (λ com rampa curta):** rampa de largura 0,10 recupera a captura (97,5% a φ = −0,4, 63,7% a φ = −0,1) com dose intermediária onde φ ≥ 0 (λ médio 0,65–0,79) e trocas equilibradas (66,8%/66,0%); degrau −0,15 tem a melhor dose mas captura só 32,1% a φ = −0,1. Fecha a família na rampa 0,10 como referência para o M9? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95, T96 e o pacote §10.
 - [ ] **Tese 98 (rampa fina e janela 60):** larguras finas 0,05/0,075 compram ~1 ponto de captura a φ = −0,4 (96,1% contra 94,9%) cobrando dose; janela 60 domina com φ estável (captura 100,0% a φ = −0,4, λ mediano 0,94 a φ = +0,1) mas colapsa na troca de regime (−2,3%/32,6% contra 46,5%/68,7% da janela 30). Fecha a família em rampa 0,10/janela 30 e o M9 mede a taxa de troca? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95, T96, T97 e o pacote §10.
+- [ ] **Tese 99 (janela dupla):** discordância de sinal φ̂30/φ̂60 como alarme recupera a troca (54,3%/54,3% contra 11,9%/34,7% da janela 60), melhor na troca a cada 30 dias (44,8%), tudo colapsa a cada 15 dias (≤9,8%). Fecha a família na janela dupla p/ o M9, com λ = 1 se a troca for ≤15 dias? Decidir junto com a T26, T36, T90–T98 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3679,3 +3712,4 @@ T95, T96, T97 e o pacote §10.
 - **Tese 96 (λ contínuo):** criada e integrada 2026-12-13 — números verificados rodando `sim_t96_lambda_continuo.py` (batem com `results_t96_lambda_continuo.csv`, semente fixa 96, mapa e oráculo conferidos), cenário 109 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; k ∈ {0,9375; 1,875} sem varredura fina nem mapa não-linear; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking (a φ ≥ 0 o robusto é a dose, não o NAV); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 97 (λ com rampa curta):** criada e integrada 2026-12-13 — números verificados rodando `sim_t97_lambda_rampa.py` (batem com `results_t97_lambda_rampa.csv`, semente fixa 97, mapas e oráculo conferidos), cenário 110 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; larguras {0,10; 0,15; 0,20} sem varredura fina nem janela 60; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking (a φ ≥ 0 o robusto é a dose, não o NAV); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 98 (rampa fina e janela 60):** criada e integrada 2026-12-13 — números verificados rodando `sim_t98_rampa_janela.py` (batem com `results_t98_rampa_janela.csv`, semente fixa 98, mapas e oráculo conferidos), cenário 111 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; troca de regime é degrau único no dia 45, taxas intermediárias não medidas, histórico prévio de 90 dias é generoso com a janela 60; diferenças abaixo de ~0,5% não são ranking (larguras finas empatam a φ = −0,1); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 99 (janela dupla):** criada e integrada 2026-12-13 — números verificados rodando `sim_t99_janela_dupla.py` (batem com `results_t99_janela_dupla.csv`, semente fixa 99, mapas e oráculo conferidos), cenário 112 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ e períodos de troca 15/30/45 dias são grade; troca periódica determinística não é processo aleatório; histórico prévio de 90 dias generoso com janela 60/dupla; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.

@@ -1,0 +1,128 @@
+key,descricao,valor_usd,extra
+T99-S1,"sanidade rampa15 phi_hat=-0,075",0.6250,0.6250
+T99-PHIm04-L1,PHIm04 90d mediana NAV L1 US$ (extra=vence lambda=1),84855.3434,0.0000
+T99-PHIm04-L1L,"PHIm04 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-PHIm04-L1T,PHIm04 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439588.1400,0.0000
+T99-PHIm04-ORACULO,PHIm04 90d mediana NAV ORACULO US$ (extra=vence lambda=1),89473.7831,0.9960
+T99-PHIm04-ORACULOL,"PHIm04 lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T99-PHIm04-ORACULOT,PHIm04 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),122392.6944,1.0000
+T99-PHIm04-RAMPA30,PHIm04 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),89394.1515,0.9935
+T99-PHIm04-RAMPA30L,"PHIm04 lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.2501,1.0000
+T99-PHIm04-RAMPA30T,PHIm04 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),128478.0671,0.9828
+T99-PHIm04-RAMPA60,PHIm04 90d mediana NAV RAMPA60 US$ (extra=vence lambda=1),89473.7831,0.9955
+T99-PHIm04-RAMPA60L,"PHIm04 lambda medio RAMPA60 (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T99-PHIm04-RAMPA60T,PHIm04 90d giro mediano RAMPA60 US$ (extra=captura do ganho do oraculo),123061.9874,1.0000
+T99-PHIm04-DUPLA,PHIm04 90d mediana NAV DUPLA US$ (extra=vence lambda=1),89413.9745,0.9945
+T99-PHIm04-DUPLAL,"PHIm04 lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.2500,1.0000
+T99-PHIm04-DUPLAT,PHIm04 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),126032.4811,0.9871
+T99-PHIm04-MEDIA,PHIm04 90d mediana NAV MEDIA US$ (extra=vence lambda=1),89449.5306,0.9965
+T99-PHIm04-MEDIAL,"PHIm04 lambda medio MEDIA (extra=fracao dias lambda<0,99)",0.2501,1.0000
+T99-PHIm04-MEDIAT,PHIm04 90d giro mediano MEDIA US$ (extra=captura do ganho do oraculo),126172.8129,0.9947
+T99-PHI0-L1,PHI0 90d mediana NAV L1 US$ (extra=vence lambda=1),84894.3751,0.0000
+T99-PHI0-L1L,"PHI0 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-PHI0-L1T,PHI0 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440073.2622,0.0000
+T99-PHI0-ORACULO,PHI0 90d mediana NAV ORACULO US$ (extra=vence lambda=1),84894.3751,0.0000
+T99-PHI0-ORACULOL,"PHI0 lambda medio ORACULO (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-PHI0-ORACULOT,PHI0 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),440073.2622,0.0000
+T99-PHI0-RAMPA30,PHI0 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),84925.8551,0.4650
+T99-PHI0-RAMPA30L,"PHI0 lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.6524,0.5889
+T99-PHI0-RAMPA30T,PHI0 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),312140.3603,0.0000
+T99-PHI0-RAMPA60,PHI0 90d mediana NAV RAMPA60 US$ (extra=vence lambda=1),85051.1934,0.3985
+T99-PHI0-RAMPA60L,"PHI0 lambda medio RAMPA60 (extra=fracao dias lambda<0,99)",0.7252,0.5667
+T99-PHI0-RAMPA60T,PHI0 90d giro mediano RAMPA60 US$ (extra=captura do ganho do oraculo),329586.6656,0.0000
+T99-PHI0-DUPLA,PHI0 90d mediana NAV DUPLA US$ (extra=vence lambda=1),84987.9171,0.4380
+T99-PHI0-DUPLAL,"PHI0 lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.6891,0.5889
+T99-PHI0-DUPLAT,PHI0 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),323258.8247,0.0000
+T99-PHI0-MEDIA,PHI0 90d mediana NAV MEDIA US$ (extra=vence lambda=1),84966.2133,0.4065
+T99-PHI0-MEDIAL,"PHI0 lambda medio MEDIA (extra=fracao dias lambda<0,99)",0.6881,0.7111
+T99-PHI0-MEDIAT,PHI0 90d giro mediano MEDIA US$ (extra=captura do ganho do oraculo),319280.0266,0.0000
+T99-PHIp01-L1,PHIp01 90d mediana NAV L1 US$ (extra=vence lambda=1),84770.8152,0.0000
+T99-PHIp01-L1L,"PHIp01 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-PHIp01-L1T,PHIp01 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),438816.0923,0.0000
+T99-PHIp01-ORACULO,PHIp01 90d mediana NAV ORACULO US$ (extra=vence lambda=1),84770.8152,0.0000
+T99-PHIp01-ORACULOL,"PHIp01 lambda medio ORACULO (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-PHIp01-ORACULOT,PHIp01 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),438816.0923,0.0000
+T99-PHIp01-RAMPA30,PHIp01 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),84445.4996,0.2730
+T99-PHIp01-RAMPA30L,"PHIp01 lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.8096,0.3667
+T99-PHIp01-RAMPA30T,PHIp01 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),370950.0736,0.0000
+T99-PHIp01-RAMPA60,PHIp01 90d mediana NAV RAMPA60 US$ (extra=vence lambda=1),84613.7047,0.1905
+T99-PHIp01-RAMPA60L,"PHIp01 lambda medio RAMPA60 (extra=fracao dias lambda<0,99)",0.9416,0.2000
+T99-PHIp01-RAMPA60T,PHIp01 90d giro mediano RAMPA60 US$ (extra=captura do ganho do oraculo),399147.9694,0.0000
+T99-PHIp01-DUPLA,PHIp01 90d mediana NAV DUPLA US$ (extra=vence lambda=1),84474.8451,0.2795
+T99-PHIp01-DUPLAL,"PHIp01 lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.8406,0.3556
+T99-PHIp01-DUPLAT,PHIp01 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),380118.1277,0.0000
+T99-PHIp01-MEDIA,PHIp01 90d mediana NAV MEDIA US$ (extra=vence lambda=1),84523.8927,0.1930
+T99-PHIp01-MEDIAL,"PHIp01 lambda medio MEDIA (extra=fracao dias lambda<0,99)",0.8726,0.4222
+T99-PHIp01-MEDIAT,PHIp01 90d giro mediano MEDIA US$ (extra=captura do ganho do oraculo),385259.5304,0.0000
+T99-TROCAmp-L1,TROCAmp 90d mediana NAV L1 US$ (extra=vence lambda=1),84846.8311,0.0000
+T99-TROCAmp-L1L,"TROCAmp lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-TROCAmp-L1T,TROCAmp 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440721.0902,0.0000
+T99-TROCAmp-ORACULO,TROCAmp 90d mediana NAV ORACULO US$ (extra=vence lambda=1),86940.1354,0.9705
+T99-TROCAmp-ORACULOL,"TROCAmp lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T99-TROCAmp-ORACULOT,TROCAmp 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),284361.6360,1.0000
+T99-TROCAmp-RAMPA30,TROCAmp 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),86134.5689,0.7680
+T99-TROCAmp-RAMPA30L,"TROCAmp lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.5165,0.6778
+T99-TROCAmp-RAMPA30T,TROCAmp 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),253883.5514,0.6152
+T99-TROCAmp-RAMPA60,TROCAmp 90d mediana NAV RAMPA60 US$ (extra=vence lambda=1),85095.3900,0.5240
+T99-TROCAmp-RAMPA60L,"TROCAmp lambda medio RAMPA60 (extra=fracao dias lambda<0,99)",0.4003,0.8444
+T99-TROCAmp-RAMPA60T,TROCAmp 90d giro mediano RAMPA60 US$ (extra=captura do ganho do oraculo),218880.2915,0.1187
+T99-TROCAmp-DUPLA,TROCAmp 90d mediana NAV DUPLA US$ (extra=vence lambda=1),85983.0372,0.7260
+T99-TROCAmp-DUPLAL,"TROCAmp lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.5000,0.6778
+T99-TROCAmp-DUPLAT,TROCAmp 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),249544.9242,0.5428
+T99-TROCAmp-MEDIA,TROCAmp 90d mediana NAV MEDIA US$ (extra=vence lambda=1),85517.3059,0.6665
+T99-TROCAmp-MEDIAL,"TROCAmp lambda medio MEDIA (extra=fracao dias lambda<0,99)",0.4584,0.8444
+T99-TROCAmp-MEDIAT,TROCAmp 90d giro mediano MEDIA US$ (extra=captura do ganho do oraculo),237067.5473,0.3203
+T99-TROCApm-L1,TROCApm 90d mediana NAV L1 US$ (extra=vence lambda=1),85325.2420,0.0000
+T99-TROCApm-L1L,"TROCApm lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-TROCApm-L1T,TROCApm 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),434390.7945,0.0000
+T99-TROCApm-ORACULO,TROCApm 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87477.6531,0.9770
+T99-TROCApm-ORACULOL,"TROCApm lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T99-TROCApm-ORACULOT,TROCApm 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),278811.0920,1.0000
+T99-TROCApm-RAMPA30,TROCApm 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),86538.6697,0.9325
+T99-TROCApm-RAMPA30L,"TROCApm lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.7417,0.3778
+T99-TROCApm-RAMPA30T,TROCApm 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),325480.9752,0.5638
+T99-TROCApm-RAMPA60,TROCApm 90d mediana NAV RAMPA60 US$ (extra=vence lambda=1),86071.7882,0.7925
+T99-TROCApm-RAMPA60L,"TROCApm lambda medio RAMPA60 (extra=fracao dias lambda<0,99)",0.8852,0.2000
+T99-TROCApm-RAMPA60T,TROCApm 90d giro mediano RAMPA60 US$ (extra=captura do ganho do oraculo),382397.0907,0.3468
+T99-TROCApm-DUPLA,TROCApm 90d mediana NAV DUPLA US$ (extra=vence lambda=1),86494.2494,0.9305
+T99-TROCApm-DUPLAL,"TROCApm lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.7682,0.3667
+T99-TROCApm-DUPLAT,TROCApm 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),335775.2104,0.5431
+T99-TROCApm-MEDIA,TROCApm 90d mediana NAV MEDIA US$ (extra=vence lambda=1),86365.2231,0.9465
+T99-TROCApm-MEDIAL,"TROCApm lambda medio MEDIA (extra=fracao dias lambda<0,99)",0.8116,0.3778
+T99-TROCApm-MEDIAT,TROCApm 90d giro mediano MEDIA US$ (extra=captura do ganho do oraculo),351423.6227,0.4832
+T99-TROCA30-L1,TROCA30 90d mediana NAV L1 US$ (extra=vence lambda=1),85516.7706,0.0000
+T99-TROCA30-L1L,"TROCA30 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-TROCA30-L1T,TROCA30 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),441093.0704,0.0000
+T99-TROCA30-ORACULO,TROCA30 90d mediana NAV ORACULO US$ (extra=vence lambda=1),88690.8662,0.9810
+T99-TROCA30-ORACULOL,"TROCA30 lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.5000,0.6667
+T99-TROCA30-ORACULOT,TROCA30 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),230122.7152,1.0000
+T99-TROCA30-RAMPA30,TROCA30 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),86914.2541,0.7720
+T99-TROCA30-RAMPA30L,"TROCA30 lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.5114,0.6778
+T99-TROCA30-RAMPA30T,TROCA30 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),247404.0780,0.4403
+T99-TROCA30-RAMPA60,TROCA30 90d mediana NAV RAMPA60 US$ (extra=vence lambda=1),86075.3741,0.5515
+T99-TROCA30-RAMPA60L,"TROCA30 lambda medio RAMPA60 (extra=fracao dias lambda<0,99)",0.4508,0.8222
+T99-TROCA30-RAMPA60T,TROCA30 90d giro mediano RAMPA60 US$ (extra=captura do ganho do oraculo),227023.2545,0.1760
+T99-TROCA30-DUPLA,TROCA30 90d mediana NAV DUPLA US$ (extra=vence lambda=1),86938.9664,0.7290
+T99-TROCA30-DUPLAL,"TROCA30 lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.5214,0.6778
+T99-TROCA30-DUPLAT,TROCA30 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),248291.1585,0.4481
+T99-TROCA30-MEDIA,TROCA30 90d mediana NAV MEDIA US$ (extra=vence lambda=1),86526.6159,0.6700
+T99-TROCA30-MEDIAL,"TROCA30 lambda medio MEDIA (extra=fracao dias lambda<0,99)",0.4868,0.9000
+T99-TROCA30-MEDIAT,TROCA30 90d giro mediano MEDIA US$ (extra=captura do ganho do oraculo),235454.6359,0.3182
+T99-TROCA15-L1,TROCA15 90d mediana NAV L1 US$ (extra=vence lambda=1),85142.1256,0.0000
+T99-TROCA15-L1L,"TROCA15 lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T99-TROCA15-L1T,TROCA15 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440940.1009,0.0000
+T99-TROCA15-ORACULO,TROCA15 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87451.8959,0.9620
+T99-TROCA15-ORACULOL,"TROCA15 lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T99-TROCA15-ORACULOT,TROCA15 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),287054.2029,1.0000
+T99-TROCA15-RAMPA30,TROCA15 90d mediana NAV RAMPA30 US$ (extra=vence lambda=1),85368.7516,0.3915
+T99-TROCA15-RAMPA30L,"TROCA15 lambda medio RAMPA30 (extra=fracao dias lambda<0,99)",0.5398,0.6889
+T99-TROCA15-RAMPA30T,TROCA15 90d giro mediano RAMPA30 US$ (extra=captura do ganho do oraculo),270773.7952,0.0981
+T99-TROCA15-RAMPA60,TROCA15 90d mediana NAV RAMPA60 US$ (extra=vence lambda=1),85128.9603,0.3565
+T99-TROCA15-RAMPA60L,"TROCA15 lambda medio RAMPA60 (extra=fracao dias lambda<0,99)",0.4686,0.8222
+T99-TROCA15-RAMPA60T,TROCA15 90d giro mediano RAMPA60 US$ (extra=captura do ganho do oraculo),240068.5670,-0.0057
+T99-TROCA15-DUPLA,TROCA15 90d mediana NAV DUPLA US$ (extra=vence lambda=1),85328.2301,0.3815
+T99-TROCA15-DUPLAL,"TROCA15 lambda medio DUPLA (extra=fracao dias lambda<0,99)",0.5395,0.6889
+T99-TROCA15-DUPLAT,TROCA15 90d giro mediano DUPLA US$ (extra=captura do ganho do oraculo),269009.7506,0.0806
+T99-TROCA15-MEDIA,TROCA15 90d mediana NAV MEDIA US$ (extra=vence lambda=1),85263.9170,0.3530
+T99-TROCA15-MEDIAL,"TROCA15 lambda medio MEDIA (extra=fracao dias lambda<0,99)",0.5104,0.9000
+T99-TROCA15-MEDIAT,TROCA15 90d giro mediano MEDIA US$ (extra=captura do ganho do oraculo),254913.8824,0.0527

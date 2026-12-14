@@ -743,6 +743,8 @@ T97_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t97_lambda_rampa.csv")
 T98_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t98_rampa_janela.csv")
+T99_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "results_t99_janela_dupla.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6104,6 +6106,68 @@ def print_t98_comparison():
 
 
 
+
+def print_t99_comparison():
+    """Scenario 112 — T99 dual window, frequent flips.
+
+    Numbers come from ``sim_t99_janela_dupla.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per regime,
+    sigma 3.5%/day, 90-day warm-up: dual window = ramp
+    0.10 on phi-hat60, switching to phi-hat30 when the
+    two signs disagree; flips every 30/15 days added.
+    Dual recovers most of window 60's flip loss
+    (54.3%/54.3% capture on day-45 flips vs 61.5%/56.4%
+    window 30 and 11.9%/34.7% window 60), is best at
+    30-day flips (44.8%), and everything collapses at
+    15-day flips (dual 8.1%, W30 9.8%, W60 -0.6%) --
+    faster than the short window, no estimator works)
+    and are read back from
+    ``results_t99_janela_dupla.csv``. Full analysis in
+    ``teses-radicais/T99_janela-dupla.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 99).
+    """
+    print("\n== Scenario 112 — T99: dual window ==")
+    print("Sign disagreement as flip alarm:")
+    print("near-best everywhere except 15-day flips.")
+    print("Source: sim_t99_janela_dupla.py /")
+    print("results_t99_janela_dupla.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T99_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t99_janela_dupla.csv not found — run sim_t99_janela_dupla.py to generate it.")
+        return
+    wanted = [
+        ("T99-PHIm04-DUPLAT", "phi=-0.4 turnover dual US$ (extra=capture)"),
+        ("T99-PHIp01-DUPLA", "phi=+0.1 median NAV dual US$ (extra=beat)"),
+        ("T99-TROCAmp-DUPLAT", "flip - to + turnover dual US$ (extra=capture)"),
+        ("T99-TROCAmp-RAMPA60T", "flip - to + turnover ramp60 US$ (extra=capture)"),
+        ("T99-TROCApm-DUPLAT", "flip + to - turnover dual US$ (extra=capture)"),
+        ("T99-TROCA30-DUPLAT", "flip/30d turnover dual US$ (extra=capture)"),
+        ("T99-TROCA15-DUPLAT", "flip/15d turnover dual US$ (extra=capture)"),
+        ("T99-TROCA15-RAMPA30T", "flip/15d turnover ramp30 US$ (extra=capture)"),
+        ("T99-TROCA15-RAMPA60T", "flip/15d turnover ramp60 US$ (extra=capture)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t99_janela_dupla.csv: {', '.join(missing)} — re-run sim_t99_janela_dupla.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: dual window is the family reference")
+    print("if flips are 30d+; at 15d, lambda=1.")
+    print("Decide with T26, T36, T90-T98, section-10.")
+
 def main():
     scenarios = []
 
@@ -6800,6 +6864,9 @@ def main():
 
     # Scenario 111 — T98 fine ramp and window 60 (cross-referenced from sim_t98_rampa_janela.py)
     print_t98_comparison()
+
+    # Scenario 112 — T99 dual window (cross-referenced from sim_t99_janela_dupla.py)
+    print_t99_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

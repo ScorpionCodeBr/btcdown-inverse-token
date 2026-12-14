@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 111 scenarios in the
-terminal (26 core scenarios computed here, 27–111 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 112 scenarios in the
+terminal (26 core scenarios computed here, 27–112 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2573,6 +2573,30 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T98_rampa-fina-janela60.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 98).
+
+112. T99 dual window and frequent flips (tese radical
+   T99, added 2026-12-13): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t99_janela_dupla.py` /
+   `results_t99_janela_dupla.csv` and printed as
+   Scenario 112. Closes T98's caveat (single day-45
+   flip, intermediate flip rates unmeasured): dual
+   window = ramp 0.10 on phi-hat60, switching to
+   phi-hat30 when signs disagree, plus flips every
+   30/15 days, over 2,000 seeded synthetic 90-day
+   AR(1) paths per regime. Dual recovers most of
+   window 60's flip loss (54.3%/54.3% capture vs
+   61.5%/56.4% window 30, 11.9%/34.7% window 60),
+   is best at 30-day flips (44.8%), and everything
+   collapses at 15-day flips (dual 8.1%, W30 9.8%,
+   W60 -0.6%). Stable phi=-0.4 capture 98.7%; dose
+   at phi=+0.1 back near window 30. Verdict: dual
+   is the family reference if flips are 30d+; at
+   15d the answer is lambda=1. Decide with T26,
+   T36, T90-T98 and the section-10 package. Full
+   analysis in `teses-radicais/T99_janela-dupla.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 99).
 
 ## Limitations
 
