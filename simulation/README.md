@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 124 scenarios in the
-terminal (26 core scenarios computed here, 27–124 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 125 scenarios in the
+terminal (26 core scenarios computed here, 27–125 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2932,6 +2932,41 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T111_limiar-teto-espera.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 111).
+
+125. T112 waiting threshold below 1.0x
+   (tese radical T112, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t112_limiar_baixo_espera.py` /
+   `results_t112_limiar_baixo_espera.csv` and
+   printed as Scenario 125. Sweeps below the edge
+   where the T111 optimum sat: BT3E1 (1-day patient
+   keeper) with deferral threshold
+   {0, 0.5, 0.75, 1.0, 1.25}x Fbar crossed with
+   deviation cap {20%, 30%, 40%} of NAV, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps, over 2,000 seeded synthetic
+   90-day AR(1) paths per shape (GEOM/MIN25/FIXO,
+   same 30-day mean). The optimum keeps sliding:
+   at Fbar=50 the best of the 15 cells is threshold
+   0 (always defer one day) in four of six
+   mode x shape combinations, 0.5x in one, 0.75x in
+   one; 0/30% beats BT3 by US$ 705.46-1,307.89
+   (LIN) and US$ 1,028.95-1,388.96 (QUAD) of median
+   NAV. But it is no longer gas timing: threshold 0
+   pays 0.94-1.22x Fbar per call (more than
+   threshold 1.0x) and wins by calling 19-20 times
+   vs 38-39 for BT3 — a slower reset cadence, at
+   carried deviation 6.1-6.6% of NAV and a lower
+   fraction of paths beating L1. Cap 30% suffices;
+   40% is noise. At Fbar=10 zero of 90 cells beat
+   BT3 (best -US$ 128.97). Compare threshold 0/30%
+   against a wide band without waiting at matched
+   call count before adopting the patient keeper.
+   Decide with T26, T36, T90-T111 and the section-10
+   package. Full analysis in
+   `teses-radicais/T112_limiar-baixo-espera.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 112).
 
 ## Limitations
 

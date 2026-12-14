@@ -769,6 +769,8 @@ T110_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t110_espera_gas.csv")
 T111_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t111_limiar_teto_espera.csv")
+T112_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t112_limiar_baixo_espera.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6942,6 +6944,72 @@ def print_t111_comparison():
     print("cap 10% means do not wait.")
     print("Decide with T26, T36, T90-T110, section-10.")
 
+def print_t112_comparison():
+    """Scenario 125 — T112 threshold below 1.0x.
+
+    Numbers come from ``sim_t112_limiar_baixo_espera.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: BT3E1 patient keeper swept over
+    deferral threshold {0, 0.5, 0.75, 1.0, 1.25}x
+    Fbar and deviation cap {20%, 30%, 40%} of NAV,
+    under LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps — the optimum keeps sliding to
+    threshold 0 (always defer one day), where waiting
+    stops being gas timing and becomes a slower reset
+    cadence: 19-20 calls vs 38-39 for BT3, higher
+    average F per call than threshold 1.0x, carried
+    deviation 6.1-6.6% of NAV; at Fbar=10 zero of 90
+    cells beat BT3) and are read back from
+    ``results_t112_limiar_baixo_espera.csv``.
+    Full analysis in
+    ``teses-radicais/T112_limiar-baixo-espera.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 112).
+    """
+    print("\n== Scenario 125 — T112: threshold below 1.0x ==")
+    print("Optimum slides to threshold 0 (always defer);")
+    print("waiting becomes slower reset cadence,")
+    print("not gas timing; Fbar=10 loses in 90/90 cells.")
+    print("Source: sim_t112_limiar_baixo_espera.py /")
+    print("results_t112_limiar_baixo_espera.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T112_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t112_limiar_baixo_espera.csv not found — run sim_t112_limiar_baixo_espera.py to generate it.")
+        return
+    wanted = [
+        ("T112-GEOM-LIN-F50C10-W10L10BT3", "GEOM NAV LIN Fbar=50 BT3 US$ (extra=beats L1)"),
+        ("T112-GEOM-LIN-F50C10-W10L10BT3E1L000T40", "GEOM NAV LIN Fbar=50 L0/T40 US$ (extra=beats)"),
+        ("T112-GEOM-LIN-F50C10-W10L10BT3E1L100T20", "GEOM NAV LIN Fbar=50 L1.0/T20 US$ (extra=beats)"),
+        ("T112-GEOM-LIN-F50C10-W10L10BT3E1L000T40C", "GEOM calls LIN L0/T40 (extra=carried deviation)"),
+        ("T112-GEOM-LIN-F50C10-W10L10BT3E1L000T40G", "GEOM avg F/call LIN L0/T40 US$ (extra=xFbar)"),
+        ("T112-FIXO-QUAD-F50C10-W10L10BT3E1L000T30", "FIXO NAV QUAD Fbar=50 L0/T30 US$ (extra=beats)"),
+        ("T112-GEOM-QUAD-F10C10-W10L10BT3E1L050T30", "GEOM NAV QUAD Fbar=10 L0.5/T30 US$ (extra=beats)"),
+        ("T112-GEOM-QUAD-F10C10-W10L10BT3", "GEOM NAV QUAD Fbar=10 BT3 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t112_limiar_baixo_espera.csv: {', '.join(missing)} — re-run sim_t112_limiar_baixo_espera.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: threshold has no interior optimum;")
+    print("compare L0/T30 vs wide band, matched calls,")
+    print("before adopting the patient keeper.")
+    print("Decide with T26, T36, T90-T111, section-10.")
+
 
 def main():
     scenarios = []
@@ -7678,6 +7746,9 @@ def main():
 
     # Scenario 124 — T111 waiting threshold/cap grid (cross-referenced from sim_t111_limiar_teto_espera.py)
     print_t111_comparison()
+
+    # Scenario 125 — T112 threshold below 1.0x (cross-referenced from sim_t112_limiar_baixo_espera.py)
+    print_t112_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
