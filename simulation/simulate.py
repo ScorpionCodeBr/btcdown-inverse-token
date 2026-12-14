@@ -809,6 +809,8 @@ T130_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t130_impacto_permanente.csv")
 T131_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t131_impacto_raiz.csv")
+T132_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t132_casamento_raiz.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -8372,6 +8374,74 @@ def print_t131_comparison():
     print("Decide with T26, T36, T90-T130, section-10.")
 
 
+def print_t132_comparison():
+    """Scenario 145 — T132 square-root impact match point.
+
+    Numbers come from
+    ``sim_t132_casamento_raiz.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day: pairs
+    BT9D15, BT9D20 (anchor) and BT9D25 UT675, UT45
+    on BT9D20/BT9D25 and A75 on BT9D20, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps linear plus impact in QUAD form or
+    RAIZ/Almgren matched to the quadratic at a trade
+    of m in {5%, 10%, 20%} of NAV (R05/R10/R20,
+    kappa = gamma*sqrt(m)), gamma-equivalent 0.08,
+    n in {1, 4, 8} slices; breakeven s* per extra
+    slice derived per cell). The anchor's median
+    edge over daily grows with m (US$ 3,765 QUAD,
+    3,860 R05, 4,237 R10, 4,785 R20 at n=1) and the
+    TWAP budget scales with sqrt(m) while staying
+    below the quadratic (anchor s* at n=4 US$ 12.86/
+    18.61/26.02 vs 35.03), and are read back from
+    ``results_t132_casamento_raiz.csv``. Full
+    analysis in ``teses-radicais/T132_casamento-raiz.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 132).
+    """
+    print("\n== Scenario 145 — T132: square-root impact match point ==")
+    print("Band edge grows with the match point;")
+    print("TWAP s* scales with sqrt(m), below QUAD.")
+    print("Source: sim_t132_casamento_raiz.py /")
+    print("results_t132_casamento_raiz.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T132_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t132_casamento_raiz.csv not found — run sim_t132_casamento_raiz.py to generate it.")
+        return
+    wanted = [
+        ("T132-GEOM-LIN-F50QUADG08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 QUAD n=1 anchor US$ (extra=beats L1)"),
+        ("T132-GEOM-LIN-F50R05G08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 R05 n=1 anchor US$ (extra=beats)"),
+        ("T132-GEOM-LIN-F50R20G08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 R20 n=1 anchor US$ (extra=beats)"),
+        ("T132-GEOM-LIN-F50R20G08N1-L1", "GEOM NAV LIN Fbar=50 R20 n=1 L1 US$ (extra=beats)"),
+        ("T132-GEOM-LIN-F50R05G08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice R05 n=4 anchor US$ (extra=NAV saved)"),
+        ("T132-GEOM-LIN-F50R20G08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice R20 n=4 anchor US$ (extra=NAV saved)"),
+        ("T132-MIN25-QUAD-F10R20G08N4-W10L10BT9D15UT675M", "MIN25 maxdev R20 Fbar=10 n=4 BT9D15UT675 (extra=p90)"),
+        ("T132-MIN25-QUAD-F10R20G08N4-W10L10BT9D25UT675M", "MIN25 maxdev R20 Fbar=10 n=4 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t132_casamento_raiz.csv: {', '.join(missing)} — re-run sim_t132_casamento_raiz.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: match point does not rescue daily;")
+    print("quote the whole impact curve (M4).")
+    print("Decide with T26, T36, T90-T131, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -9167,6 +9237,9 @@ def main():
 
     # Scenario 144 — T131 square-root (Almgren) impact (cross-referenced from sim_t131_impacto_raiz.py)
     print_t131_comparison()
+
+    # Scenario 145 — T132 square-root impact match point (cross-referenced from sim_t132_casamento_raiz.py)
+    print_t132_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 142 scenarios in the
-terminal (26 core scenarios computed here, 27–142 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 145 scenarios in the
+terminal (26 core scenarios computed here, 27–145 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3566,6 +3566,36 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T131_impacto-raiz-quadrada.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 131).
+
+145. T132 square-root impact match point (tese
+   radical T132, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t132_casamento_raiz.py` /
+   `results_t132_casamento_raiz.csv` and
+   printed as Scenario 145. Closes T131's caveat:
+   pairs BT9D15, BT9D20 (anchor) and BT9D25 UT675,
+   UT45 on BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps linear plus impact in QUAD form or
+   RAIZ/Almgren matched to the quadratic at a trade
+   of m in {5%, 10%, 20%} of NAV (kappa =
+   gamma*sqrt(m)), gamma-equivalent 0.08,
+   n in {1, 4, 8} slices, over 2,000 seeded
+   synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The
+   anchor's median edge over daily grows with m
+   (US$ 3,765 QUAD, 3,860 R05, 4,237 R10, 4,785 R20
+   at n=1) — T131's reading was no match-point
+   artifact — while the TWAP budget scales with
+   sqrt(m) below the quadratic (anchor n=4: s*
+   US$ 12.86/18.61/26.02 vs 35.03), before T130's
+   (1-p) discount; R20 at n=4 is exactly R05 at
+   n=1 in the CSV; UT45 unseparated; cap unmoved.
+   Decide with T26, T36, T90-T131 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T132_casamento-raiz.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 132).
 
 ## Limitations
 
