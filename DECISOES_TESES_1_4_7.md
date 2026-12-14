@@ -3806,6 +3806,49 @@ Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97, T98, T99, T100, T101, T102, T103, T104,
 T105, T106 e o pacote §10.
 
+## Tese 108 — Banda sobre o desvio de delta, não sobre o trade (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T108_banda-delta.md`;
+números de `simulation/sim_t108_banda_delta.py`
+(self-checks OK, semente fixa 108), cenário 121 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Testa a definição de banda da T106/T107:
+|trade-alvo| = λ × |desvio de delta|, então a λ = 0,25 a
+banda-trade de 3% só chama com desvio de 12% do NAV.
+W10L10 e oráculo sob BT3 (3% sobre o trade) contra
+BD3/BD6/BD12 (3%/6%/12% sobre o desvio pré-chamada
+|delta_pre + NAV| / NAV), a F ∈ {0; 10; 50} US$/chamada
+× c ∈ {0; 10} bps, sob GEOM, MIN25 e FIXO (média 30), em
+2.000 caminhos AR(1) de 90 dias por forma. A BD3 chama 63
+vezes contra 38 da BT3, carrega desvio médio de
+2,92–2,99% contra 3,95–4,00%, e perde NAV assim que a
+chamada custa (arrasto a F = 50, c = 10 bps de
+US$ 3.315,39–3.363,27 contra US$ 2.038,16–2.097,66); a
+BD6 iguala o número de chamadas (42) sem ganhar; a BD12
+(20 chamadas) tem o maior NAV W10L10 com F alto
+(US$ 84.669,47/85.717,36/86.476,72) ao preço de desvio
+médio carregado de 5,65–5,67%. Nenhuma banda diária limita
+o pico: o desvio máximo pré-chamada mediano fica entre
+19,2% e 26,4% em toda política, L1 diário incluído — a
+banda limita a persistência, nunca o salto de um dia.
+
+### Recomendação: manter a banda sobre |trade-alvo| ~3% do NAV; a largura é o eixo custo × fidelidade de delta, precificado pelo F real do M4
+
+### O que o responsável pelo projeto precisa decidir (Tese 108)
+
+1. A banda continua definida sobre o trade (BT3), com a
+   largura casada ao F cotado no M4 — aceitando desvio
+   médio carregado de ~4% (BT3) ou ~5,7% (BD12) se a
+   chamada for cara?
+2. O teto de desvio de delta entra na promessa do
+   produto? Se sim, ele exige keeper intradia (nenhuma
+   banda diária o entrega) e o custo disso entra no M4.
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97, T98, T99, T100, T101, T102, T103, T104,
+T105, T106, T107 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3913,6 +3956,7 @@ T105, T106 e o pacote §10.
 - [ ] **Tese 105 (custo do giro precificado):** custo linear de 0–10 bps sobre |trade| é aliado relativo do λ adaptativo (λ = 1 gira US$ 436.652,88–440.379,18 contra US$ 258.101–304.073; captura líquida do W10L10 sobe de 64,9%/47,8%/41,0% para 68,8%/52,8%/44,7% a 10 bps) e não muda o ranking da T104; em termos absolutos todo NAV cai. Custo linear sai das objeções e o custo fixo por trade entra na grade do M9/M4? Decidir junto com a T26, T36, T90–T104 e o pacote §10.
 - [ ] **Tese 106 (custo fixo por chamada):** fixo diário é imposto neutro (90 chamadas para toda política diária; captura do W10L10 69,8% → 70,5% GEOM de F = 0 a F = 10) e não inverte o sinal contra o λ adaptativo; banda de 3% do NAV corta o W10L10 para 38 chamadas/trimestre sem custar NAV mediano já a F = 0, e a F = 50 até o L1B3 passa o W10L10 diário. Banda ~3% entra no desenho e o F real é cotado no M4? Decidir junto com a T26, T36, T90–T105 e o pacote §10.
 - [ ] **Tese 107 (custo combinado, oráculo com banda):** fixo e linear somam sem interação (mediana −US$ 2,17 a −US$ 10,52 a F = 50, c = 10 bps) e, com o oráculo na mesma banda de 3%, a captura do W10L10B3 fica <100% em toda a grade (94,5%/79,9%/76,8% no extremo), com arrasto cortado a menos da metade do L1 diário. Sequência de custos T105–T107 fecha com F/c cotados no M4? Decidir junto com a T26, T36, T90–T106 e o pacote §10.
+- [ ] **Tese 108 (banda sobre o desvio de delta):** a banda-trade de 3% sobrevive — a banda-delta de 3% chama 63× contra 38×/trimestre, carrega desvio médio de 2,92–2,99% contra 3,95–4,00% e perde NAV com custo (arrasto US$ 3.315,39–3.363,27 contra US$ 2.038,16–2.097,66 a F = 50, c = 10 bps); BD6 iguala chamadas sem ganhar e BD12 (20 chamadas, desvio médio 5,65–5,67%) vence em NAV com F alto. Mantém BT3 com largura casada ao F do M4, aceitando o desvio médio correspondente? Teto de desvio na promessa exige keeper intradia — entra no M4? Decidir junto com a T26, T36, T90–T107 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -4015,3 +4059,4 @@ T105, T106 e o pacote §10.
 - **Tese 105 (custo do giro precificado):** criada e integrada 2026-12-14 — números verificados rodando `sim_t105_custo_giro.py` (batem com `results_t105_custo_giro.csv`, semente fixa 105, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0%/48,9%/50,0%), cenário 118 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/custos em grade; custo linear em |trade| sem custo fixo por trade (keeper/gas pode inverter o sinal), cobrado após o dimensionamento; funding fora; captura é razão de medianas e sobe com o custo porque a referência λ = 1 cai mais, não porque a regra ganhe; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 106 (custo fixo por chamada):** criada e integrada 2026-12-14 — números verificados rodando `sim_t106_custo_fixo.py` (batem com `results_t106_custo_fixo.csv`, semente fixa 106, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/50,0%), cenário 119 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F/bandas em grade, F não é cotação de keeper/gas (M4); fixo e linear não combinados; banda sobre |trade-alvo| e oráculo com banda não medido (captura >100% a F = 50 mede a régua); se a chamada diária já acontece por outro motivo, o F marginal é ~zero; gas estocástico correlacionado com volatilidade e delta derivado/fronteira de liquidação não modelados; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 107 (custo combinado, oráculo com banda):** criada e integrada 2026-12-14 — números verificados rodando `sim_t107_custo_combinado.py` (batem com `results_t107_custo_combinado.csv`, semente fixa 107, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/50,0%), cenário 120 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F/c/banda em grade, F/c não são cotação (M4); funding fora; banda sobre |trade-alvo|; F marginal ~zero se a chamada diária já acontece por outro motivo; gas estocástico correlacionado e delta derivado/fronteira de liquidação não modelados; captura é razão de medianas contra o ORAB3; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
+- **Tese 108 (banda sobre o desvio de delta):** criada e integrada 2026-12-14 — números verificados rodando `sim_t108_banda_delta.py` (batem com `results_t108_banda_delta.csv`, semente fixa 108, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, λ = 1 bandas idênticas em self-check), cenário 121 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F/c/bandas em grade, F/c não são cotação (M4); funding fora; desvio medido no fechamento diário, pico intradia maior; F marginal ~zero se a chamada diária já acontece por outro motivo; gas estocástico correlacionado e fronteira de liquidação com delta derivado não modelados; captura é razão de medianas e só legível contra oráculo da mesma política de chamada; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.

@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 120 scenarios in the
-terminal (26 core scenarios computed here, 27–120 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 121 scenarios in the
+terminal (26 core scenarios computed here, 27–121 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2806,6 +2806,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T107_custo-combinado-oraculo-banda.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 107).
+
+121. T108 band on delta deviation vs on trade
+   (tese radical T108, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t108_banda_delta.py` /
+   `results_t108_banda_delta.csv` and printed as
+   Scenario 121. Tests the T106/T107 band definition:
+   |target trade| = lambda x |delta deviation|, so
+   at lambda = 0.25 the 3% trade band only calls at
+   12% deviation. W10L10 and the oracle under BT3
+   (3% on trade) versus BD3/BD6/BD12 (3%/6%/12% on
+   pre-call deviation |delta_pre + NAV| / NAV), at
+   F US$ 0/10/50 per call crossed with c 0/10 bps,
+   over 2,000 seeded synthetic 90-day AR(1) paths
+   per shape (GEOM/MIN25/FIXO, same 30-day mean).
+   BD3 calls 63 times against BT3's 38, carries
+   2.92-2.99% mean deviation against 3.95-4.00%,
+   and loses NAV once calls cost anything (drag at
+   F=50, c=10 bps US$ 3,315.39-3,363.27 against
+   US$ 2,038.16-2,097.66); BD6 matches the call
+   count (42) without gaining; BD12 (20 calls) has
+   the highest W10L10 NAV at high F
+   (US$ 84,669.47/85,717.36/86,476.72) at 5.65-5.67%
+   mean carried deviation. No daily band caps the
+   peak: median max pre-call deviation is 19.2-26.4%
+   under every policy, daily L1 included. Keep the
+   band on |target trade|; width trades delta
+   fidelity against call cost at the real F (M4).
+   Decide with T26, T36, T90-T107 and the section-10
+   package. Full analysis in
+   `teses-radicais/T108_banda-delta.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 108).
 
 ## Limitations
 
