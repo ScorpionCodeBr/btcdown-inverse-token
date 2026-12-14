@@ -3520,6 +3520,37 @@ volta para perto da janela 30.
 Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97, T98 e o pacote §10.
 
+## Tese 100 — Troca de regime aleatória (Markov): o relógio era o vilão (tese radical, 2026-12-13)
+
+Arquivo: `teses-radicais/T100_troca-markov.md`;
+números de `simulation/sim_t100_troca_markov.py`
+(self-checks OK, semente fixa 100), cenário 113 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T99 (troca periódica determinística
+não é processo aleatório): φ ∈ {−0,4; +0,4} troca com
+probabilidade diária 1/D, duração média
+D ∈ {15; 30; 60; 120} dias, em 2.000 caminhos AR(1) de
+90 dias por D. O colapso dos 15 dias era do relógio:
+com D = 15 aleatório a rampa 30 captura 32,9% e a dupla
+26,8% do ganho do oráculo (contra 9,8%/8,1%
+determinístico). A janela dupla não vence a rampa 30
+simples em nenhum D (empata em 30/120, perde em 15/60);
+a janela 60 perde em toda a grade.
+
+### Recomendação: a forma de referência da família volta a ser a rampa 0,10 janela 30; o critério de desligamento deixa de ser a taxa média de troca e passa a ser a distribuição de durações que o M9 medir
+
+### O que o responsável pelo projeto precisa decidir (Tese 100)
+
+1. A janela dupla é arquivada como otimização para
+   troca determinística, e a rampa 30 volta a ser a
+   referência para o M9?
+2. O M9 mede a distribuição de durações de regime
+   (não só a média) antes de qualquer adoção?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97, T98, T99 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3619,6 +3650,7 @@ T95, T96, T97, T98 e o pacote §10.
 - [ ] **Tese 97 (λ com rampa curta):** rampa de largura 0,10 recupera a captura (97,5% a φ = −0,4, 63,7% a φ = −0,1) com dose intermediária onde φ ≥ 0 (λ médio 0,65–0,79) e trocas equilibradas (66,8%/66,0%); degrau −0,15 tem a melhor dose mas captura só 32,1% a φ = −0,1. Fecha a família na rampa 0,10 como referência para o M9? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95, T96 e o pacote §10.
 - [ ] **Tese 98 (rampa fina e janela 60):** larguras finas 0,05/0,075 compram ~1 ponto de captura a φ = −0,4 (96,1% contra 94,9%) cobrando dose; janela 60 domina com φ estável (captura 100,0% a φ = −0,4, λ mediano 0,94 a φ = +0,1) mas colapsa na troca de regime (−2,3%/32,6% contra 46,5%/68,7% da janela 30). Fecha a família em rampa 0,10/janela 30 e o M9 mede a taxa de troca? Decidir junto com a T26, T36, T90, T91, T92, T93, T94, T95, T96, T97 e o pacote §10.
 - [ ] **Tese 99 (janela dupla):** discordância de sinal φ̂30/φ̂60 como alarme recupera a troca (54,3%/54,3% contra 11,9%/34,7% da janela 60), melhor na troca a cada 30 dias (44,8%), tudo colapsa a cada 15 dias (≤9,8%). Fecha a família na janela dupla p/ o M9, com λ = 1 se a troca for ≤15 dias? Decidir junto com a T26, T36, T90–T98 e o pacote §10.
+- [ ] **Tese 100 (troca aleatória/Markov):** com duração média D = 15 aleatória a captura é 32,9% (rampa 30) / 26,8% (dupla), não o colapso ≤9,8% do relógio da T99; a dupla não vence a rampa 30 em nenhum D. Arquiva a dupla, volta a rampa 30 como referência e o M9 mede a distribuição de durações? Decidir junto com a T26, T36, T90–T99 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3713,3 +3745,4 @@ T95, T96, T97, T98 e o pacote §10.
 - **Tese 97 (λ com rampa curta):** criada e integrada 2026-12-13 — números verificados rodando `sim_t97_lambda_rampa.py` (batem com `results_t97_lambda_rampa.csv`, semente fixa 97, mapas e oráculo conferidos), cenário 110 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; larguras {0,10; 0,15; 0,20} sem varredura fina nem janela 60; troca de regime é degrau único no dia 45, histórico prévio de 90 dias no φ inicial é generoso; diferenças abaixo de ~0,5% não são ranking (a φ ≥ 0 o robusto é a dose, não o NAV); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 98 (rampa fina e janela 60):** criada e integrada 2026-12-13 — números verificados rodando `sim_t98_rampa_janela.py` (batem com `results_t98_rampa_janela.csv`, semente fixa 98, mapas e oráculo conferidos), cenário 111 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ em grade; troca de regime é degrau único no dia 45, taxas intermediárias não medidas, histórico prévio de 90 dias é generoso com a janela 60; diferenças abaixo de ~0,5% não são ranking (larguras finas empatam a φ = −0,1); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 99 (janela dupla):** criada e integrada 2026-12-13 — números verificados rodando `sim_t99_janela_dupla.py` (batem com `results_t99_janela_dupla.csv`, semente fixa 99, mapas e oráculo conferidos), cenário 112 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ e períodos de troca 15/30/45 dias são grade; troca periódica determinística não é processo aleatório; histórico prévio de 90 dias generoso com janela 60/dupla; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 100 (troca aleatória/Markov):** criada e integrada 2026-12-13 — números verificados rodando `sim_t100_troca_markov.py` (batem com `results_t100_troca_markov.csv`, semente fixa 100, rampa e oráculo conferidos), cenário 113 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/D em grade; Markov simétrico de dois estados com durações geométricas é o processo aleatório mais simples, não o real; comparação com a T99 entre processos diferentes (estacionário 50/50 aqui, início em −0,4 lá); diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.

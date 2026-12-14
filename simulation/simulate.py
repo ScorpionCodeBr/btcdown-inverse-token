@@ -745,6 +745,8 @@ T98_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t98_rampa_janela.csv")
 T99_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "results_t99_janela_dupla.csv")
+T100_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t100_troca_markov.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6168,6 +6170,66 @@ def print_t99_comparison():
     print("if flips are 30d+; at 15d, lambda=1.")
     print("Decide with T26, T36, T90-T98, section-10.")
 
+
+def print_t100_comparison():
+    """Scenario 113 — T100 random (Markov) regime switching.
+
+    Numbers come from ``sim_t100_troca_markov.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per mean
+    duration D in {15, 30, 60, 120} days, sigma 3.5%/day,
+    90-day warm-up from the same process: phi in
+    {-0.4, +0.4} flips with daily probability 1/D.
+    The 15-day collapse of T99 was the clock, not the
+    rate: at D=15 random, ramp-30 captures 32.9% and
+    dual 26.8% of the oracle gain vs 9.8%/8.1%
+    deterministic; dual never beats plain ramp-30 and
+    window 60 loses everywhere) and are read back from
+    ``results_t100_troca_markov.csv``. Full analysis in
+    ``teses-radicais/T100_troca-markov.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md`` (Tese 100).
+    """
+    print("\n== Scenario 113 — T100: Markov switching ==")
+    print("Random regime durations: the 15-day")
+    print("collapse was the clock, not the rate.")
+    print("Source: sim_t100_troca_markov.py /")
+    print("results_t100_troca_markov.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T100_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t100_troca_markov.csv not found — run sim_t100_troca_markov.py to generate it.")
+        return
+    wanted = [
+        ("T100-D15-RAMPA30T", "D=15 turnover ramp30 US$ (extra=capture)"),
+        ("T100-D15-DUPLAT", "D=15 turnover dual US$ (extra=capture)"),
+        ("T100-D30-RAMPA30T", "D=30 turnover ramp30 US$ (extra=capture)"),
+        ("T100-D30-DUPLAT", "D=30 turnover dual US$ (extra=capture)"),
+        ("T100-D60-RAMPA30T", "D=60 turnover ramp30 US$ (extra=capture)"),
+        ("T100-D60-DUPLAT", "D=60 turnover dual US$ (extra=capture)"),
+        ("T100-D120-RAMPA30T", "D=120 turnover ramp30 US$ (extra=capture)"),
+        ("T100-D120-DUPLAT", "D=120 turnover dual US$ (extra=capture)"),
+        ("T100-D15-RAMPA60T", "D=15 turnover ramp60 US$ (extra=capture)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t100_troca_markov.csv: {', '.join(missing)} — re-run sim_t100_troca_markov.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<38} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 112)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<38} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: ramp 0.10 window 30 is the reference")
+    print("again; M9 measures duration distribution.")
+    print("Decide with T26, T36, T90-T99, section-10.")
+
 def main():
     scenarios = []
 
@@ -6867,6 +6929,9 @@ def main():
 
     # Scenario 112 — T99 dual window (cross-referenced from sim_t99_janela_dupla.py)
     print_t99_comparison()
+
+    # Scenario 113 — T100 Markov switching (cross-referenced from sim_t100_troca_markov.py)
+    print_t100_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

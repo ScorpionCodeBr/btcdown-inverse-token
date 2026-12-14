@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 112 scenarios in the
-terminal (26 core scenarios computed here, 27–112 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 113 scenarios in the
+terminal (26 core scenarios computed here, 27–113 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2597,6 +2597,29 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T99_janela-dupla.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 99).
+
+113. T100 random (Markov) regime switching (tese
+   radical T100, added 2026-12-13): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t100_troca_markov.py` /
+   `results_t100_troca_markov.csv` and printed as
+   Scenario 113. Closes T99's caveat (deterministic
+   periodic flips are not a random process): phi in
+   {-0.4, +0.4} flips with daily probability 1/D,
+   mean duration D in {15, 30, 60, 120} days, over
+   2,000 seeded synthetic 90-day AR(1) paths per D.
+   The 15-day collapse was the clock, not the rate:
+   at D=15 random, ramp-30 captures 32.9% and dual
+   26.8% of the oracle gain (vs 9.8%/8.1%
+   deterministic). Dual never beats plain ramp-30
+   (ties at D=30/120, loses at D=15/60); window 60
+   loses everywhere. Verdict: ramp 0.10 window 30
+   is the family reference again; the M9 must
+   measure the duration distribution, not just the
+   mean flip rate. Decide with T26, T36, T90-T99
+   and the section-10 package. Full analysis in
+   `teses-radicais/T100_troca-markov.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 100).
 
 ## Limitations
 
