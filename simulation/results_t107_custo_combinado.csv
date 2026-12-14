@@ -1,0 +1,680 @@
+key,descricao,valor_usd,extra
+T107-S1,"sanidade rampa phi_hat=-0,05",0.6250,0.6250
+T107-GEOM-TROCAS,forma GEOM media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.4889
+T107-GEOM-F00C00-L1,forma GEOM F=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),85219.0758,0.0000
+T107-GEOM-F00C00-L1T,forma GEOM F=US$ 0.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),437194.6696,0.0000
+T107-GEOM-F00C00-L1D,forma GEOM F=US$ 0.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-L1C,forma GEOM F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F00C00-L1I,forma GEOM F=US$ 0.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-ORAB3,forma GEOM F=US$ 0.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),87238.8446,0.8750
+T107-GEOM-F00C00-ORAB3T,forma GEOM F=US$ 0.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),234734.1877,1.0000
+T107-GEOM-F00C00-ORAB3D,forma GEOM F=US$ 0.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-ORAB3C,forma GEOM F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F00C00-ORAB3I,forma GEOM F=US$ 0.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-W10L10,forma GEOM F=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),86531.6486,0.6580
+T107-GEOM-F00C00-W10L10T,forma GEOM F=US$ 0.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),276839.2717,0.6499
+T107-GEOM-F00C00-W10L10D,forma GEOM F=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-W10L10C,forma GEOM F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F00C00-W10L10I,forma GEOM F=US$ 0.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-L1B3,forma GEOM F=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),85214.9877,0.4975
+T107-GEOM-F00C00-L1B3T,forma GEOM F=US$ 0.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),402467.2986,-0.0020
+T107-GEOM-F00C00-L1B3D,forma GEOM F=US$ 0.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-L1B3C,forma GEOM F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F00C00-L1B3I,forma GEOM F=US$ 0.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-W10L10B3,forma GEOM F=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86813.3725,0.6450
+T107-GEOM-F00C00-W10L10B3T,forma GEOM F=US$ 0.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232492.5111,0.7893
+T107-GEOM-F00C00-W10L10B3D,forma GEOM F=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C00-W10L10B3C,forma GEOM F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F00C00-W10L10B3I,forma GEOM F=US$ 0.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C05-L1,forma GEOM F=US$ 0.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),85039.0005,0.0000
+T107-GEOM-F00C05-L1T,forma GEOM F=US$ 0.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),436663.0027,0.0000
+T107-GEOM-F00C05-L1D,forma GEOM F=US$ 0.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),211.0530,0.0023
+T107-GEOM-F00C05-L1C,forma GEOM F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F00C05-L1I,forma GEOM F=US$ 0.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C05-ORAB3,forma GEOM F=US$ 0.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),87144.0453,0.8820
+T107-GEOM-F00C05-ORAB3T,forma GEOM F=US$ 0.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),234596.3864,1.0000
+T107-GEOM-F00C05-ORAB3D,forma GEOM F=US$ 0.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),110.5089,0.0012
+T107-GEOM-F00C05-ORAB3C,forma GEOM F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F00C05-ORAB3I,forma GEOM F=US$ 0.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C05-W10L10,forma GEOM F=US$ 0.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),86411.5600,0.6720
+T107-GEOM-F00C05-W10L10T,forma GEOM F=US$ 0.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),276644.5627,0.6520
+T107-GEOM-F00C05-W10L10D,forma GEOM F=US$ 0.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),132.5079,0.0015
+T107-GEOM-F00C05-W10L10C,forma GEOM F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F00C05-W10L10I,forma GEOM F=US$ 0.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C05-L1B3,forma GEOM F=US$ 0.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),85026.4107,0.5190
+T107-GEOM-F00C05-L1B3T,forma GEOM F=US$ 0.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),402155.4420,-0.0060
+T107-GEOM-F00C05-L1B3D,forma GEOM F=US$ 0.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),193.7110,0.0022
+T107-GEOM-F00C05-L1B3C,forma GEOM F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F00C05-L1B3I,forma GEOM F=US$ 0.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C05-W10L10B3,forma GEOM F=US$ 0.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86676.1969,0.6605
+T107-GEOM-F00C05-W10L10B3T,forma GEOM F=US$ 0.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232453.9290,0.7777
+T107-GEOM-F00C05-W10L10B3D,forma GEOM F=US$ 0.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),110.6335,0.0012
+T107-GEOM-F00C05-W10L10B3C,forma GEOM F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F00C05-W10L10B3I,forma GEOM F=US$ 0.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C10-L1,forma GEOM F=US$ 0.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84844.3622,0.0000
+T107-GEOM-F00C10-L1T,forma GEOM F=US$ 0.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),436146.0239,0.0000
+T107-GEOM-F00C10-L1D,forma GEOM F=US$ 0.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),421.6113,0.0047
+T107-GEOM-F00C10-L1C,forma GEOM F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F00C10-L1I,forma GEOM F=US$ 0.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C10-ORAB3,forma GEOM F=US$ 0.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),87029.2794,0.8895
+T107-GEOM-F00C10-ORAB3T,forma GEOM F=US$ 0.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),234425.5522,1.0000
+T107-GEOM-F00C10-ORAB3D,forma GEOM F=US$ 0.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),221.3058,0.0025
+T107-GEOM-F00C10-ORAB3C,forma GEOM F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F00C10-ORAB3I,forma GEOM F=US$ 0.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C10-W10L10,forma GEOM F=US$ 0.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),86291.6416,0.6840
+T107-GEOM-F00C10-W10L10T,forma GEOM F=US$ 0.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),276430.8744,0.6624
+T107-GEOM-F00C10-W10L10D,forma GEOM F=US$ 0.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),264.8179,0.0029
+T107-GEOM-F00C10-W10L10C,forma GEOM F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F00C10-W10L10I,forma GEOM F=US$ 0.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C10-L1B3,forma GEOM F=US$ 0.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84834.8969,0.5455
+T107-GEOM-F00C10-L1B3T,forma GEOM F=US$ 0.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),401688.8864,-0.0043
+T107-GEOM-F00C10-L1B3D,forma GEOM F=US$ 0.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),387.4477,0.0043
+T107-GEOM-F00C10-L1B3C,forma GEOM F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F00C10-L1B3I,forma GEOM F=US$ 0.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F00C10-W10L10B3,forma GEOM F=US$ 0.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86609.0350,0.6735
+T107-GEOM-F00C10-W10L10B3T,forma GEOM F=US$ 0.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232206.8715,0.8077
+T107-GEOM-F00C10-W10L10B3D,forma GEOM F=US$ 0.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),221.6657,0.0025
+T107-GEOM-F00C10-W10L10B3C,forma GEOM F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F00C10-W10L10B3I,forma GEOM F=US$ 0.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F10C00-L1,forma GEOM F=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84266.4765,0.0000
+T107-GEOM-F10C00-L1T,forma GEOM F=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),435078.2328,0.0000
+T107-GEOM-F10C00-L1D,forma GEOM F=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),880.2711,0.0098
+T107-GEOM-F10C00-L1C,forma GEOM F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F10C00-L1I,forma GEOM F=US$ 10.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F10C00-ORAB3,forma GEOM F=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86883.2765,0.9370
+T107-GEOM-F10C00-ORAB3T,forma GEOM F=US$ 10.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),234189.2340,1.0000
+T107-GEOM-F10C00-ORAB3D,forma GEOM F=US$ 10.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),382.0410,0.0042
+T107-GEOM-F10C00-ORAB3C,forma GEOM F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F10C00-ORAB3I,forma GEOM F=US$ 10.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F10C00-W10L10,forma GEOM F=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85686.1154,0.6580
+T107-GEOM-F10C00-W10L10T,forma GEOM F=US$ 10.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),275402.5961,0.5425
+T107-GEOM-F10C00-W10L10D,forma GEOM F=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),891.8469,0.0099
+T107-GEOM-F10C00-W10L10C,forma GEOM F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F10C00-W10L10I,forma GEOM F=US$ 10.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F10C00-L1B3,forma GEOM F=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84672.6924,0.8680
+T107-GEOM-F10C00-L1B3T,forma GEOM F=US$ 10.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),401440.0718,0.1552
+T107-GEOM-F10C00-L1B3D,forma GEOM F=US$ 10.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),588.5139,0.0065
+T107-GEOM-F10C00-L1B3C,forma GEOM F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F10C00-L1B3I,forma GEOM F=US$ 10.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F10C00-W10L10B3,forma GEOM F=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86480.4090,0.7285
+T107-GEOM-F10C00-W10L10B3T,forma GEOM F=US$ 10.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232149.5947,0.8460
+T107-GEOM-F10C00-W10L10B3D,forma GEOM F=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),368.6787,0.0041
+T107-GEOM-F10C00-W10L10B3C,forma GEOM F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F10C00-W10L10B3I,forma GEOM F=US$ 10.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F10C05-L1,forma GEOM F=US$ 10.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84066.4784,0.0000
+T107-GEOM-F10C05-L1T,forma GEOM F=US$ 10.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),434556.3359,0.0000
+T107-GEOM-F10C05-L1D,forma GEOM F=US$ 10.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1094.6963,0.0122
+T107-GEOM-F10C05-L1C,forma GEOM F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F10C05-L1I,forma GEOM F=US$ 10.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-1.0276,-0.0000
+T107-GEOM-F10C05-ORAB3,forma GEOM F=US$ 10.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86760.4988,0.9405
+T107-GEOM-F10C05-ORAB3T,forma GEOM F=US$ 10.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),234051.6618,1.0000
+T107-GEOM-F10C05-ORAB3D,forma GEOM F=US$ 10.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),497.7346,0.0055
+T107-GEOM-F10C05-ORAB3C,forma GEOM F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F10C05-ORAB3I,forma GEOM F=US$ 10.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-0.2316,-0.0000
+T107-GEOM-F10C05-W10L10,forma GEOM F=US$ 10.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85564.1441,0.6720
+T107-GEOM-F10C05-W10L10T,forma GEOM F=US$ 10.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),275179.4174,0.5559
+T107-GEOM-F10C05-W10L10D,forma GEOM F=US$ 10.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),1021.2416,0.0113
+T107-GEOM-F10C05-W10L10C,forma GEOM F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F10C05-W10L10I,forma GEOM F=US$ 10.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-0.6436,-0.0000
+T107-GEOM-F10C05-L1B3,forma GEOM F=US$ 10.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84488.1012,0.8775
+T107-GEOM-F10C05-L1B3T,forma GEOM F=US$ 10.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),400766.1924,0.1565
+T107-GEOM-F10C05-L1B3D,forma GEOM F=US$ 10.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),782.9970,0.0087
+T107-GEOM-F10C05-L1B3C,forma GEOM F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F10C05-L1B3I,forma GEOM F=US$ 10.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-0.6297,-0.0000
+T107-GEOM-F10C05-W10L10B3,forma GEOM F=US$ 10.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86342.4039,0.7400
+T107-GEOM-F10C05-W10L10B3T,forma GEOM F=US$ 10.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),231876.1474,0.8448
+T107-GEOM-F10C05-W10L10B3D,forma GEOM F=US$ 10.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),483.3394,0.0054
+T107-GEOM-F10C05-W10L10B3C,forma GEOM F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F10C05-W10L10B3I,forma GEOM F=US$ 10.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-0.2186,-0.0000
+T107-GEOM-F10C10-L1,forma GEOM F=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),83865.6828,0.0000
+T107-GEOM-F10C10-L1T,forma GEOM F=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),434082.1509,0.0000
+T107-GEOM-F10C10-L1D,forma GEOM F=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1305.0551,0.0145
+T107-GEOM-F10C10-L1C,forma GEOM F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F10C10-L1I,forma GEOM F=US$ 10.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-2.0534,-0.0000
+T107-GEOM-F10C10-ORAB3,forma GEOM F=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86646.8304,0.9430
+T107-GEOM-F10C10-ORAB3T,forma GEOM F=US$ 10.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),233914.2028,1.0000
+T107-GEOM-F10C10-ORAB3D,forma GEOM F=US$ 10.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),610.1610,0.0068
+T107-GEOM-F10C10-ORAB3C,forma GEOM F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F10C10-ORAB3I,forma GEOM F=US$ 10.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-0.4588,-0.0000
+T107-GEOM-F10C10-W10L10,forma GEOM F=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85443.6383,0.6845
+T107-GEOM-F10C10-W10L10T,forma GEOM F=US$ 10.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),274946.9661,0.5674
+T107-GEOM-F10C10-W10L10D,forma GEOM F=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),1153.7647,0.0128
+T107-GEOM-F10C10-W10L10C,forma GEOM F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F10C10-W10L10I,forma GEOM F=US$ 10.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-1.2863,-0.0000
+T107-GEOM-F10C10-L1B3,forma GEOM F=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84303.8953,0.8865
+T107-GEOM-F10C10-L1B3T,forma GEOM F=US$ 10.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),400325.8556,0.1576
+T107-GEOM-F10C10-L1B3D,forma GEOM F=US$ 10.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),977.4023,0.0109
+T107-GEOM-F10C10-L1B3C,forma GEOM F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F10C10-L1B3I,forma GEOM F=US$ 10.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-1.2650,-0.0000
+T107-GEOM-F10C10-W10L10B3,forma GEOM F=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86202.1976,0.7490
+T107-GEOM-F10C10-W10L10B3T,forma GEOM F=US$ 10.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),231749.7365,0.8401
+T107-GEOM-F10C10-W10L10B3D,forma GEOM F=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),597.6778,0.0066
+T107-GEOM-F10C10-W10L10B3C,forma GEOM F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F10C10-W10L10B3I,forma GEOM F=US$ 10.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-0.4337,-0.0000
+T107-GEOM-F50C00-L1,forma GEOM F=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),80718.9032,0.0000
+T107-GEOM-F50C00-L1T,forma GEOM F=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),426344.3987,0.0000
+T107-GEOM-F50C00-L1D,forma GEOM F=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4401.3553,0.0489
+T107-GEOM-F50C00-L1C,forma GEOM F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F50C00-L1I,forma GEOM F=US$ 50.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F50C00-ORAB3,forma GEOM F=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),85424.5544,0.9950
+T107-GEOM-F50C00-ORAB3T,forma GEOM F=US$ 50.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),232373.4980,1.0000
+T107-GEOM-F50C00-ORAB3D,forma GEOM F=US$ 50.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),1906.4743,0.0212
+T107-GEOM-F50C00-ORAB3C,forma GEOM F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F50C00-ORAB3I,forma GEOM F=US$ 50.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F50C00-W10L10,forma GEOM F=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),82231.4129,0.6565
+T107-GEOM-F50C00-W10L10T,forma GEOM F=US$ 50.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),269849.7810,0.3214
+T107-GEOM-F50C00-W10L10D,forma GEOM F=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4459.2345,0.0495
+T107-GEOM-F50C00-W10L10C,forma GEOM F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F50C00-W10L10I,forma GEOM F=US$ 50.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F50C00-L1B3,forma GEOM F=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),82179.6911,1.0000
+T107-GEOM-F50C00-L1B3T,forma GEOM F=US$ 50.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),396446.6968,0.3104
+T107-GEOM-F50C00-L1B3D,forma GEOM F=US$ 50.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),2933.9161,0.0326
+T107-GEOM-F50C00-L1B3C,forma GEOM F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F50C00-L1B3I,forma GEOM F=US$ 50.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F50C00-W10L10B3,forma GEOM F=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85003.5984,0.9095
+T107-GEOM-F50C00-W10L10B3T,forma GEOM F=US$ 50.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),230249.5776,0.9105
+T107-GEOM-F50C00-W10L10B3D,forma GEOM F=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),1854.5220,0.0206
+T107-GEOM-F50C00-W10L10B3C,forma GEOM F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F50C00-W10L10B3I,forma GEOM F=US$ 50.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-GEOM-F50C05-L1,forma GEOM F=US$ 50.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),80509.8898,0.0000
+T107-GEOM-F50C05-L1T,forma GEOM F=US$ 50.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),425858.9594,0.0000
+T107-GEOM-F50C05-L1D,forma GEOM F=US$ 50.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4615.6224,0.0513
+T107-GEOM-F50C05-L1C,forma GEOM F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F50C05-L1I,forma GEOM F=US$ 50.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-5.1315,-0.0001
+T107-GEOM-F50C05-ORAB3,forma GEOM F=US$ 50.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),85222.3282,0.9950
+T107-GEOM-F50C05-ORAB3T,forma GEOM F=US$ 50.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),232220.4147,1.0000
+T107-GEOM-F50C05-ORAB3D,forma GEOM F=US$ 50.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),2027.0526,0.0225
+T107-GEOM-F50C05-ORAB3C,forma GEOM F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F50C05-ORAB3I,forma GEOM F=US$ 50.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-1.1905,-0.0000
+T107-GEOM-F50C05-W10L10,forma GEOM F=US$ 50.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),82092.6621,0.6720
+T107-GEOM-F50C05-W10L10T,forma GEOM F=US$ 50.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),269600.3183,0.3359
+T107-GEOM-F50C05-W10L10D,forma GEOM F=US$ 50.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4578.6538,0.0509
+T107-GEOM-F50C05-W10L10C,forma GEOM F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F50C05-W10L10I,forma GEOM F=US$ 50.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-3.2121,-0.0000
+T107-GEOM-F50C05-L1B3,forma GEOM F=US$ 50.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),81999.5841,1.0000
+T107-GEOM-F50C05-L1B3T,forma GEOM F=US$ 50.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),395991.1191,0.3161
+T107-GEOM-F50C05-L1B3D,forma GEOM F=US$ 50.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),3124.7121,0.0347
+T107-GEOM-F50C05-L1B3C,forma GEOM F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F50C05-L1B3I,forma GEOM F=US$ 50.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-3.1399,-0.0000
+T107-GEOM-F50C05-W10L10B3,forma GEOM F=US$ 50.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),84906.7278,0.9120
+T107-GEOM-F50C05-W10L10B3T,forma GEOM F=US$ 50.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),230082.9017,0.9330
+T107-GEOM-F50C05-W10L10B3D,forma GEOM F=US$ 50.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),1966.8764,0.0219
+T107-GEOM-F50C05-W10L10B3C,forma GEOM F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F50C05-W10L10B3I,forma GEOM F=US$ 50.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-1.1031,-0.0000
+T107-GEOM-F50C10-L1,forma GEOM F=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),80293.7801,0.0000
+T107-GEOM-F50C10-L1T,forma GEOM F=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),425374.2218,0.0000
+T107-GEOM-F50C10-L1D,forma GEOM F=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4828.2288,0.0536
+T107-GEOM-F50C10-L1C,forma GEOM F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F50C10-L1I,forma GEOM F=US$ 50.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-10.2531,-0.0001
+T107-GEOM-F50C10-ORAB3,forma GEOM F=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),85070.1931,0.9955
+T107-GEOM-F50C10-ORAB3T,forma GEOM F=US$ 50.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),232175.8352,1.0000
+T107-GEOM-F50C10-ORAB3D,forma GEOM F=US$ 50.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),2147.5716,0.0239
+T107-GEOM-F50C10-ORAB3C,forma GEOM F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-GEOM-F50C10-ORAB3I,forma GEOM F=US$ 50.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-2.3643,-0.0000
+T107-GEOM-F50C10-W10L10,forma GEOM F=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),81956.0172,0.6885
+T107-GEOM-F50C10-W10L10T,forma GEOM F=US$ 50.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),269351.6200,0.3480
+T107-GEOM-F50C10-W10L10D,forma GEOM F=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4709.4418,0.0523
+T107-GEOM-F50C10-W10L10C,forma GEOM F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-GEOM-F50C10-W10L10I,forma GEOM F=US$ 50.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-6.4209,-0.0001
+T107-GEOM-F50C10-L1B3,forma GEOM F=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),81820.9401,1.0000
+T107-GEOM-F50C10-L1B3T,forma GEOM F=US$ 50.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),395525.3914,0.3197
+T107-GEOM-F50C10-L1B3D,forma GEOM F=US$ 50.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),3326.0813,0.0370
+T107-GEOM-F50C10-L1B3C,forma GEOM F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-GEOM-F50C10-L1B3I,forma GEOM F=US$ 50.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-6.3089,-0.0001
+T107-GEOM-F50C10-W10L10B3,forma GEOM F=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),84807.1600,0.9175
+T107-GEOM-F50C10-W10L10B3T,forma GEOM F=US$ 50.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),229916.3988,0.9449
+T107-GEOM-F50C10-W10L10B3D,forma GEOM F=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),2076.2774,0.0231
+T107-GEOM-F50C10-W10L10B3C,forma GEOM F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-GEOM-F50C10-W10L10B3I,forma GEOM F=US$ 50.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-2.1716,-0.0000
+T107-MIN25-TROCAS,forma MIN25 media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T107-MIN25-F00C00-L1,forma MIN25 F=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),85436.6193,0.0000
+T107-MIN25-F00C00-L1T,forma MIN25 F=US$ 0.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),436878.4463,0.0000
+T107-MIN25-F00C00-L1D,forma MIN25 F=US$ 0.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-L1C,forma MIN25 F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F00C00-L1I,forma MIN25 F=US$ 0.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-ORAB3,forma MIN25 F=US$ 0.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),87276.8132,0.9245
+T107-MIN25-F00C00-ORAB3T,forma MIN25 F=US$ 0.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),237035.4630,1.0000
+T107-MIN25-F00C00-ORAB3D,forma MIN25 F=US$ 0.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-ORAB3C,forma MIN25 F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F00C00-ORAB3I,forma MIN25 F=US$ 0.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-W10L10,forma MIN25 F=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),86305.9141,0.7110
+T107-MIN25-F00C00-W10L10T,forma MIN25 F=US$ 0.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),279097.9678,0.4724
+T107-MIN25-F00C00-W10L10D,forma MIN25 F=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-W10L10C,forma MIN25 F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F00C00-W10L10I,forma MIN25 F=US$ 0.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-L1B3,forma MIN25 F=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),85394.3906,0.5110
+T107-MIN25-F00C00-L1B3T,forma MIN25 F=US$ 0.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),401062.5296,-0.0229
+T107-MIN25-F00C00-L1B3D,forma MIN25 F=US$ 0.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-L1B3C,forma MIN25 F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F00C00-L1B3I,forma MIN25 F=US$ 0.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-W10L10B3,forma MIN25 F=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86299.2709,0.6845
+T107-MIN25-F00C00-W10L10B3T,forma MIN25 F=US$ 0.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234939.7119,0.4688
+T107-MIN25-F00C00-W10L10B3D,forma MIN25 F=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C00-W10L10B3C,forma MIN25 F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F00C00-W10L10B3I,forma MIN25 F=US$ 0.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C05-L1,forma MIN25 F=US$ 0.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),85230.2904,0.0000
+T107-MIN25-F00C05-L1T,forma MIN25 F=US$ 0.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),436384.0999,0.0000
+T107-MIN25-F00C05-L1D,forma MIN25 F=US$ 0.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),211.6042,0.0024
+T107-MIN25-F00C05-L1C,forma MIN25 F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F00C05-L1I,forma MIN25 F=US$ 0.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C05-ORAB3,forma MIN25 F=US$ 0.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),87166.2028,0.9315
+T107-MIN25-F00C05-ORAB3T,forma MIN25 F=US$ 0.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),236869.6822,1.0000
+T107-MIN25-F00C05-ORAB3D,forma MIN25 F=US$ 0.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),116.7167,0.0013
+T107-MIN25-F00C05-ORAB3C,forma MIN25 F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F00C05-ORAB3I,forma MIN25 F=US$ 0.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C05-W10L10,forma MIN25 F=US$ 0.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),86168.6448,0.7290
+T107-MIN25-F00C05-W10L10T,forma MIN25 F=US$ 0.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),278893.5820,0.4847
+T107-MIN25-F00C05-W10L10D,forma MIN25 F=US$ 0.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),136.5486,0.0015
+T107-MIN25-F00C05-W10L10C,forma MIN25 F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F00C05-W10L10I,forma MIN25 F=US$ 0.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C05-L1B3,forma MIN25 F=US$ 0.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),85193.5814,0.5420
+T107-MIN25-F00C05-L1B3T,forma MIN25 F=US$ 0.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),400712.8279,-0.0190
+T107-MIN25-F00C05-L1B3D,forma MIN25 F=US$ 0.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),194.6802,0.0022
+T107-MIN25-F00C05-L1B3C,forma MIN25 F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F00C05-L1B3I,forma MIN25 F=US$ 0.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C05-W10L10B3,forma MIN25 F=US$ 0.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86158.2564,0.7015
+T107-MIN25-F00C05-W10L10B3T,forma MIN25 F=US$ 0.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234786.4623,0.4793
+T107-MIN25-F00C05-W10L10B3D,forma MIN25 F=US$ 0.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),113.9068,0.0013
+T107-MIN25-F00C05-W10L10B3C,forma MIN25 F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F00C05-W10L10B3I,forma MIN25 F=US$ 0.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C10-L1,forma MIN25 F=US$ 0.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),85027.2327,0.0000
+T107-MIN25-F00C10-L1T,forma MIN25 F=US$ 0.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),435882.4329,0.0000
+T107-MIN25-F00C10-L1D,forma MIN25 F=US$ 0.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),422.6724,0.0047
+T107-MIN25-F00C10-L1C,forma MIN25 F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F00C10-L1I,forma MIN25 F=US$ 0.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C10-ORAB3,forma MIN25 F=US$ 0.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),87061.0416,0.9365
+T107-MIN25-F00C10-ORAB3T,forma MIN25 F=US$ 0.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),236694.3517,1.0000
+T107-MIN25-F00C10-ORAB3D,forma MIN25 F=US$ 0.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),232.8808,0.0026
+T107-MIN25-F00C10-ORAB3C,forma MIN25 F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F00C10-ORAB3I,forma MIN25 F=US$ 0.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C10-W10L10,forma MIN25 F=US$ 0.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),86034.6388,0.7395
+T107-MIN25-F00C10-W10L10T,forma MIN25 F=US$ 0.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),278689.4257,0.4953
+T107-MIN25-F00C10-W10L10D,forma MIN25 F=US$ 0.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),272.8800,0.0030
+T107-MIN25-F00C10-W10L10C,forma MIN25 F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F00C10-W10L10I,forma MIN25 F=US$ 0.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C10-L1B3,forma MIN25 F=US$ 0.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84984.2487,0.5695
+T107-MIN25-F00C10-L1B3T,forma MIN25 F=US$ 0.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),400313.4754,-0.0211
+T107-MIN25-F00C10-L1B3D,forma MIN25 F=US$ 0.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),388.9369,0.0043
+T107-MIN25-F00C10-L1B3C,forma MIN25 F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F00C10-L1B3I,forma MIN25 F=US$ 0.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F00C10-W10L10B3,forma MIN25 F=US$ 0.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86035.5752,0.7120
+T107-MIN25-F00C10-W10L10B3T,forma MIN25 F=US$ 0.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234515.8315,0.4958
+T107-MIN25-F00C10-W10L10B3D,forma MIN25 F=US$ 0.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),227.6066,0.0025
+T107-MIN25-F00C10-W10L10B3C,forma MIN25 F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F00C10-W10L10B3I,forma MIN25 F=US$ 0.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F10C00-L1,forma MIN25 F=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84535.9516,0.0000
+T107-MIN25-F10C00-L1T,forma MIN25 F=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),434814.9444,0.0000
+T107-MIN25-F10C00-L1D,forma MIN25 F=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),885.7480,0.0098
+T107-MIN25-F10C00-L1C,forma MIN25 F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F10C00-L1I,forma MIN25 F=US$ 10.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F10C00-ORAB3,forma MIN25 F=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86920.6734,0.9595
+T107-MIN25-F10C00-ORAB3T,forma MIN25 F=US$ 10.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),236406.3697,1.0000
+T107-MIN25-F10C00-ORAB3D,forma MIN25 F=US$ 10.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),384.5391,0.0043
+T107-MIN25-F10C00-ORAB3C,forma MIN25 F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F10C00-ORAB3I,forma MIN25 F=US$ 10.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F10C00-W10L10,forma MIN25 F=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85331.8536,0.7115
+T107-MIN25-F10C00-W10L10T,forma MIN25 F=US$ 10.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),277500.7604,0.3338
+T107-MIN25-F10C00-W10L10D,forma MIN25 F=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),892.9688,0.0099
+T107-MIN25-F10C00-W10L10C,forma MIN25 F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F10C00-W10L10I,forma MIN25 F=US$ 10.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F10C00-L1B3,forma MIN25 F=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84776.7645,0.8725
+T107-MIN25-F10C00-L1B3T,forma MIN25 F=US$ 10.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),400103.3212,0.1010
+T107-MIN25-F10C00-L1B3D,forma MIN25 F=US$ 10.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),590.1808,0.0066
+T107-MIN25-F10C00-L1B3C,forma MIN25 F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F10C00-L1B3I,forma MIN25 F=US$ 10.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F10C00-W10L10B3,forma MIN25 F=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85868.9095,0.7630
+T107-MIN25-F10C00-W10L10B3T,forma MIN25 F=US$ 10.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234407.6229,0.5590
+T107-MIN25-F10C00-W10L10B3D,forma MIN25 F=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),375.0655,0.0042
+T107-MIN25-F10C00-W10L10B3C,forma MIN25 F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F10C00-W10L10B3I,forma MIN25 F=US$ 10.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F10C05-L1,forma MIN25 F=US$ 10.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84294.5463,0.0000
+T107-MIN25-F10C05-L1T,forma MIN25 F=US$ 10.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),434314.0760,0.0000
+T107-MIN25-F10C05-L1D,forma MIN25 F=US$ 10.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1102.5429,0.0123
+T107-MIN25-F10C05-L1C,forma MIN25 F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F10C05-L1I,forma MIN25 F=US$ 10.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-1.0535,-0.0000
+T107-MIN25-F10C05-ORAB3,forma MIN25 F=US$ 10.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86798.0067,0.9645
+T107-MIN25-F10C05-ORAB3T,forma MIN25 F=US$ 10.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),236261.0450,1.0000
+T107-MIN25-F10C05-ORAB3D,forma MIN25 F=US$ 10.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),500.8199,0.0056
+T107-MIN25-F10C05-ORAB3C,forma MIN25 F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F10C05-ORAB3I,forma MIN25 F=US$ 10.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-0.2380,-0.0000
+T107-MIN25-F10C05-W10L10,forma MIN25 F=US$ 10.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85187.6620,0.7290
+T107-MIN25-F10C05-W10L10T,forma MIN25 F=US$ 10.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),277276.9447,0.3568
+T107-MIN25-F10C05-W10L10D,forma MIN25 F=US$ 10.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),1030.3974,0.0114
+T107-MIN25-F10C05-W10L10C,forma MIN25 F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F10C05-W10L10I,forma MIN25 F=US$ 10.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-0.6561,-0.0000
+T107-MIN25-F10C05-L1B3,forma MIN25 F=US$ 10.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84585.5532,0.8790
+T107-MIN25-F10C05-L1B3T,forma MIN25 F=US$ 10.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),399922.6479,0.1162
+T107-MIN25-F10C05-L1B3D,forma MIN25 F=US$ 10.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),786.5708,0.0087
+T107-MIN25-F10C05-L1B3C,forma MIN25 F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F10C05-L1B3I,forma MIN25 F=US$ 10.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-0.6485,-0.0000
+T107-MIN25-F10C05-W10L10B3,forma MIN25 F=US$ 10.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85746.3433,0.7755
+T107-MIN25-F10C05-W10L10B3T,forma MIN25 F=US$ 10.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234257.5612,0.5799
+T107-MIN25-F10C05-W10L10B3D,forma MIN25 F=US$ 10.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),489.8778,0.0054
+T107-MIN25-F10C05-W10L10B3C,forma MIN25 F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F10C05-W10L10B3I,forma MIN25 F=US$ 10.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-0.2221,-0.0000
+T107-MIN25-F10C10-L1,forma MIN25 F=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84059.1832,0.0000
+T107-MIN25-F10C10-L1T,forma MIN25 F=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),433813.9148,0.0000
+T107-MIN25-F10C10-L1D,forma MIN25 F=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1313.2795,0.0146
+T107-MIN25-F10C10-L1C,forma MIN25 F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F10C10-L1I,forma MIN25 F=US$ 10.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-2.1054,-0.0000
+T107-MIN25-F10C10-ORAB3,forma MIN25 F=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86668.9854,0.9680
+T107-MIN25-F10C10-ORAB3T,forma MIN25 F=US$ 10.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),236057.6127,1.0000
+T107-MIN25-F10C10-ORAB3D,forma MIN25 F=US$ 10.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),615.3660,0.0068
+T107-MIN25-F10C10-ORAB3C,forma MIN25 F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F10C10-ORAB3I,forma MIN25 F=US$ 10.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-0.4752,-0.0000
+T107-MIN25-F10C10-W10L10,forma MIN25 F=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85055.7864,0.7390
+T107-MIN25-F10C10-W10L10T,forma MIN25 F=US$ 10.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),277046.5097,0.3819
+T107-MIN25-F10C10-W10L10D,forma MIN25 F=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),1165.0554,0.0129
+T107-MIN25-F10C10-W10L10C,forma MIN25 F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F10C10-W10L10I,forma MIN25 F=US$ 10.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-1.3116,-0.0000
+T107-MIN25-F10C10-L1B3,forma MIN25 F=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84405.4891,0.8885
+T107-MIN25-F10C10-L1B3T,forma MIN25 F=US$ 10.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),399510.8220,0.1327
+T107-MIN25-F10C10-L1B3D,forma MIN25 F=US$ 10.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),979.0998,0.0109
+T107-MIN25-F10C10-L1B3C,forma MIN25 F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F10C10-L1B3I,forma MIN25 F=US$ 10.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-1.2958,-0.0000
+T107-MIN25-F10C10-W10L10B3,forma MIN25 F=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85627.6897,0.7915
+T107-MIN25-F10C10-W10L10B3T,forma MIN25 F=US$ 10.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234127.4993,0.6010
+T107-MIN25-F10C10-W10L10B3D,forma MIN25 F=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),604.1477,0.0067
+T107-MIN25-F10C10-W10L10B3C,forma MIN25 F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F10C10-W10L10B3I,forma MIN25 F=US$ 10.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-0.4423,-0.0000
+T107-MIN25-F50C00-L1,forma MIN25 F=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),80901.6652,0.0000
+T107-MIN25-F50C00-L1T,forma MIN25 F=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),426515.6510,0.0000
+T107-MIN25-F50C00-L1D,forma MIN25 F=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4428.7399,0.0492
+T107-MIN25-F50C00-L1C,forma MIN25 F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F50C00-L1I,forma MIN25 F=US$ 50.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F50C00-ORAB3,forma MIN25 F=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),85379.2541,0.9955
+T107-MIN25-F50C00-ORAB3T,forma MIN25 F=US$ 50.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),233846.6346,1.0000
+T107-MIN25-F50C00-ORAB3D,forma MIN25 F=US$ 50.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),1920.6104,0.0213
+T107-MIN25-F50C00-ORAB3C,forma MIN25 F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F50C00-ORAB3I,forma MIN25 F=US$ 50.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F50C00-W10L10,forma MIN25 F=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),81709.9348,0.7145
+T107-MIN25-F50C00-W10L10T,forma MIN25 F=US$ 50.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),271815.4952,0.1805
+T107-MIN25-F50C00-W10L10D,forma MIN25 F=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4464.8442,0.0496
+T107-MIN25-F50C00-W10L10C,forma MIN25 F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F50C00-W10L10I,forma MIN25 F=US$ 50.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F50C00-L1B3,forma MIN25 F=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),82400.2624,1.0000
+T107-MIN25-F50C00-L1B3T,forma MIN25 F=US$ 50.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),395015.4209,0.3347
+T107-MIN25-F50C00-L1B3D,forma MIN25 F=US$ 50.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),2931.5614,0.0326
+T107-MIN25-F50C00-L1B3C,forma MIN25 F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F50C00-L1B3I,forma MIN25 F=US$ 50.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F50C00-W10L10B3,forma MIN25 F=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),84402.1422,0.9350
+T107-MIN25-F50C00-W10L10B3T,forma MIN25 F=US$ 50.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232239.5344,0.7818
+T107-MIN25-F50C00-W10L10B3D,forma MIN25 F=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),1876.3150,0.0208
+T107-MIN25-F50C00-W10L10B3C,forma MIN25 F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F50C00-W10L10B3I,forma MIN25 F=US$ 50.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-MIN25-F50C05-L1,forma MIN25 F=US$ 50.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),80676.6209,0.0000
+T107-MIN25-F50C05-L1T,forma MIN25 F=US$ 50.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),426008.0416,0.0000
+T107-MIN25-F50C05-L1D,forma MIN25 F=US$ 50.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4648.8367,0.0517
+T107-MIN25-F50C05-L1C,forma MIN25 F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F50C05-L1I,forma MIN25 F=US$ 50.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-5.2653,-0.0001
+T107-MIN25-F50C05-ORAB3,forma MIN25 F=US$ 50.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),85255.7911,0.9960
+T107-MIN25-F50C05-ORAB3T,forma MIN25 F=US$ 50.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),233874.0861,1.0000
+T107-MIN25-F50C05-ORAB3D,forma MIN25 F=US$ 50.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),2032.6734,0.0226
+T107-MIN25-F50C05-ORAB3C,forma MIN25 F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F50C05-ORAB3I,forma MIN25 F=US$ 50.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-1.2231,-0.0000
+T107-MIN25-F50C05-W10L10,forma MIN25 F=US$ 50.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),81579.4574,0.7260
+T107-MIN25-F50C05-W10L10T,forma MIN25 F=US$ 50.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),271615.7459,0.1972
+T107-MIN25-F50C05-W10L10D,forma MIN25 F=US$ 50.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4605.6575,0.0512
+T107-MIN25-F50C05-W10L10C,forma MIN25 F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F50C05-W10L10I,forma MIN25 F=US$ 50.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-3.2755,-0.0000
+T107-MIN25-F50C05-L1B3,forma MIN25 F=US$ 50.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),82218.2234,1.0000
+T107-MIN25-F50C05-L1B3T,forma MIN25 F=US$ 50.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),394627.4527,0.3367
+T107-MIN25-F50C05-L1B3D,forma MIN25 F=US$ 50.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),3125.2562,0.0347
+T107-MIN25-F50C05-L1B3C,forma MIN25 F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F50C05-L1B3I,forma MIN25 F=US$ 50.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-3.2575,-0.0000
+T107-MIN25-F50C05-W10L10B3,forma MIN25 F=US$ 50.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),84291.7117,0.9370
+T107-MIN25-F50C05-W10L10B3T,forma MIN25 F=US$ 50.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232078.9328,0.7895
+T107-MIN25-F50C05-W10L10B3D,forma MIN25 F=US$ 50.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),1989.9601,0.0221
+T107-MIN25-F50C05-W10L10B3C,forma MIN25 F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F50C05-W10L10B3I,forma MIN25 F=US$ 50.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-1.1440,-0.0000
+T107-MIN25-F50C10-L1,forma MIN25 F=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),80448.1900,0.0000
+T107-MIN25-F50C10-L1T,forma MIN25 F=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),425497.0079,0.0000
+T107-MIN25-F50C10-L1D,forma MIN25 F=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4859.8846,0.0540
+T107-MIN25-F50C10-L1C,forma MIN25 F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F50C10-L1I,forma MIN25 F=US$ 50.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-10.5210,-0.0001
+T107-MIN25-F50C10-ORAB3,forma MIN25 F=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),85126.0177,0.9960
+T107-MIN25-F50C10-ORAB3T,forma MIN25 F=US$ 50.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),233546.3894,1.0000
+T107-MIN25-F50C10-ORAB3D,forma MIN25 F=US$ 50.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),2144.8855,0.0238
+T107-MIN25-F50C10-ORAB3C,forma MIN25 F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F50C10-ORAB3I,forma MIN25 F=US$ 50.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-2.4793,-0.0000
+T107-MIN25-F50C10-W10L10,forma MIN25 F=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),81452.5276,0.7390
+T107-MIN25-F50C10-W10L10T,forma MIN25 F=US$ 50.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),271470.5661,0.2147
+T107-MIN25-F50C10-W10L10D,forma MIN25 F=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4740.4876,0.0527
+T107-MIN25-F50C10-W10L10C,forma MIN25 F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-MIN25-F50C10-W10L10I,forma MIN25 F=US$ 50.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-6.5478,-0.0001
+T107-MIN25-F50C10-L1B3,forma MIN25 F=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),82075.7849,1.0000
+T107-MIN25-F50C10-L1B3T,forma MIN25 F=US$ 50.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),394116.9233,0.3479
+T107-MIN25-F50C10-L1B3D,forma MIN25 F=US$ 50.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),3317.1202,0.0369
+T107-MIN25-F50C10-L1B3C,forma MIN25 F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),60.0000,0.6667
+T107-MIN25-F50C10-L1B3I,forma MIN25 F=US$ 50.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-6.5061,-0.0001
+T107-MIN25-F50C10-W10L10B3,forma MIN25 F=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),84187.8644,0.9385
+T107-MIN25-F50C10-W10L10B3T,forma MIN25 F=US$ 50.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),231976.1446,0.7994
+T107-MIN25-F50C10-W10L10B3D,forma MIN25 F=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),2106.1726,0.0234
+T107-MIN25-F50C10-W10L10B3C,forma MIN25 F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),39.0000,0.4333
+T107-MIN25-F50C10-W10L10B3I,forma MIN25 F=US$ 50.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-2.2865,-0.0000
+T107-FIXO-TROCAS,forma FIXO media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T107-FIXO-F00C00-L1,forma FIXO F=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84651.2945,0.0000
+T107-FIXO-F00C00-L1T,forma FIXO F=US$ 0.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),433996.7819,0.0000
+T107-FIXO-F00C00-L1D,forma FIXO F=US$ 0.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-L1C,forma FIXO F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F00C00-L1I,forma FIXO F=US$ 0.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-ORAB3,forma FIXO F=US$ 0.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),87116.7817,0.9300
+T107-FIXO-F00C00-ORAB3T,forma FIXO F=US$ 0.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),236875.4561,1.0000
+T107-FIXO-F00C00-ORAB3D,forma FIXO F=US$ 0.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-ORAB3C,forma FIXO F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F00C00-ORAB3I,forma FIXO F=US$ 0.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-W10L10,forma FIXO F=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85702.2779,0.7310
+T107-FIXO-F00C00-W10L10T,forma FIXO F=US$ 0.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),278239.4241,0.4263
+T107-FIXO-F00C00-W10L10D,forma FIXO F=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-W10L10C,forma FIXO F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F00C00-W10L10I,forma FIXO F=US$ 0.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-L1B3,forma FIXO F=US$ 0.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84844.2304,0.5055
+T107-FIXO-F00C00-L1B3T,forma FIXO F=US$ 0.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),401187.6694,0.0783
+T107-FIXO-F00C00-L1B3D,forma FIXO F=US$ 0.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-L1B3C,forma FIXO F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F00C00-L1B3I,forma FIXO F=US$ 0.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-W10L10B3,forma FIXO F=US$ 0.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),86046.1712,0.7025
+T107-FIXO-F00C00-W10L10B3T,forma FIXO F=US$ 0.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234821.0970,0.5658
+T107-FIXO-F00C00-W10L10B3D,forma FIXO F=US$ 0.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C00-W10L10B3C,forma FIXO F=US$ 0.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F00C00-W10L10B3I,forma FIXO F=US$ 0.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C05-L1,forma FIXO F=US$ 0.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84428.8904,0.0000
+T107-FIXO-F00C05-L1T,forma FIXO F=US$ 0.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),433518.0499,0.0000
+T107-FIXO-F00C05-L1D,forma FIXO F=US$ 0.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),209.9017,0.0023
+T107-FIXO-F00C05-L1C,forma FIXO F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F00C05-L1I,forma FIXO F=US$ 0.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C05-ORAB3,forma FIXO F=US$ 0.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),87022.3466,0.9360
+T107-FIXO-F00C05-ORAB3T,forma FIXO F=US$ 0.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),236735.9118,1.0000
+T107-FIXO-F00C05-ORAB3D,forma FIXO F=US$ 0.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),115.2779,0.0013
+T107-FIXO-F00C05-ORAB3C,forma FIXO F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F00C05-ORAB3I,forma FIXO F=US$ 0.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C05-W10L10,forma FIXO F=US$ 0.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85569.9364,0.7455
+T107-FIXO-F00C05-W10L10T,forma FIXO F=US$ 0.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),278046.5877,0.4400
+T107-FIXO-F00C05-W10L10D,forma FIXO F=US$ 0.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),135.9578,0.0015
+T107-FIXO-F00C05-W10L10C,forma FIXO F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F00C05-W10L10I,forma FIXO F=US$ 0.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C05-L1B3,forma FIXO F=US$ 0.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84634.7359,0.5310
+T107-FIXO-F00C05-L1B3T,forma FIXO F=US$ 0.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),400776.7220,0.0794
+T107-FIXO-F00C05-L1B3D,forma FIXO F=US$ 0.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),193.1744,0.0021
+T107-FIXO-F00C05-L1B3C,forma FIXO F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F00C05-L1B3I,forma FIXO F=US$ 0.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C05-W10L10B3,forma FIXO F=US$ 0.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85900.9401,0.7160
+T107-FIXO-F00C05-W10L10B3T,forma FIXO F=US$ 0.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234702.5550,0.5676
+T107-FIXO-F00C05-W10L10B3D,forma FIXO F=US$ 0.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),113.0247,0.0013
+T107-FIXO-F00C05-W10L10B3C,forma FIXO F=US$ 0.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F00C05-W10L10B3I,forma FIXO F=US$ 0.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C10-L1,forma FIXO F=US$ 0.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),84212.4663,0.0000
+T107-FIXO-F00C10-L1T,forma FIXO F=US$ 0.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),433056.8242,0.0000
+T107-FIXO-F00C10-L1D,forma FIXO F=US$ 0.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),419.2515,0.0047
+T107-FIXO-F00C10-L1C,forma FIXO F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F00C10-L1I,forma FIXO F=US$ 0.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C10-ORAB3,forma FIXO F=US$ 0.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86911.2706,0.9425
+T107-FIXO-F00C10-ORAB3T,forma FIXO F=US$ 0.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),236605.4994,1.0000
+T107-FIXO-F00C10-ORAB3D,forma FIXO F=US$ 0.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),230.0427,0.0026
+T107-FIXO-F00C10-ORAB3C,forma FIXO F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F00C10-ORAB3I,forma FIXO F=US$ 0.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C10-W10L10,forma FIXO F=US$ 0.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),85428.9357,0.7575
+T107-FIXO-F00C10-W10L10T,forma FIXO F=US$ 0.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),277853.9288,0.4507
+T107-FIXO-F00C10-W10L10D,forma FIXO F=US$ 0.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),271.7035,0.0030
+T107-FIXO-F00C10-W10L10C,forma FIXO F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F00C10-W10L10I,forma FIXO F=US$ 0.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C10-L1B3,forma FIXO F=US$ 0.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84414.2058,0.5555
+T107-FIXO-F00C10-L1B3T,forma FIXO F=US$ 0.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),400351.7443,0.0748
+T107-FIXO-F00C10-L1B3D,forma FIXO F=US$ 0.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),385.2566,0.0043
+T107-FIXO-F00C10-L1B3C,forma FIXO F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F00C10-L1B3I,forma FIXO F=US$ 0.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F00C10-W10L10B3,forma FIXO F=US$ 0.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85755.9157,0.7300
+T107-FIXO-F00C10-W10L10B3T,forma FIXO F=US$ 0.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234611.4704,0.5719
+T107-FIXO-F00C10-W10L10B3D,forma FIXO F=US$ 0.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),225.9617,0.0025
+T107-FIXO-F00C10-W10L10B3C,forma FIXO F=US$ 0.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F00C10-W10L10B3I,forma FIXO F=US$ 0.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F10C00-L1,forma FIXO F=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),83750.0367,0.0000
+T107-FIXO-F10C00-L1T,forma FIXO F=US$ 10.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),432070.9945,0.0000
+T107-FIXO-F10C00-L1D,forma FIXO F=US$ 10.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),883.5885,0.0098
+T107-FIXO-F10C00-L1C,forma FIXO F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F10C00-L1I,forma FIXO F=US$ 10.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F10C00-ORAB3,forma FIXO F=US$ 10.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86738.1460,0.9605
+T107-FIXO-F10C00-ORAB3T,forma FIXO F=US$ 10.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),236486.6414,1.0000
+T107-FIXO-F10C00-ORAB3D,forma FIXO F=US$ 10.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),386.9201,0.0043
+T107-FIXO-F10C00-ORAB3C,forma FIXO F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F10C00-ORAB3I,forma FIXO F=US$ 10.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F10C00-W10L10,forma FIXO F=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),84778.1372,0.7305
+T107-FIXO-F10C00-W10L10T,forma FIXO F=US$ 10.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),276687.0556,0.3441
+T107-FIXO-F10C00-W10L10D,forma FIXO F=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),891.0164,0.0099
+T107-FIXO-F10C00-W10L10C,forma FIXO F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F10C00-W10L10I,forma FIXO F=US$ 10.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F10C00-L1B3,forma FIXO F=US$ 10.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84219.4014,0.8640
+T107-FIXO-F10C00-L1B3T,forma FIXO F=US$ 10.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),399740.0607,0.1571
+T107-FIXO-F10C00-L1B3D,forma FIXO F=US$ 10.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),593.2054,0.0066
+T107-FIXO-F10C00-L1B3C,forma FIXO F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F10C00-L1B3I,forma FIXO F=US$ 10.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F10C00-W10L10B3,forma FIXO F=US$ 10.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85634.6283,0.7905
+T107-FIXO-F10C00-W10L10B3T,forma FIXO F=US$ 10.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234406.8276,0.6307
+T107-FIXO-F10C00-W10L10B3D,forma FIXO F=US$ 10.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),374.6186,0.0042
+T107-FIXO-F10C00-W10L10B3C,forma FIXO F=US$ 10.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F10C00-W10L10B3I,forma FIXO F=US$ 10.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F10C05-L1,forma FIXO F=US$ 10.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),83541.4799,0.0000
+T107-FIXO-F10C05-L1T,forma FIXO F=US$ 10.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),431585.3814,0.0000
+T107-FIXO-F10C05-L1D,forma FIXO F=US$ 10.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1095.5352,0.0122
+T107-FIXO-F10C05-L1C,forma FIXO F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F10C05-L1I,forma FIXO F=US$ 10.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-1.0457,-0.0000
+T107-FIXO-F10C05-ORAB3,forma FIXO F=US$ 10.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86625.7438,0.9655
+T107-FIXO-F10C05-ORAB3T,forma FIXO F=US$ 10.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),236169.4869,1.0000
+T107-FIXO-F10C05-ORAB3D,forma FIXO F=US$ 10.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),503.5488,0.0056
+T107-FIXO-F10C05-ORAB3C,forma FIXO F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F10C05-ORAB3I,forma FIXO F=US$ 10.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-0.2383,-0.0000
+T107-FIXO-F10C05-W10L10,forma FIXO F=US$ 10.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),84648.6508,0.7465
+T107-FIXO-F10C05-W10L10T,forma FIXO F=US$ 10.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),276480.6072,0.3590
+T107-FIXO-F10C05-W10L10D,forma FIXO F=US$ 10.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),1025.3103,0.0114
+T107-FIXO-F10C05-W10L10C,forma FIXO F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F10C05-W10L10I,forma FIXO F=US$ 10.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-0.6561,-0.0000
+T107-FIXO-F10C05-L1B3,forma FIXO F=US$ 10.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),84028.9755,0.8725
+T107-FIXO-F10C05-L1B3T,forma FIXO F=US$ 10.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),399328.4222,0.1581
+T107-FIXO-F10C05-L1B3D,forma FIXO F=US$ 10.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),788.5756,0.0088
+T107-FIXO-F10C05-L1B3C,forma FIXO F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F10C05-L1B3I,forma FIXO F=US$ 10.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-0.6411,-0.0000
+T107-FIXO-F10C05-W10L10B3,forma FIXO F=US$ 10.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85515.4633,0.8005
+T107-FIXO-F10C05-W10L10B3T,forma FIXO F=US$ 10.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234270.5101,0.6400
+T107-FIXO-F10C05-W10L10B3D,forma FIXO F=US$ 10.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),491.4737,0.0055
+T107-FIXO-F10C05-W10L10B3C,forma FIXO F=US$ 10.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F10C05-W10L10B3I,forma FIXO F=US$ 10.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-0.2216,-0.0000
+T107-FIXO-F10C10-L1,forma FIXO F=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),83325.8065,0.0000
+T107-FIXO-F10C10-L1T,forma FIXO F=US$ 10.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),431066.0887,0.0000
+T107-FIXO-F10C10-L1D,forma FIXO F=US$ 10.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),1304.9017,0.0145
+T107-FIXO-F10C10-L1C,forma FIXO F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F10C10-L1I,forma FIXO F=US$ 10.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-2.0899,-0.0000
+T107-FIXO-F10C10-ORAB3,forma FIXO F=US$ 10.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),86522.0160,0.9675
+T107-FIXO-F10C10-ORAB3T,forma FIXO F=US$ 10.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),235881.6513,1.0000
+T107-FIXO-F10C10-ORAB3D,forma FIXO F=US$ 10.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),617.4581,0.0069
+T107-FIXO-F10C10-ORAB3C,forma FIXO F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F10C10-ORAB3I,forma FIXO F=US$ 10.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-0.4766,-0.0000
+T107-FIXO-F10C10-W10L10,forma FIXO F=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),84537.6898,0.7570
+T107-FIXO-F10C10-W10L10T,forma FIXO F=US$ 10.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),276279.1689,0.3792
+T107-FIXO-F10C10-W10L10D,forma FIXO F=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),1163.7667,0.0129
+T107-FIXO-F10C10-W10L10C,forma FIXO F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F10C10-W10L10I,forma FIXO F=US$ 10.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-1.3116,-0.0000
+T107-FIXO-F10C10-L1B3,forma FIXO F=US$ 10.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),83832.5127,0.8845
+T107-FIXO-F10C10-L1B3T,forma FIXO F=US$ 10.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),398923.8240,0.1585
+T107-FIXO-F10C10-L1B3D,forma FIXO F=US$ 10.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),980.7995,0.0109
+T107-FIXO-F10C10-L1B3C,forma FIXO F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F10C10-L1B3I,forma FIXO F=US$ 10.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-1.2747,-0.0000
+T107-FIXO-F10C10-W10L10B3,forma FIXO F=US$ 10.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),85396.4147,0.8110
+T107-FIXO-F10C10-W10L10B3T,forma FIXO F=US$ 10.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),234288.9541,0.6478
+T107-FIXO-F10C10-W10L10B3D,forma FIXO F=US$ 10.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),605.9729,0.0067
+T107-FIXO-F10C10-W10L10B3C,forma FIXO F=US$ 10.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F10C10-W10L10B3I,forma FIXO F=US$ 10.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-0.4394,-0.0000
+T107-FIXO-F50C00-L1,forma FIXO F=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),80186.8977,0.0000
+T107-FIXO-F50C00-L1T,forma FIXO F=US$ 50.0/chamada c=0.0bps giro mediano L1 US$ (extra=captura liquida),423418.2360,0.0000
+T107-FIXO-F50C00-L1D,forma FIXO F=US$ 50.0/chamada c=0.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4417.9426,0.0491
+T107-FIXO-F50C00-L1C,forma FIXO F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F50C00-L1I,forma FIXO F=US$ 50.0/chamada c=0.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F50C00-ORAB3,forma FIXO F=US$ 50.0/chamada c=0.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),85136.4730,0.9960
+T107-FIXO-F50C00-ORAB3T,forma FIXO F=US$ 50.0/chamada c=0.0bps giro mediano ORAB3 US$ (extra=captura liquida),234134.5351,1.0000
+T107-FIXO-F50C00-ORAB3D,forma FIXO F=US$ 50.0/chamada c=0.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),1932.7944,0.0215
+T107-FIXO-F50C00-ORAB3C,forma FIXO F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F50C00-ORAB3I,forma FIXO F=US$ 50.0/chamada c=0.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F50C00-W10L10,forma FIXO F=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),81132.9574,0.7280
+T107-FIXO-F50C00-W10L10T,forma FIXO F=US$ 50.0/chamada c=0.0bps giro mediano W10L10 US$ (extra=captura liquida),271330.1912,0.1911
+T107-FIXO-F50C00-W10L10D,forma FIXO F=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4455.0820,0.0495
+T107-FIXO-F50C00-W10L10C,forma FIXO F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F50C00-W10L10I,forma FIXO F=US$ 50.0/chamada c=0.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F50C00-L1B3,forma FIXO F=US$ 50.0/chamada c=0.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),81811.7574,1.0000
+T107-FIXO-F50C00-L1B3T,forma FIXO F=US$ 50.0/chamada c=0.0bps giro mediano L1B3 US$ (extra=captura liquida),394530.5382,0.3283
+T107-FIXO-F50C00-L1B3D,forma FIXO F=US$ 50.0/chamada c=0.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),2957.1375,0.0329
+T107-FIXO-F50C00-L1B3C,forma FIXO F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F50C00-L1B3I,forma FIXO F=US$ 50.0/chamada c=0.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F50C00-W10L10B3,forma FIXO F=US$ 50.0/chamada c=0.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),84002.6735,0.9470
+T107-FIXO-F50C00-W10L10B3T,forma FIXO F=US$ 50.0/chamada c=0.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232812.8245,0.7709
+T107-FIXO-F50C00-W10L10B3D,forma FIXO F=US$ 50.0/chamada c=0.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),1868.7567,0.0208
+T107-FIXO-F50C00-W10L10B3C,forma FIXO F=US$ 50.0/chamada c=0.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F50C00-W10L10B3I,forma FIXO F=US$ 50.0/chamada c=0.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),0.0000,0.0000
+T107-FIXO-F50C05-L1,forma FIXO F=US$ 50.0/chamada c=5.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),79967.5077,0.0000
+T107-FIXO-F50C05-L1T,forma FIXO F=US$ 50.0/chamada c=5.0bps giro mediano L1 US$ (extra=captura liquida),422933.3107,0.0000
+T107-FIXO-F50C05-L1D,forma FIXO F=US$ 50.0/chamada c=5.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4620.0117,0.0513
+T107-FIXO-F50C05-L1C,forma FIXO F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F50C05-L1I,forma FIXO F=US$ 50.0/chamada c=5.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-5.2244,-0.0001
+T107-FIXO-F50C05-ORAB3,forma FIXO F=US$ 50.0/chamada c=5.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),85042.5006,0.9960
+T107-FIXO-F50C05-ORAB3T,forma FIXO F=US$ 50.0/chamada c=5.0bps giro mediano ORAB3 US$ (extra=captura liquida),234001.9679,1.0000
+T107-FIXO-F50C05-ORAB3D,forma FIXO F=US$ 50.0/chamada c=5.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),2054.7463,0.0228
+T107-FIXO-F50C05-ORAB3C,forma FIXO F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F50C05-ORAB3I,forma FIXO F=US$ 50.0/chamada c=5.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-1.2201,-0.0000
+T107-FIXO-F50C05-W10L10,forma FIXO F=US$ 50.0/chamada c=5.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),81023.3364,0.7425
+T107-FIXO-F50C05-W10L10T,forma FIXO F=US$ 50.0/chamada c=5.0bps giro mediano W10L10 US$ (extra=captura liquida),271160.5225,0.2080
+T107-FIXO-F50C05-W10L10D,forma FIXO F=US$ 50.0/chamada c=5.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4588.5217,0.0510
+T107-FIXO-F50C05-W10L10C,forma FIXO F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F50C05-W10L10I,forma FIXO F=US$ 50.0/chamada c=5.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-3.2704,-0.0000
+T107-FIXO-F50C05-L1B3,forma FIXO F=US$ 50.0/chamada c=5.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),81610.7431,1.0000
+T107-FIXO-F50C05-L1B3T,forma FIXO F=US$ 50.0/chamada c=5.0bps giro mediano L1B3 US$ (extra=captura liquida),394340.1912,0.3238
+T107-FIXO-F50C05-L1B3D,forma FIXO F=US$ 50.0/chamada c=5.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),3150.6976,0.0350
+T107-FIXO-F50C05-L1B3C,forma FIXO F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F50C05-L1B3I,forma FIXO F=US$ 50.0/chamada c=5.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-3.2777,-0.0000
+T107-FIXO-F50C05-W10L10B3,forma FIXO F=US$ 50.0/chamada c=5.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),83888.4842,0.9495
+T107-FIXO-F50C05-W10L10B3T,forma FIXO F=US$ 50.0/chamada c=5.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232693.9557,0.7726
+T107-FIXO-F50C05-W10L10B3D,forma FIXO F=US$ 50.0/chamada c=5.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),1981.5765,0.0220
+T107-FIXO-F50C05-W10L10B3C,forma FIXO F=US$ 50.0/chamada c=5.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F50C05-W10L10B3I,forma FIXO F=US$ 50.0/chamada c=5.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-1.1605,-0.0000
+T107-FIXO-F50C10-L1,forma FIXO F=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1 US$ (extra=vence L1 diario),79748.6822,0.0000
+T107-FIXO-F50C10-L1T,forma FIXO F=US$ 50.0/chamada c=10.0bps giro mediano L1 US$ (extra=captura liquida),422430.4626,0.0000
+T107-FIXO-F50C10-L1D,forma FIXO F=US$ 50.0/chamada c=10.0bps arrasto mediano L1 US$ (extra=arrasto/NAV inicial),4823.3237,0.0536
+T107-FIXO-F50C10-L1C,forma FIXO F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F50C10-L1I,forma FIXO F=US$ 50.0/chamada c=10.0bps interacao mediana L1 US$ (extra=interacao/NAV inicial),-10.4378,-0.0001
+T107-FIXO-F50C10-ORAB3,forma FIXO F=US$ 50.0/chamada c=10.0bps mediana NAV liquida ORAB3 US$ (extra=vence L1 diario),84981.9688,0.9965
+T107-FIXO-F50C10-ORAB3T,forma FIXO F=US$ 50.0/chamada c=10.0bps giro mediano ORAB3 US$ (extra=captura liquida),233764.6800,1.0000
+T107-FIXO-F50C10-ORAB3D,forma FIXO F=US$ 50.0/chamada c=10.0bps arrasto mediano ORAB3 US$ (extra=arrasto/NAV inicial),2171.2073,0.0241
+T107-FIXO-F50C10-ORAB3C,forma FIXO F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d ORAB3 (extra=chamadas/90),40.0000,0.4444
+T107-FIXO-F50C10-ORAB3I,forma FIXO F=US$ 50.0/chamada c=10.0bps interacao mediana ORAB3 US$ (extra=interacao/NAV inicial),-2.4152,-0.0000
+T107-FIXO-F50C10-W10L10,forma FIXO F=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10 US$ (extra=vence L1 diario),80887.0526,0.7570
+T107-FIXO-F50C10-W10L10T,forma FIXO F=US$ 50.0/chamada c=10.0bps giro mediano W10L10 US$ (extra=captura liquida),270990.9738,0.2175
+T107-FIXO-F50C10-W10L10D,forma FIXO F=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10 US$ (extra=arrasto/NAV inicial),4717.7057,0.0524
+T107-FIXO-F50C10-W10L10C,forma FIXO F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10 (extra=chamadas/90),90.0000,1.0000
+T107-FIXO-F50C10-W10L10I,forma FIXO F=US$ 50.0/chamada c=10.0bps interacao mediana W10L10 US$ (extra=interacao/NAV inicial),-6.5379,-0.0001
+T107-FIXO-F50C10-L1B3,forma FIXO F=US$ 50.0/chamada c=10.0bps mediana NAV liquida L1B3 US$ (extra=vence L1 diario),81410.2697,1.0000
+T107-FIXO-F50C10-L1B3T,forma FIXO F=US$ 50.0/chamada c=10.0bps giro mediano L1B3 US$ (extra=captura liquida),393929.5058,0.3175
+T107-FIXO-F50C10-L1B3D,forma FIXO F=US$ 50.0/chamada c=10.0bps arrasto mediano L1B3 US$ (extra=arrasto/NAV inicial),3333.3818,0.0370
+T107-FIXO-F50C10-L1B3C,forma FIXO F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d L1B3 (extra=chamadas/90),61.0000,0.6778
+T107-FIXO-F50C10-L1B3I,forma FIXO F=US$ 50.0/chamada c=10.0bps interacao mediana L1B3 US$ (extra=interacao/NAV inicial),-6.5465,-0.0001
+T107-FIXO-F50C10-W10L10B3,forma FIXO F=US$ 50.0/chamada c=10.0bps mediana NAV liquida W10L10B3 US$ (extra=vence L1 diario),83766.0225,0.9520
+T107-FIXO-F50C10-W10L10B3T,forma FIXO F=US$ 50.0/chamada c=10.0bps giro mediano W10L10B3 US$ (extra=captura liquida),232578.8789,0.7677
+T107-FIXO-F50C10-W10L10B3D,forma FIXO F=US$ 50.0/chamada c=10.0bps arrasto mediano W10L10B3 US$ (extra=arrasto/NAV inicial),2097.8779,0.0233
+T107-FIXO-F50C10-W10L10B3C,forma FIXO F=US$ 50.0/chamada c=10.0bps chamadas medianas em 90d W10L10B3 (extra=chamadas/90),38.0000,0.4222
+T107-FIXO-F50C10-W10L10B3I,forma FIXO F=US$ 50.0/chamada c=10.0bps interacao mediana W10L10B3 US$ (extra=interacao/NAV inicial),-2.3090,-0.0000

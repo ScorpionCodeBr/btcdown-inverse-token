@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 119 scenarios in the
-terminal (26 core scenarios computed here, 27–119 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 120 scenarios in the
+terminal (26 core scenarios computed here, 27–120 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2778,6 +2778,34 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T106_custo-fixo-chamada.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 106).
+
+120. T107 combined fixed+linear cost, banded oracle
+   (tese radical T107, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t107_custo_combinado.py` /
+   `results_t107_custo_combinado.csv` and printed as
+   Scenario 120. Closes T106's two remaining
+   caveats: fixed US$ 0/10/50 per call crossed with
+   linear 0/5/10 bps on |trade| for daily L1, L1B3,
+   daily W10L10, W10L10B3 and a banded oracle
+   (ORAB3) under GEOM, MIN25 and FIXO shapes (same
+   30-day mean), over 2,000 seeded synthetic 90-day
+   AR(1) paths per shape. The costs simply add —
+   interaction median is -US$ 2.17 to -US$ 10.52 at
+   F=50, c=10 bps against combined drag of
+   US$ 2,076.28-4,859.88 — so pricing one at a time
+   (T105/T106) distorted nothing. With ORAB3 as the
+   ruler, W10L10B3 capture stays below 100% across
+   the grid and rises with cost (78.9%/46.9%/56.6%
+   at zero cost to 94.5%/79.9%/76.8% at F=50,
+   c=10 bps); at that extreme the band cuts median
+   drag to US$ 2,076.28-2,106.17 against
+   US$ 4,823.32-4,859.88 for daily L1. Decide with
+   T26, T36, T90-T106 and the section-10 package.
+   Full analysis in
+   `teses-radicais/T107_custo-combinado-oraculo-banda.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 107).
 
 ## Limitations
 

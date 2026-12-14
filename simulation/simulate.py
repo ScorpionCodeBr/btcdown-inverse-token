@@ -759,6 +759,8 @@ T105_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t105_custo_giro.csv")
 T106_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t106_custo_fixo.csv")
+T107_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t107_custo_combinado.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6605,6 +6607,68 @@ def print_t106_comparison():
     print("Decide with T26, T36, T90-T105, section-10.")
 
 
+def print_t107_comparison():
+    """Scenario 120 — T107 combined fixed+linear cost, banded oracle.
+
+    Numbers come from ``sim_t107_custo_combinado.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: fixed US$ 0/10/50 per call crossed with
+    linear 0/5/10 bps on |trade| for daily L1, L1B3,
+    daily W10L10, W10L10B3 and a banded oracle ORAB3
+    as the new ruler — the two costs simply add
+    (interaction under US$ 10.52) and capture against
+    ORAB3 stays below 100% across the grid) and are
+    read back from ``results_t107_custo_combinado.csv``.
+    Full analysis in
+    ``teses-radicais/T107_custo-combinado-oraculo-banda.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 107).
+    """
+    print("\n== Scenario 120 — T107: combined cost, banded oracle ==")
+    print("Fixed + linear costs simply add; with the")
+    print("oracle on the same 3% band, W10L10B3 capture")
+    print("stays below 100% and rises with cost.")
+    print("Source: sim_t107_custo_combinado.py /")
+    print("results_t107_custo_combinado.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T107_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t107_custo_combinado.csv not found — run sim_t107_custo_combinado.py to generate it.")
+        return
+    wanted = [
+        ("T107-GEOM-F00C00-W10L10B3", "GEOM NAV F=0 c=0 W10L10B3 US$ (extra=beats L1)"),
+        ("T107-GEOM-F10C10-W10L10B3T", "GEOM turnover F=10 c=10 W10L10B3 US$ (extra=capture)"),
+        ("T107-GEOM-F50C10-L1D", "GEOM drag F=50 c=10 L1 daily US$ (extra=drag/NAV0)"),
+        ("T107-GEOM-F50C10-W10L10B3D", "GEOM drag F=50 c=10 W10L10B3 US$ (extra=drag/NAV0)"),
+        ("T107-GEOM-F50C10-W10L10B3I", "GEOM interaction F=50 c=10 W10L10B3 US$ (extra=/NAV0)"),
+        ("T107-MIN25-F50C10-W10L10B3", "MIN25 NAV F=50 c=10 W10L10B3 US$ (extra=beats L1)"),
+        ("T107-MIN25-F50C10-ORAB3", "MIN25 NAV F=50 c=10 ORAB3 US$ (extra=beats L1)"),
+        ("T107-FIXO-F50C10-W10L10B3T", "FIXO turnover F=50 c=10 W10L10B3 US$ (extra=capture)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t107_custo_combinado.csv: {', '.join(missing)} — re-run sim_t107_custo_combinado.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: pricing one cost at a time (T105/T106)")
+    print("distorted nothing; the band, not lambda, is")
+    print("what protects NAV when calls are expensive.")
+    print("Decide with T26, T36, T90-T106, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -7325,6 +7389,9 @@ def main():
 
     # Scenario 119 — T106 fixed cost per call (cross-referenced from sim_t106_custo_fixo.py)
     print_t106_comparison()
+
+    # Scenario 120 — T107 combined cost, banded oracle (cross-referenced from sim_t107_custo_combinado.py)
+    print_t107_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

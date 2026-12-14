@@ -3768,6 +3768,44 @@ Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97, T98, T99, T100, T101, T102, T103, T104,
 T105 e o pacote §10.
 
+## Tese 107 — Custo fixo + linear combinados, oráculo com banda (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T107_custo-combinado-oraculo-banda.md`;
+números de `simulation/sim_t107_custo_combinado.py`
+(self-checks OK, semente fixa 107), cenário 120 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Fecha as duas ressalvas restantes da T106: fixo
+F ∈ {0; 10; 50} US$/chamada × linear c ∈ {0; 5; 10} bps
+sobre |trade| para L1 diário, L1B3, W10L10 diário,
+W10L10B3 e oráculo com banda de 3% (ORAB3) sob GEOM,
+MIN25 e FIXO (média 30), em 2.000 caminhos AR(1) de 90
+dias por forma. Os custos simplesmente somam: a
+interação mediana a F = 50, c = 10 bps vai de −US$ 2,17
+a −US$ 10,52 contra arrastos combinados de
+US$ 2.076,28–4.859,88 — precificar um de cada vez
+(T105/T106) não distorceu nada. Com o ORAB3 de régua, a
+captura do W10L10B3 fica abaixo de 100% em toda a grade
+e sobe com o custo (78,9%/46,9%/56,6% a custo zero →
+94,5%/79,9%/76,8% a F = 50, c = 10 bps); nesse extremo
+a banda corta o arrasto mediano a US$ 2.076,28–2.106,17
+contra US$ 4.823,32–4.859,88 do L1 diário, e o W10L10
+diário fica atrás até do L1B3 em MIN25/FIXO. A banda,
+não o λ, é o que protege o NAV quando a chamada é cara.
+
+### Recomendação: desenho janela 7–10 / largura 0,10–0,20 / banda ~3% fecha a sequência de custos T105–T107; cotar F e c reais no M4 e parar de precificar custo um de cada vez
+
+### O que o responsável pelo projeto precisa decidir (Tese 107)
+
+1. A sequência de custos fecha aqui — banda ~3% como
+   política de chamada e F/c reais cotados no M4 — ou
+   ainda falta alguma forma de custo (funding já é M8;
+   gas estocástico correlacionado é a ressalva viva)?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97, T98, T99, T100, T101, T102, T103, T104,
+T105, T106 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3874,6 +3912,7 @@ T105 e o pacote §10.
 - [ ] **Tese 104 (janela mínima e rampa larga):** janela 5 perde nas três formas (captura 42,2%/29,9%/31,5% na largura 0,10) e rampa larga ajuda sem resgatar (até 48,9%/34,4%/38,0%); ótimo interior em 7–10 dias (W7L20 GEOM 58,7%, W10L10 MIN25 49,3%, W10L30 FIXO 52,0%). Fecha a grade em janela 7–10/largura 0,10–0,20 casada com o M9? Decidir junto com a T26, T36, T90–T103 e o pacote §10.
 - [ ] **Tese 105 (custo do giro precificado):** custo linear de 0–10 bps sobre |trade| é aliado relativo do λ adaptativo (λ = 1 gira US$ 436.652,88–440.379,18 contra US$ 258.101–304.073; captura líquida do W10L10 sobe de 64,9%/47,8%/41,0% para 68,8%/52,8%/44,7% a 10 bps) e não muda o ranking da T104; em termos absolutos todo NAV cai. Custo linear sai das objeções e o custo fixo por trade entra na grade do M9/M4? Decidir junto com a T26, T36, T90–T104 e o pacote §10.
 - [ ] **Tese 106 (custo fixo por chamada):** fixo diário é imposto neutro (90 chamadas para toda política diária; captura do W10L10 69,8% → 70,5% GEOM de F = 0 a F = 10) e não inverte o sinal contra o λ adaptativo; banda de 3% do NAV corta o W10L10 para 38 chamadas/trimestre sem custar NAV mediano já a F = 0, e a F = 50 até o L1B3 passa o W10L10 diário. Banda ~3% entra no desenho e o F real é cotado no M4? Decidir junto com a T26, T36, T90–T105 e o pacote §10.
+- [ ] **Tese 107 (custo combinado, oráculo com banda):** fixo e linear somam sem interação (mediana −US$ 2,17 a −US$ 10,52 a F = 50, c = 10 bps) e, com o oráculo na mesma banda de 3%, a captura do W10L10B3 fica <100% em toda a grade (94,5%/79,9%/76,8% no extremo), com arrasto cortado a menos da metade do L1 diário. Sequência de custos T105–T107 fecha com F/c cotados no M4? Decidir junto com a T26, T36, T90–T106 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3975,3 +4014,4 @@ T105 e o pacote §10.
 - **Tese 104 (janela mínima e rampa larga):** criada e integrada 2026-12-14 — números verificados rodando `sim_t104_janela_minima.py` (batem com `results_t104_janela_minima.csv`, semente fixa 104, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas), cenário 117 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/janelas/larguras em grade; φ e durações simétricos entre regimes; captura é razão de medianas; diferenças abaixo de ~0,5% não são ranking (células 7/10 empatam); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 105 (custo do giro precificado):** criada e integrada 2026-12-14 — números verificados rodando `sim_t105_custo_giro.py` (batem com `results_t105_custo_giro.csv`, semente fixa 105, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0%/48,9%/50,0%), cenário 118 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/custos em grade; custo linear em |trade| sem custo fixo por trade (keeper/gas pode inverter o sinal), cobrado após o dimensionamento; funding fora; captura é razão de medianas e sobe com o custo porque a referência λ = 1 cai mais, não porque a regra ganhe; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
 - **Tese 106 (custo fixo por chamada):** criada e integrada 2026-12-14 — números verificados rodando `sim_t106_custo_fixo.py` (batem com `results_t106_custo_fixo.csv`, semente fixa 106, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/50,0%), cenário 119 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F/bandas em grade, F não é cotação de keeper/gas (M4); fixo e linear não combinados; banda sobre |trade-alvo| e oráculo com banda não medido (captura >100% a F = 50 mede a régua); se a chamada diária já acontece por outro motivo, o F marginal é ~zero; gas estocástico correlacionado com volatilidade e delta derivado/fronteira de liquidação não modelados; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
+- **Tese 107 (custo combinado, oráculo com banda):** criada e integrada 2026-12-14 — números verificados rodando `sim_t107_custo_combinado.py` (batem com `results_t107_custo_combinado.csv`, semente fixa 107, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/50,0%), cenário 120 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/F/c/banda em grade, F/c não são cotação (M4); funding fora; banda sobre |trade-alvo|; F marginal ~zero se a chamada diária já acontece por outro motivo; gas estocástico correlacionado e delta derivado/fronteira de liquidação não modelados; captura é razão de medianas contra o ORAB3; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.
