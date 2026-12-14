@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 151 scenarios in the
-terminal (26 core scenarios computed here, 27–151 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 152 scenarios in the
+terminal (26 core scenarios computed here, 27–152 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3780,6 +3780,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T138_n8-alfa.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 138).
+
+152. T139 n=16 slices under alpha < 2 (tese radical
+   T139, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t139_n16_alfa.py` /
+   `results_t139_n16_alfa.csv` and printed as
+   Scenario 152. Closes T138's caveat (n=16
+   off-grid under alpha < 2): pairs BT9D15,
+   BT9D20 (anchor) and BT9D25 UT675, UT45 on
+   BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent 0.08 (G08), m = 10% of NAV,
+   p in {0, 0.5} (P00/P50), n in {1, 4, 8, 16}
+   slices (redundant cells not simulated), over
+   2,000 seeded synthetic 90-day AR(1) paths per
+   shape (GEOM/MIN25/FIXO, same 30-day mean). The
+   third doubling is worth ~1/3 of the second:
+   marginal s* 8->16 medians US$ 1.52/1.31 at p=0
+   (A150/A175, 34%/26% of the 4->8 marginal
+   US$ 4.41/5.00) and ~US$ 0.7 at p=0.5; anchor
+   advantage over L1 stays above ~US$ 3.0k at
+   every n; UT45 without robust separation
+   (median -US$ 38 to +83 — sign oscillated
+   across seeds 134-139); cap unmoved. Decide
+   with T26, T36, T90-T138 and the section-10
+   package. Full analysis in
+   `teses-radicais/T139_n16-alfa.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 139).
 
 ## Limitations
 
