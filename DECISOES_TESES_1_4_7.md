@@ -3689,6 +3689,43 @@ Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97, T98, T99, T100, T101, T102, T103 e o
 pacote §10.
 
+## Tese 105 — Custo do giro precificado (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T105_custo-do-giro.md`;
+números de `simulation/sim_t105_custo_giro.py`
+(self-checks OK, semente fixa 105), cenário 118 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva de NAV bruto da T104: custo de
+0/2,5/5/10 bps sobre |trade| de cada rebalanceamento
+diário para λ = 1, oráculo e W5L10/W7L10/W7L20/W10L10/
+W10L30 sob GEOM, MIN25 e FIXO (média 30), em 2.000
+caminhos AR(1) de 90 dias por forma. O custo é aliado
+relativo do λ adaptativo: o λ = 1 gira
+US$ 436.652,88–440.379,18 medianos contra
+US$ 258.101–304.073 das adaptativas, o arrasto a
+10 bps é US$ 420,93–423,30 contra US$ 243,92–294,42, e
+a captura líquida sobe com o custo em todas as células
+(W10L10: 64,9%/47,8%/41,0% a custo zero →
+68,8%/52,8%/44,7% a 10 bps). O ranking da T104 não muda
+em nenhum custo da grade e a janela 5 segue a pior; em
+termos absolutos todo NAV cai — a captura sobe porque a
+referência cai mais.
+
+### Recomendação: não usar custo de giro (até 10 bps) como argumento contra o λ adaptativo nem para mudar janela/largura; precificar custo fixo por trade (keeper/gas) antes de concluir, pois esse pode inverter o sinal
+
+### O que o responsável pelo projeto precisa decidir (Tese 105)
+
+1. O custo de giro linear sai da lista de objeções ao
+   λ adaptativo, mantendo janela 7–10 e largura
+   0,10–0,20 da T104?
+2. O custo fixo por trade (keeper/gas) entra na grade
+   do M9/M4 antes de fechar o desenho do estimador?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97, T98, T99, T100, T101, T102, T103, T104 e
+o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3793,6 +3830,7 @@ pacote §10.
 - [ ] **Tese 102 (forma da duração):** mesma média de 30 dias, regularidade cega o estimador — captura da rampa 30 de 45,6% (GEOM) e 50,6% (MISTURA 5/55) contra 5,1% (MIN15), −3,2% (MIN25) e −17,5% (FIXO); prêmio do oráculo estável (US$ 2.251,20–2.521,36). O M9 mede a distribuição (fração de dias em regimes > janela), não só o par de médias? Decidir junto com a T26, T36, T90–T101 e o pacote §10.
 - [ ] **Tese 103 (janela curta):** encolher a janela resgata a captura sob duração regular (FIXO −4,9% com janela 30 → 55,2% com janela 10; MIN25 −11,9% → 36,4%; GEOM 48,4% → 63,1%), ao custo de dose (λ médio 0,57–0,58). A janela casa com a distribuição de durações do M9 em vez de ficar fixa em 30? Decidir junto com a T26, T36, T90–T102 e o pacote §10.
 - [ ] **Tese 104 (janela mínima e rampa larga):** janela 5 perde nas três formas (captura 42,2%/29,9%/31,5% na largura 0,10) e rampa larga ajuda sem resgatar (até 48,9%/34,4%/38,0%); ótimo interior em 7–10 dias (W7L20 GEOM 58,7%, W10L10 MIN25 49,3%, W10L30 FIXO 52,0%). Fecha a grade em janela 7–10/largura 0,10–0,20 casada com o M9? Decidir junto com a T26, T36, T90–T103 e o pacote §10.
+- [ ] **Tese 105 (custo do giro precificado):** custo linear de 0–10 bps sobre |trade| é aliado relativo do λ adaptativo (λ = 1 gira US$ 436.652,88–440.379,18 contra US$ 258.101–304.073; captura líquida do W10L10 sobe de 64,9%/47,8%/41,0% para 68,8%/52,8%/44,7% a 10 bps) e não muda o ranking da T104; em termos absolutos todo NAV cai. Custo linear sai das objeções e o custo fixo por trade entra na grade do M9/M4? Decidir junto com a T26, T36, T90–T104 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3892,3 +3930,4 @@ pacote §10.
 - **Tese 102 (forma da duração):** criada e integrada 2026-12-14 — números verificados rodando `sim_t102_forma_duracao.py` (batem com `results_t102_forma_duracao.csv`, semente fixa 102, médias de duração conferidas analítica e empiricamente, trocas medianas 3 e fração de dias φ<0 entre 49,4% e 50,0% em todas as formas), cenário 115 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas em grade; janela (30) igual à duração média (30) maximiza a ressonância da FIXO e janela menor sob duração regular não foi medida; φ e durações simétricos entre regimes; captura é razão de medianas; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 103 (janela curta):** criada e integrada 2026-12-14 — números verificados rodando `sim_t103_janela_curta.py` (batem com `results_t103_janela_curta.csv`, semente fixa 103, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas), cenário 116 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/janelas em grade; janela < 10 e rampa mais larga com janela curta não medidas; φ e durações simétricos entre regimes; captura é razão de medianas; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 104 (janela mínima e rampa larga):** criada e integrada 2026-12-14 — números verificados rodando `sim_t104_janela_minima.py` (batem com `results_t104_janela_minima.csv`, semente fixa 104, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas), cenário 117 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/janelas/larguras em grade; φ e durações simétricos entre regimes; captura é razão de medianas; diferenças abaixo de ~0,5% não são ranking (células 7/10 empatam); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 105 (custo do giro precificado):** criada e integrada 2026-12-14 — números verificados rodando `sim_t105_custo_giro.py` (batem com `results_t105_custo_giro.csv`, semente fixa 105, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0%/48,9%/50,0%), cenário 118 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/custos em grade; custo linear em |trade| sem custo fixo por trade (keeper/gas pode inverter o sinal), cobrado após o dimensionamento; funding fora; captura é razão de medianas e sobe com o custo porque a referência λ = 1 cai mais, não porque a regra ganhe; diferenças abaixo de ~0,5% não são ranking; piso zero, liquidação C1 não modelada além do zero do NAV.

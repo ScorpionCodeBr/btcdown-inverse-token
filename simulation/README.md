@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 117 scenarios in the
-terminal (26 core scenarios computed here, 27–117 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 118 scenarios in the
+terminal (26 core scenarios computed here, 27–118 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2722,6 +2722,33 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T104_janela-minima-rampa-larga.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 104).
+
+118. T105 turnover cost priced
+   (tese radical T105, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t105_custo_giro.py` /
+   `results_t105_custo_giro.csv` and printed as
+   Scenario 118. Closes T104's gross-NAV caveat:
+   cost 0/2.5/5/10 bps on |trade| of each daily
+   rebalance for L1, oracle and
+   W5L10/W7L10/W7L20/W10L10/W10L30 under GEOM,
+   MIN25 and FIXO shapes (same 30-day mean), over
+   2,000 seeded synthetic 90-day AR(1) paths per
+   shape. Cost is a relative ally of adaptive
+   lambda: L1 turns over US$ 436,653-440,379
+   median vs US$ 258,101-304,073 adaptive, so at
+   10 bps L1 drag is US$ 420.93-423.30 vs
+   US$ 243.92-294.42 adaptive and net capture
+   rises with cost in every cell (W10L10
+   64.9%/47.8%/41.0% at zero to 68.8%/52.8%/44.7%
+   at 10 bps). Ranking unchanged at every cost;
+   window 5 still worst. In absolute terms every
+   NAV falls — capture rises because the L1
+   reference falls more. Decide with T26, T36,
+   T90-T104 and the section-10 package. Full
+   analysis in `teses-radicais/T105_custo-do-giro.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 105).
 
 ## Limitations
 
