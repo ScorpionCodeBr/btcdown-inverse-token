@@ -813,6 +813,8 @@ T132_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t132_casamento_raiz.csv")
 T133_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t133_expoente_impacto.csv")
+T134_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t134_permanente_expoente.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -8511,6 +8513,75 @@ def print_t133_comparison():
     print("Decide with T26, T36, T90-T132, section-10.")
 
 
+def print_t134_comparison():
+    """Scenario 147 — T134 permanent impact, alpha < 2.
+
+    Numbers come from
+    ``sim_t134_permanente_expoente.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day: pairs
+    BT9D15, BT9D20 (anchor) and BT9D25 UT675, UT45
+    on BT9D20/BT9D25 and A75 on BT9D20, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps linear plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175), p in
+    {0, 0.5, 1} (P00/P50/P100) matched to the
+    quadratic at a trade of m = 10% of NAV,
+    gamma-equivalent 0.08, n in {1, 4, 8} slices;
+    redundant cells not simulated, breakeven s* per
+    extra slice derived per cell). The (1-p)
+    discount composes with alpha: anchor s* at n=4
+    falls from US$ 19.86 to 10.71 (A150) and
+    US$ 30.67 to 16.51 (A175) at p=0.5, zero at
+    p=1, and are read back from
+    ``results_t134_permanente_expoente.csv``. Full
+    analysis in ``teses-radicais/T134_permanente-expoente.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 134).
+    """
+    print("\n== Scenario 147 — T134: permanent impact under alpha < 2 ==")
+    print("TWAP budget is s*(alpha, n)*(1-p);")
+    print("no alpha x p crossing rescues daily or UT45.")
+    print("Source: sim_t134_permanente_expoente.py /")
+    print("results_t134_permanente_expoente.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T134_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t134_permanente_expoente.csv not found — run sim_t134_permanente_expoente.py to generate it.")
+        return
+    wanted = [
+        ("T134-GEOM-LIN-F50A150P00G08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 A150 p=0 n=1 anchor US$ (extra=beats L1)"),
+        ("T134-GEOM-LIN-F50A150P00G08N1-L1", "GEOM NAV LIN Fbar=50 A150 p=0 n=1 L1 US$ (extra=beats)"),
+        ("T134-GEOM-LIN-F50A150P00G08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 p=0 n=4 anchor US$ (extra=NAV saved)"),
+        ("T134-GEOM-LIN-F50A150P50G08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 p=.5 n=4 anchor US$ (extra=saved)"),
+        ("T134-GEOM-LIN-F50A175P50G08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 p=.5 n=4 anchor US$ (extra=saved)"),
+        ("T134-GEOM-LIN-F50A150P100G08N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 p=1 n=4 anchor US$ (extra=saved)"),
+        ("T134-MIN25-QUAD-F10A150P50G08N4-W10L10BT9D15UT675M", "MIN25 maxdev A150 p=.5 Fbar=10 n=4 BT9D15UT675 (extra=p90)"),
+        ("T134-MIN25-QUAD-F10A150P50G08N4-W10L10BT9D25UT675M", "MIN25 maxdev A150 p=.5 Fbar=10 n=4 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t134_permanente_expoente.csv: {', '.join(missing)} — re-run sim_t134_permanente_expoente.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: s* scales with (1-p) also under alpha < 2;")
+    print("quote the whole impact curve (M4).")
+    print("Decide with T26, T36, T90-T133, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -9310,6 +9381,7 @@ def main():
     # Scenario 145 — T132 square-root impact match point (cross-referenced from sim_t132_casamento_raiz.py)
     print_t132_comparison()
     print_t133_comparison()
+    print_t134_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

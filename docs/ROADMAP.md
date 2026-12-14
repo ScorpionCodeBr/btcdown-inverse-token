@@ -7,7 +7,7 @@
   GMXAdapter as a stub, oracle and wBTC mocks.
 - Foundry tests covering mint, redemption, NAV after -50% and +50%,
   rebalancing, pause and fee.
-- Python simulation with the 26 scenarios (146 now, with the cross-referenced thesis scenarios 27–146), verified numbers.
+- Python simulation with the 26 scenarios (147 now, with the cross-referenced thesis scenarios 27–147), verified numbers.
 - Foundry deploy script (testnet/local, no mainnet).
 
 ## Phase 1 — Harden the MVP (before any public testnet)

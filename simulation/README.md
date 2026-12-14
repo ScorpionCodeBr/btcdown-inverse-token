@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 146 scenarios in the
-terminal (26 core scenarios computed here, 27–146 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 147 scenarios in the
+terminal (26 core scenarios computed here, 27–147 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3624,6 +3624,39 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T133_expoente-impacto.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 133).
+
+147. T134 permanent impact under alpha < 2 (tese
+   radical T134, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t134_permanente_expoente.py` /
+   `results_t134_permanente_expoente.csv` and
+   printed as Scenario 147. Closes T133's caveat
+   (T130 measured the permanent share p only at
+   alpha = 2; T133 measured alpha without p):
+   pairs BT9D15, BT9D20 (anchor) and BT9D25 UT675,
+   UT45 on BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175), p in
+   {0, 0.5, 1} (P00/P50/P100) matched to the
+   quadratic at m = 10% of NAV, gamma-equivalent
+   0.08, n in {1, 4, 8} slices (redundant cells
+   not simulated: n=1 any p and p=1 any n are
+   identities), over 2,000 seeded synthetic
+   90-day AR(1) paths per shape (GEOM/MIN25/FIXO,
+   same 30-day mean). The (1-p) discount composes
+   with alpha: anchor s* at n=4 falls from
+   US$ 19.86 to 10.71 (A150) and US$ 30.67 to
+   16.51 (A175) at p=0.5, zero at p=1; the
+   per-cell s* ratio median is 0.53-0.54, near
+   the 0.5 the formula predicts. UT45 below the
+   anchor at every p; cap unmoved. Decide with
+   T26, T36, T90-T133 and the section-10 package.
+   Full analysis in
+   `teses-radicais/T134_permanente-expoente.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 134).
 
 ## Limitations
 
