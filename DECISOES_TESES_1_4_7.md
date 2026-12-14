@@ -5046,6 +5046,58 @@ T119, T120, T121, T122, T123, T124, T125, T126,
 T127, T128, T129, T130, T131, T132, T133, T134 e o
 pacote §10.
 
+## Tese 136 — ponto de casamento m sob expoente α < 2 (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T136_casamento-alfa.md`;
+números de `simulation/sim_t136_casamento_alfa.py`
+(self-checks OK, semente fixa 136), cenário 149
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T135 (m ≠ 10% com α ≠ 3/2 fora
+da grade): pares BT9D15, BT9D20 (âncora) e BT9D25
+em UT675, UT45 nos pares BT9D20/BT9D25 e A75 no
+BT9D20, sob gas LIN/QUAD a F̄ ∈ {10; 50}
+US$/chamada, c = 10 bps linear mais impacto
+γ·m^(2−α)·NAV·x^α·(p + (1−p)/n^(α−1)) com
+α ∈ {1,5; 1,75} (A150/A175), m ∈ {5%; 10%; 20%} do
+NAV (M05/M10/M20), p ∈ {0; 0,5} (P00/P50), γ-eq =
+0,08, n ∈ {1; 4} fatias (células redundantes não
+simuladas), GEOM, MIN25 e FIXO (média 30), em 2.000
+caminhos AR(1) de 90 dias por forma. A razão
+s*(m)/s*(10%) segue (m/0,10)^(2−α) nos dois α
+(âncora n = 4, p = 0: medianas 0,68/1,44 A150 e
+0,81/1,22 A175 contra 0,71/1,41 e 0,84/1,19
+previstos; s* de US$ 13,29 para 20,03 e 27,38 A150
+e de 22,34 para 28,14 e 34,02 A175). Vantagem da
+âncora sobre o L1 cresce com m (US$ 4.072 → 4.929
+A150; US$ 4.045 → 4.274 A175). UT45 sem separação
+(diferença mediana −US$ 87 a +US$ 102 nas 18
+combinações — sinal trocado entre as sementes 134,
+135 e 136). Teto imóvel (D15 fração 216/216, D25
+0/216, p90 14,9%/24,7% do NAV).
+
+### Recomendação: BT9D20UT675 segue — orçamento de TWAP s*(α, n)·(1−p)·(m/0,10)^(2−α), as três escalas compõem sem interação detectável; nenhum m resgata o diário nem separa a dose forte; errar m por 2x erra o s* por ~1,2–1,4x; cotar a curva inteira na venue (M4); teto D15/D20 pela promessa declarada
+
+### O que o responsável pelo projeto precisa decidir (Tese 136)
+
+1. A cotação da venue (M4) traz a curva de impacto
+   inteira (expoente α, nível/casamento m,
+   decomposição permanente p e custo s por ordem),
+   sem a qual o s* aplicável fica entre ~US$ 7 e
+   ~US$ 34 conforme α, m e p?
+2. Aceita fechar a ressalva do casamento da T135
+   com esta grade (α de 1,5 a 1,75, m de 5% a 20%,
+   p ∈ {0; 0,5}), ou a decisão espera a curva
+   cotada?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116, T117, T118,
+T119, T120, T121, T122, T123, T124, T125, T126,
+T127, T128, T129, T130, T131, T132, T133, T134,
+T135 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -5181,6 +5233,7 @@ pacote §10.
 - [ ] **Tese 133 (expoente do impacto entre 3/2 e 2):** a vantagem mediana da âncora sobre o L1 estreita com α (US$ 4.574 A150 → US$ 4.262 A175 → US$ 4.135 A200, n = 1) mas segue larga, e o s* de TWAP sobe com α (âncora n = 4: US$ 19,62/30,04/39,82, antes do (1−p) da T130); UT45 abaixo da âncora nos três α e teto imóvel. Fecha a ressalva do expoente da T132 e cota a curva inteira na venue (M4)? Decidir com a T26, T36, T90–T132 e o pacote §10.
 - [ ] **Tese 134 (impacto permanente sob α < 2):** o desconto (1−p) compõe com α (s* da âncora a n = 4: US$ 19,86 → 10,71 A150 e US$ 30,67 → 16,51 A175 a p = 0,5, zero a p = 1; razão por célula com mediana 0,53–0,54); UT45 abaixo da âncora em todo p e teto imóvel. Fecha a ressalva p × α da T133 e cota a curva inteira na venue (M4)? Decidir com a T26, T36, T90–T133 e o pacote §10.
 - [ ] **Tese 135 (p fino sob α < 2):** sem curvatura — a razão s*(p)/s*(0) segue (1−p) nos quartos (âncora n = 4: 0,72/0,49/0,25 A150 e 0,72/0,47/0,24 A175 contra 0,75/0,50/0,25 previstos); UT45 sem separação (mediana −US$ 77 a +US$ 5; T134 achou −247 a −171 — ruído entre sementes) e teto imóvel. Fecha a ressalva do p fino da T134 e cota a curva inteira na venue (M4)? Decidir com a T26, T36, T90–T134 e o pacote §10.
+- [ ] **Tese 136 (ponto de casamento m sob α < 2):** a razão s*(m)/s*(10%) segue (m/0,10)^(2−α) nos dois α (âncora n = 4, p = 0: 0,68/1,44 A150 e 0,81/1,22 A175 contra 0,71/1,41 e 0,84/1,19 previstos) e a vantagem da âncora cresce com m (US$ 4.072 → 4.929 A150); UT45 sem separação (mediana −US$ 87 a +US$ 102 — sinal trocado entre sementes) e teto imóvel. Fecha a ressalva do casamento da T135 e cota a curva inteira na venue (M4)? Decidir com a T26, T36, T90–T135 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -5311,3 +5364,4 @@ pacote §10.
 - **Tese 133 (expoente do impacto entre 3/2 e 2):** criada e integrada 2026-12-14 — números verificados rodando `sim_t133_expoente_impacto.py` (batem com `results_t133_expoente_impacto.csv`, semente fixa 133, trocas medianas 3 e fração de dias φ<0 de 48,9–50,0% nas três formas, identidades do expoente em α = 1,5/1,75/2,0 — casamento exato a trade = m = 10% do NAV, razão (m/x)^(2−α), α menor cobra mais abaixo de m e menos acima, fatiar por 4 corta por 1/2, ~0,354 e 1/4 — em self-check), cenário 146 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ-eq fixo em 0,08 e m fixo em 10% (m ≠ 10% com α ≠ 3/2 fora da grade), p > 0 sob α < 2 fora da grade, hedge parcial e preço durante o TWAP não modelados, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a interpolação monótona sem inversão, o s* subindo com α e o p90 imóvel — contagem de células do UT45 é ruído de limiar, não ranking.
 - **Tese 134 (impacto permanente sob α < 2):** criada e integrada 2026-12-14 — números verificados rodando `sim_t134_permanente_expoente.py` (batem com `results_t134_permanente_expoente.csv`, semente fixa 134, trocas medianas 3 e fração de dias φ<0 de 50,0–50,6% nas três formas, identidades do permanente em α = 1,5/1,75 — n = 1 qualquer p igual, p = 1 qualquer n igual a n = 1, custo a p = 0,5 pelo fator 0,5 + 0,5/n^(α−1) — em self-check, células redundantes não simuladas), cenário 147 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ-eq fixo em 0,08 e m fixo em 10% (m ≠ 10% com α ≠ 3/2 fora da grade), p fino (0,25/0,75) fora da grade e p estilizado, hedge parcial e preço durante o TWAP não modelados, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a razão ~0,53 do desconto (1−p) nos dois α, o UT45 abaixo da âncora em todo p e o p90 imóvel — contagem de células do UT45 é ruído de limiar, não ranking.
 - **Tese 135 (p fino sob α < 2):** criada e integrada 2026-12-14 — números verificados rodando `sim_t135_p_fino.py` (batem com `results_t135_p_fino.csv`, semente fixa 135, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, identidades do permanente em α = 1,5/1,75 — n = 1 qualquer p igual, p = 1 qualquer n igual a n = 1, custo a p ∈ {0,25; 0,5; 0,75} pelo fator p + (1−p)/n^(α−1) — em self-check, células redundantes não simuladas), cenário 148 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ-eq fixo em 0,08 e m fixo em 10% (m ≠ 10% com α ≠ 3/2 fora da grade) e p estilizado, hedge parcial e preço durante o TWAP não modelados, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a razão seguindo (1−p) nos quartos nos dois α e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134 e 135, não é ranking.
+- **Tese 136 (ponto de casamento m sob α < 2):** criada e integrada 2026-12-14 — números verificados rodando `sim_t136_casamento_alfa.py` (batem com `results_t136_casamento_alfa.csv`, semente fixa 136, trocas medianas 3 nas três formas, fração de dias φ<0 de 51,1%/50,0%/50,0%, identidades do casamento em α = 1,5/1,75 e m = 5/10/20% — casamento exato a trade = m, coeficiente escala com (m/0,10)^(2−α), n = 1 qualquer p igual, custo a p = 0,5 pelo fator 0,5 + 0,5/n^(α−1) — em self-check, células redundantes não simuladas, e A150M20P00 n = 4 ≡ A150M05P00 n = 1 exato no CSV), cenário 149 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ-eq fixo em 0,08 (γ-eq ≠ 0,08 sob α < 2 fora da grade), p fino sob m ≠ 10% e n = 8 fora da grade e p estilizado, hedge parcial e preço durante o TWAP não modelados, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a razão seguindo (m/0,10)^(2−α) nos dois α e o p90 imóvel — contagem de células do UT45 trocou de sinal entre as sementes 134, 135 e 136, não é ranking.
