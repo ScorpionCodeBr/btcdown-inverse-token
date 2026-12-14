@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 116 scenarios in the
-terminal (26 core scenarios computed here, 27–116 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 117 scenarios in the
+terminal (26 core scenarios computed here, 27–117 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -2696,6 +2696,32 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T103_janela-curta.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 103).
+
+117. T104 minimum window and wide ramp
+   (tese radical T104, added 2026-12-14): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t104_janela_minima.py` /
+   `results_t104_janela_minima.csv` and printed as
+   Scenario 117. Closes T103's caveat (window
+   below 10 and wider ramp at short windows
+   unmeasured): windows 5/7/10 crossed with ramp
+   widths 0.10/0.20/0.30 under GEOM, MIN25 and
+   FIXO shapes (same 30-day mean), over 2,000
+   seeded synthetic 90-day AR(1) paths per shape.
+   Window 5 loses in all shapes (capture at width
+   0.10: 42.2% GEOM, 29.9% MIN25, 31.5% FIXO, mean
+   lambda 0.50); widening the ramp helps window 5
+   (up to 48.9%/34.4%/38.0%) but never reaches
+   windows 7-10. The optimum is interior: W7L20
+   on GEOM (58.7%), W10L10 on MIN25 (49.3%),
+   W10L30 on FIXO (52.0%), neighbouring cells
+   within sampling noise; wider ramps raise
+   turnover monotonically and are dose, not a
+   window fix. Decide with T26, T36, T90-T103 and
+   the section-10 package. Full analysis in
+   `teses-radicais/T104_janela-minima-rampa-larga.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 104).
 
 ## Limitations
 

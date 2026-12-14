@@ -3653,6 +3653,42 @@ grade — janela < 10 não foi medida.
 Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
 T95, T96, T97, T98, T99, T100, T101, T102 e o pacote §10.
 
+## Tese 104 — Janela mínima e rampa larga (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T104_janela-minima-rampa-larga.md`;
+números de `simulation/sim_t104_janela_minima.py`
+(self-checks OK, semente fixa 104), cenário 117 cruza os
+mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T103 (janela < 10 e rampa mais larga
+com janela curta não medidas): janelas 5/7/10 cruzadas
+com larguras 0,10/0,20/0,30 sob GEOM, MIN25 e FIXO
+(média 30 nos dois regimes), em 2.000 caminhos AR(1) de
+90 dias por forma. A janela 5 perde nas três formas
+(captura na largura 0,10: 42,2% GEOM, 29,9% MIN25,
+31,5% FIXO; λ médio 0,50 e λ < 0,99 em 71,1% dos dias);
+alargar a rampa ajuda a janela 5 (até 48,9%/34,4%/38,0%)
+mas nunca alcança as janelas 7/10. O ótimo é interior:
+W7L20 na GEOM (58,7%), W10L10 na MIN25 (49,3%), W10L30
+na FIXO (52,0%), células vizinhas dentro do ruído de
+amostragem; rampa larga sobe o giro monotonicamente
+(FIXO janela 10: US$ 281.319,62 → US$ 305.071,09) e é
+dose, não conserto de janela.
+
+### Recomendação: janela de 7–10 dias com largura 0,10–0,20, casada com a distribuição de durações do M9; não encurtar abaixo de ~7 dias nem usar rampa larga para compensar janela mínima
+
+### O que o responsável pelo projeto precisa decidir (Tese 104)
+
+1. A janela do estimador fica em 7–10 dias (um quarto a
+   um terço da duração típica), casada com o M9, em vez
+   de janela mínima ou fixa em 30?
+2. A largura da rampa é parâmetro de dose (0,10–0,20),
+   aceitando o giro maior das larguras maiores?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93, T94,
+T95, T96, T97, T98, T99, T100, T101, T102, T103 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -3756,6 +3792,7 @@ T95, T96, T97, T98, T99, T100, T101, T102 e o pacote §10.
 - [ ] **Tese 101 (durações assimétricas):** quem é longo manda — captura da rampa 30 de 3,8% em (15,60) contra 85,4% em (60,15) e 37,0% em (30,90) contra 87,6% em (90,30); prêmio do oráculo US$ 868,37 contra US$ 4.028,74; a dupla ressuscita sob assimetria (19,0%/91,3%). O M9 mede o par (D−, D+) e a decisão λ adaptativo/dupla espera esse par? Decidir junto com a T26, T36, T90–T100 e o pacote §10.
 - [ ] **Tese 102 (forma da duração):** mesma média de 30 dias, regularidade cega o estimador — captura da rampa 30 de 45,6% (GEOM) e 50,6% (MISTURA 5/55) contra 5,1% (MIN15), −3,2% (MIN25) e −17,5% (FIXO); prêmio do oráculo estável (US$ 2.251,20–2.521,36). O M9 mede a distribuição (fração de dias em regimes > janela), não só o par de médias? Decidir junto com a T26, T36, T90–T101 e o pacote §10.
 - [ ] **Tese 103 (janela curta):** encolher a janela resgata a captura sob duração regular (FIXO −4,9% com janela 30 → 55,2% com janela 10; MIN25 −11,9% → 36,4%; GEOM 48,4% → 63,1%), ao custo de dose (λ médio 0,57–0,58). A janela casa com a distribuição de durações do M9 em vez de ficar fixa em 30? Decidir junto com a T26, T36, T90–T102 e o pacote §10.
+- [ ] **Tese 104 (janela mínima e rampa larga):** janela 5 perde nas três formas (captura 42,2%/29,9%/31,5% na largura 0,10) e rampa larga ajuda sem resgatar (até 48,9%/34,4%/38,0%); ótimo interior em 7–10 dias (W7L20 GEOM 58,7%, W10L10 MIN25 49,3%, W10L30 FIXO 52,0%). Fecha a grade em janela 7–10/largura 0,10–0,20 casada com o M9? Decidir junto com a T26, T36, T90–T103 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -3854,3 +3891,4 @@ T95, T96, T97, T98, T99, T100, T101, T102 e o pacote §10.
 - **Tese 101 (durações assimétricas):** criada e integrada 2026-12-13 — números verificados rodando `sim_t101_duracoes_assimetricas.py` (batem com `results_t101_duracoes_assimetricas.csv`, semente fixa 101, rampa e oráculo conferidos, frações medianas de dias φ<0 conferem com a estacionária de cada par), cenário 114 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/pares em grade; durações geométricas sem duração mínima nem φ contínuo; captura é razão de medianas e instável com prêmio pequeno ((15,60): denominador US$ 868,37, ler com a taxa de vitória de 25,6%); diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 102 (forma da duração):** criada e integrada 2026-12-14 — números verificados rodando `sim_t102_forma_duracao.py` (batem com `results_t102_forma_duracao.csv`, semente fixa 102, médias de duração conferidas analítica e empiricamente, trocas medianas 3 e fração de dias φ<0 entre 49,4% e 50,0% em todas as formas), cenário 115 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas em grade; janela (30) igual à duração média (30) maximiza a ressonância da FIXO e janela menor sob duração regular não foi medida; φ e durações simétricos entre regimes; captura é razão de medianas; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
 - **Tese 103 (janela curta):** criada e integrada 2026-12-14 — números verificados rodando `sim_t103_janela_curta.py` (batem com `results_t103_janela_curta.csv`, semente fixa 103, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas), cenário 116 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/janelas em grade; janela < 10 e rampa mais larga com janela curta não medidas; φ e durações simétricos entre regimes; captura é razão de medianas; diferenças abaixo de ~0,5% não são ranking; NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.
+- **Tese 104 (janela mínima e rampa larga):** criada e integrada 2026-12-14 — números verificados rodando `sim_t104_janela_minima.py` (batem com `results_t104_janela_minima.csv`, semente fixa 104, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas), cenário 117 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) gaussianos sem série real (M9) — φ/σ/formas/janelas/larguras em grade; φ e durações simétricos entre regimes; captura é razão de medianas; diferenças abaixo de ~0,5% não são ranking (células 7/10 empatam); NAV bruto de funding/custos, piso zero, liquidação C1 não modelada além do zero do NAV bruto.

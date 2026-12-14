@@ -753,6 +753,8 @@ T102_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t102_forma_duracao.csv")
 T103_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t103_janela_curta.csv")
+T104_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t104_janela_minima.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -6417,6 +6419,64 @@ def print_t103_comparison():
     print("duration distribution the M9 measures.")
     print("Decide with T26, T36, T90-T102, section-10.")
 
+def print_t104_comparison():
+    """Scenario 117 — T104 minimum window, wide ramp.
+
+    Numbers come from ``sim_t104_janela_minima.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: windows 5/7/10 crossed with ramp
+    widths 0.10/0.20/0.30 — window 5 loses in all
+    shapes, a wider ramp helps it but does not
+    rescue it, and the optimum is interior at
+    windows 7-10) and are read back from
+    ``results_t104_janela_minima.csv``. Full
+    analysis in
+    ``teses-radicais/T104_janela-minima-rampa-larga.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 104).
+    """
+    print("\n== Scenario 117 — T104: minimum window, wide ramp ==")
+    print("Window 5 loses everywhere; a wider ramp")
+    print("helps it but does not rescue it.")
+    print("Source: sim_t104_janela_minima.py /")
+    print("results_t104_janela_minima.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T104_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t104_janela_minima.csv not found — run sim_t104_janela_minima.py to generate it.")
+        return
+    wanted = [
+        ("T104-FIXO-W5L10T", "FIXO turnover W5L10 US$ (extra=capture)"),
+        ("T104-FIXO-W5L30T", "FIXO turnover W5L30 US$ (extra=capture)"),
+        ("T104-FIXO-W7L10T", "FIXO turnover W7L10 US$ (extra=capture)"),
+        ("T104-FIXO-W10L30T", "FIXO turnover W10L30 US$ (extra=capture)"),
+        ("T104-MIN25-W10L10T", "MIN25 turnover W10L10 US$ (extra=capture)"),
+        ("T104-GEOM-W7L20T", "GEOM turnover W7L20 US$ (extra=capture)"),
+        ("T104-GEOM-W5L10T", "GEOM turnover W5L10 US$ (extra=capture)"),
+        ("T104-FIXO-W10L30", "FIXO median NAV W10L30 US$ (extra=beats L1)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t104_janela_minima.csv: {', '.join(missing)} — re-run sim_t104_janela_minima.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: the optimum window is interior")
+    print("(7-10 days); ramp width is dose,")
+    print("not a window fix.")
+    print("Decide with T26, T36, T90-T103, section-10.")
 
 
 def main():
@@ -7130,6 +7190,9 @@ def main():
 
     # Scenario 116 — T103 short window (cross-referenced from sim_t103_janela_curta.py)
     print_t103_comparison()
+
+    # Scenario 117 — T104 minimum window, wide ramp (cross-referenced from sim_t104_janela_minima.py)
+    print_t104_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

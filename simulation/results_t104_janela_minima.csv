@@ -1,0 +1,104 @@
+key,descricao,valor_usd,extra
+T104-S1,"sanidade rampa phi_hat=-0,05",0.6250,0.6250
+T104-GEOM-TROCAS,forma GEOM media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T104-GEOM-L1,forma GEOM media 30d 90d mediana NAV L1 US$ (extra=vence lambda=1),86851.2016,0.0000
+T104-GEOM-L1L,"forma GEOM media 30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T104-GEOM-L1T,forma GEOM media 30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),442162.2271,0.0000
+T104-GEOM-ORACULO,forma GEOM media 30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),89595.6549,0.9065
+T104-GEOM-ORACULOL,"forma GEOM media 30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T104-GEOM-ORACULOT,forma GEOM media 30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),277701.8420,1.0000
+T104-GEOM-W5L10,forma GEOM media 30d 90d mediana NAV W5L10 US$ (extra=vence lambda=1),88008.8742,0.5730
+T104-GEOM-W5L10L,"forma GEOM media 30d lambda medio W5L10 (extra=fracao dias lambda<0,99)",0.5023,0.7111
+T104-GEOM-W5L10T,forma GEOM media 30d 90d giro mediano W5L10 US$ (extra=captura do ganho do oraculo),260267.6642,0.4218
+T104-GEOM-W5L20,forma GEOM media 30d 90d mediana NAV W5L20 US$ (extra=vence lambda=1),88192.4755,0.6010
+T104-GEOM-W5L20L,"forma GEOM media 30d lambda medio W5L20 (extra=fracao dias lambda<0,99)",0.5373,0.7111
+T104-GEOM-W5L20T,forma GEOM media 30d 90d giro mediano W5L20 US$ (extra=captura do ganho do oraculo),272119.8842,0.4887
+T104-GEOM-W5L30,forma GEOM media 30d 90d mediana NAV W5L30 US$ (extra=vence lambda=1),88162.9388,0.6175
+T104-GEOM-W5L30L,"forma GEOM media 30d lambda medio W5L30 (extra=fracao dias lambda<0,99)",0.5734,0.7111
+T104-GEOM-W5L30T,forma GEOM media 30d 90d giro mediano W5L30 US$ (extra=captura do ganho do oraculo),283997.4802,0.4780
+T104-GEOM-W7L10,forma GEOM media 30d 90d mediana NAV W7L10 US$ (extra=vence lambda=1),88355.3744,0.6260
+T104-GEOM-W7L10L,"forma GEOM media 30d lambda medio W7L10 (extra=fracao dias lambda<0,99)",0.5402,0.6556
+T104-GEOM-W7L10T,forma GEOM media 30d 90d giro mediano W7L10 US$ (extra=captura do ganho do oraculo),268961.1101,0.5481
+T104-GEOM-W7L20,forma GEOM media 30d 90d mediana NAV W7L20 US$ (extra=vence lambda=1),88463.2903,0.6435
+T104-GEOM-W7L20L,"forma GEOM media 30d lambda medio W7L20 (extra=fracao dias lambda<0,99)",0.5772,0.6556
+T104-GEOM-W7L20T,forma GEOM media 30d 90d giro mediano W7L20 US$ (extra=captura do ganho do oraculo),279319.0562,0.5874
+T104-GEOM-W7L30,forma GEOM media 30d 90d mediana NAV W7L30 US$ (extra=vence lambda=1),88430.0059,0.6580
+T104-GEOM-W7L30L,"forma GEOM media 30d lambda medio W7L30 (extra=fracao dias lambda<0,99)",0.6153,0.6556
+T104-GEOM-W7L30T,forma GEOM media 30d 90d giro mediano W7L30 US$ (extra=captura do ganho do oraculo),291975.2506,0.5753
+T104-GEOM-W10L10,forma GEOM media 30d 90d mediana NAV W10L10 US$ (extra=vence lambda=1),88412.8695,0.6605
+T104-GEOM-W10L10L,"forma GEOM media 30d lambda medio W10L10 (extra=fracao dias lambda<0,99)",0.5770,0.6111
+T104-GEOM-W10L10T,forma GEOM media 30d 90d giro mediano W10L10 US$ (extra=captura do ganho do oraculo),275082.4966,0.5690
+T104-GEOM-W10L20,forma GEOM media 30d 90d mediana NAV W10L20 US$ (extra=vence lambda=1),88421.4614,0.6880
+T104-GEOM-W10L20L,"forma GEOM media 30d lambda medio W10L20 (extra=fracao dias lambda<0,99)",0.6134,0.6111
+T104-GEOM-W10L20T,forma GEOM media 30d 90d giro mediano W10L20 US$ (extra=captura do ganho do oraculo),287349.2344,0.5722
+T104-GEOM-W10L30,forma GEOM media 30d 90d mediana NAV W10L30 US$ (extra=vence lambda=1),88362.3243,0.7050
+T104-GEOM-W10L30L,"forma GEOM media 30d lambda medio W10L30 (extra=fracao dias lambda<0,99)",0.6507,0.6111
+T104-GEOM-W10L30T,forma GEOM media 30d 90d giro mediano W10L30 US$ (extra=captura do ganho do oraculo),297554.2699,0.5506
+T104-MIN25-TROCAS,forma MIN25 media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T104-MIN25-L1,forma MIN25 media 30d 90d mediana NAV L1 US$ (extra=vence lambda=1),84967.2070,0.0000
+T104-MIN25-L1L,"forma MIN25 media 30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T104-MIN25-L1T,forma MIN25 media 30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),439500.1972,0.0000
+T104-MIN25-ORACULO,forma MIN25 media 30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),87234.4574,0.9560
+T104-MIN25-ORACULOL,"forma MIN25 media 30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T104-MIN25-ORACULOT,forma MIN25 media 30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),281485.2269,1.0000
+T104-MIN25-W5L10,forma MIN25 media 30d 90d mediana NAV W5L10 US$ (extra=vence lambda=1),85645.8905,0.6075
+T104-MIN25-W5L10L,"forma MIN25 media 30d lambda medio W5L10 (extra=fracao dias lambda<0,99)",0.4987,0.7111
+T104-MIN25-W5L10T,forma MIN25 media 30d 90d giro mediano W5L10 US$ (extra=captura do ganho do oraculo),262278.9660,0.2993
+T104-MIN25-W5L20,forma MIN25 media 30d 90d mediana NAV W5L20 US$ (extra=vence lambda=1),85688.3116,0.6390
+T104-MIN25-W5L20L,"forma MIN25 media 30d lambda medio W5L20 (extra=fracao dias lambda<0,99)",0.5354,0.7111
+T104-MIN25-W5L20T,forma MIN25 media 30d 90d giro mediano W5L20 US$ (extra=captura do ganho do oraculo),273391.8192,0.3181
+T104-MIN25-W5L30,forma MIN25 media 30d 90d mediana NAV W5L30 US$ (extra=vence lambda=1),85746.3154,0.6635
+T104-MIN25-W5L30L,"forma MIN25 media 30d lambda medio W5L30 (extra=fracao dias lambda<0,99)",0.5715,0.7111
+T104-MIN25-W5L30T,forma MIN25 media 30d 90d giro mediano W5L30 US$ (extra=captura do ganho do oraculo),283501.0269,0.3436
+T104-MIN25-W7L10,forma MIN25 media 30d 90d mediana NAV W7L10 US$ (extra=vence lambda=1),85835.9558,0.6775
+T104-MIN25-W7L10L,"forma MIN25 media 30d lambda medio W7L10 (extra=fracao dias lambda<0,99)",0.5411,0.6556
+T104-MIN25-W7L10T,forma MIN25 media 30d 90d giro mediano W7L10 US$ (extra=captura do ganho do oraculo),270904.9956,0.3832
+T104-MIN25-W7L20,forma MIN25 media 30d 90d mediana NAV W7L20 US$ (extra=vence lambda=1),85902.8067,0.7080
+T104-MIN25-W7L20L,"forma MIN25 media 30d lambda medio W7L20 (extra=fracao dias lambda<0,99)",0.5778,0.6556
+T104-MIN25-W7L20T,forma MIN25 media 30d 90d giro mediano W7L20 US$ (extra=captura do ganho do oraculo),281976.4158,0.4127
+T104-MIN25-W7L30,forma MIN25 media 30d 90d mediana NAV W7L30 US$ (extra=vence lambda=1),85836.4590,0.7390
+T104-MIN25-W7L30L,"forma MIN25 media 30d lambda medio W7L30 (extra=fracao dias lambda<0,99)",0.6147,0.6556
+T104-MIN25-W7L30T,forma MIN25 media 30d 90d giro mediano W7L30 US$ (extra=captura do ganho do oraculo),293202.2615,0.3834
+T104-MIN25-W10L10,forma MIN25 media 30d 90d mediana NAV W10L10 US$ (extra=vence lambda=1),86084.6475,0.7240
+T104-MIN25-W10L10L,"forma MIN25 media 30d lambda medio W10L10 (extra=fracao dias lambda<0,99)",0.5764,0.6111
+T104-MIN25-W10L10T,forma MIN25 media 30d 90d giro mediano W10L10 US$ (extra=captura do ganho do oraculo),279436.4567,0.4929
+T104-MIN25-W10L20,forma MIN25 media 30d 90d mediana NAV W10L20 US$ (extra=vence lambda=1),85961.2813,0.7415
+T104-MIN25-W10L20L,"forma MIN25 media 30d lambda medio W10L20 (extra=fracao dias lambda<0,99)",0.6113,0.6111
+T104-MIN25-W10L20T,forma MIN25 media 30d 90d giro mediano W10L20 US$ (extra=captura do ganho do oraculo),290799.6595,0.4384
+T104-MIN25-W10L30,forma MIN25 media 30d 90d mediana NAV W10L30 US$ (extra=vence lambda=1),85931.3480,0.7665
+T104-MIN25-W10L30L,"forma MIN25 media 30d lambda medio W10L30 (extra=fracao dias lambda<0,99)",0.6463,0.6000
+T104-MIN25-W10L30T,forma MIN25 media 30d 90d giro mediano W10L30 US$ (extra=captura do ganho do oraculo),302768.7731,0.4252
+T104-FIXO-TROCAS,forma FIXO media 30d trocas medianas em 90d (extra=fracao mediana de dias phi<0),3.0000,0.5000
+T104-FIXO-L1,forma FIXO media 30d 90d mediana NAV L1 US$ (extra=vence lambda=1),84737.7321,0.0000
+T104-FIXO-L1L,"forma FIXO media 30d lambda medio L1 (extra=fracao dias lambda<0,99)",1.0000,0.0000
+T104-FIXO-L1T,forma FIXO media 30d 90d giro mediano L1 US$ (extra=captura do ganho do oraculo),440770.7362,0.0000
+T104-FIXO-ORACULO,forma FIXO media 30d 90d mediana NAV ORACULO US$ (extra=vence lambda=1),86885.6789,0.9645
+T104-FIXO-ORACULOL,"forma FIXO media 30d lambda medio ORACULO (extra=fracao dias lambda<0,99)",0.6250,0.5000
+T104-FIXO-ORACULOT,forma FIXO media 30d 90d giro mediano ORACULO US$ (extra=captura do ganho do oraculo),282432.2670,1.0000
+T104-FIXO-W5L10,forma FIXO media 30d 90d mediana NAV W5L10 US$ (extra=vence lambda=1),85413.6301,0.6165
+T104-FIXO-W5L10L,"forma FIXO media 30d lambda medio W5L10 (extra=fracao dias lambda<0,99)",0.5012,0.7111
+T104-FIXO-W5L10T,forma FIXO media 30d 90d giro mediano W5L10 US$ (extra=captura do ganho do oraculo),265086.2836,0.3147
+T104-FIXO-W5L20,forma FIXO media 30d 90d mediana NAV W5L20 US$ (extra=vence lambda=1),85426.5234,0.6485
+T104-FIXO-W5L20L,"forma FIXO media 30d lambda medio W5L20 (extra=fracao dias lambda<0,99)",0.5376,0.7111
+T104-FIXO-W5L20T,forma FIXO media 30d 90d giro mediano W5L20 US$ (extra=captura do ganho do oraculo),275505.5096,0.3207
+T104-FIXO-W5L30,forma FIXO media 30d 90d mediana NAV W5L30 US$ (extra=vence lambda=1),85553.9877,0.6690
+T104-FIXO-W5L30L,"forma FIXO media 30d lambda medio W5L30 (extra=fracao dias lambda<0,99)",0.5735,0.7111
+T104-FIXO-W5L30T,forma FIXO media 30d 90d giro mediano W5L30 US$ (extra=captura do ganho do oraculo),285592.4398,0.3800
+T104-FIXO-W7L10,forma FIXO media 30d 90d mediana NAV W7L10 US$ (extra=vence lambda=1),85782.8944,0.6845
+T104-FIXO-W7L10L,"forma FIXO media 30d lambda medio W7L10 (extra=fracao dias lambda<0,99)",0.5415,0.6556
+T104-FIXO-W7L10T,forma FIXO media 30d 90d giro mediano W7L10 US$ (extra=captura do ganho do oraculo),271721.3611,0.4866
+T104-FIXO-W7L20,forma FIXO media 30d 90d mediana NAV W7L20 US$ (extra=vence lambda=1),85700.3018,0.7125
+T104-FIXO-W7L20L,"forma FIXO media 30d lambda medio W7L20 (extra=fracao dias lambda<0,99)",0.5790,0.6556
+T104-FIXO-W7L20T,forma FIXO media 30d 90d giro mediano W7L20 US$ (extra=captura do ganho do oraculo),283323.1699,0.4481
+T104-FIXO-W7L30,forma FIXO media 30d 90d mediana NAV W7L30 US$ (extra=vence lambda=1),85732.7533,0.7355
+T104-FIXO-W7L30L,"forma FIXO media 30d lambda medio W7L30 (extra=fracao dias lambda<0,99)",0.6156,0.6556
+T104-FIXO-W7L30T,forma FIXO media 30d 90d giro mediano W7L30 US$ (extra=captura do ganho do oraculo),295849.8861,0.4632
+T104-FIXO-W10L10,forma FIXO media 30d 90d mediana NAV W10L10 US$ (extra=vence lambda=1),85776.2129,0.7355
+T104-FIXO-W10L10L,"forma FIXO media 30d lambda medio W10L10 (extra=fracao dias lambda<0,99)",0.5797,0.6000
+T104-FIXO-W10L10T,forma FIXO media 30d 90d giro mediano W10L10 US$ (extra=captura do ganho do oraculo),281319.6159,0.4835
+T104-FIXO-W10L20,forma FIXO media 30d 90d mediana NAV W10L20 US$ (extra=vence lambda=1),85800.9924,0.7575
+T104-FIXO-W10L20L,"forma FIXO media 30d lambda medio W10L20 (extra=fracao dias lambda<0,99)",0.6137,0.6000
+T104-FIXO-W10L20T,forma FIXO media 30d 90d giro mediano W10L20 US$ (extra=captura do ganho do oraculo),292855.8427,0.4950
+T104-FIXO-W10L30,forma FIXO media 30d 90d mediana NAV W10L30 US$ (extra=vence lambda=1),85854.7694,0.7750
+T104-FIXO-W10L30L,"forma FIXO media 30d lambda medio W10L30 (extra=fracao dias lambda<0,99)",0.6500,0.6000
+T104-FIXO-W10L30T,forma FIXO media 30d 90d giro mediano W10L30 US$ (extra=captura do ganho do oraculo),305071.0855,0.5200
