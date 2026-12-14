@@ -4752,6 +4752,53 @@ T111, T112, T113, T114, T115, T116, T117, T118,
 T119, T120, T121, T122, T123, T124, T125, T126,
 T127, T128 e o pacote §10.
 
+## Tese 130 — Impacto permanente vs. temporário (tese radical, 2026-12-14)
+
+Arquivo: `teses-radicais/T130_impacto-permanente.md`;
+números de `simulation/sim_t130_impacto_permanente.py`
+(self-checks OK, semente fixa 130), cenário 143 cruza
+os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T129: pares BT9D15, BT9D20
+(âncora) e BT9D25 em UT675, UT45 nos pares
+BT9D20/BT9D25 e A75 no BT9D20, sob gas LIN/QUAD a
+F̄ ∈ {10; 50} US$/chamada, c = 10 bps linear mais
+impacto quadrático γ = 0,08 com fração permanente
+p ∈ {0; 0,25; 0,50; 0,75; 1} e n ∈ {1; 4; 8}
+fatias (γ efetivo γ·(p + (1−p)/n)), GEOM, MIN25 e
+FIXO (média 30), em 2.000 caminhos AR(1) de 90 dias
+por forma. A economia de fatiar escala com (1−p):
+âncora n = 4 economiza US$ 1.709 (p = 0, s* =
+US$ 38,26/fatia extra) → US$ 873 (p = 0,5, s* =
+US$ 19,41) → US$ 0 (p = 1), e o L1 segue uma ordem
+abaixo. Correção à T129: com semente nova e p = 0, o
+resgate da dose forte não replica (UT45 fração
+vencendo o L1 4/12 células a n = 4 e 6/12 a n = 8,
+contra 9–10/12 na T129; diferenças medianas ~0) —
+fatiar paga como economia de custo para qualquer
+dose, não como licença para o UT45. Teto imóvel
+(D15 fração 12/12, D25 0/12, p90 14,9%/19,8%/24,7%
+do NAV).
+
+### Recomendação: BT9D20UT675 com TWAP n = 4 se s < s*·(1−p) (cotar p junto com s e γ, M4); UT45 só com evidência fora do ruído (mais sementes ou M9); teto D15/D20 pela promessa declarada
+
+### O que o responsável pelo projeto precisa decidir (Tese 130)
+
+1. A cotação da venue (M4) inclui a decomposição
+   permanente/temporária do impacto (p), sem a qual
+   o orçamento de TWAP da T129 superestima na razão
+   1/(1−p)?
+2. A dose forte UT45 sai do candidato até haver
+   evidência entre sementes/série real, ficando o
+   TWAP como economia de custo do UT675?
+
+Decidir junto com a T26, T36, T90, T91, T92, T93,
+T94, T95, T96, T97, T98, T99, T100, T101, T102,
+T103, T104, T105, T106, T107, T108, T109, T110,
+T111, T112, T113, T114, T115, T116, T117, T118,
+T119, T120, T121, T122, T123, T124, T125, T126,
+T127, T128, T129 e o pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -4881,6 +4928,7 @@ T127, T128 e o pacote §10.
 - [ ] **Tese 127 (custo proporcional c):** nenhum ranking de teto/dose inverte entre 5 e 40 bps (D15 ganha fração e perde NAV, D25 perde fração mesmo com UT45, p90 imóvel em c); c só move banda × L1 diário (vantagem mediana da âncora US$ 2.630 → US$ 3.474). Cotação de c (M4) sai dos pré-requisitos de teto/dose e fica só na viabilidade? Reabrir se c > 40 bps ou superlinear? Decidir com a T26, T36, T90–T126 e o pacote §10.
 - [ ] **Tese 128 (impacto superlinear):** teto não inverte e o apertado melhora com γ (D15 fração 11/12 → 12/12, D25 perde fração 12/12 em todo γ, p90 imóvel), mas a dose forte erode (UT45 fração 8/12 → 2/12 e NAV 5/12 → 0/12 de γ = 0 a 0,08; A75 empata 6/12). Dose condicional à curva de impacto cotada (M4) e/ou fracionar a chamada (TWAP)? Decidir com a T26, T36, T90–T127 e o pacote §10.
 - [ ] **Tese 129 (fracionamento/TWAP):** fatiar resgata a dose forte na razão γ/n (γ = 0,08: UT45 fração 1/12 a n = 1 → 10/12 a n = 8), equilíbrio s* alto na banda (âncora n = 4: US$ 36,06/fatia extra) e baixo no diário (L1: US$ 8,40); teto imóvel. UT45 com TWAP n ≥ 4 se a ordem extra custar menos que s* (M4), aceitando hedge parcial durante a execução? Decidir com a T26, T36, T90–T128 e o pacote §10.
+- [ ] **Tese 130 (impacto permanente vs. temporário):** a economia de fatiar e o s* escalam com (1−p) (âncora n = 4: s* US$ 38,26 a p = 0 → US$ 19,41 a p = 0,5 → 0 a p = 1) e o resgate do UT45 da T129 não replica com semente nova mesmo a p = 0 (fração 4/12 a n = 4, 6/12 a n = 8). Cotar p na venue (M4) e rebaixar UT45 até evidência fora do ruído, com TWAP como economia do UT675? Decidir com a T26, T36, T90–T129 e o pacote §10.
 
 
 ## O que este material não conseguiu verificar
@@ -5005,3 +5053,4 @@ T127, T128 e o pacote §10.
 - **Tese 127 (custo proporcional c):** criada e integrada 2026-12-14 — números verificados rodando `sim_t127_custo_proporcional.py` (batem com `results_t127_custo_proporcional.csv`, semente fixa 127, trocas medianas 3 nas três formas e fração de dias φ<0 de 48,9% GEOM / 50,0% MIN25 / 51,1% FIXO, identidade de c no salto único +10% — chamadas/giro independem de c e o NAV cai exatamente c × giro — em self-check), cenário 140 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), c > 40 bps, c superlinear no tamanho, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a ausência de inversão de ranking entre 5 e 40 bps e o p90 imóvel em c, não o NAV mediano.
 - **Tese 128 (impacto superlinear):** criada e integrada 2026-12-14 — números verificados rodando `sim_t128_impacto_superlinear.py` (batem com `results_t128_impacto_superlinear.csv`, semente fixa 128, trocas medianas 3 e fração de dias φ<0 de 50,0% nas três formas, identidades de c e de γ no salto único +10% — γ = 0 reproduz o linear exato e o NAV cai exatamente c·giro + γ·giro²/NAV pré-custo — em self-check), cenário 141 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ > 0,08, forma raiz-quadrada de impacto, impacto como fração do NAV (capacidade T43), fracionamento/TWAP dentro da chamada, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a erosão monotônica do UT45 em γ (8→7→5→2 células) e o p90 imóvel, não o NAV mediano.
 - **Tese 129 (fracionamento/TWAP):** criada e integrada 2026-12-14 — números verificados rodando `sim_t129_fracionamento_twap.py` (batem com `results_t129_fracionamento_twap.csv`, semente fixa 129, trocas medianas 3 e fração de dias φ<0 de 50,0–50,6% nas três formas, identidades de c, de γ e de fatias no salto único +10% — n = 1 reproduz a T128, n = 4 corta o impacto por 4, NAV monotônico em n — em self-check), cenário 142 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), hedge parcial e preço durante o TWAP não modelados, impacto permanente vs temporário não distinguidos, forma raiz-quadrada de impacto, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a recuperação monotônica do UT45 em n e o s* da banda uma ordem de grandeza acima do L1, não o NAV mediano.
+- **Tese 130 (impacto permanente vs. temporário):** criada e integrada 2026-12-14 — números verificados rodando `sim_t130_impacto_permanente.py` (batem com `results_t130_impacto_permanente.csv`, semente fixa 130, trocas medianas 3 e fração de dias φ<0 de 50,0–51,1% nas três formas, identidades de permanente no salto único +10% — p = 1 torna n irrelevante, p = 0 reproduz a T129, economia a p = 0,5 é metade da de p = 0 — em self-check), cenário 143 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), p estilizado (permanente real pode ser descoberta de preço), hedge parcial e preço durante o TWAP não modelados, forma raiz-quadrada de impacto, impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, γ ≠ 0,08 com p > 0, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é o escalonamento (1−p) da economia/s* e o p90 imóvel — a contagem de células do UT45 divergiu entre sementes (T129 9–10/12 × T130 4–6/12 a p = 0), não é ranking.

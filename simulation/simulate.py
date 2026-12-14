@@ -805,6 +805,8 @@ T128_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t128_impacto_superlinear.csv")
 T129_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t129_fracionamento_twap.csv")
+T130_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t130_impacto_permanente.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -8228,6 +8230,75 @@ def print_t129_comparison():
     print("costs less than s*; else UT675 (T128).")
     print("Decide with T26, T36, T90-T128, section-10.")
 
+def print_t130_comparison():
+    """Scenario 143 — T130 permanent vs temporary impact.
+
+    Numbers come from
+    ``sim_t130_impacto_permanente.py`` (2,000 seeded
+    synthetic 90-day AR(1) paths per duration shape
+    at the same 30-day mean, sigma 3.5%/day: pairs
+    BT9D15, BT9D20 (anchor) and BT9D25 UT675, UT45
+    on BT9D20/BT9D25 and A75 on BT9D20, under
+    LIN/QUAD correlated gas at Fbar US$ 10/50,
+    c = 10 bps linear plus quadratic impact
+    gamma=0.08 with permanent share p in
+    {0, 0.25, 0.50, 0.75, 1} and n in {1, 4, 8}
+    slices, effective gamma*(p + (1-p)/n);
+    breakeven s* per extra slice derived per cell).
+    Slicing savings scale with (1-p): anchor s* at
+    n=4 falls US$ 38.26 (p=0) to US$ 19.41 (p=0.5)
+    to zero (p=1); and at p=0 with a fresh seed the
+    UT45 dose rescue does not replicate (fraction
+    4/12 cells at n=4, 6/12 at n=8, vs 9-10/12 in
+    T129) -- slicing pays as cost saving for any
+    dose, not as a licence for strong dose) and are
+    read back from
+    ``results_t130_impacto_permanente.csv``. Full
+    analysis in ``teses-radicais/T130_impacto-permanente.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 130).
+    """
+    print("\n== Scenario 143 — T130: permanent vs temporary impact ==")
+    print("Slicing savings scale with (1-p); the UT45")
+    print("dose rescue is fragile even at p=0.")
+    print("Source: sim_t130_impacto_permanente.py /")
+    print("results_t130_impacto_permanente.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T130_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t130_impacto_permanente.csv not found — run sim_t130_impacto_permanente.py to generate it.")
+        return
+    wanted = [
+        ("T130-GEOM-LIN-F50G08N1P000-W10L10BT9D20UT45", "GEOM NAV LIN Fbar=50 g=.08 n=1 p=0 UT45 US$ (extra=beats L1)"),
+        ("T130-GEOM-LIN-F50G08N8P000-W10L10BT9D20UT45", "GEOM NAV LIN Fbar=50 g=.08 n=8 p=0 UT45 US$ (extra=beats)"),
+        ("T130-GEOM-LIN-F50G08N8P050-W10L10BT9D20UT45", "GEOM NAV LIN Fbar=50 g=.08 n=8 p=.5 UT45 US$ (extra=beats)"),
+        ("T130-GEOM-LIN-F50G08N8P100-W10L10BT9D20UT45", "GEOM NAV LIN Fbar=50 g=.08 n=8 p=1 UT45 US$ (extra=beats)"),
+        ("T130-GEOM-LIN-F50G08N4P000-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice n=4 p=0 anchor US$ (extra=NAV saved)"),
+        ("T130-GEOM-LIN-F50G08N4P050-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice n=4 p=.5 anchor US$ (extra=NAV saved)"),
+        ("T130-MIN25-QUAD-F10G08N8P050-W10L10BT9D15UT675M", "MIN25 maxdev QUAD Fbar=10 n=8 p=.5 BT9D15UT675 (extra=p90)"),
+        ("T130-MIN25-QUAD-F10G08N8P050-W10L10BT9D25UT675M", "MIN25 maxdev QUAD Fbar=10 n=8 p=.5 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t130_impacto_permanente.csv: {', '.join(missing)} — re-run sim_t130_impacto_permanente.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: TWAP budget is s*.(1-p); UT675 with")
+    print("slicing, UT45 only with extra evidence.")
+    print("Decide with T26, T36, T90-T129, section-10.")
+
 
 def main():
     scenarios = []
@@ -9018,6 +9089,9 @@ def main():
 
     # Scenario 142 — T129 slicing/TWAP inside the call (cross-referenced from sim_t129_fracionamento_twap.py)
     print_t129_comparison()
+
+    # Scenario 143 — T130 permanent vs temporary impact (cross-referenced from sim_t130_impacto_permanente.py)
+    print_t130_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

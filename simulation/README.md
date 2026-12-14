@@ -3504,6 +3504,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 129).
 
+143. T130 permanent vs temporary impact (tese
+   radical T130, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t130_impacto_permanente.py` /
+   `results_t130_impacto_permanente.csv` and
+   printed as Scenario 143. Closes T129's caveat:
+   pairs BT9D15, BT9D20 (anchor) and BT9D25 UT675,
+   UT45 on BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps linear plus quadratic impact
+   gamma=0.08 with permanent share p in
+   {0, 0.25, 0.50, 0.75, 1} and n in {1, 4, 8}
+   slices (effective gamma*(p + (1-p)/n)), over
+   2,000 seeded synthetic 90-day AR(1) paths per
+   shape (GEOM/MIN25/FIXO, same 30-day mean).
+   Slicing savings scale with (1-p): anchor n=4
+   saves US$ 1,709 (p=0, s* US$ 38.26/extra slice)
+   to US$ 873 (p=0.5, s* US$ 19.41) to zero (p=1);
+   and with a fresh seed at p=0 the UT45 dose
+   rescue does not replicate (fraction beating L1
+   4/12 cells at n=4, 6/12 at n=8, vs 9-10/12 in
+   T129) — slicing pays as cost saving for any
+   dose, not as a licence for strong dose; cap
+   unmoved. Decide with T26, T36, T90-T129 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T130_impacto-permanente.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 130).
+
 ## Limitations
 
 The simulation doesn't model the 0.10% flow fee per operation, slippage or
