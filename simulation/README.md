@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 141 scenarios in the
-terminal (26 core scenarios computed here, 27–141 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 142 scenarios in the
+terminal (26 core scenarios computed here, 27–142 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3474,6 +3474,35 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T128_impacto-superlinear.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 128).
+
+142. T129 slicing/TWAP inside the call (tese
+   radical T129, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t129_fracionamento_twap.py` /
+   `results_t129_fracionamento_twap.csv` and
+   printed as Scenario 142. Closes T128's caveat:
+   pairs BT9D15, BT9D20 (anchor) and BT9D25 UT675,
+   UT45 on BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   c = 10 bps linear plus quadratic impact
+   gamma*trade^2/NAV, gamma in {0.01, 0.04, 0.08},
+   each call's trade sliced into n in {1, 2, 4, 8}
+   equal slices (quadratic term cut by n), over
+   2,000 seeded synthetic 90-day AR(1) paths per
+   shape (GEOM/MIN25/FIXO, same 30-day mean).
+   Slicing rescues strong dose at the gamma/n
+   ratio: at gamma=0.08 UT45 wins fraction beating
+   L1 in 1/12 cells at n=1, 9/12 at n=4, 10/12 at
+   n=8; breakeven per extra slice is high on the
+   band (anchor n=4: US$ 36.06, median saving
+   US$ 1,623/90 days) and low daily (L1 n=4:
+   US$ 8.40); cap unmoved (D15 fraction 12/12,
+   D25 0/12, max-deviation p90 flat). Decide with
+   T26, T36, T90-T128 and the section-10 package.
+   Full analysis in
+   `teses-radicais/T129_fracionamento-twap.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 129).
 
 ## Limitations
 
