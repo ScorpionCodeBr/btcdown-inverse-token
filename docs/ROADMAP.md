@@ -273,6 +273,13 @@
    continued-fall gain (+27.0% vs +50.6% mean in the fall regime).
    Thresholds are a recorded sub-decision, not adopted: pure weekly
    -1x stays the default promise, intelligence would ship opt-in.
+   The opt-in state machine then landed in the V2 vault 2026-12-15,
+   disabled by default, mirroring the measured persistent rules
+   (owner supplies every threshold at enable time; cycle state
+   persists across batches; disabling below 1x makes the deviation
+   crank restore the pure target; 11 tests, suite 225 pass /
+   1 skipped). Enabling it with any thresholds remains the owner's
+   recorded sub-decision.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,

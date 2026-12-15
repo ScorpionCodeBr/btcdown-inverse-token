@@ -78,7 +78,15 @@ import "./interfaces/IExitSwap.sol";
 ///      opt in per claim to an exit swap into BTC (`claimInBtc`)
 ///      through a router wired once by the owner, bearing the swap
 ///      cost under their own `minBtcOut` — the mechanism adopts no
-///      default. No mainnet,
+///      default. The win-in-the-fall / stop-in-the-rise intelligence
+///      (`docs/INTELLIGENCE.md`) is implemented as an opt-in exposure
+///      state machine, disabled by default: while disabled the target
+///      is exactly the adopted pure weekly -1x. Enabling requires the
+///      owner to supply every threshold explicitly (no threshold is
+///      adopted by shipping the mechanism); the cycle state (entry,
+///      peak, trough) then persists across weekly batches, which
+///      resize to the current target exposure instead of restoring
+///      1x. No mainnet,
 ///      no real money, not audited.
 contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -117,6 +125,49 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     uint256 public totalQueuedDeposits; // collateral units, all unsettled epochs
     uint256 public expectedOrderId; // maker order this vault placed (gate §2 known-orders); 0 = none
     uint256 public totalClaimablePayouts; // collateral units reserved for claims
+
+    /// @notice Owner-supplied intelligence thresholds (INTELLIGENCE.md).
+    ///         All values in bps. Take-profit steps cut exposure as BTC
+    ///         falls from the cycle peak; adverse steps cut as it rises
+    ///         from the cycle entry; reversal steps cut on a rebound
+    ///         from the trough after a fall of at least
+    ///         `reversalMinFallBps`. Re-entry: a new trough
+    ///         `reentryDropBps` below the trough that preceded a
+    ///         reversal cut restores the take-profit level, and
+    ///         `reentryWeeks` after the last cut a weekly batch starts
+    ///         a fresh cycle. No values ship as defaults — enabling
+    ///         without choosing them is impossible.
+    struct IntelligenceParams {
+        uint256 tp1FallBps;
+        uint256 tp1ExposureBps;
+        uint256 tp2FallBps;
+        uint256 tp2ExposureBps;
+        uint256 tp3FallBps;
+        uint256 tp3ExposureBps;
+        uint256 adverse1RiseBps;
+        uint256 adverse1ExposureBps;
+        uint256 adverse2RiseBps;
+        uint256 adverse2ExposureBps;
+        uint256 reversalMinFallBps;
+        uint256 reversal1ReboundBps;
+        uint256 reversal1ExposureBps;
+        uint256 reversal2ReboundBps;
+        uint256 reversal2ExposureBps;
+        uint256 reentryDropBps;
+        uint256 reentryWeeks;
+    }
+
+    bool public intelligenceEnabled; // default off: pure weekly -1x
+    // Internal: a public 17-field struct getter exceeds the compiler
+    // stack; holders read the thresholds via the two views below.
+    IntelligenceParams internal intelligenceParams;
+    uint256 public exposureBps = BPS; // target short / NAV; BPS while disabled
+    uint256 public cycleEntryPriceUsd; // BTC price (8 dec) at cycle start
+    uint256 public cyclePeakPriceUsd; // highest cranked price since entry
+    uint256 public cycleTroughPriceUsd; // lowest cranked price since entry
+    uint256 public reversalCutTroughUsd; // trough in force at last reversal cut; 0 = none
+    uint256 public lastExposureCutAt; // timestamp of last exposure cut; 0 = none
+    bool public exposureRestorePending; // disabled below 1x: deviation crank restores
 
     struct Epoch {
         uint256 totalDeposits; // collateral units escrowed
@@ -159,7 +210,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         BatchPricing,
         BatchRelease,
         Deviation,
-        Restatement
+        Restatement,
+        Intelligence
     }
 
     /// @notice One gate evaluation's measured values and verdict (§§2-3, 5):
@@ -294,6 +346,12 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 actualBeforeUsd,
         uint256 actualAfterUsd
     );
+    event IntelligenceEnabled(uint256 entryPriceUsd);
+    event IntelligenceDisabled(uint256 exposureBpsBefore);
+    event IntelligenceExposureChanged(
+        uint256 priceUsd, uint256 exposureBpsBefore, uint256 exposureBpsAfter, uint256 targetNotionalUsd
+    );
+    event IntelligenceCycleReset(uint256 priceUsd);
 
     error ZeroAddress();
     error WrongDecimals();
@@ -333,6 +391,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error ExitSwapAlreadySet();
     error NoPayoutToSwap();
     error ExitSwapSlippage(uint256 btcOut, uint256 minBtcOut);
+    error IntelligenceNotEnabled();
+    error InvalidIntelligenceParams();
 
     constructor(
         address collateral_,
@@ -459,6 +519,239 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         return q < threshold;
     }
 
+    // --- Intelligence: opt-in exposure state machine (INTELLIGENCE.md) ---
+
+    /// @notice Owner enables the intelligence with explicit thresholds
+    ///         and starts a fresh cycle at the current fresh BTC price,
+    ///         at full 1x exposure. Shipping the mechanism adopts no
+    ///         threshold: every number is the owner's choice here, and
+    ///         while disabled the vault is the pure weekly -1x. Only
+    ///         over a live hedge with no resize in flight, so the cycle
+    ///         anchors to a real position.
+    function enableIntelligence(IntelligenceParams calldata p) external onlyOwner {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!hedgeActive || down.totalSupply() == 0) revert HedgeInactive();
+        if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
+        if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        _validateIntelligenceParams(p);
+        intelligenceParams = p;
+        intelligenceEnabled = true;
+        exposureBps = BPS;
+        exposureRestorePending = false;
+        uint256 price = _freshPrice(btcOracle);
+        cycleEntryPriceUsd = price;
+        cyclePeakPriceUsd = price;
+        cycleTroughPriceUsd = price;
+        reversalCutTroughUsd = 0;
+        lastExposureCutAt = 0;
+        emit IntelligenceEnabled(price);
+    }
+
+    /// @notice Owner disables the intelligence: the target returns to
+    ///         pure 1x immediately, and if exposure had been cut the
+    ///         deviation crank becomes due at once to resize back —
+    ///         disabling never leaves a silently reduced hedge.
+    function disableIntelligence() external onlyOwner {
+        if (!intelligenceEnabled) revert IntelligenceNotEnabled();
+        uint256 before = exposureBps;
+        intelligenceEnabled = false;
+        exposureBps = BPS;
+        exposureRestorePending = before < BPS && hedgeActive;
+        reversalCutTroughUsd = 0;
+        lastExposureCutAt = 0;
+        emit IntelligenceDisabled(before);
+    }
+
+    /// @notice Take-profit and adverse thresholds in force (bps).
+    function intelligenceCutParams()
+        external
+        view
+        returns (
+            uint256 tp1FallBps,
+            uint256 tp1ExposureBps,
+            uint256 tp2FallBps,
+            uint256 tp2ExposureBps,
+            uint256 tp3FallBps,
+            uint256 tp3ExposureBps,
+            uint256 adverse1RiseBps,
+            uint256 adverse1ExposureBps,
+            uint256 adverse2RiseBps,
+            uint256 adverse2ExposureBps
+        )
+    {
+        IntelligenceParams storage p = intelligenceParams;
+        return (
+            p.tp1FallBps,
+            p.tp1ExposureBps,
+            p.tp2FallBps,
+            p.tp2ExposureBps,
+            p.tp3FallBps,
+            p.tp3ExposureBps,
+            p.adverse1RiseBps,
+            p.adverse1ExposureBps,
+            p.adverse2RiseBps,
+            p.adverse2ExposureBps
+        );
+    }
+
+    /// @notice Reversal and re-entry thresholds in force (bps / weeks).
+    function intelligenceReversalParams()
+        external
+        view
+        returns (
+            uint256 reversalMinFallBps,
+            uint256 reversal1ReboundBps,
+            uint256 reversal1ExposureBps,
+            uint256 reversal2ReboundBps,
+            uint256 reversal2ExposureBps,
+            uint256 reentryDropBps,
+            uint256 reentryWeeks
+        )
+    {
+        IntelligenceParams storage p = intelligenceParams;
+        return (
+            p.reversalMinFallBps,
+            p.reversal1ReboundBps,
+            p.reversal1ExposureBps,
+            p.reversal2ReboundBps,
+            p.reversal2ExposureBps,
+            p.reentryDropBps,
+            p.reentryWeeks
+        );
+    }
+
+    function _validateIntelligenceParams(IntelligenceParams calldata p) internal pure {
+        bool tpOk = p.tp1FallBps > 0 && p.tp1FallBps < p.tp2FallBps && p.tp2FallBps < p.tp3FallBps
+            && p.tp3FallBps < BPS && p.tp1ExposureBps <= BPS && p.tp2ExposureBps <= p.tp1ExposureBps
+            && p.tp3ExposureBps <= p.tp2ExposureBps;
+        bool adverseOk = p.adverse1RiseBps > 0 && p.adverse1RiseBps < p.adverse2RiseBps
+            && p.adverse2RiseBps <= BPS && p.adverse1ExposureBps <= BPS
+            && p.adverse2ExposureBps <= p.adverse1ExposureBps;
+        bool reversalOk = p.reversalMinFallBps > 0 && p.reversalMinFallBps < BPS
+            && p.reversal1ReboundBps > 0 && p.reversal1ReboundBps < p.reversal2ReboundBps
+            && p.reversal2ReboundBps <= BPS && p.reversal1ExposureBps <= BPS
+            && p.reversal2ExposureBps <= p.reversal1ExposureBps && p.reentryDropBps > 0
+            && p.reentryDropBps < BPS && p.reentryWeeks > 0;
+        if (!tpOk || !adverseOk || !reversalOk) revert InvalidIntelligenceParams();
+    }
+
+    /// @notice Permissionless intelligence crank (the simulation cranks
+    ///         every 4h): fold the fresh BTC price into the cycle state
+    ///         and, only if a trigger changes the target exposure,
+    ///         resize the short to it synchronously under the same
+    ///         accounting and drift gates as the deviation crank.
+    ///         Inside the quiet band nothing trades — the crank only
+    ///         moves the peak/trough anchors. Queued flows and the
+    ///         epoch clock are untouched.
+    function crankIntelligence() external nonReentrant {
+        if (!intelligenceEnabled) revert IntelligenceNotEnabled();
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!hedgeActive) revert HedgeInactive();
+        if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
+        if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Intelligence);
+        if (supply == 0 || nav <= 0) revert HedgeInactive();
+        uint256 before = exposureBps;
+        _updateIntelligence(btcPrice, false);
+        if (exposureBps == before) return; // quiet: anchors moved, no trade
+        uint256 target = _targetForNav(uint256(nav));
+        adapter.resizeShort(target);
+        _checkDrift(target);
+        _rebalanceCash(uint256(nav));
+        _clearDepositsPause(target);
+        lastResizePriceUsd = btcPrice;
+        lastResizeAt = block.timestamp;
+        emit IntelligenceExposureChanged(btcPrice, before, exposureBps, target);
+    }
+
+    /// @dev One state-machine step at `price`, mirroring
+    ///      `run_path_persistent` in simulation/intelligence_triggers.py:
+    ///      exposure only falls intra-cycle (take-profit steps from the
+    ///      peak, adverse steps from the entry, reversal steps on a
+    ///      rebound from the trough after a real fall), except trend
+    ///      resumption (new trough below the reversal-cut trough
+    ///      restores the take-profit level), a completed V (price back
+    ///      at the peak after a reversal cut) and the time re-entry
+    ///      decided at a weekly batch (`atBatch`). An adverse-only cut
+    ///      has no trend re-entry — only the time re-entry — exactly
+    ///      as simulated. Caller resizes if exposure changed.
+    function _updateIntelligence(uint256 price, bool atBatch) internal {
+        if (!intelligenceEnabled) return;
+        IntelligenceParams storage p = intelligenceParams;
+        if (price > cyclePeakPriceUsd) cyclePeakPriceUsd = price;
+        if (price < cycleTroughPriceUsd) cycleTroughPriceUsd = price;
+        uint256 peak = cyclePeakPriceUsd;
+        uint256 fallBps = ((peak - cycleTroughPriceUsd) * BPS) / peak;
+        uint256 target = _cutTarget(price, peak, fallBps, p);
+        // Trend resumption: new trough below the reversal-cut trough
+        // restores the take-profit level for the current fall.
+        if (reversalCutTroughUsd != 0 && price <= (reversalCutTroughUsd * (BPS - p.reentryDropBps)) / BPS) {
+            uint256 tpLevel = _tpLevel(price, peak, p);
+            if (tpLevel > target) target = tpLevel;
+            reversalCutTroughUsd = 0;
+        }
+        // Fresh cycle: completed V, or time re-entry at a weekly batch.
+        bool freshCycle = (reversalCutTroughUsd != 0 && fallBps >= p.reversalMinFallBps && price >= peak)
+            || (atBatch && exposureBps < BPS && lastExposureCutAt != 0
+                && block.timestamp - lastExposureCutAt >= p.reentryWeeks * EPOCH_LENGTH);
+        if (freshCycle) {
+            cycleEntryPriceUsd = price;
+            cyclePeakPriceUsd = price;
+            cycleTroughPriceUsd = price;
+            reversalCutTroughUsd = 0;
+            lastExposureCutAt = 0;
+            target = BPS;
+            emit IntelligenceCycleReset(price);
+        } else if (target < exposureBps) {
+            lastExposureCutAt = block.timestamp;
+        }
+        exposureBps = target;
+    }
+
+    /// @dev The cut side of one step: take-profit from the peak,
+    ///      adverse from the entry, reversal on a rebound from the
+    ///      trough (recording the cut trough for trend resumption).
+    ///      Exposure only ever falls here.
+    function _cutTarget(uint256 price, uint256 peak, uint256 fallBps, IntelligenceParams storage p)
+        internal
+        returns (uint256 target)
+    {
+        target = _min(exposureBps, _tpLevel(price, peak, p));
+        if (price >= (cycleEntryPriceUsd * (BPS + p.adverse1RiseBps)) / BPS) {
+            target = _min(target, p.adverse1ExposureBps);
+        }
+        if (price >= (cycleEntryPriceUsd * (BPS + p.adverse2RiseBps)) / BPS) {
+            target = _min(target, p.adverse2ExposureBps);
+        }
+        if (fallBps >= p.reversalMinFallBps) {
+            uint256 trough = cycleTroughPriceUsd;
+            if (price >= (trough * (BPS + p.reversal1ReboundBps)) / BPS && p.reversal1ExposureBps < target) {
+                target = p.reversal1ExposureBps;
+                reversalCutTroughUsd = trough;
+            }
+            if (price >= (trough * (BPS + p.reversal2ReboundBps)) / BPS && p.reversal2ExposureBps < target) {
+                target = p.reversal2ExposureBps;
+                reversalCutTroughUsd = trough;
+            }
+        }
+    }
+
+    /// @dev Take-profit exposure level for the fall from the peak.
+    function _tpLevel(uint256 price, uint256 peak, IntelligenceParams storage p)
+        internal
+        view
+        returns (uint256 level)
+    {
+        level = BPS;
+        if (price <= (peak * (BPS - p.tp1FallBps)) / BPS) level = _min(level, p.tp1ExposureBps);
+        if (price <= (peak * (BPS - p.tp2FallBps)) / BPS) level = _min(level, p.tp2ExposureBps);
+        if (price <= (peak * (BPS - p.tp3FallBps)) / BPS) level = _min(level, p.tp3ExposureBps);
+    }
+
+    function _min(uint256 a, uint256 b) internal pure returns (uint256) {
+        return a < b ? a : b;
+    }
+
     // --- Epoch clock ---
 
     function epochEnd(uint256 epoch) public view returns (uint256) {
@@ -515,10 +808,16 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         return (uint256(nav) * 1e18) / supply;
     }
 
-    /// @notice 1x target: target short notional equals NAV (REDESIGN §3).
+    /// @notice Target short notional: NAV at 1x (REDESIGN §3), scaled by
+    ///         the intelligence exposure while that opt-in mode is on.
+    ///         Disabled, `exposureBps` is BPS and this is exactly NAV.
     function targetShortNotionalUsd() public view returns (uint256) {
         int256 nav = navUsd();
-        return nav > 0 ? uint256(nav) : 0;
+        return nav > 0 ? _targetForNav(uint256(nav)) : 0;
+    }
+
+    function _targetForNav(uint256 nav) internal view returns (uint256) {
+        return (nav * exposureBps) / BPS;
     }
 
     /// @notice Signed drift of the actual notional from target, in bps of
@@ -563,15 +862,17 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         g.expectedOrderId = expectedOrderId;
         g.knownOrder = g.pendingOrderId == 0 || g.pendingOrderId == expectedOrderId;
         int256 nav = navUsd();
-        g.targetNotionalUsd = nav > 0 ? uint256(nav) : 0;
+        g.targetNotionalUsd = nav > 0 ? _targetForNav(uint256(nav)) : 0;
         if (g.targetNotionalUsd == 0) {
             g.signedDriftBps = g.actualNotionalUsd > 0 ? int256(BPS) : int256(0);
         } else {
             g.signedDriftBps =
                 ((int256(g.actualNotionalUsd) - int256(g.targetNotionalUsd)) * int256(BPS))
                 / int256(g.targetNotionalUsd);
-            g.effectiveLeverageBps = (g.actualNotionalUsd * BPS) / g.targetNotionalUsd;
         }
+        // Effective leverage is against NAV, not the (possibly
+        // intelligence-scaled) target: 10,000 = exactly -1x.
+        if (nav > 0) g.effectiveLeverageBps = (g.actualNotionalUsd * BPS) / uint256(nav);
         g.driftInBand = _driftWithinBand(g.targetNotionalUsd);
         bool fresh = true;
         try btcOracle.getPrice() returns (uint256 price, uint256 updatedAt) {
@@ -756,6 +1057,10 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         e.priceUsd = price;
         e.collateralQ = q; // claims are fixed by this snapshot, never repriced
         (uint256 minted, uint256 payout) = _applyFlows(e, price, q);
+        // Intelligence state persists across batches: the batch resizes
+        // to the current target exposure, it does not restore 1x. The
+        // batch is also where the time re-entry is decided.
+        _updateIntelligence(btcPrice, true);
         uint256 target = targetShortNotionalUsd();
         pendingBatch[epoch] = PendingBatch({
             priced: true,
@@ -819,6 +1124,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         e.terminal = true;
         nextEpochToSettle = epoch + 1;
         hedgeActive = false;
+        _resetIntelligenceAfterClose();
         if (e.totalRedemptions > 0) down.burn(address(this), e.totalRedemptions);
         totalClaimablePayouts += e.totalDeposits; // full refunds, claimable
         _topUpMarginFromCash();
@@ -852,9 +1158,13 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         // 3. Net flows at the batch price, fees to the vault.
         (uint256 minted, uint256 payout) = _applyFlows(e, price, q);
 
-        // 4. Resize only the delta toward the post-flow 1x target. Fees
-        //    stayed in the vault, so post-flow NAV is read back from the
-        //    identity rather than assumed.
+        // 4. Resize only the delta toward the post-flow target (1x, or
+        //    the intelligence exposure while that opt-in mode is on —
+        //    the batch does not restore 1x over a cut; it is where the
+        //    time re-entry is decided). Fees stayed in the vault, so
+        //    post-flow NAV is read back from the identity rather than
+        //    assumed.
+        _updateIntelligence(btcPrice, true);
         uint256 target = targetShortNotionalUsd();
         pendingBatch[epoch] = PendingBatch({
             priced: true,
@@ -889,7 +1199,11 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!inBand && !restate) revert DriftTooHigh();
         _emitGate(restate ? GateTrigger.Restatement : GateTrigger.BatchRelease);
 
-        _rebalanceCash(target);
+        // Cash buffer is a share of NAV, not of the (possibly
+        // intelligence-scaled) target: a cut exposure must not post
+        // the vault's cash to the venue as margin it no longer needs.
+        int256 navNow = navUsd();
+        _rebalanceCash(navNow > 0 ? uint256(navNow) : 0);
         hedgeActive = true;
         e.settled = true;
         e.settledAt = block.timestamp;
@@ -897,6 +1211,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (inBand) {
             lastResizePriceUsd = btcPrice;
             lastResizeAt = block.timestamp;
+            exposureRestorePending = false;
             _clearDepositsPause(target);
         } else {
             // Reference price stays put: the deviation crank (and the
@@ -1023,7 +1338,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
             }
             // A restatement deposit pause makes the repair crank due even
             // without a fresh deviation (§4: retry until back in band).
-            return depositsPaused || _deviationBps(price, lastResizePriceUsd) > deviationBandBps;
+            return depositsPaused || exposureRestorePending
+                || _deviationBps(price, lastResizePriceUsd) > deviationBandBps;
         } catch {
             return false;
         }
@@ -1047,15 +1363,19 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
         (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Deviation);
         if (supply == 0 || nav <= 0) revert HedgeInactive();
-        if (!depositsPaused && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
+        if (
+            !depositsPaused && !exposureRestorePending
+                && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps
+        ) {
             revert DeviationNotTriggered();
         }
         uint256 referencePrice = lastResizePriceUsd;
         uint256 actualBefore = adapter.shortNotionalUsd();
-        uint256 target = uint256(nav);
+        uint256 target = _targetForNav(uint256(nav));
         adapter.resizeShort(target);
         _checkDrift(target);
-        _rebalanceCash(target);
+        _rebalanceCash(uint256(nav));
+        exposureRestorePending = false;
         _clearDepositsPause(target);
         lastResizePriceUsd = btcPrice;
         lastResizeAt = block.timestamp;
@@ -1078,10 +1398,13 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
         (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Deviation);
         if (supply == 0 || nav <= 0) revert HedgeInactive();
-        if (!depositsPaused && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
+        if (
+            !depositsPaused && !exposureRestorePending
+                && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps
+        ) {
             revert DeviationNotTriggered();
         }
-        uint256 target = uint256(nav);
+        uint256 target = _targetForNav(uint256(nav));
         pendingDeviation = PendingDeviation({
             active: true,
             referencePriceUsd: lastResizePriceUsd,
@@ -1124,7 +1447,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive) revert HedgeInactive();
         (int256 nav,,, uint256 btcPrice) = _snapshot(GateTrigger.Deviation);
         if (nav <= 0) revert HedgeInactive();
-        uint256 target = uint256(nav);
+        uint256 target = _targetForNav(uint256(nav));
         pendingDeviation.targetNotionalUsd = target;
         pendingDeviation.triggerPriceUsd = btcPrice;
         uint256 orderId = adapter.placeMakerResize(target, false);
@@ -1139,7 +1462,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         PendingDeviation memory p = pendingDeviation;
         _checkDrift(p.targetNotionalUsd);
         _emitGate(GateTrigger.Deviation);
-        _rebalanceCash(p.targetNotionalUsd);
+        int256 navNow = navUsd();
+        _rebalanceCash(navNow > 0 ? uint256(navNow) : 0);
+        exposureRestorePending = false;
         _clearDepositsPause(p.targetNotionalUsd);
         lastResizePriceUsd = p.triggerPriceUsd;
         lastResizeAt = block.timestamp;
@@ -1252,10 +1577,22 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     function emergencyClose() external onlyOwner {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         hedgeActive = false;
+        _resetIntelligenceAfterClose();
         delete pendingDeviation; // closeAll cancels any resting order
         _topUpMarginFromCash();
         adapter.closeAll();
         _reconcileInsuranceAfterClose();
+    }
+
+    /// @dev A full close (emergency or terminal) ends any intelligence
+    ///      cycle: re-enabling later starts fresh over a live hedge,
+    ///      never resurrecting stale anchors or a cut exposure.
+    function _resetIntelligenceAfterClose() internal {
+        intelligenceEnabled = false;
+        exposureBps = BPS;
+        exposureRestorePending = false;
+        reversalCutTroughUsd = 0;
+        lastExposureCutAt = 0;
     }
 
     /// @dev Posts free vault cash (balance beyond escrow and reserved

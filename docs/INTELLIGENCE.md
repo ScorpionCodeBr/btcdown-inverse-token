@@ -1,14 +1,38 @@
-# Win-in-the-fall / stop-in-the-rise intelligence — measured, not adopted
+# Win-in-the-fall / stop-in-the-rise intelligence — measured, implemented opt-in, thresholds not adopted
 
 Owner criterion (2026-12-15): DOWN should have internal intelligence to
 gain while BTC falls and stop out on the way up, judged by net-of-cost
 profit in a fall. This note measures candidate trigger rules against
 the adopted design (USDC collateral, 1x short, weekly batch) with
-`simulation/intelligence_triggers.py`. **Nothing here is adopted**: the
-thresholds change what DOWN promises (it stops being a faithful weekly
--1x), so the choice and the numbers are a recorded sub-decision for the
-owner. The next implementation step, if he approves the direction, is
-an opt-in state machine in the vault, disabled by default.
+`simulation/intelligence_triggers.py`. **No threshold here is
+adopted**: the thresholds change what DOWN promises (it stops being a
+faithful weekly -1x), so the choice and the numbers are a recorded
+sub-decision for the owner.
+
+## Implementation status (2026-12-15)
+
+The persistent state machine is implemented in `BTCDownVaultV2`,
+**disabled by default** — while disabled the target is exactly the
+adopted pure weekly -1x and `crankIntelligence` reverts. Enabling is
+owner-only and requires supplying every threshold explicitly
+(`enableIntelligence(IntelligenceParams)`); the vault ships no
+default values, so shipping the mechanism adopts nothing. While
+enabled: cycle state (entry, peak, trough, reversal-cut trough, last
+cut time) persists across weekly batches, which resize to the
+current target exposure instead of restoring 1x; the permissionless
+`crankIntelligence` folds the fresh price into the state and resizes
+synchronously under the accounting/drift gates only when a trigger
+changes exposure (quiet band = anchors move, nothing trades); trend
+resumption, completed-V reset and the time re-entry at a weekly
+batch mirror `run_path_persistent`, including its quirk that a
+reversal step which does not cut below the level already in force
+records no cut trough, and that an adverse-only cut re-enters only
+by time. Disabling below 1x flips the target back to pure -1x and
+makes the deviation crank due immediately to restore it; emergency
+close and terminal settlement end the cycle. Thresholds in force
+are readable via `intelligenceCutParams()` /
+`intelligenceReversalParams()`; exposure via `exposureBps`.
+Pinned by `test/IntelligenceV2.t.sol` (11 tests).
 
 ## Emulation, not evidence
 
@@ -68,13 +92,13 @@ pure -17.3%/-13.0%/-8.5%, epoch-combined -14.8%/-10.7%/-6.4%).
 
 1. Keep pure weekly -1x as the default promise; it is the adopted
    design and the only version that can honestly be called "-1x".
-2. If the owner wants the intelligence, ship `combined_persistent`
-   thresholds as an owner-set, opt-in exposure mode (default off),
-   documented as path insurance: roughly half the continued-fall gain
-   in exchange for keeping fall profits through a reversal, smaller
-   rise losses and a quieter sideways bleed. Wide thresholds protect
-   more and surrender more; tight thresholds whipsaw and are rejected
-   by the sine test.
+2. If the owner wants the intelligence, enable the shipped opt-in
+   mode with `combined_persistent` thresholds, documented as path
+   insurance: roughly half the continued-fall gain in exchange for
+   keeping fall profits through a reversal, smaller rise losses and
+   a quieter sideways bleed. Wide thresholds protect more and
+   surrender more; tight thresholds whipsaw and are rejected by the
+   sine test.
 3. Before any real-money use (post-v1.0), re-run on real BTC/funding
    history; GBM has no momentum, gaps or funding regime shifts, and
    those are exactly what stop rules live or die on.
