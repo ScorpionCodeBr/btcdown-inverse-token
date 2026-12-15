@@ -130,6 +130,15 @@
 >   default payout asset) remain.
 > - [ ] Weekly batch window for deposits/redemptions/settlement, with the
 >   deviation trigger able to pull a maker adjustment forward.
+>   Specified in `docs/WEEKLY_BATCH.md` (2026-12-15): 7-day epochs with
+>   a pre-end cutoff (late requests roll to the next epoch, cancellation
+>   only before the cutoff), escrow segregation (queued collateral is
+>   not NAV, queued DOWN stays in supply), one batch price for all
+>   flows, netting before any transfer, delta-only resize, reconcile-
+>   before-release, permissionless settlement crank, deviation
+>   adjustment that never settles flows early, and the stale-oracle /
+>   missed-batch / terminal-NAV / depeg edge cases. Implementation
+>   and the cutoff/deviation parameter values remain.
 > - [ ] Lazy settlement in the adapter interface: unrealized PnL and
 >   accrued funding in the NAV, delta-only trades, no full close/reopen
 >   per operation.
