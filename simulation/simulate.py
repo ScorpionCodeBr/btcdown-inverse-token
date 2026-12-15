@@ -827,6 +827,8 @@ T139_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t139_n16_alfa.csv")
 T140_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t140_gamma_fino.csv")
+T141_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t141_n32_alfa.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -8995,6 +8997,72 @@ def print_t140_comparison():
     print("quote the whole impact curve (M4).")
     print("Decide with T26, T36, T90-T139, section-10.")
 
+def print_t141_comparison():
+    """Scenario 154 — T141 n=32 slices, alpha < 2.
+
+    Numbers come from ``sim_t141_n32_alfa.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor) and
+    BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+    BT9D20, under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, c = 10 bps linear plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175),
+    gamma-equivalent 0.08 (G08), m = 10% of NAV,
+    p in {0, 0.5} (P00/P50), n in {1, 4, 8, 16, 32}
+    slices; redundant cells not simulated, breakeven
+    s* per extra slice derived per cell). The fourth
+    doubling is worth ~1/3 of the third per extra
+    order and almost nothing in dollars: marginal s*
+    16->32 medians US$ 0.52/0.41 at p=0 (A150/A175)
+    and US$ 0.27/0.21 at p=0.5, read back from
+    ``results_t141_n32_alfa.csv``. Full analysis in
+    ``teses-radicais/T141_n32-alfa.md``; decision
+    summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 141).
+    """
+    print("\n== Scenario 154 — T141: n=32 slices under alpha < 2 ==")
+    print("Fourth doubling worth ~1/3 of the third;")
+    print("marginal s* 16->32 ~US$ 0.4-0.5 at p=0.")
+    print("Source: sim_t141_n32_alfa.py /")
+    print("results_t141_n32_alfa.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T141_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t141_n32_alfa.csv not found — run sim_t141_n32_alfa.py to generate it.")
+        return
+    wanted = [
+        ("T141-GEOM-LIN-F50A150M10P00G08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 A150 p=0 n=1 anchor US$ (extra=beats L1)"),
+        ("T141-GEOM-LIN-F50A150M10P00G08N1-L1", "GEOM NAV LIN Fbar=50 A150 p=0 n=1 L1 US$ (extra=beats)"),
+        ("T141-GEOM-LIN-F50A150M10P00G08N16-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 p=0 n=16 anchor US$ (extra=saved)"),
+        ("T141-GEOM-LIN-F50A150M10P00G08N32-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 p=0 n=32 anchor US$ (extra=saved)"),
+        ("T141-GEOM-LIN-F50A175M10P50G08N16-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 p=.5 n=16 anchor US$ (extra=saved)"),
+        ("T141-GEOM-LIN-F50A175M10P50G08N32-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 p=.5 n=32 anchor US$ (extra=saved)"),
+        ("T141-MIN25-QUAD-F10A150M10P50G08N32-W10L10BT9D15UT675M", "MIN25 maxdev A150 p=.5 Fbar=10 n=32 BT9D15UT675 (extra=p90)"),
+        ("T141-MIN25-QUAD-F10A150M10P50G08N32-W10L10BT9D25UT675M", "MIN25 maxdev A150 p=.5 Fbar=10 n=32 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t141_n32_alfa.csv: {', '.join(missing)} — re-run sim_t141_n32_alfa.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: marginal s* 16->32 ~US$ 0.4-0.5 at p=0;")
+    print("quote the whole impact curve (M4).")
+    print("Decide with T26, T36, T90-T140, section-10.")
+
 
 def main():
     scenarios = []
@@ -9810,6 +9878,8 @@ def main():
     print_t139_comparison()
     # Scenario 153 — T140 fine gamma under alpha < 2 (cross-referenced from sim_t140_gamma_fino.py)
     print_t140_comparison()
+    # Scenario 154 — T141 n=32 slices under alpha < 2 (cross-referenced from sim_t141_n32_alfa.py)
+    print_t141_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

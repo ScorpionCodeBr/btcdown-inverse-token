@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 153 scenarios in the
-terminal (26 core scenarios computed here, 27–153 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 154 scenarios in the
+terminal (26 core scenarios computed here, 27–154 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -3846,6 +3846,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T140_gamma-fino.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 140).
+
+154. T141 n=32 slices under alpha < 2 (tese radical
+   T141, added 2026-12-14): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t141_n32_alfa.py` /
+   `results_t141_n32_alfa.csv` and printed as
+   Scenario 154. Closes T140's caveat (n=32
+   off-grid): pairs BT9D15, BT9D20 (anchor) and
+   BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+   BT9D20, under LIN/QUAD correlated gas at Fbar
+   US$ 10/50, c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent 0.08 (G08), m = 10% of NAV,
+   p in {0, 0.5} (P00/P50), n in {1, 4, 8, 16, 32}
+   slices (redundant cells not simulated), over
+   2,000 seeded synthetic 90-day AR(1) paths per
+   shape (GEOM/MIN25/FIXO, same 30-day mean). The
+   fourth doubling is worth ~1/3 of the third per
+   extra order and almost nothing in dollars:
+   marginal s* 16->32 medians US$ 0.52/0.41 at p=0
+   (A150/A175, per-cell ratio 0.33/0.31 against the
+   8->16 marginal) and US$ 0.27/0.21 at p=0.5;
+   anchor advantage over L1 stays above ~US$ 3.1k
+   at every n; UT45 positive in this seed but
+   small (median +US$ 13 to +78 — sign oscillated
+   across seeds 134-141); cap unmoved. Decide
+   with T26, T36, T90-T140 and the section-10
+   package. Full analysis in
+   `teses-radicais/T141_n32-alfa.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 141).
 
 ## Limitations
 
