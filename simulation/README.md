@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 166 scenarios in the
-terminal (26 core scenarios computed here, 27–166 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 167 scenarios in the
+terminal (26 core scenarios computed here, 27–167 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4296,6 +4296,42 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    Full analysis in `teses-radicais/T153_c-estresse.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 153).
+
+167. T154 intermediate stress weight w=0.5 for
+   stress-correlated c under alpha < 2 (tese
+   radical T154, added 2026-12-15): not computed
+   by `simulate.py` — cross-referenced from
+   `sim_t154_c_estresse_w50.py` /
+   `results_t154_c_estresse_w50.csv` and printed
+   as Scenario 167. T153 measured only the
+   extremes w in {0, 1 LIN, 1 QUAD} at cbar =
+   10 bps; this measures the middle, w = 0.5
+   LIN/QUAD, on the same grid (pairs BT9D15,
+   BT9D20 (anchor) and BT9D25 UT675, UT45 on
+   BT9D20/BT9D25 and A75 on BT9D20, LIN/QUAD gas
+   at Fbar US$ 10/50, impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75}, gamma-equivalent
+   0.08, m = 10% of NAV, p in {0, 0.5}, n in
+   {1, 4} slices, 2,000 seeded synthetic 90-day
+   AR(1) paths per shape GEOM/MIN25/FIXO). The
+   advantage already widens halfway: US$ 3,864
+   (fixed) to US$ 3,936 (LIN w=0.5) and
+   US$ 3,904 (QUAD w=0.5) median, paired gain
+   +US$ 44 (64/72 cells) and +US$ 64 (55/72).
+   Anchor NAV loss vs fixed is US$ 64/123
+   median, about half the w=1 loss, vs
+   US$ 107/177 for L1 — effective c ~14/17 bps
+   for the anchor, absolute cost interpolating
+   roughly linearly in w, so quote effective c
+   with an estimated w (M4). UT45 without
+   separation (-US$ 35/-35/-25 — sign oscillated
+   across seeds 134-154); s* nearly invariant
+   to w; cap unmoved. Decide with T26, T36,
+   T90-T153 and the section-10 package. Full
+   analysis in `teses-radicais/T154_c-estresse-w50.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 154).
 
 ## Limitations
 

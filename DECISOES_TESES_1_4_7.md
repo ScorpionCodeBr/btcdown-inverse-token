@@ -5987,6 +5987,50 @@ D25 0/72, p90 14,9%/24,7% do NAV).
 Decidir junto com a T26, T36, T90–T152 e o
 pacote §10.
 
+## Tese 154 — peso intermediário w = 0,5 do c correlacionado com |r|, expoente α < 2 (tese radical, 2026-12-15)
+
+Arquivo: `teses-radicais/T154_c-estresse-w50.md`;
+números de `simulation/sim_t154_c_estresse_w50.py`
+(self-checks OK, semente fixa 154), cenário 167
+cruza os mesmos números. Nada aplicado ao contrato.
+
+A T153 mediu só os extremos w ∈ {0; 1 LIN; 1 QUAD}
+(c̄ = 10 bps); esta mede o meio, w = 0,5 LIN/QUAD,
+na mesma grade (α ∈ {1,5; 1,75}, γ-eq = 0,08,
+m = 10%, p ∈ {0; 0,5}, n ∈ {1; 4}, pares
+BT9D15/BT9D20 (âncora)/BT9D25 UT675, UT45
+BT9D20/BT9D25, A75 BT9D20, gas LIN/QUAD a
+F̄ ∈ {10; 50}, GEOM/MIN25/FIXO, 2.000 caminhos
+AR(1) de 90 dias por forma). A vantagem já alarga
+no meio: US$ 3.864 (fixo) → US$ 3.936 (LIN w = 0,5)
+e US$ 3.904 (QUAD w = 0,5) mediana, ganho pareado
++US$ 44 (64/72 células) e +US$ 64 (55/72) — ~1/3 do
+ganho de w = 1 da T153, mas cruzando sementes.
+Perda de NAV contra o fixo de US$ 64/123 mediana na
+âncora (metade dos US$ 128/235 de w = 1) contra
+US$ 107/177 no L1: c efetivo ~14/17 bps na âncora,
+interpolação ~linear do custo absoluto em w. UT45
+sem separação (−US$ 35/−35/−25 — sinal oscilando
+entre as sementes 134–154). s* quase invariante a w.
+Teto imóvel (D15 72/72, D25 0/72, p90 14,9%/24,7%
+do NAV).
+
+### Recomendação: BT9D20UT675 segue — nem a mistura plausível w = 0,5 encolhe a vantagem; com T151+T152+T153, c está fechado em nível, inclinação, forma e peso, restando cotar c efetivo com w estimado (M4); teto D15/D20 pela promessa declarada
+
+### O que o responsável pelo projeto precisa decidir (Tese 154)
+
+1. Aceita fechar c também em peso (w = 0,5 medido,
+   custo absoluto interpolando ~linear em w) e
+   tratar w só como parâmetro da cotação de c
+   efetivo (M4)?
+2. Aceita esta grade (c̄ = 10 bps, w = 0,5 LIN/QUAD,
+   α de 1,5 a 1,75, γ-eq = 0,08) como fecho, ou a
+   decisão espera w entre 0,5 e 1 na mesma semente /
+   c correlacionado com desvio acumulado/regime?
+
+Decidir junto com a T26, T36, T90–T153 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -6140,6 +6184,7 @@ pacote §10.
 - [ ] **Tese 151 (rebate maker, c < 0, α < 2):** rebate paga quem gira mais (ganho de NAV de c = +10 para −5 bps: US$ 611 mediano no L1 contra US$ 247 na âncora), mas a vantagem da âncora cai só de US$ 3.918 para US$ 3.526 (mínimo US$ 1.664 a c = −5); rebate de equilíbrio implícito de −115 a −224 bps, UT45 sem separação em nenhum c, s* invariante a c e teto imóvel. Fecha a ressalva do rebate aberta desde a T127 e trata c como orçamento da cotação (M4)? Decidir com a T26, T36, T90–T150 e o pacote §10.
 - [ ] **Tese 152 (c taker alto 25/50 bps, α < 2):** c alto alarga a vantagem da âncora de US$ 3.830 (c = 10) a US$ 4.907 (c = 50), inclinação ~US$ 25/bp sem curvatura; perda de NAV da âncora de US$ 639 (~US$ 16/bp) contra US$ 1.601 do L1; UT45 sem separação, s* invariante a c e teto imóvel. Fecha os dois lados de c com a T151 e trata venue cara como negociação de c (M4), não redesenho da banda? Decidir com a T26, T36, T90–T151 e o pacote §10.
 - [ ] **Tese 153 (c correlacionado com |r|, α < 2):** à mesma média de 10 bps, spread em estresse alarga a vantagem da âncora de US$ 3.957 (fixo) a US$ 4.113 (LIN) e US$ 4.239 (QUAD), ganho pareado QUAD positivo nas 72 células; perda de NAV da âncora de US$ 128/235 contra US$ 247/445 do L1 (c efetivo ~17/23 bps); UT45 sem separação, s* quase invariante e teto imóvel. Fecha c em nível, inclinação e forma com T151+T152 e trata estresse como cotação de c efetivo (M4)? Decidir com a T26, T36, T90–T152 e o pacote §10.
+- [ ] **Tese 154 (c em estresse w = 0,5, α < 2):** no meio do caminho a vantagem já alarga de US$ 3.864 (fixo) a US$ 3.936 (LIN) e US$ 3.904 (QUAD), ganho pareado +US$ 44/+64; perda de NAV da âncora de US$ 64/123 (metade da de w = 1, c efetivo ~14/17 bps); UT45 sem separação, s* quase invariante e teto imóvel. Fecha c em nível, inclinação, forma e peso com T151+T152+T153 e trata w como parâmetro da cotação de c efetivo (M4)? Decidir com a T26, T36, T90–T153 e o pacote §10.
 
 
 
@@ -6289,3 +6334,4 @@ pacote §10.
 - **Tese 151 (rebate maker, c < 0, α < 2):** criada e integrada 2026-12-15 — números verificados rodando `sim_t151_rebate_maker.py` (batem com `results_t151_rebate_maker.csv`, semente fixa 151, trocas medianas 3 nas três formas, fração de dias φ<0 de 49,4%/50,0%/48,9%, identidades em α = 1,5/1,75 — rebate exato −c·giro no salto único a c = −5/0/+10 bps com giro idêntico, custo pelo fator p + (1−p)/n^(α−1), n = 1 qualquer p igual, p = 1 qualquer n igual, casamento exato a trade = m — em self-check, células redundantes não simuladas; primeira execução com c em 5 pontos estourou timeout de 25 min sob carga dos outros loops e a grade foi reduzida a c ∈ {−5; 0; 10} bps), cenário 164 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), c correlacionado com |r| e seleção adversa/não-preenchimento maker não modelados (ganho do rebate é teto, não piso), teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, hedge parcial e movimento de preço durante o TWAP não modelados, s* é razão de medianas e o rebate de equilíbrio é extrapolação linear da inclinação entre −5 e +10 bps — sinal robusto é a vantagem da banda acima de US$ 1,6 mil mesmo a c = −5, a inclinação de ~US$ 19–28/bp e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–151, não é ranking.
 - **Tese 152 (c taker alto 25/50 bps, α < 2):** criada e integrada 2026-12-15 — números verificados rodando `sim_t152_c_taker_alto.py` (batem com `results_t152_c_taker_alto.csv`, semente fixa 152, trocas medianas 3 nas três formas, fração de dias φ<0 de 47,8%/50,0%/50,0%, identidades em α = 1,5/1,75 — termo exato −c·giro no salto único a c = 10/25/50 bps com giro idêntico, custo pelo fator p + (1−p)/n^(α−1), n = 1 qualquer p igual, p = 1 qualquer n igual, casamento exato a trade = m — em self-check, células redundantes não simuladas), cenário 165 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), c correlacionado com |r| não modelado (spread em estresse torna US$ 639 piso, não teto, para venue cara), teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, hedge parcial e movimento de preço durante o TWAP não modelados, s* é razão de medianas — sinal robusto é a vantagem da banda acima de US$ 3,1 mil mesmo a c = 50, a inclinação de ~US$ 25/bp igual nos dois trechos e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–152, não é ranking.
 - **Tese 153 (c correlacionado com |r|, α < 2):** criada e integrada 2026-12-15 — números verificados rodando `sim_t153_c_estresse.py` (batem com `results_t153_c_estresse.csv`, semente fixa 153, identidades em α = 1,5/1,75 — média incondicional de c_t = c̄ nos dois w > 0, w = 0 idêntico ao c fixo, termo exato c̄·|r|/E|r| no salto +10% com LIN w = 1, custo pelo fator p + (1−p)/n^(α−1), n = 1 qualquer p igual — em self-check, células redundantes não simuladas), cenário 166 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), c correlacionado com desvio acumulado/regime/tamanho do trade não modelado, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, hedge parcial e movimento de preço durante o TWAP não modelados, s* é razão de medianas — sinal robusto é o ganho pareado QUAD positivo nas 72 células e a vantagem acima de US$ 3,9 mil nos três c — contagem de células do UT45 oscilou entre as sementes 134–153, não é ranking.
+- **Tese 154 (c em estresse w = 0,5, α < 2):** criada e integrada 2026-12-15 — números verificados rodando `sim_t154_c_estresse_w50.py` (batem com `results_t154_c_estresse_w50.csv`, semente fixa 154, identidades em α = 1,5/1,75 — média incondicional de c_t = c̄ a w = 0,5, w = 0 idêntico ao c fixo, termo exato c̄·(0,5 + 0,5·|r|/E|r|) no salto +10% LIN, custo pelo fator p + (1−p)/n^(α−1), n = 1 qualquer p igual — em self-check, células redundantes não simuladas), cenário 167 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), w entre 0,5 e 1 na mesma semente e c correlacionado com desvio acumulado/regime/tamanho do trade não modelados, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, hedge parcial e movimento de preço durante o TWAP não modelados, s* é razão de medianas — sinal robusto é a vantagem acima de US$ 3,8 mil nos três c e a perda da âncora ~metade da de w = 1 — contagem de células do UT45 oscilou entre as sementes 134–154, não é ranking.

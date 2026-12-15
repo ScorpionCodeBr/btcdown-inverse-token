@@ -853,6 +853,8 @@ T152_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t152_c_taker_alto.csv")
 T153_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t153_c_estresse.csv")
+T154_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t154_c_estresse_w50.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -9907,6 +9909,80 @@ def print_t153_comparison():
 
 
 
+def print_t154_comparison():
+    """Scenario 167 — T154 intermediate stress weight
+    w=0.5, alpha < 2.
+
+    Numbers come from ``sim_t154_c_estresse_w50.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor) and
+    BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+    BT9D20, under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, mean cbar = 10 bps with
+    c_t = cbar*((1-w) + w*|r_t|/E|r|) (LIN) or
+    cbar*((1-w) + w*r_t^2/E[r^2]) (QUAD), w in
+    {0, 0.5 LIN, 0.5 QUAD}, plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175),
+    gamma-equivalent 0.08 (G08), m = 10% of NAV,
+    p in {0, 0.5} (P00/P50), n in {1, 4} slices;
+    redundant cells not simulated, breakeven s* per
+    extra slice derived per cell). At w=0.5 the band
+    advantage already widens (US$ 3,864 fixed to
+    3,936 LIN and 3,904 QUAD median; paired gain
+    +US$ 44/+64, positive in 64/72 and 55/72 cells);
+    anchor NAV loss vs fixed is US$ 64/123 median,
+    about half the w=1 loss of T153, i.e. effective
+    c ~14/17 bps for the anchor at a 10 bps mean.
+    Read back from ``results_t154_c_estresse_w50.csv``.
+    Full analysis in ``teses-radicais/T154_c-estresse-w50.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 154).
+    """
+    print("\n== Scenario 167 — T154: stress c w=0.5, alpha < 2 ==")
+    print("half stress weight already widens the band")
+    print("advantage; absolute cost interpolates in w.")
+    print("Source: sim_t154_c_estresse_w50.py /")
+    print("results_t154_c_estresse_w50.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T154_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t154_c_estresse_w50.csv not found — run sim_t154_c_estresse_w50.py to generate it.")
+        return
+    wanted = [
+        ("T154-GEOM-LIN-F50A150M10P00G08N4C+10F00-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c fixed anchor US$ (extra=capture)"),
+        ("T154-GEOM-LIN-F50A150M10P00G08N4C+10L50-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c LIN w=.5 anchor US$ (extra=capture)"),
+        ("T154-GEOM-LIN-F50A150M10P00G08N4C+10Q50-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c QUAD w=.5 anchor US$ (extra=capture)"),
+        ("T154-GEOM-LIN-F50A150M10P00G08N4C+10Q50-L1", "GEOM NAV A150 p=0 n=4 c QUAD w=.5 L1 US$ (extra=capture)"),
+        ("T154-GEOM-LIN-F50A175M10P00G08N4C+10Q50-W10L10BT9D20UT675", "GEOM NAV A175 p=0 n=4 c QUAD w=.5 anchor US$ (extra=capture)"),
+        ("T154-GEOM-LIN-F50A150M10P00G08N4C+10F00-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 c fixed anchor US$ (extra=saved)"),
+        ("T154-GEOM-LIN-F50A150M10P00G08N4C+10Q50-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 c QUAD w=.5 anchor US$ (extra=saved)"),
+        ("T154-MIN25-QUAD-F10A150M10P50G08N4C+10Q50-W10L10BT9D15UT675M", "MIN25 maxdev A150 p=.5 c QUAD w=.5 BT9D15UT675 (extra=p90)"),
+        ("T154-MIN25-QUAD-F10A150M10P50G08N4C+10Q50-W10L10BT9D25UT675M", "MIN25 maxdev A150 p=.5 c QUAD w=.5 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t154_c_estresse_w50.csv: {', '.join(missing)} — re-run sim_t154_c_estresse_w50.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: w=0.5 already widens the advantage;")
+    print("quote effective c with w (M4).")
+    print("Decide with T26, T36, T90-T153, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -10747,6 +10823,8 @@ def main():
     print_t152_comparison()
     # Scenario 166 — T153 stress-correlated c under alpha < 2 (cross-referenced from sim_t153_c_estresse.py)
     print_t153_comparison()
+    # Scenario 167 — T154 stress c w=0.5 under alpha < 2 (cross-referenced from sim_t154_c_estresse_w50.py)
+    print_t154_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
