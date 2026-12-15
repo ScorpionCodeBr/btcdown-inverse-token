@@ -97,7 +97,14 @@ navUsd = collateralUsd            (stablecoin balance, marked per §4)
   a depeg threshold at which new deposits pause (redemptions never
   pause), analogous to the legacy 15% circuit breaker on BTC moves.
   Proposed default to decide against: pause deposits while q < 0.98,
-  resume on an owner/keeper batch once q ≥ 0.98 again.
+  resume once q ≥ 0.98 again. The mechanism is implemented in
+  `BTCDownVaultV2` (`depegPauseThresholdQ` / `depegDepositPauseActive`,
+  2026-12-15) and ships disabled (threshold 0) until that decision:
+  when enabled, new deposit queueing pauses while a fresh q is below
+  the threshold or q cannot be verified fresh (stale/future/zero);
+  redemption queueing, cancellation, settlement of already-queued
+  deposits and claims never pause on depeg. A threshold above the
+  peg (q > 1) is rejected as a wiring mistake.
 
 ## 5. Exit swap back to BTC (scenario 26)
 

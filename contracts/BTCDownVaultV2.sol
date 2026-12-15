@@ -64,11 +64,17 @@ import "./interfaces/ILazyPerpAdapter.sol";
 ///      Mint/redemption fees accrue to the NAV except the
 ///      `insuranceSplitBps` share earmarked to the insurance fund
 ///      (excluded from the NAV identity, held as vault cash, never
-///      minted against; default split 0 until calibrated). The depeg deposit-pause
-///      threshold and default payout asset are open sub-decisions
-///      (`docs/REDESIGN_USDC_1X.md` §§4-5): collateral is marked at q, but
-///      deposits do not pause on depeg yet, and payouts are in the
-///      stablecoin. No mainnet, no real money, not audited.
+///      minted against; default split 0 until calibrated). The depeg
+///      deposit-pause mechanism is implemented (`depegPauseThresholdQ`,
+///      REDESIGN §4) but ships disabled (threshold 0): the threshold
+///      value is still the owner's open sub-decision, so no value is
+///      silently adopted here. When enabled, new deposit queueing
+///      pauses while a fresh q is below the threshold (or q cannot be
+///      verified fresh); redemption queueing, cancellation, settlement
+///      of already-queued deposits and claims never pause on depeg.
+///      The default payout asset remains an open sub-decision
+///      (REDESIGN §5) and payouts are in the stablecoin. No mainnet,
+///      no real money, not audited.
 contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -100,6 +106,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     bool public depositsPaused; // restated drift: no new deposits until in band (§4)
     uint256 public insuranceFundUsd; // earmarked, excluded from NAV (18 dec)
     uint256 public insuranceSplitBps; // share of mint/redemption fees to insurance
+    uint256 public depegPauseThresholdQ; // 8 dec; 0 = depeg pause disabled (undecided)
     uint256 public totalQueuedDeposits; // collateral units, all unsettled epochs
     uint256 public totalClaimablePayouts; // collateral units reserved for claims
 
@@ -147,6 +154,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
 
     event AdapterSet(address indexed adapter);
     event InsuranceSplitSet(uint256 splitBps);
+    event DepegPauseThresholdSet(uint256 thresholdQ);
     event InsuranceDeposited(address indexed from, uint256 amount, uint256 insuranceFundUsd);
     event InsuranceWithdrawn(address indexed to, uint256 amount, uint256 insuranceFundUsd);
     event FeesEarmarkedToInsurance(uint256 feeUsd, uint256 toInsuranceUsd, uint256 insuranceFundUsd);
@@ -238,6 +246,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error NoDeviationAdjustmentPending();
     error InvalidInsuranceSplit();
     error InsufficientInsuranceBalance();
+    error InvalidDepegThreshold();
+    error DepegDepositPause(uint256 q, uint256 thresholdQ);
 
     constructor(
         address collateral_,
@@ -319,6 +329,36 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         insuranceFundUsd -= valueUsd;
         collateral.safeTransfer(to, amount);
         emit InsuranceWithdrawn(to, amount, insuranceFundUsd);
+    }
+
+    // --- Depeg deposit pause (REDESIGN §4; threshold undecided) ---
+
+    /// @notice Owner sets the depeg threshold q (8 dec) below which new
+    ///         deposit queueing pauses; 0 disables the pause. The
+    ///         proposed starting value in REDESIGN §4 is q < 0.98, but
+    ///         that is the owner's sub-decision — the vault ships with
+    ///         0 so no threshold is adopted by default. A threshold
+    ///         above the peg (q > 1) would pause deposits at par and
+    ///         is rejected as a wiring mistake.
+    function setDepegPauseThresholdQ(uint256 thresholdQ) external onlyOwner {
+        if (thresholdQ > 1e8) revert InvalidDepegThreshold();
+        depegPauseThresholdQ = thresholdQ;
+        emit DepegPauseThresholdSet(thresholdQ);
+    }
+
+    /// @notice True while new deposit queueing is paused on depeg:
+    ///         threshold enabled and (fresh q below it, or q cannot be
+    ///         verified fresh — new money does not enter on an
+    ///         unverifiable peg). At q == threshold deposits resume.
+    ///         Reporting read: never reverts.
+    function depegDepositPauseActive() public view returns (bool) {
+        uint256 threshold = depegPauseThresholdQ;
+        if (threshold == 0) return false;
+        (uint256 q, uint256 updatedAt) = collateralOracle.getPrice();
+        if (q == 0 || updatedAt > block.timestamp || block.timestamp - updatedAt > MAX_PRICE_AGE) {
+            return true;
+        }
+        return q < threshold;
     }
 
     // --- Epoch clock ---
@@ -409,6 +449,14 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         // Restated drift (§4): new money must not buy a mis-hedged vault
         // unknowingly. Redemption queueing never pauses.
         if (depositsPaused) revert DepositsPaused();
+        // Depeg (REDESIGN §4, only when the owner enabled a threshold):
+        // new money does not enter while the collateral trades below
+        // the threshold or its price cannot be verified fresh.
+        // Deposits queued before the depeg still settle at marked q.
+        if (depegDepositPauseActive()) {
+            (uint256 q,) = collateralOracle.getPrice();
+            revert DepegDepositPause(q, depegPauseThresholdQ);
+        }
         epoch = queueEpoch();
         collateral.safeTransferFrom(msg.sender, address(this), amount);
         queuedDeposit[epoch][msg.sender] += amount;

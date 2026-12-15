@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 190 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 188 with the RPC set.
+  Current suite (last verified 2026-12-15): 195 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 197 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -132,9 +132,15 @@
 >   165 pass / 1 skipped). The insurance-fund fee split is implemented
 >   2026-12-15 (`insuranceSplitBps`, default 0 until calibrated;
 >   earmark excluded from NAV, held as cash, reconciled after a full
->   close; 4 tests, suite 190 pass / 1 skipped). The two open
->   sub-decisions there (depeg deposit-pause threshold, default
->   payout asset) and the exit swap remain.
+>   close; 4 tests, suite 190 pass / 1 skipped). The depeg
+>   deposit-pause mechanism is implemented 2026-12-15
+>   (`depegPauseThresholdQ`, ships disabled at 0 because the
+>   threshold value is still the owner's sub-decision; when enabled,
+>   new deposit queueing pauses below the threshold or on an
+>   unverifiable q, while redemption queueing, cancellation and
+>   settlement of queued deposits never pause; 5 tests, suite 195
+>   pass / 1 skipped). The threshold value, the default payout
+>   asset and the exit swap remain.
 > - [ ] Weekly batch window for deposits/redemptions/settlement, with the
 >   deviation trigger able to pull a maker adjustment forward.
 >   Specified in `docs/WEEKLY_BATCH.md` (2026-12-15): 7-day epochs with
@@ -204,9 +210,11 @@
 >   fills recomputed from the actual notional, stale-mark cancel, no
 >   stacked orders, maker/taker fees in the pending-fees bucket;
 >   7 tests, suite 178 pass / 1 skipped), and wired into the vault
->   through the async two-phase batch release (above). Routing the
->   deviation crank through the ladder, the real venue adapter and
->   parameter calibration remain.
+>   through the async two-phase batch release (above), and the
+>   deviation crank routes through the ladder too (2026-12-15,
+>   `beginDeviationAdjustment` / `finalizeDeviationAdjustment` /
+>   `retryDeviationResize`; reference moves only on reconciliation).
+>   The real venue adapter and parameter calibration remain.
 > - [ ] Notional reconciliation as a gate: drift beyond a stated band
 >   pauses mint/redemption pricing until the venue's actual notional is
 >   back in line or the NAV is restated from it.
