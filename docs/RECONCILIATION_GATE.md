@@ -6,7 +6,18 @@ maker execution triggered by deviation, notional reconciliation — see
 `docs/ROADMAP.md`, Phase 2, the accounting spec in
 `docs/REDESIGN_USDC_1X.md`, the batch window in `docs/WEEKLY_BATCH.md`,
 the adapter interface in `docs/LAZY_SETTLEMENT.md`, and the execution
-policy in `docs/MAKER_EXECUTION.md`). This document specifies when the
+policy in `docs/MAKER_EXECUTION.md`). Implementation status
+(2026-12-15): the accounting gate (§2: fresh/agreeing prices, PnL
+cross-check, no pending order), the post-resize drift band (§3), the
+signed drift and effective-leverage views (§§1, 5) and restatement
+(§4: `restateEpoch` after a 24h grace from the epoch end, deposit
+queueing paused until the first in-band resize, redemptions settling
+throughout, never through a mismatch) are implemented in
+`contracts/BTCDownVaultV2.sol` and pinned by tests using the mock
+adapter's partial-fill hook. Still open: the bucket-sum and
+known-orders checks against a real venue's reads, the gate-evaluation
+event carrying every §2 measured value, and parameter calibration
+with venue fill data. This document specifies when the
 venue's actual state is trusted enough to price a batch and to release
 its payouts. It is not code, not a deploy, and not a promise of return.
 No mainnet, no real money. Where this spec and the legacy design

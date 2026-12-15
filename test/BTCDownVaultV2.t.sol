@@ -353,4 +353,126 @@ contract BTCDownVaultV2Test is Test {
         assertEq(vault2.navUsd(), int256(90_000 * USD));
         assertGt(vault2.downPriceUsd(), 100 * USD);
     }
+
+    /// @dev Epoch 1 of the WEEKLY_BATCH example with a half-filled resize
+    ///      (RECONCILIATION_GATE §3): target US$ 136,500, actual after the
+    ///      resize US$ 90,750, drift 3,352 bps — release must not happen.
+    function _halfFilledEpoch1() internal {
+        _bootstrap();
+        vm.startPrank(bob);
+        usdc.approve(address(vault), 15_000 * USDC6);
+        vault.queueDeposit(15_000 * USDC6);
+        vm.stopPrank();
+        vm.startPrank(alice);
+        down.approve(address(vault), 90 * USD);
+        vault.queueRedemption(90 * USD);
+        vm.stopPrank();
+        adapter.setResizeFillBps(5000); // venue fills only half the delta
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(45_000 * PRICE);
+    }
+
+    /// Restatement (§4): the half-filled batch cannot release, cannot
+    /// restate before the 24h grace, then releases at the struck price
+    /// with deposits paused and redemptions still queueable; the first
+    /// in-band resize clears the pause automatically.
+    function testRestatementLiberaEPausaDepositos() public {
+        _halfFilledEpoch1();
+        vm.expectRevert(BTCDownVaultV2.DriftTooHigh.selector);
+        vault.settleEpoch(1);
+        vm.expectRevert(BTCDownVaultV2.RestatementTooEarly.selector);
+        vault.restateEpoch(1);
+
+        vm.warp(block.timestamp + 24 hours);
+        _refreshPrices(45_000 * PRICE);
+        vault.restateEpoch(1);
+
+        (,, bool settled,, bool restated,,) = vault.epochs(1);
+        assertTrue(settled);
+        assertTrue(restated);
+        assertTrue(vault.depositsPaused());
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 90_750 * USD, 1e12);
+        assertEq(vault.notionalDriftBps(), -3351); // signed: under-hedged
+        assertApproxEqAbs(vault.effectiveLeverageBps(), 6648, 1);
+        // Claims release at the struck US$ 150 price, unchanged.
+        vm.prank(bob);
+        vault.claim(1);
+        assertEq(down.balanceOf(bob), 100 * USD);
+        uint256 aliceBefore = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertEq(usdc.balanceOf(alice) - aliceBefore, 13_500 * USDC6);
+        // New deposits pause; redemption queueing never does.
+        vm.startPrank(bob);
+        usdc.approve(address(vault), 1_000 * USDC6);
+        vm.expectRevert(BTCDownVaultV2.DepositsPaused.selector);
+        vault.queueDeposit(1_000 * USDC6);
+        vm.stopPrank();
+        vm.startPrank(alice);
+        down.approve(address(vault), 90 * USD);
+        vault.queueRedemption(90 * USD);
+        vm.stopPrank();
+
+        // Venue recovers: the repair crank lands in band and the pause
+        // clears itself, with no manual unpause.
+        adapter.setResizeFillBps(10_000);
+        assertTrue(vault.deviationAdjustmentNeeded());
+        vault.adjustForDeviation();
+        assertFalse(vault.depositsPaused());
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 136_500 * USD, 1e12);
+        vm.startPrank(bob);
+        vault.queueDeposit(1_000 * USDC6);
+        vm.stopPrank();
+    }
+
+    /// Restatement is never available through an accounting mismatch,
+    /// at any time (§4): a divergent mark blocks it exactly like a
+    /// normal settlement, and escrow stays locked.
+    function testRestatementBloqueadoPorMismatch() public {
+        _halfFilledEpoch1();
+        vm.warp(block.timestamp + 24 hours);
+        btcOracle.setPrice(45_000 * PRICE);
+        usdcOracle.setPrice(1 * PRICE);
+        adapter.setMarkPrice(46_000 * PRICE); // +2.2% vs oracle
+        vm.expectRevert(BTCDownVaultV2.PriceDivergence.selector);
+        vault.restateEpoch(1);
+        (,, bool settled,,,,) = vault.epochs(1);
+        assertFalse(settled);
+        assertEq(vault.nextEpochToSettle(), 1);
+    }
+
+    /// While deposits are paused, a redemption-only batch still settles
+    /// at the restated NAV (§4): 90 DOWN at US$ 150 pays US$ 13,500 even
+    /// though its resize also half-fills and needs its own restatement.
+    function testResgateLiquidaDurantePausa() public {
+        _halfFilledEpoch1();
+        vm.warp(block.timestamp + 24 hours);
+        _refreshPrices(45_000 * PRICE);
+        vault.restateEpoch(1);
+        vm.prank(bob);
+        vault.claim(1);
+        vm.prank(alice);
+        vault.claim(1);
+
+        // Epoch 2: alice redeems 90 of her remaining 810 DOWN.
+        vm.startPrank(alice);
+        down.approve(address(vault), 90 * USD);
+        uint256 epoch = vault.queueRedemption(90 * USD);
+        vm.stopPrank();
+        assertEq(epoch, 2);
+        vm.warp(vault.epochEnd(2));
+        _refreshPrices(45_000 * PRICE);
+        vm.expectRevert(BTCDownVaultV2.DriftTooHigh.selector);
+        vault.settleEpoch(2); // resize still half-fills
+        vm.warp(block.timestamp + 24 hours);
+        _refreshPrices(45_000 * PRICE);
+        vault.restateEpoch(2);
+        assertTrue(vault.depositsPaused()); // still off target, still paused
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(2);
+        // Sub-microdollar resize dust can shave 1 unit off the payout.
+        assertApproxEqAbs(usdc.balanceOf(alice) - before, 13_500 * USDC6, 2);
+        assertEq(down.totalSupply(), 820 * USD);
+    }
 }

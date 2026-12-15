@@ -34,6 +34,13 @@ import "./interfaces/ILazyPerpAdapter.sol";
 ///      pending order reverts settlement instead of being priced as filled.
 ///      The intra-epoch deviation trigger is implemented against that same
 ///      synchronous-fill assumption; the maker ladder itself is not.
+///      Restatement (`docs/RECONCILIATION_GATE.md` §4) is implemented: a
+///      batch whose resize leaves drift outside the band releases at the
+///      struck price only through `restateEpoch` after a 24h grace, with
+///      new deposit queueing paused until an in-band resize; deposits
+///      queued before the pause still settle (the pause gates queueing,
+///      as specified), and an accounting mismatch blocks restatement
+///      exactly as it blocks normal settlement.
 ///      Mint/redemption fees accrue to the NAV (the
 ///      insurance-fund split is not implemented). The depeg deposit-pause
 ///      threshold and default payout asset are open sub-decisions
@@ -47,6 +54,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     uint256 public constant MAX_PRICE_AGE = 1 hours;
     uint256 public constant MAX_DIVERGENCE_BPS = 100;
     uint256 public constant MAX_FEE_BPS = 10; // 0.1%, top of the 0.05%-0.1% band
+    uint256 public constant RESTATEMENT_GRACE = 24 hours; // RECONCILIATION_GATE §4 starting parameter
     uint256 internal constant BPS = 10_000;
 
     IERC20 public immutable collateral; // 6-decimal dollar stablecoin
@@ -67,6 +75,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     uint256 public lastResizePriceUsd; // BTC oracle price (8 dec) at last resize
     uint256 public lastResizeAt;
     bool public hedgeActive; // false before bootstrap, terminal, or emergency close
+    bool public depositsPaused; // restated drift: no new deposits until in band (§4)
     uint256 public totalQueuedDeposits; // collateral units, all unsettled epochs
     uint256 public totalClaimablePayouts; // collateral units reserved for claims
 
@@ -75,6 +84,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 totalRedemptions; // DOWN escrowed
         bool settled;
         bool terminal; // NAV <= 0 at snapshot: deposits refunded, no mint
+        bool restated; // released with drift outside the band (§4)
         uint256 priceUsd; // batch price, USD 18 dec per DOWN (0 if terminal)
         uint256 settledAt;
     }
@@ -102,6 +112,16 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         bool terminal
     );
     event Claimed(uint256 indexed epoch, address indexed user, uint256 downAmount, uint256 payoutAmount);
+    event EpochRestated(
+        uint256 indexed epoch,
+        uint256 priceUsd,
+        int256 navUsd,
+        uint256 targetNotionalUsd,
+        uint256 actualNotionalUsd,
+        int256 signedDriftBps,
+        uint256 effectiveLeverageBps
+    );
+    event DepositsPauseChanged(bool paused, uint256 targetNotionalUsd, uint256 actualNotionalUsd);
     event DeviationAdjusted(
         address indexed caller,
         uint256 referencePriceUsd,
@@ -132,6 +152,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error InvalidDeviationBand();
     error DeviationNotTriggered();
     error HedgeInactive();
+    error DepositsPaused();
+    error RestatementTooEarly();
 
     constructor(
         address collateral_,
@@ -250,10 +272,22 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         return (diff * int256(BPS)) / int256(target);
     }
 
+    /// @notice Actual notional / NAV in bps (10,000 = exactly -1x; below =
+    ///         under-hedged, above = over-hedged — RECONCILIATION_GATE §1).
+    function effectiveLeverageBps() external view returns (uint256) {
+        if (address(adapter) == address(0)) return 0;
+        int256 nav = navUsd();
+        if (nav <= 0) return 0;
+        return (adapter.shortNotionalUsd() * BPS) / uint256(nav);
+    }
+
     // --- Queue ---
 
     function queueDeposit(uint256 amount) external nonReentrant returns (uint256 epoch) {
         if (amount == 0) revert ZeroAmount();
+        // Restated drift (§4): new money must not buy a mis-hedged vault
+        // unknowingly. Redemption queueing never pauses.
+        if (depositsPaused) revert DepositsPaused();
         epoch = queueEpoch();
         collateral.safeTransferFrom(msg.sender, address(this), amount);
         queuedDeposit[epoch][msg.sender] += amount;
@@ -303,6 +337,27 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///         order and never merge; a late settlement prices at its
     ///         actual snapshot, never at a stale scheduled price.
     function settleEpoch(uint256 epoch) external nonReentrant {
+        _settle(epoch, false);
+    }
+
+    /// @notice Restatement crank (RECONCILIATION_GATE §4): after the grace
+    ///         from the epoch end, anyone may release a batch whose resize
+    ///         still leaves drift outside the band, at the price struck
+    ///         from the actual buckets — restatement changes no holder's
+    ///         claim, it states plainly that the hedge is off target. New
+    ///         deposit queueing pauses until an in-band resize; redemption
+    ///         queueing and settlement continue. Never available through
+    ///         an accounting mismatch: the snapshot gate runs first,
+    ///         exactly as in normal settlement. If the resize does land
+    ///         in band, this is just a normal settlement.
+    function restateEpoch(uint256 epoch) external nonReentrant {
+        if (block.timestamp < epochEnd(epoch) + RESTATEMENT_GRACE) {
+            revert RestatementTooEarly();
+        }
+        _settle(epoch, true);
+    }
+
+    function _settle(uint256 epoch, bool restate) internal {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         if (epoch != nextEpochToSettle) revert EpochOutOfOrder();
         if (block.timestamp < epochEnd(epoch)) revert EpochNotEnded();
@@ -346,14 +401,29 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
 
         // 5. Reconcile before release: actual notional within the drift
         //    band of target, or the whole settlement reverts and escrow
-        //    stays locked for a retry. A pending or failed order is never
-        //    priced as filled.
-        _checkDrift(target);
+        //    stays locked for a retry — unless this is a restatement past
+        //    the grace (§4), which releases at the struck price with
+        //    deposits paused. A pending or failed order is never priced
+        //    as filled either way.
+        bool inBand = _driftWithinBand(target);
+        if (!inBand && !restate) revert DriftTooHigh();
 
         _rebalanceCash(target);
         hedgeActive = true;
-        lastResizePriceUsd = btcPrice;
-        lastResizeAt = block.timestamp;
+        if (inBand) {
+            lastResizePriceUsd = btcPrice;
+            lastResizeAt = block.timestamp;
+            _clearDepositsPause(target);
+        } else {
+            // Reference price stays put: the deviation crank (and the
+            // deposit-pause repair path) keeps retrying the resize.
+            e.restated = true;
+            depositsPaused = true;
+            emit EpochRestated(
+                epoch, price, nav, target, adapter.shortNotionalUsd(), this.notionalDriftBps(), this.effectiveLeverageBps()
+            );
+            emit DepositsPauseChanged(true, target, adapter.shortNotionalUsd());
+        }
         _emitSettled(epoch, e, price, nav, minted, payout, target, false);
     }
 
@@ -379,12 +449,24 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
 
     /// @dev Drift gate (RECONCILIATION_GATE §3): release requires
     ///      |actual - target| <= max(bandBps * target / 10,000, dust).
-    function _checkDrift(uint256 target) internal view {
+    function _driftWithinBand(uint256 target) internal view returns (bool) {
         uint256 actual = adapter.shortNotionalUsd();
         uint256 diff = actual > target ? actual - target : target - actual;
         uint256 band = (target * driftBandBps) / BPS;
         if (band < dustUsd) band = dustUsd;
-        if (diff > band) revert DriftTooHigh();
+        return diff <= band;
+    }
+
+    function _checkDrift(uint256 target) internal view {
+        if (!_driftWithinBand(target)) revert DriftTooHigh();
+    }
+
+    /// @dev First in-band resize clears the restatement deposit pause
+    ///      automatically (§4) — no manual unpause to forget.
+    function _clearDepositsPause(uint256 target) internal {
+        if (!depositsPaused) return;
+        depositsPaused = false;
+        emit DepositsPauseChanged(false, target, adapter.shortNotionalUsd());
     }
 
     function _emitSettled(
@@ -432,7 +514,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
             if (price == 0 || updatedAt > block.timestamp || block.timestamp - updatedAt > MAX_PRICE_AGE) {
                 return false;
             }
-            return _deviationBps(price, lastResizePriceUsd) > deviationBandBps;
+            // A restatement deposit pause makes the repair crank due even
+            // without a fresh deviation (§4: retry until back in band).
+            return depositsPaused || _deviationBps(price, lastResizePriceUsd) > deviationBandBps;
         } catch {
             return false;
         }
@@ -454,7 +538,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
         (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot();
         if (supply == 0 || nav <= 0) revert HedgeInactive();
-        if (_deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
+        if (!depositsPaused && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
             revert DeviationNotTriggered();
         }
         uint256 referencePrice = lastResizePriceUsd;
@@ -463,6 +547,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         adapter.resizeShort(target);
         _checkDrift(target);
         _rebalanceCash(target);
+        _clearDepositsPause(target);
         lastResizePriceUsd = btcPrice;
         lastResizeAt = block.timestamp;
         emit DeviationAdjusted(

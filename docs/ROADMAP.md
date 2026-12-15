@@ -30,7 +30,7 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 168 pass offline, 0 failures,
+  Current suite (last verified 2026-12-15): 171 pass offline, 0 failures,
   1 skipped (the fork contract — 2 fork tests); 170 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
@@ -150,7 +150,7 @@
 >   (`adjustForDeviation()`: strict >5% starting band from the last
 >   resize reference, permissionless, queue/epoch untouched, same
 >   gates as settlement, never reopens an emergency-closed hedge;
->   3 tests, suite 168 pass / 1 skipped). Async two-phase release
+>   3 tests, suite 171 pass / 1 skipped). Async two-phase release
 >   and the cutoff/deviation parameter calibration remain.
 > - [ ] Lazy settlement in the adapter interface: unrealized PnL and
 >   accrued funding in the NAV, delta-only trades, no full close/reopen
@@ -200,8 +200,11 @@
 >   between resizes) gates only the post-resize release (starting band
 >   100 bps of target) and, after a permissionless restatement past a
 >   stated grace, new deposits until the hedge is back in band;
->   redemptions keep settling at the restated NAV. Implementation and
->   the parameter values remain. All five checklist items are now
+>   redemptions keep settling at the restated NAV. Implemented against
+>   the mock (2026-12-15): accounting gate, drift band, signed drift /
+>   effective-leverage views and the restatement path with deposit
+>   pause; bucket-sum/known-orders checks against a real venue, the
+>   full gate-evaluation event and parameter calibration remain. All five checklist items are now
 >   specified; implementation against the specs is what remains.
 
 - [ ] Implement the GMXAdapter (TODOs listed in

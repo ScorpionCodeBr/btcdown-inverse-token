@@ -19,8 +19,12 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 ///         keeps the remainder's entry.
 /// @dev Simplifications, stated rather than hidden: fills are synchronous at
 ///      the mock mark price, so `pendingOrder()` is always empty and async
-///      behaviour (partial fills, expiry, maker non-fill) is NOT modelled
-///      here — that belongs to the real adapter and its fork tests. No
+///      behaviour (expiry, maker non-fill, pending orders) is NOT modelled
+///      here — that belongs to the real adapter and its fork tests. The
+///      one exception is the `setResizeFillBps` test hook, which makes a
+///      resize fill only a stated fraction of the delta synchronously, so
+///      the vault's drift gate and restatement path
+///      (`docs/RECONCILIATION_GATE.md` §§3-4) can be tested end to end. No
 ///      execution fee is charged on resize; tests inject fees through
 ///      `addPendingFee`. Maintenance margin is a flat bps of the actual
 ///      notional, only to give `availableMarginUsd` a stated meaning.
@@ -53,6 +57,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     int256 private _accruedFundingUsd; // 18 decimals, since the watermark
     uint256 private _pendingFeesUsd; // 18 decimals
     uint256 private _nextOrderId = 1;
+    uint256 public resizeFillBps = 10_000; // test hook: fraction of delta filled
 
     error OnlyVault();
     error CollateralNotSet();
@@ -158,6 +163,9 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
             return 0;
         }
         orderId = _nextOrderId++;
+        // Partial-fill hook: only this fraction of the delta executes;
+        // the remainder is reported drift, never priced as filled.
+        delta = (delta * int256(resizeFillBps)) / 10_000;
         if (delta > 0) {
             uint256 addSize = (uint256(delta) * 1e8) / _markPrice;
             // Size-weighted entry; no PnL realized, NAV unchanged (fees aside).
@@ -221,6 +229,13 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         collateral = IERC20(collateral_);
     }
 
+
+    /// @notice Test hook: fraction (bps) of each resize delta that fills.
+    ///         10,000 = full fill (default); 5,000 reproduces the
+    ///         half-filled resize of RECONCILIATION_GATE §3.
+    function setResizeFillBps(uint256 bps) external {
+        resizeFillBps = bps > 10_000 ? 10_000 : bps;
+    }
 
     function setMarkPrice(uint256 price) external {
         _markPrice = price;
