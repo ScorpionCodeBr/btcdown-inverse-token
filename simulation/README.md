@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 158 scenarios in the
-terminal (26 core scenarios computed here, 27–158 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 159 scenarios in the
+terminal (26 core scenarios computed here, 27–159 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4014,6 +4014,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    `teses-radicais/T145_gamma-baixo.md`; decision
    summary in `DECISOES_TESES_1_4_7.md`
    (Tese 145).
+
+159. T146 fine p under m != 10% (p x m interaction)
+   under alpha < 2 (tese radical T146, added
+   2026-12-15): not computed by `simulate.py` —
+   cross-referenced from `sim_t146_p_fino_m.py` /
+   `results_t146_p_fino_m.csv` and printed as
+   Scenario 159. Closes T145's caveat (fine p under
+   m != 10% off-grid): pairs BT9D15, BT9D20 (anchor)
+   and BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75
+   on BT9D20, under LIN/QUAD correlated gas at
+   Fbar US$ 10/50, c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent 0.08 (G080), m in {5%, 10%, 20%}
+   of NAV (M05/M10/M20), p in {0, 0.25, 0.5, 0.75}
+   (P00/P25/P50/P75), n in {1, 4} slices (redundant
+   cells not simulated), over 2,000 seeded synthetic
+   90-day AR(1) paths per shape (GEOM/MIN25/FIXO,
+   same 30-day mean). The (1-p) discount does not
+   depend on m: s*(p)/s*(0) medians 0.742-0.771 /
+   0.489-0.514 / 0.229-0.270 for p = 0.25/0.5/0.75
+   against 0.75/0.50/0.25 predicted at every m and
+   alpha; anchor s* at p=0 medians US$ 13.29/17.64/
+   27.04 (A150) and US$ 23.13/27.52/31.11 (A175) at
+   m = 5%/10%/20%; anchor advantage over L1 stays
+   above ~US$ 3.6k in every combination; UT45
+   negative in this seed (median -US$ 176 to -39 —
+   sign oscillated across seeds 134-146); cap
+   unmoved. Decide with T26, T36, T90-T145 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T146_p-fino-m.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 146).
 
 ## Limitations
 

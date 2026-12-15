@@ -837,6 +837,8 @@ T144_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t144_n64_alfa.csv")
 T145_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t145_gamma_baixo.csv")
+T146_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t146_p_fino_m.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -9343,6 +9345,73 @@ def print_t145_comparison():
     print("Decide with T26, T36, T90-T144, section-10.")
 
 
+def print_t146_comparison():
+    """Scenario 159 — T146 fine p under m != 10% (p x m).
+
+    Numbers come from ``sim_t146_p_fino_m.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor) and
+    BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+    BT9D20, under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, c = 10 bps linear plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175),
+    gamma-equivalent 0.08 (G080), m in {5%, 10%, 20%}
+    of NAV (M05/M10/M20), p in {0, 0.25, 0.5, 0.75}
+    (P00/P25/P50/P75), n in {1, 4} slices; redundant
+    cells not simulated, breakeven s* per extra slice
+    derived per cell). The (1-p) discount does not
+    depend on m: s*(p)/s*(0) medians 0.742-0.771 /
+    0.489-0.514 / 0.229-0.270 for p = 0.25/0.5/0.75
+    against 0.75/0.50/0.25 predicted at every m and
+    alpha, read back from ``results_t146_p_fino_m.csv``.
+    Full analysis in ``teses-radicais/T146_p-fino-m.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 146).
+    """
+    print("\n== Scenario 159 — T146: fine p under m != 10% (p x m interaction), alpha < 2 ==")
+    print("(1-p) discount independent of m;")
+    print("s*(p)/s*(0) ~0.75/0.50/0.25 at every m.")
+    print("Source: sim_t146_p_fino_m.py /")
+    print("results_t146_p_fino_m.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T146_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t146_p_fino_m.csv not found — run sim_t146_p_fino_m.py to generate it.")
+        return
+    wanted = [
+        ("T146-GEOM-LIN-F50A150M05P00G080N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 A150 m=5% n=1 anchor US$ (extra=beats L1)"),
+        ("T146-GEOM-LIN-F50A150M05P00G080N1-L1", "GEOM NAV LIN Fbar=50 A150 m=5% n=1 L1 US$ (extra=beats)"),
+        ("T146-GEOM-LIN-F50A150M20P75G080N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 m=20% p=.75 n=4 anchor US$ (extra=saved)"),
+        ("T146-GEOM-LIN-F50A150M20P00G080N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 m=20% p=0 n=4 anchor US$ (extra=saved)"),
+        ("T146-GEOM-LIN-F50A175M05P25G080N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 m=5% p=.25 n=4 anchor US$ (extra=saved)"),
+        ("T146-GEOM-LIN-F50A175M05P00G080N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 m=5% p=0 n=4 anchor US$ (extra=saved)"),
+        ("T146-MIN25-QUAD-F10A150M20P75G080N4-W10L10BT9D15UT675M", "MIN25 maxdev A150 m=20% p=.75 BT9D15UT675 (extra=p90)"),
+        ("T146-MIN25-QUAD-F10A150M20P75G080N4-W10L10BT9D25UT675M", "MIN25 maxdev A150 m=20% p=.75 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t146_p_fino_m.csv: {', '.join(missing)} — re-run sim_t146_p_fino_m.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: (1-p) discount independent of m;")
+    print("quote the whole impact curve (M4).")
+    print("Decide with T26, T36, T90-T145, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -10167,6 +10236,8 @@ def main():
     print_t144_comparison()
     # Scenario 158 — T145 gamma below 0.02 under alpha < 2 (cross-referenced from sim_t145_gamma_baixo.py)
     print_t145_comparison()
+    # Scenario 159 — T146 fine p under m != 10% (p x m interaction) under alpha < 2 (cross-referenced from sim_t146_p_fino_m.py)
+    print_t146_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

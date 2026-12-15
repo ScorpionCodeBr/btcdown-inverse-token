@@ -5596,6 +5596,55 @@ T127, T128, T129, T130, T131, T132, T133, T134,
 T135, T136, T137, T138, T139, T140, T141, T142,
 T143, T144 e o pacote §10.
 
+## Tese 146 — p fino sob m ≠ 10% (interação p × m) sob expoente α < 2 (tese radical, 2026-12-15)
+
+Arquivo: `teses-radicais/T146_p-fino-m.md`;
+números de `simulation/sim_t146_p_fino_m.py`
+(self-checks OK, semente fixa 146), cenário 159
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T145 (p fino sob m ≠ 10% fora da
+grade sob α < 2): pares BT9D15, BT9D20 (âncora) e
+BT9D25 em UT675, UT45 nos pares BT9D20/BT9D25 e A75
+no BT9D20, sob gas LIN/QUAD a F̄ ∈ {10; 50}
+US$/chamada, c = 10 bps linear mais impacto
+γ·m^(2−α)·NAV·x^α·(p + (1−p)/n^(α−1)) com
+α ∈ {1,5; 1,75} (A150/A175), γ-eq = 0,08 (G080),
+m ∈ {5%; 10%; 20%} (M05/M10/M20), p ∈ {0; 0,25;
+0,5; 0,75} (P00/P25/P50/P75), n ∈ {1; 4} fatias
+(células redundantes não simuladas), GEOM, MIN25 e
+FIXO (média 30), em 2.000 caminhos AR(1) de 90 dias
+por forma. O desconto (1−p) não depende de m: razão
+s*(p)/s*(0) da âncora a n = 4 com mediana das razões
+0,742–0,771 / 0,489–0,514 / 0,229–0,270 para
+p = 0,25/0,5/0,75 contra 0,75/0,50/0,25 previstos
+nos três m e nos dois α, sem gradiente em m; m só
+escala o nível (s* mediano da âncora a p = 0 de
+US$ 13,29/17,64/27,04 no A150 e US$ 23,13/27,52/
+31,11 no A175 a m = 5%/10%/20%). Vantagem da âncora
+sobre o L1 acima de ~US$ 3,6 mil em toda combinação
+(mínimo US$ 3.613). UT45 negativo nesta semente
+(diferença mediana −US$ 176 a −39 nas 60
+combinações, 159/720 células — sinal oscilando
+entre as sementes 134–146). Teto imóvel (D15
+360/360, D25 0/360, p90 14,9%/24,7% do NAV).
+
+### Recomendação: BT9D20UT675 segue — o orçamento s*(α,n)·(1−p)·(m/0,10)^(2−α)·(γ/0,08) continua multiplicativo, p, m e γ escalam o s* de forma separável sem grade conjunta; cotar a curva inteira e o custo s por ordem extra na venue (M4), cada parâmetro separadamente; teto D15/D20 pela promessa declarada
+
+### O que o responsável pelo projeto precisa decidir (Tese 146)
+
+1. A cotação da venue (M4) traz a curva de impacto
+   inteira (expoente α, nível γ e casamento m,
+   decomposição permanente p e custo s por ordem
+   extra), cada parâmetro cotável separadamente?
+2. Aceita fechar a ressalva do p fino sob m ≠ 10% da
+   T145 com esta grade (α de 1,5 a 1,75, m de 5% a
+   20%, p nos quartos), ou a decisão espera a curva
+   cotada?
+
+Decidir junto com a T26, T36, T90–T145 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -5741,6 +5790,7 @@ T143, T144 e o pacote §10.
 - [ ] **Tese 143 (p fino sob γ ≠ 0,08, interação p × γ):** o desconto (1−p) não depende de γ — razão s*(p)/s*(0) da âncora com mediana de 0,74–0,76 / 0,48–0,52 / 0,24–0,28 para p = 0,25/0,5/0,75 contra 0,75/0,50/0,25 previstos nos três γ (0,04/0,08/0,16) e nos dois α, sem gradiente em γ, e a vantagem da âncora segue acima de ~US$ 3,5 mil em toda combinação; UT45 negativo nesta semente (mediana −US$ 167 a −8 — sinal oscilando entre sementes) e teto imóvel. Fecha a ressalva do p fino sob γ ≠ 0,08 da T142 e cota a curva inteira e o custo s por ordem extra na venue (M4)? Decidir com a T26, T36, T90–T142 e o pacote §10.
 - [ ] **Tese 144 (n = 64 fatias sob α < 2):** a quinta dobra vale ~1/3 da quarta por ordem extra e só centavos — s* marginal de 32→64 com mediana de US$ 0,17/0,14 a p = 0 (A150/A175) e US$ 0,11/0,06 a p = 0,5, s* médio a n = 64 de US$ 1,55/1,95, vantagem da âncora acima de ~US$ 3,0 mil em todo n; UT45 sem separação nesta semente (mediana −US$ 57 a +35 — sinal oscilando entre sementes) e teto imóvel. Fecha a ressalva do n = 64 da T143, decide n ∈ {4; 8; 16} pelo s cotado contra o marginal de cada dobra e cota a curva inteira e o custo s por ordem extra na venue (M4)? Decidir com a T26, T36, T90–T143 e o pacote §10.
 - [ ] **Tese 145 (γ abaixo de 0,02 sob α < 2):** a escala em γ extrapola abaixo de 0,02 — razão s*(γ)/s*(0,08) da âncora de 0,071/0,065 a γ = 0,005 (A150/A175, previsto 0,0625) e 0,132/0,128 a γ = 0,01 (previsto 0,125), s* a p = 0 de US$ 1,22/1,75 a γ = 0,005, vantagem da âncora acima de ~US$ 2,7 mil em toda combinação; UT45 sem separação nesta semente (mediana −US$ 147 a +51 — sinal oscilando entre sementes) e teto imóvel. Fecha a ressalva do γ abaixo de 0,02 da T144 e cota a curva inteira e o custo s por ordem extra na venue (M4)? Decidir com a T26, T36, T90–T144 e o pacote §10.
+- [ ] **Tese 146 (p fino sob m ≠ 10%, interação p × m):** o desconto (1−p) não depende de m — razão s*(p)/s*(0) da âncora com mediana de 0,742–0,771 / 0,489–0,514 / 0,229–0,270 para p = 0,25/0,5/0,75 contra 0,75/0,50/0,25 previstos nos três m (5%/10%/20%) e nos dois α, sem gradiente em m, e a vantagem da âncora segue acima de ~US$ 3,6 mil em toda combinação; UT45 negativo nesta semente (mediana −US$ 176 a −39 — sinal oscilando entre sementes) e teto imóvel. Fecha a ressalva do p fino sob m ≠ 10% da T145 e cota a curva inteira e o custo s por ordem extra na venue (M4)? Decidir com a T26, T36, T90–T145 e o pacote §10.
 
 
 
@@ -5882,3 +5932,4 @@ T143, T144 e o pacote §10.
 - **Tese 143 (p fino sob γ ≠ 0,08, interação p × γ):** criada e integrada 2026-12-14 — números verificados rodando `sim_t143_p_fino_gamma.py` (batem com `results_t143_p_fino_gamma.csv`, semente fixa 143, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/48,9%, identidades da interação em α = 1,5/1,75 — custo pelo fator p + (1−p)/n^(α−1), economia fracionária (1−fator(p,n))/(1−fator(0,n)) igual a (1−p) exato em qualquer α/γ/n, razão de custo entre γ igual a γ/0,08 em qualquer trade/p, n = 1 qualquer p igual, p = 1 qualquer n igual — em self-check, células redundantes não simuladas), cenário 156 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ abaixo de 0,02, m fino (7,5%/15%) sob γ ≠ 0,08, p fino sob m ≠ 10% e n = 64 fora da grade e p estilizado, hedge parcial e preço durante o TWAP não modelados (marginal medido é teto), impacto como fração do NAV (capacidade T43), s* é razão de medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a razão em p seguindo (1−p) nos três γ e nos dois α, a vantagem da banda acima de US$ 3,5 mil em toda combinação e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–143, não é ranking.
 - **Tese 144 (n = 64 fatias sob α < 2):** criada e integrada 2026-12-14 — números verificados rodando `sim_t144_n64_alfa.py` (batem com `results_t144_n64_alfa.csv`, semente fixa 144, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/50,0%, identidades do n = 64 em α = 1,5/1,75 — custo pelo fator p + (1−p)/n^(α−1) em n = 4/8/16/32/64, n = 1 qualquer p igual, p = 1 qualquer n igual, casamento exato a trade = m = 10% — em self-check, células redundantes não simuladas), cenário 157 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), m fino (7,5%/15%) sob γ ≠ 0,08, p fino sob m ≠ 10%, γ abaixo de 0,02 e n = 128 fora da grade e p estilizado, hedge parcial e preço durante o TWAP não modelados (com n = 64 a janela é ainda mais longa — marginal medido é teto), impacto como fração do NAV (capacidade T43), s* é razão de medianas e o marginal 32→64 é diferença de economias medianas, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é o marginal de 32→64 na casa dos centavos nos dois α e nos dois p, a vantagem da banda acima de US$ 3,0 mil em toda combinação e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–144, não é ranking.
 - **Tese 145 (γ abaixo de 0,02 sob α < 2):** criada e integrada 2026-12-14 — números verificados rodando `sim_t145_gamma_baixo.py` (batem com `results_t145_gamma_baixo.csv`, semente fixa 145, trocas medianas 3 nas três formas, fração de dias φ<0 de 49,4%/50,0%/50,0%, identidades do γ baixo em α = 1,5/1,75 — custo linear em γ com razão exata γ/0,08 inclusive 0,005/0,01, custo pelo fator p + (1−p)/n^(α−1), n = 1 qualquer p igual, p = 1 qualquer n igual, casamento exato a trade = m = 10% — em self-check, células redundantes não simuladas), cenário 158 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), m fino (7,5%/15%) sob γ ≠ 0,08, p fino sob m ≠ 10%, γ abaixo de 0,005 e n = 128 fora da grade e p estilizado, hedge parcial e preço durante o TWAP não modelados (marginal medido é teto), impacto como fração do NAV (capacidade T43), s* é razão de medianas e a razão s*(γ)/s*(0,08) é mediana de razões por célula, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a razão de s* sobre a reta γ/0,08 nos dois pontos novos e nos dois α, a vantagem da banda acima de US$ 2,7 mil em toda combinação e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–145, não é ranking.
+- **Tese 146 (p fino sob m ≠ 10%, interação p × m):** criada e integrada 2026-12-15 — números verificados rodando `sim_t146_p_fino_m.py` (batem com `results_t146_p_fino_m.csv`, semente fixa 146, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0% nas três formas, identidades da interação em α = 1,5/1,75 — custo pelo fator p + (1−p)/n^(α−1), economia fracionária (1−fator(p,n))/(1−fator(0,n)) igual a (1−p) exato em qualquer α/m/n, razão de custo entre m igual a (m/0,10)^(2−α) em qualquer trade/p, n = 1 qualquer p igual, p = 1 qualquer n igual — em self-check, células redundantes não simuladas), cenário 159 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), m fino (7,5%/15%) sob γ ≠ 0,08, γ abaixo de 0,005 e n = 128 fora da grade e p estilizado, hedge parcial e preço durante o TWAP não modelados (marginal medido é teto), impacto como fração do NAV (capacidade T43), s* é razão de medianas e a razão s*(p)/s*(0) é mediana de razões por célula, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a razão em p seguindo (1−p) nos três m e nos dois α, a vantagem da banda acima de US$ 3,6 mil em toda combinação e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–146, não é ranking.
