@@ -142,6 +142,20 @@
 > - [ ] Lazy settlement in the adapter interface: unrealized PnL and
 >   accrued funding in the NAV, delta-only trades, no full close/reopen
 >   per operation.
+>   Specified in `docs/LAZY_SETTLEMENT.md` (2026-12-15): the four NAV
+>   terms as disjoint buckets (a funding credit, a partial-decrease
+>   realization or a fee deduction moves value between buckets exactly
+>   once and never changes the NAV), first-class reads (actual
+>   notional, size/entry for the PnL cross-check, unrealized PnL,
+>   accrued funding since a credit watermark, pending fees, margin and
+>   available margin, timestamped mark with a divergence pause),
+>   delta-only `resizeShort` computed from the actual notional
+>   (increase re-weights entry and realizes nothing; decrease realizes
+>   pro-rata; full close only on the emergency path, funding settled
+>   exactly once), cash moving only for net batch payout, margin
+>   safety or venue debits, one pending order at a time never priced
+>   as filled, and the invariant tests the implementation must ship.
+>   Implementation and the dust/margin-buffer parameter values remain.
 > - [ ] Maker-by-deviation execution with an explicit non-fill policy
 >   (how long an order may rest, when it is repriced or escalated).
 > - [ ] Notional reconciliation as a gate: drift beyond a stated band
