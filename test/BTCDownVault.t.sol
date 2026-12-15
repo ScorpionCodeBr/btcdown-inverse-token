@@ -438,6 +438,27 @@ contract BTCDownVaultTest is Test {
         assertTrue(vault.paused());
     }
 
+    /// @notice Pausing first must not block the emergency close: the natural
+    ///         incident sequence is pause() to stop flows, then close the
+    ///         short. Before the fix, `emergencyCloseAndPause` ended with an
+    ///         unconditional `_pause()`, which reverts `EnforcedPause` when
+    ///         already paused — rolling back the whole close and leaving the
+    ///         short open until the owner unpaused (reopening deposits and
+    ///         redemptions in the middle of the incident).
+    function testFechamentoEmergenciaComVaultJaPausado() public {
+        _depositOneBtc();
+        _setPrice(PRICE_45K); // short profit = 2 BTC, not yet settled
+        vault.pause();
+        vault.emergencyCloseAndPause();
+        assertTrue(vault.paused(), "vault stays paused after the emergency close");
+        assertEq(adapter.shortNotionalUsd(), 0, "short must be closed even when already paused");
+        assertEq(
+            wbtc.balanceOf(address(vault)),
+            3 * ONE_BTC,
+            "closing the short must bring the profit into the vault (1 + 2 BTC)"
+        );
+    }
+
     function testFechamentoEmergenciaLiquidaFundingRecebido() public {
         _depositOneBtc();
         _setPrice(PRICE_45K); // NAV 135k; short profit = 2 BTC

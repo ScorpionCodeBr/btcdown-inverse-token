@@ -262,7 +262,9 @@ Summary of the risks; the detail is in `docs/RISKS.md`.
    Closing the short in an emergency changes the NAV regime: with no short open the
    vault only holds BTC and the NAV becomes the wBTC balance times the price
    (see `docs/ARCHITECTURE.md`); the close settles the PnL and the pending
-   funding before pausing. The vault stays paused until the owner calls
+   funding before pausing; it also works when the vault was already paused
+   first (the natural incident sequence — stop the flows, then close the
+   short), instead of reverting and leaving the short open. The vault stays paused until the owner calls
    `unpause()` — while paused, deposit, redeem and rebalance revert,
    including redemption, even with the short already closed and no market
    risk. Only after `unpause()` does the first deposit, redeem or rebalance

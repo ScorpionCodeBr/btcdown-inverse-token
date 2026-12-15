@@ -135,6 +135,10 @@ ReentrancyGuard, Ownable, SafeERC20, checks-effects-interactions on redemption
 (burn before transfer). Stale price (older than 1 hour, or with
 a timestamp in the future) reverts with `StalePrice`.
 Extreme emergency: `emergencyCloseAndPause()` closes the short and pauses.
+It also works when the vault is already paused — pausing first to stop the
+flows and then closing the short is the natural incident sequence, and an
+unconditional `_pause()` at the end would revert `EnforcedPause` and roll
+back the whole close, leaving the short open until the owner unpaused.
 The close settles first (`_settle`, which settles PnL and funding).
 After the close the NAV becomes the wBTC balance times the price
 (see `currentNavUsd`), because with no short open the linear formula no longer

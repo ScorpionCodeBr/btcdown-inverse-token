@@ -800,10 +800,17 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
     ///      The close does NOT re-anchor the circuit breaker (only a rebalance
     ///      does): after `unpause()`, deposits can still be blocked until a
     ///      rebalance if the price moved more than 15% since the last rebalance.
+    ///      ALREADY PAUSED: pausing first is the natural incident sequence
+    ///      (stop the flows, then close the short), so the close must work
+    ///      while paused — the final `_pause()` is conditional. An
+    ///      unconditional `_pause()` reverts `EnforcedPause` when already
+    ///      paused, rolling back the whole close and leaving the short
+    ///      open until the owner unpaused, reopening deposits/redemptions
+    ///      in the middle of the incident.
     function emergencyCloseAndPause() external nonReentrant onlyOwner {
         uint256 price = _currentPrice();
         _settle(price);
         perpAdapter.closeAll(price);
-        _pause();
+        if (!paused()) _pause();
     }
 }
