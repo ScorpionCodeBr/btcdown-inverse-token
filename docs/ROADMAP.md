@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 178 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 170 with the RPC set.
+  Current suite (last verified 2026-12-15): 182 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 184 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -151,7 +151,11 @@
 >   resize reference, permissionless, queue/epoch untouched, same
 >   gates as settlement, never reopens an emergency-closed hedge;
 >   3 tests, suite 171 pass / 1 skipped). Async two-phase release
->   and the cutoff/deviation parameter calibration remain.
+>   implemented 2026-12-15 (`beginEpochSettlement` prices and places
+>   the maker resize, claims locked until `finalizeEpochSettlement`
+>   reconciles, `retryEpochResize` re-places an unfilled ladder,
+>   priced batches restate past the grace; 4 tests, suite 182 pass /
+>   1 skipped). The cutoff/deviation parameter calibration remains.
 > - [ ] Lazy settlement in the adapter interface: unrealized PnL and
 >   accrued funding in the NAV, delta-only trades, no full close/reopen
 >   per operation.
@@ -196,8 +200,9 @@
 >   slippage cap leaving drift when it cannot fill inside it, partial
 >   fills recomputed from the actual notional, stale-mark cancel, no
 >   stacked orders, maker/taker fees in the pending-fees bucket;
->   7 tests, suite 178 pass / 1 skipped). Wiring the ladder into the
->   vault (async two-phase batch release), the real venue adapter and
+>   7 tests, suite 178 pass / 1 skipped), and wired into the vault
+>   through the async two-phase batch release (above). Routing the
+>   deviation crank through the ladder, the real venue adapter and
 >   parameter calibration remain.
 > - [ ] Notional reconciliation as a gate: drift beyond a stated band
 >   pauses mint/redemption pricing until the venue's actual notional is

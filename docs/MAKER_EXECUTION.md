@@ -4,8 +4,14 @@ Status: design specification, with the ladder implemented against the
 mock on 2026-12-15 (`placeMakerResize` / `advanceExecution` in
 `contracts/interfaces/ILazyPerpAdapter.sol` and
 `contracts/adapters/MockLazyPerpAdapter.sol`, 7 tests in
-`test/MakerExecution.t.sol`; the vault still settles synchronously —
-wiring the ladder in needs the async two-phase batch release). For
+`test/MakerExecution.t.sol`), and wired into the vault the same day
+through the async two-phase batch release (`beginEpochSettlement`
+strikes the price and places the ladder, claims stay locked until
+`finalizeEpochSettlement` reconciles the actual notional;
+`retryEpochResize` re-places an unfilled ladder re-targeted at the
+current NAV; 4 tests in `test/AsyncBatchRelease.t.sol`). The deviation
+crank still resizes synchronously; routing it through the ladder and
+the real venue adapter remain. For
 the direction approved on 2026-12-15
 (USDC collateral, 1x short target, weekly batching, lazy settlement,
 maker execution triggered by deviation, notional reconciliation — see

@@ -26,14 +26,27 @@ import "./interfaces/ILazyPerpAdapter.sol";
 ///         to back with finite collateral and is not promised. Volatility
 ///         decay of a -1x reset product remains; the package removes the
 ///         execution bleed, not the decay.
-/// @dev Stated limits of this step, not hidden: settlement assumes the
-///      adapter resize fills synchronously and is confirmed by reading the
-///      actual notional in the same transaction (the mock's behaviour);
-///      the async two-phase release for a real venue (maker ladder,
-///      non-fill policy) is checklist item 4 and not implemented here — a
-///      pending order reverts settlement instead of being priced as filled.
-///      The intra-epoch deviation trigger is implemented against that same
-///      synchronous-fill assumption; the maker ladder itself is not.
+/// @dev Two settlement paths share one pricing core. `settleEpoch` is the
+///      synchronous path (resize confirmed in the same transaction, the
+///      mock's behaviour). `beginEpochSettlement` is the async two-phase
+///      release (checklist item 4): phase 1 strikes the batch price,
+///      applies the flows and places the maker-ladder resize; claims stay
+///      locked (`EpochNotSettled`) until `finalizeEpochSettlement`
+///      reconciles the venue's actual notional within the drift band —
+///      a pending or failed order is never priced as filled, escrow does
+///      not reopen for cancellation, and later epochs cannot price ahead
+///      of an unreleased batch. A ladder that ends unfilled (slippage cap,
+///      stale-mark cancel) is retried permissionlessly with
+///      `retryEpochResize`, re-targeted at the then-current NAV; past the
+///      restatement grace, `restateEpoch` releases a priced batch with
+///      drift exactly as on the synchronous path. The deviation crank
+///      does not run while a batch is priced-but-unreleased (one owner of
+///      the resize at a time) and still uses the synchronous resize; the
+///      target frozen at pricing can go stale by the price move during
+///      the ladder's leash, which the drift band and the post-release
+///      deviation trigger bound. Maker/taker fees land in the pending-
+///      fees bucket after pricing, so the frozen target is pre-fee by at
+///      most the fee on the delta (well inside the drift band).
 ///      Restatement (`docs/RECONCILIATION_GATE.md` §4) is implemented: a
 ///      batch whose resize leaves drift outside the band releases at the
 ///      struck price only through `restateEpoch` after a 24h grace, with
@@ -89,7 +102,20 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 settledAt;
     }
 
+    /// @notice Phase-1 record of an async batch: priced and flows applied,
+    ///         resize in flight, claims not yet released. Kept apart from
+    ///         `Epoch` so `settled` keeps meaning exactly "claimable".
+    struct PendingBatch {
+        bool priced;
+        int256 navUsd; // snapshot NAV the price was struck from
+        uint256 mintedDown;
+        uint256 payoutCollateral;
+        uint256 targetNotionalUsd; // frozen at pricing; retry re-targets
+        uint256 pricedAt;
+    }
+
     mapping(uint256 => Epoch) public epochs;
+    mapping(uint256 => PendingBatch) public pendingBatch;
     mapping(uint256 => mapping(address => uint256)) public queuedDeposit;
     mapping(uint256 => mapping(address => uint256)) public queuedRedemption;
     mapping(uint256 => mapping(address => bool)) public claimed;
@@ -122,6 +148,17 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 effectiveLeverageBps
     );
     event DepositsPauseChanged(bool paused, uint256 targetNotionalUsd, uint256 actualNotionalUsd);
+    event EpochPriced(
+        uint256 indexed epoch,
+        uint256 priceUsd,
+        int256 navUsd,
+        uint256 targetNotionalUsd,
+        uint256 actualNotionalUsd,
+        uint256 orderId
+    );
+    event EpochResizeRetried(
+        uint256 indexed epoch, uint256 targetNotionalUsd, uint256 actualNotionalUsd, uint256 orderId
+    );
     event DeviationAdjusted(
         address indexed caller,
         uint256 referencePriceUsd,
@@ -154,6 +191,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error HedgeInactive();
     error DepositsPaused();
     error RestatementTooEarly();
+    error EpochAlreadyPriced();
+    error EpochNotPriced();
+    error BatchReleasePending();
 
     constructor(
         address collateral_,
@@ -354,35 +394,117 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (block.timestamp < epochEnd(epoch) + RESTATEMENT_GRACE) {
             revert RestatementTooEarly();
         }
+        // A priced async batch restates through the same release gate;
+        // its price was struck in phase 1 and does not move.
+        if (pendingBatch[epoch].priced) {
+            _finalize(epoch, true);
+            return;
+        }
         _settle(epoch, true);
+    }
+
+    /// @notice Async phase 1 (MAKER_EXECUTION §§2-3, WEEKLY_BATCH §2
+    ///         step 5): strike the one batch price, apply the net flows,
+    ///         and place the delta resize on the maker ladder with the
+    ///         batch leash. Nothing is claimable yet and the next epoch
+    ///         cannot price ahead of this batch. A dust delta needs no
+    ///         order and releases in the same transaction.
+    function beginEpochSettlement(uint256 epoch) external nonReentrant {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (epoch != nextEpochToSettle) revert EpochOutOfOrder();
+        if (block.timestamp < epochEnd(epoch)) revert EpochNotEnded();
+        if (pendingBatch[epoch].priced) revert EpochAlreadyPriced();
+        Epoch storage e = epochs[epoch];
+
+        (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = _snapshot();
+        totalQueuedDeposits -= e.totalDeposits;
+        if (nav <= 0 && supply > 0) {
+            _settleTerminal(epoch, e, nav);
+            return;
+        }
+        uint256 price = supply == 0 ? initialPriceUsd : (uint256(nav) * 1e18) / supply;
+        e.priceUsd = price;
+        (uint256 minted, uint256 payout) = _applyFlows(e, price, q);
+        uint256 target = targetShortNotionalUsd();
+        pendingBatch[epoch] = PendingBatch({
+            priced: true,
+            navUsd: nav,
+            mintedDown: minted,
+            payoutCollateral: payout,
+            targetNotionalUsd: target,
+            pricedAt: block.timestamp
+        });
+        uint256 orderId = adapter.placeMakerResize(target, true);
+        emit EpochPriced(epoch, price, nav, target, adapter.shortNotionalUsd(), orderId);
+        if (orderId == 0 && _driftWithinBand(target)) {
+            _release(epoch, btcPrice, false);
+        }
+    }
+
+    /// @notice Async phase 2: release a priced batch once no order is in
+    ///         flight and the venue's actual notional is within the drift
+    ///         band of the frozen target. The accounting gate runs again
+    ///         here — a mismatch that appeared during the ladder blocks
+    ///         release exactly as it blocks pricing.
+    function finalizeEpochSettlement(uint256 epoch) external nonReentrant {
+        _finalize(epoch, false);
+    }
+
+    /// @notice Permissionless retry after a ladder ended unfilled
+    ///         (slippage cap, stale-mark cancel): place a fresh maker
+    ///         resize re-targeted at the current NAV, since the frozen
+    ///         target ages while the batch waits. Never stacks on a
+    ///         resting order (the snapshot gate reverts first).
+    function retryEpochResize(uint256 epoch) external nonReentrant {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!pendingBatch[epoch].priced) revert EpochNotPriced();
+        (,, , uint256 btcPrice) = _snapshot();
+        uint256 target = targetShortNotionalUsd();
+        pendingBatch[epoch].targetNotionalUsd = target;
+        uint256 orderId = adapter.placeMakerResize(target, true);
+        emit EpochResizeRetried(epoch, target, adapter.shortNotionalUsd(), orderId);
+        if (orderId == 0 && _driftWithinBand(target)) {
+            _release(epoch, btcPrice, false);
+        }
+    }
+
+    function _finalize(uint256 epoch, bool restate) internal {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!pendingBatch[epoch].priced) revert EpochNotPriced();
+        (,, , uint256 btcPrice) = _snapshot(); // pending order / mismatch block here
+        _release(epoch, btcPrice, restate);
+    }
+
+    /// @dev Terminal NAV: nobody mints into a dead vault. Deposits refund
+    ///      in full from escrow; queued DOWN burns against a residual of
+    ///      zero or less; the short closes under the emergency path, best
+    ///      effort (a venue that cannot close does not trap the refund).
+    ///      Caller has already removed the epoch's deposits from escrow.
+    function _settleTerminal(uint256 epoch, Epoch storage e, int256 nav) internal {
+        e.settled = true;
+        e.settledAt = block.timestamp;
+        e.terminal = true;
+        nextEpochToSettle = epoch + 1;
+        hedgeActive = false;
+        if (e.totalRedemptions > 0) down.burn(address(this), e.totalRedemptions);
+        totalClaimablePayouts += e.totalDeposits; // full refunds, claimable
+        _topUpMarginFromCash();
+        try adapter.closeAll() {} catch {}
+        _emitSettled(epoch, e, 0, nav, 0, e.totalDeposits, 0, true);
     }
 
     function _settle(uint256 epoch, bool restate) internal {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         if (epoch != nextEpochToSettle) revert EpochOutOfOrder();
         if (block.timestamp < epochEnd(epoch)) revert EpochNotEnded();
+        if (pendingBatch[epoch].priced) revert EpochAlreadyPriced();
         Epoch storage e = epochs[epoch];
 
         // 1. Snapshot with the accounting-mismatch gate (item 5).
         (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = _snapshot();
-
-        e.settled = true;
-        e.settledAt = block.timestamp;
-        nextEpochToSettle = epoch + 1;
         totalQueuedDeposits -= e.totalDeposits;
-
-        // Terminal NAV: nobody mints into a dead vault. Deposits refund in
-        // full from escrow; queued DOWN burns against a residual of zero
-        // or less; the short closes under the emergency path, best effort
-        // (a venue that cannot close does not trap the escrow refund).
         if (nav <= 0 && supply > 0) {
-            e.terminal = true;
-            hedgeActive = false;
-            if (e.totalRedemptions > 0) down.burn(address(this), e.totalRedemptions);
-            totalClaimablePayouts += e.totalDeposits; // full refunds, claimable
-            _topUpMarginFromCash();
-            try adapter.closeAll() {} catch {}
-            _emitSettled(epoch, e, 0, nav, 0, e.totalDeposits, 0, true);
+            _settleTerminal(epoch, e, nav);
             return;
         }
 
@@ -397,19 +519,43 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         //    stayed in the vault, so post-flow NAV is read back from the
         //    identity rather than assumed.
         uint256 target = targetShortNotionalUsd();
+        pendingBatch[epoch] = PendingBatch({
+            priced: true,
+            navUsd: nav,
+            mintedDown: minted,
+            payoutCollateral: payout,
+            targetNotionalUsd: target,
+            pricedAt: block.timestamp
+        });
         adapter.resizeShort(target);
 
-        // 5. Reconcile before release: actual notional within the drift
-        //    band of target, or the whole settlement reverts and escrow
-        //    stays locked for a retry — unless this is a restatement past
-        //    the grace (§4), which releases at the struck price with
-        //    deposits paused. A pending or failed order is never priced
-        //    as filled either way.
+        // 5. Reconcile before release (shared with the async path). A
+        //    drift revert rolls the whole settlement back, record included.
+        _release(epoch, btcPrice, restate);
+    }
+
+    /// @dev Reconcile before release: actual notional within the drift
+    ///      band of target, or release reverts — on the synchronous path
+    ///      the whole settlement rolls back and escrow stays locked; on
+    ///      the async path the priced batch simply stays unreleased.
+    ///      Unless this is a restatement past the grace (§4), which
+    ///      releases at the struck price with deposits paused. Cash
+    ///      rebalancing (margin posting / payout funding) happens here,
+    ///      after the fill: a real adapter that needs margin posted
+    ///      before its order can fill must state that requirement — it
+    ///      is a venue-choice criterion, not assumed away.
+    function _release(uint256 epoch, uint256 btcPrice, bool restate) internal {
+        Epoch storage e = epochs[epoch];
+        PendingBatch storage p = pendingBatch[epoch];
+        uint256 target = p.targetNotionalUsd;
         bool inBand = _driftWithinBand(target);
         if (!inBand && !restate) revert DriftTooHigh();
 
         _rebalanceCash(target);
         hedgeActive = true;
+        e.settled = true;
+        e.settledAt = block.timestamp;
+        nextEpochToSettle = epoch + 1;
         if (inBand) {
             lastResizePriceUsd = btcPrice;
             lastResizeAt = block.timestamp;
@@ -420,11 +566,12 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
             e.restated = true;
             depositsPaused = true;
             emit EpochRestated(
-                epoch, price, nav, target, adapter.shortNotionalUsd(), this.notionalDriftBps(), this.effectiveLeverageBps()
+                epoch, e.priceUsd, p.navUsd, target, adapter.shortNotionalUsd(), this.notionalDriftBps(), this.effectiveLeverageBps()
             );
             emit DepositsPauseChanged(true, target, adapter.shortNotionalUsd());
         }
-        _emitSettled(epoch, e, price, nav, minted, payout, target, false);
+        _emitSettled(epoch, e, e.priceUsd, p.navUsd, p.mintedDown, p.payoutCollateral, target, false);
+        delete pendingBatch[epoch]; // after the emits read the record
     }
 
     /// @dev Snapshot reads with the accounting-mismatch gate (item 5):
@@ -510,6 +657,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive || address(adapter) == address(0) || lastResizePriceUsd == 0) return false;
         if (down.totalSupply() == 0 || navUsd() <= 0) return false;
         if (adapter.pendingOrder().orderId != 0) return false;
+        // A priced-but-unreleased batch owns the resize; its retry and
+        // release cranks are the repair path, not this one.
+        if (pendingBatch[nextEpochToSettle].priced) return false;
         try btcOracle.getPrice() returns (uint256 price, uint256 updatedAt) {
             if (price == 0 || updatedAt > block.timestamp || block.timestamp - updatedAt > MAX_PRICE_AGE) {
                 return false;
@@ -536,6 +686,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     function adjustForDeviation() external nonReentrant {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
+        if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
         (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot();
         if (supply == 0 || nav <= 0) revert HedgeInactive();
         if (!depositsPaused && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
