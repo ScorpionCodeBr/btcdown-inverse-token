@@ -9,6 +9,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "./BTCDown.sol";
 import "./interfaces/IOracle.sol";
 import "./interfaces/ILazyPerpAdapter.sol";
+import "./interfaces/IExitSwap.sol";
 
 /// @title BTCDownVaultV2 — Phase 2 vault: USDC collateral, 1x short, weekly batch
 /// @notice Implements the accounting of `docs/REDESIGN_USDC_1X.md` and the
@@ -73,7 +74,11 @@ import "./interfaces/ILazyPerpAdapter.sol";
 ///      verified fresh); redemption queueing, cancellation, settlement
 ///      of already-queued deposits and claims never pause on depeg.
 ///      The default payout asset remains an open sub-decision
-///      (REDESIGN §5) and payouts are in the stablecoin. No mainnet,
+///      (REDESIGN §5) and payouts are in the stablecoin; a redeemer may
+///      opt in per claim to an exit swap into BTC (`claimInBtc`)
+///      through a router wired once by the owner, bearing the swap
+///      cost under their own `minBtcOut` — the mechanism adopts no
+///      default. No mainnet,
 ///      no real money, not audited.
 contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -99,6 +104,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     uint256 public immutable deviationBandBps; // intra-epoch trigger band (item 4)
 
     ILazyPerpAdapter public adapter; // set once, then locked (like BTCDown.setVault)
+    IExitSwap public exitSwap; // opt-in BTC payout router, set once, may stay unset
+    IERC20 public payoutBtc; // 8-decimal BTC token the router pays
     uint256 public nextEpochToSettle;
     uint256 public lastResizePriceUsd; // BTC oracle price (8 dec) at last resize
     uint256 public lastResizeAt;
@@ -153,6 +160,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     mapping(uint256 => mapping(address => bool)) public claimed;
 
     event AdapterSet(address indexed adapter);
+    event ExitSwapSet(address indexed router, address indexed btcToken);
+    event ClaimedInBtc(uint256 indexed epoch, address indexed user, uint256 payoutCollateral, uint256 btcOut);
     event InsuranceSplitSet(uint256 splitBps);
     event DepegPauseThresholdSet(uint256 thresholdQ);
     event InsuranceDeposited(address indexed from, uint256 amount, uint256 insuranceFundUsd);
@@ -248,6 +257,10 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error InsufficientInsuranceBalance();
     error InvalidDepegThreshold();
     error DepegDepositPause(uint256 q, uint256 thresholdQ);
+    error ExitSwapNotSet();
+    error ExitSwapAlreadySet();
+    error NoPayoutToSwap();
+    error ExitSwapSlippage(uint256 btcOut, uint256 minBtcOut);
 
     constructor(
         address collateral_,
@@ -293,6 +306,19 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (address(adapter) != address(0)) revert AdapterAlreadySet();
         adapter = ILazyPerpAdapter(adapter_);
         emit AdapterSet(adapter_);
+    }
+
+    /// @notice Wires the opt-in exit-swap router and its BTC token —
+    ///         only once, then locked. Leaving it unset keeps every
+    ///         payout in the stablecoin; wiring it adopts no default
+    ///         payout asset (REDESIGN §5 sub-decision stays open).
+    function setExitSwap(address router_, address btcToken_) external onlyOwner {
+        if (router_ == address(0) || btcToken_ == address(0)) revert ZeroAddress();
+        if (address(exitSwap) != address(0)) revert ExitSwapAlreadySet();
+        if (IERC20Metadata(btcToken_).decimals() != 8) revert WrongDecimals();
+        exitSwap = IExitSwap(router_);
+        payoutBtc = IERC20(btcToken_);
+        emit ExitSwapSet(router_, btcToken_);
     }
 
     // --- Insurance fund (excluded from NAV, held as vault cash) ---
@@ -938,19 +964,51 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     }
 
     /// @notice Claims a settled epoch's minted DOWN and/or redemption
-    ///         payout (full deposit refund on a terminal epoch). Unclaimed
-    ///         amounts do not expire into the vault.
+    ///         payout in the stablecoin (full deposit refund on a
+    ///         terminal epoch). Unclaimed amounts do not expire into
+    ///         the vault.
     function claim(uint256 epoch) external nonReentrant {
-        Epoch storage e = epochs[epoch];
-        if (!e.settled) revert EpochNotSettled();
-        if (claimed[epoch][msg.sender]) revert AlreadyClaimed();
-        uint256 dep = queuedDeposit[epoch][msg.sender];
-        uint256 red = queuedRedemption[epoch][msg.sender];
-        if (dep == 0 && red == 0) revert NothingQueued();
-        claimed[epoch][msg.sender] = true;
+        _claim(epoch, false, 0);
+    }
 
-        uint256 downAmount;
-        uint256 payoutAmount;
+    /// @notice Opt-in BTC payout (REDESIGN §5): same claim as `claim`,
+    ///         but the stablecoin payout is swapped into BTC through
+    ///         the wired router at the redeemer's cost, reverting
+    ///         below `minBtcOut` so a bad fill never consumes the
+    ///         claim. Minted DOWN from a same-epoch deposit is still
+    ///         delivered as DOWN. The stablecoin `claim` remains the
+    ///         default; no payout-asset default is adopted here.
+    function claimInBtc(uint256 epoch, uint256 minBtcOut) external nonReentrant {
+        if (address(exitSwap) == address(0)) revert ExitSwapNotSet();
+        _claim(epoch, true, minBtcOut);
+    }
+
+    /// @notice BTC the exit swap would pay for this user's settled
+    ///         payout right now (0 when unset, unclaimable, or the
+    ///         router cannot price). Reporting read: never reverts.
+    function exitSwapQuote(uint256 epoch, address user) external view returns (uint256) {
+        if (address(exitSwap) == address(0)) return 0;
+        (, uint256 payoutAmount) = _claimAmounts(epoch, user);
+        if (payoutAmount == 0) return 0;
+        try exitSwap.quoteBtcOut(payoutAmount) returns (uint256 btcOut) {
+            return btcOut;
+        } catch {
+            return 0;
+        }
+    }
+
+    /// @dev Per-user claim amounts at the epoch's struck price; the
+    ///      payout converts at the current q, as before. (0, 0) when
+    ///      the epoch is unsettled or already claimed.
+    function _claimAmounts(uint256 epoch, address user)
+        internal
+        view
+        returns (uint256 downAmount, uint256 payoutAmount)
+    {
+        Epoch storage e = epochs[epoch];
+        if (!e.settled || claimed[epoch][user]) return (0, 0);
+        uint256 dep = queuedDeposit[epoch][user];
+        uint256 red = queuedRedemption[epoch][user];
         if (e.terminal) {
             payoutAmount = dep; // full refund; redemption shares a zero residual
         } else {
@@ -964,10 +1022,31 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
                 payoutAmount = _usdToCollateral(payoutUsd, q);
             }
         }
+    }
+
+    function _claim(uint256 epoch, bool inBtc, uint256 minBtcOut) internal {
+        Epoch storage e = epochs[epoch];
+        if (!e.settled) revert EpochNotSettled();
+        if (claimed[epoch][msg.sender]) revert AlreadyClaimed();
+        if (queuedDeposit[epoch][msg.sender] == 0 && queuedRedemption[epoch][msg.sender] == 0) {
+            revert NothingQueued();
+        }
+        (uint256 downAmount, uint256 payoutAmount) = _claimAmounts(epoch, msg.sender);
+        if (inBtc && payoutAmount == 0) revert NoPayoutToSwap();
+        claimed[epoch][msg.sender] = true;
         if (downAmount > 0) IERC20(address(down)).safeTransfer(msg.sender, downAmount);
         if (payoutAmount > 0) {
             totalClaimablePayouts -= payoutAmount;
-            collateral.safeTransfer(msg.sender, payoutAmount);
+            if (inBtc) {
+                collateral.forceApprove(address(exitSwap), payoutAmount);
+                uint256 btcOut = exitSwap.swapExactIn(payoutAmount, minBtcOut, msg.sender);
+                // The router is not trusted to honour minBtcOut; a
+                // short delivery reverts and the claim stays open.
+                if (btcOut < minBtcOut) revert ExitSwapSlippage(btcOut, minBtcOut);
+                emit ClaimedInBtc(epoch, msg.sender, payoutAmount, btcOut);
+            } else {
+                collateral.safeTransfer(msg.sender, payoutAmount);
+            }
         }
         emit Claimed(epoch, msg.sender, downAmount, payoutAmount);
     }

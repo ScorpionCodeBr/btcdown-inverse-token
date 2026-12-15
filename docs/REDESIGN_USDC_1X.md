@@ -119,6 +119,15 @@ navUsd = collateralUsd            (stablecoin balance, marked per §4)
   (stablecoin, with BTC as an opt-in swap at the redeemer's cost, is
   the proposed default) — the whitepaper must label the product
   accordingly and must not claim BTC backing for dollar collateral.
+  The opt-in mechanism is implemented 2026-12-15 without adopting
+  that default: `claimInBtc(epoch, minBtcOut)` in `BTCDownVaultV2`
+  swaps the stablecoin payout through a once-wired `IExitSwap`
+  router (unset = stablecoin only), the vault re-checks the
+  delivered amount against `minBtcOut`, and a failed swap leaves
+  the claim open. The emulated venue (`MockExitSwap`) prices at
+  fresh q/BTC marks with a flat impact haircut (scenario-26 stress
+  100 bps in tests) and its own BTC inventory; a real venue is a
+  post-v1.0 limit, not a v1.0 gate.
 
 ## 6. Reconciliation gate (roadmap checklist item 5)
 
