@@ -148,11 +148,11 @@ contract ExitSwapTest is Test {
         uint256 quote = vault.exitSwapQuote(1, alice);
 
         usdcOracle.setPrice(87 * PRICE / 100); // scenario-25 depeg
-        // Payout units gross up at q < 1 (USD value fixed at the batch
-        // price), so the BTC quote is unchanged up to rounding; the
-        // depeg loss was already in the NAV/price, not charged twice.
+        // The payout units were fixed at the settlement snapshot; a
+        // later depeg cannot gross them up beyond the booked reserve.
+        // The same units are simply worth 13% less BTC at the swap.
         uint256 depegQuote = vault.exitSwapQuote(1, alice);
-        assertApproxEqAbs(depegQuote, quote, 2);
+        assertApproxEqAbs(depegQuote, quote * 87 / 100, 2);
         usdcOracle.setPrice(1 * PRICE);
 
         vm.warp(block.timestamp + 1 hours + 1); // marks go stale

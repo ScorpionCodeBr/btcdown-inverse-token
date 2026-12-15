@@ -104,7 +104,13 @@ navUsd = collateralUsd            (stablecoin balance, marked per §4)
   the threshold or q cannot be verified fresh (stale/future/zero);
   redemption queueing, cancellation, settlement of already-queued
   deposits and claims never pause on depeg. A threshold above the
-  peg (q > 1) is rejected as a wiring mistake.
+  peg (q > 1) is rejected as a wiring mistake. Claim amounts are
+  fixed by the pricing snapshot (batch price and `collateralQ`): a
+  later q move changes what a fixed payout is worth, including the
+  BTC returned by the opt-in exit swap, but never grosses the payout
+  up beyond the units reserved at settlement or changes the DOWN
+  minted for a deposit. The end-to-end acceptance run in
+  `docs/ACCEPTANCE.md` pins this after finding the claim-time-q bug.
 
 ## 5. Exit swap back to BTC (scenario 26)
 

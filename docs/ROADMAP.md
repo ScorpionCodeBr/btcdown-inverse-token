@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 211 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 213 with the RPC set.
+  Current suite (last verified 2026-12-15): 213 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 215 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -245,8 +245,18 @@
 >   `UnknownOrder`, distinct from its own resting resize; companion
 >   `GateAccountingEvaluated` event; 6 tests, suite 211 pass /
 >   1 skipped). The same checks against a real venue's reads and
->   parameter calibration are post-v1.0 limits, not gates. All five checklist items are now
->   specified; implementation against the specs is what remains.
+>   parameter calibration are post-v1.0 limits, not gates. All five
+>   checklist items are now specified and implemented against the
+>   emulated venue. The end-to-end acceptance run
+>   (`docs/ACCEPTANCE.md`, `test/AcceptanceV2.t.sol`, 2 tests, suite
+>   213 pass / 1 skipped) walks four weekly epochs — bootstrap, async
+>   maker batch after BTC halves, intra-epoch deviation, depeg
+>   settlement with opt-in BTC exit, deposit pause and repeg — and
+>   pins final conservation. It found and fixed a claim-pricing bug:
+>   claims now use the collateral mark q struck at pricing, not the
+>   claim-time q, so a later depeg cannot promise more units than the
+>   batch reserved. A real venue adapter, audit, testnet and mainnet
+>   remain post-v1.0 work.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,

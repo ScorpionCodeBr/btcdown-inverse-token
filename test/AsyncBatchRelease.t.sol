@@ -180,7 +180,7 @@ contract AsyncBatchReleaseTest is Test {
         _refreshPrices(45_000 * PRICE);
         vault.restateEpoch(1);
 
-        (,, bool settled,, bool restated,,) = vault.epochs(1);
+        (,, bool settled,, bool restated,,,) = vault.epochs(1);
         assertTrue(settled);
         assertTrue(restated);
         assertTrue(vault.depositsPaused());
@@ -209,7 +209,7 @@ contract AsyncBatchReleaseTest is Test {
         vault.beginEpochSettlement(1);
         assertEq(adapter.pendingOrder().orderId, 0);
         assertEq(vault.nextEpochToSettle(), 2);
-        (,, bool settled,,,,) = vault.epochs(1);
+        (,, bool settled,,,,,) = vault.epochs(1);
         assertTrue(settled);
     }
 }

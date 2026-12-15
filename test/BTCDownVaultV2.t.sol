@@ -387,7 +387,7 @@ contract BTCDownVaultV2Test is Test {
         _refreshPrices(45_000 * PRICE);
         vault.restateEpoch(1);
 
-        (,, bool settled,, bool restated,,) = vault.epochs(1);
+        (,, bool settled,, bool restated,,,) = vault.epochs(1);
         assertTrue(settled);
         assertTrue(restated);
         assertTrue(vault.depositsPaused());
@@ -436,7 +436,7 @@ contract BTCDownVaultV2Test is Test {
         adapter.setMarkPrice(46_000 * PRICE); // +2.2% vs oracle
         vm.expectRevert(BTCDownVaultV2.PriceDivergence.selector);
         vault.restateEpoch(1);
-        (,, bool settled,,,,) = vault.epochs(1);
+        (,, bool settled,,,,,) = vault.epochs(1);
         assertFalse(settled);
         assertEq(vault.nextEpochToSettle(), 1);
     }

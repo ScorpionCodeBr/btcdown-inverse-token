@@ -138,7 +138,10 @@ flows and price move, instead of a full close/reopen per operation.
   request.
 - **Claims:** after release, minted DOWN and redemption payouts are
   claimable per user from the settled epoch record; unclaimed amounts
-  do not expire into the vault.
+  do not expire into the vault. Both legs use the batch price and the
+  collateral mark q struck at pricing, never the claim-time q: the
+  aggregate mint and payout reserve were booked at that snapshot, so
+  repricing a claim later could exceed them or strand value.
 
 ## 5. What this spec does not decide
 

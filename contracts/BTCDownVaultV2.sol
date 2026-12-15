@@ -125,6 +125,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         bool terminal; // NAV <= 0 at snapshot: deposits refunded, no mint
         bool restated; // released with drift outside the band (§4)
         uint256 priceUsd; // batch price, USD 18 dec per DOWN (0 if terminal)
+        uint256 collateralQ; // stablecoin mark q at pricing, 8 dec
         uint256 settledAt;
     }
 
@@ -753,6 +754,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         }
         uint256 price = supply == 0 ? initialPriceUsd : (uint256(nav) * 1e18) / supply;
         e.priceUsd = price;
+        e.collateralQ = q; // claims are fixed by this snapshot, never repriced
         (uint256 minted, uint256 payout) = _applyFlows(e, price, q);
         uint256 target = targetShortNotionalUsd();
         pendingBatch[epoch] = PendingBatch({
@@ -845,6 +847,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         // 2. One batch price for every flow of the epoch.
         uint256 price = supply == 0 ? initialPriceUsd : (uint256(nav) * 1e18) / supply;
         e.priceUsd = price;
+        e.collateralQ = q; // claims are fixed by this snapshot, never repriced
 
         // 3. Net flows at the batch price, fees to the vault.
         (uint256 minted, uint256 payout) = _applyFlows(e, price, q);
@@ -1185,9 +1188,14 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         }
     }
 
-    /// @dev Per-user claim amounts at the epoch's struck price; the
-    ///      payout converts at the current q, as before. (0, 0) when
-    ///      the epoch is unsettled or already claimed.
+    /// @dev Per-user claim amounts at the epoch's struck price and
+    ///      struck collateral mark q. Both were fixed when the epoch
+    ///      priced, when the aggregate DOWN was minted and the payout
+    ///      reserve was booked; repricing either leg at the claim-time
+    ///      q could make claims exceed that mint/reserve or strand
+    ///      value in the vault. A later q move changes what the fixed
+    ///      payout is worth, never how many units were promised.
+    ///      (0, 0) when the epoch is unsettled or already claimed.
     function _claimAmounts(uint256 epoch, address user)
         internal
         view
@@ -1200,7 +1208,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (e.terminal) {
             payoutAmount = dep; // full refund; redemption shares a zero residual
         } else {
-            uint256 q = _collateralPrice();
+            uint256 q = e.collateralQ;
             if (dep > 0) {
                 uint256 depUsd = _collateralToUsd(dep, q);
                 downAmount = (depUsd * (BPS - feeBps) / BPS * 1e18) / e.priceUsd;
