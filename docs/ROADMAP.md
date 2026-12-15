@@ -31,7 +31,7 @@
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
   Current suite (last verified 2026-12-15): 211 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 207 with the RPC set.
+  1 skipped (the fork contract — 2 fork tests); 213 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -230,8 +230,14 @@
 >   effective-leverage views and the restatement path with deposit
 >   pause; the full gate-evaluation event and `gateState()` verdict
 >   view followed 2026-12-15 (4 tests, suite 205 pass / 1 skipped);
->   bucket-sum/known-orders checks against a real venue and parameter
->   calibration remain. All five checklist items are now
+>   bucket-sum and known-orders checks followed 2026-12-15 against the
+>   emulated venue (margin bucket vs the venue's independent
+>   collateral-balance read within max(US$ 1, 1 bp of NAV); the vault
+>   records the maker order id it placed and an unknown order reverts
+>   `UnknownOrder`, distinct from its own resting resize; companion
+>   `GateAccountingEvaluated` event; 6 tests, suite 211 pass /
+>   1 skipped). The same checks against a real venue's reads and
+>   parameter calibration are post-v1.0 limits, not gates. All five checklist items are now
 >   specified; implementation against the specs is what remains.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
