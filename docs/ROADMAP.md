@@ -30,7 +30,7 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 171 pass offline, 0 failures,
+  Current suite (last verified 2026-12-15): 178 pass offline, 0 failures,
   1 skipped (the fork contract — 2 fork tests); 170 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
@@ -188,8 +188,17 @@
 >   stated deadline, still-unfilled leaving reported drift with
 >   payouts unreleased, margin safety bypassing the ladder, and
 >   stale/divergent marks cancelling resting orders. The deviation
->   trigger crank is implemented (above); the ladder, escalation
->   and parameter calibration remain.
+>   trigger crank is implemented (above), and the ladder itself is
+>   implemented against the mock (2026-12-15: `placeMakerResize` /
+>   permissionless `advanceExecution` in the adapter interface and
+>   mock — post-only limit, offset halving 2→1→0 bps, batch/deviation
+>   rest and escalation leashes, taker escalation under the 10 bps
+>   slippage cap leaving drift when it cannot fill inside it, partial
+>   fills recomputed from the actual notional, stale-mark cancel, no
+>   stacked orders, maker/taker fees in the pending-fees bucket;
+>   7 tests, suite 178 pass / 1 skipped). Wiring the ladder into the
+>   vault (async two-phase batch release), the real venue adapter and
+>   parameter calibration remain.
 > - [ ] Notional reconciliation as a gate: drift beyond a stated band
 >   pauses mint/redemption pricing until the venue's actual notional is
 >   back in line or the NAV is restated from it.

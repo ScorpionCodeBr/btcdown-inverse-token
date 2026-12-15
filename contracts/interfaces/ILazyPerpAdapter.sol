@@ -96,6 +96,36 @@ interface ILazyPerpAdapter {
     ///         notional is only what `shortNotionalUsd()` later reads.
     function resizeShort(uint256 targetNotionalUsd) external returns (uint256 orderId);
 
+    /// @notice Places the resize delta as a post-only maker limit order
+    ///         under the non-fill ladder of `docs/MAKER_EXECUTION.md` §§2-4
+    ///         instead of executing synchronously: priced off the mark on
+    ///         the non-crossing side (increase = sell at/above mark,
+    ///         decrease = buy at/below), resting for the trigger's rest
+    ///         window, repriced toward the mark (offset halving, never
+    ///         crossing) at each step expiry, and escalated to taker under
+    ///         a slippage cap at the trigger's deadline. `isBatch` selects
+    ///         the batch leash (shorter: payouts wait on it) versus the
+    ///         deviation leash. A dust delta is success-with-no-order
+    ///         (returns 0); a second order while one is in flight reverts
+    ///         — orders never stack. Placing is not filling:
+    ///         `shortNotionalUsd()` moves only on a confirmed fill, and a
+    ///         still-unfilled escalation leaves reported drift, never a
+    ///         priced-as-filled state. Vault only. Margin safety bypasses
+    ///         this path entirely (immediate taker / emergency close).
+    /// @return orderId Identifier of the resting order, or 0 for dust.
+    function placeMakerResize(uint256 targetNotionalUsd, bool isBatch) external returns (uint256 orderId);
+
+    /// @notice Permissionless crank advancing the resting maker order one
+    ///         step: records any venue fill, reprices at a step expiry,
+    ///         escalates to taker (slippage-capped) at the deadline, and
+    ///         cancels without replacement while the mark is stale or
+    ///         divergent (spec §4). Recomputes the remaining delta from
+    ///         the actual notional every time; a remainder within dust
+    ///         ends the resize as success-with-no-order. Anyone may call
+    ///         it — execution must not wait on the owner.
+    /// @return advanced True if an order was in flight and was acted on.
+    function advanceExecution() external returns (bool advanced);
+
     /// @notice Posts stablecoin margin from the vault to the venue
     ///         (spec §4: cash moves for margin safety and to fund the
     ///         hedge). Transfers `amountUsd` worth of collateral (USD,

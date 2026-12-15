@@ -1,6 +1,12 @@
 # Maker-by-deviation execution — non-fill policy (Phase 2, item 4)
 
-Status: design specification for the direction approved on 2026-12-15
+Status: design specification, with the ladder implemented against the
+mock on 2026-12-15 (`placeMakerResize` / `advanceExecution` in
+`contracts/interfaces/ILazyPerpAdapter.sol` and
+`contracts/adapters/MockLazyPerpAdapter.sol`, 7 tests in
+`test/MakerExecution.t.sol`; the vault still settles synchronously —
+wiring the ladder in needs the async two-phase batch release). For
+the direction approved on 2026-12-15
 (USDC collateral, 1x short target, weekly batching, lazy settlement,
 maker execution triggered by deviation, notional reconciliation — see
 `docs/ROADMAP.md`, Phase 2, the accounting spec in

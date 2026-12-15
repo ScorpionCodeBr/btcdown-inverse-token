@@ -17,15 +17,25 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 ///         notional: an increase re-weights the entry and realizes nothing,
 ///         a decrease realizes the closed fraction pro-rata into margin and
 ///         keeps the remainder's entry.
-/// @dev Simplifications, stated rather than hidden: fills are synchronous at
-///      the mock mark price, so `pendingOrder()` is always empty and async
-///      behaviour (expiry, maker non-fill, pending orders) is NOT modelled
-///      here — that belongs to the real adapter and its fork tests. The
-///      one exception is the `setResizeFillBps` test hook, which makes a
-///      resize fill only a stated fraction of the delta synchronously, so
-///      the vault's drift gate and restatement path
-///      (`docs/RECONCILIATION_GATE.md` §§3-4) can be tested end to end. No
-///      execution fee is charged on resize; tests inject fees through
+/// @dev Simplifications, stated rather than hidden: `resizeShort` fills
+///      synchronously at the mock mark price (the vault's current
+///      two-phase-free path), with the `setResizeFillBps` hook filling
+///      only a stated fraction so the drift gate and restatement path
+///      (`docs/RECONCILIATION_GATE.md` §§3-4) test end to end. The maker
+///      ladder of `docs/MAKER_EXECUTION.md` §§2-4 is modelled separately
+///      and opt-in: `placeMakerResize` rests a post-only limit order and
+///      the permissionless `advanceExecution` crank reprices it (offset
+///      halving toward the mark, never crossing), escalates to taker
+///      under the slippage cap at the trigger deadline, and cancels on a
+///      stale mark; venue fills are simulated by the
+///      `setMakerFillBpsOnAdvance` hook (fraction of the remaining delta
+///      filled at the limit on each crank) and taker slippage by
+///      `setTakerSlippageBps`. Maker/taker fees (starting parameters
+///      1.5/4.5 bps, the simulation cost model — not a venue quote) enter
+///      the pending-fees bucket, so the NAV falls by exactly the fee.
+///      The vault does not call the ladder yet: wiring it in needs the
+///      async two-phase batch release, which remains. No fee is charged
+///      on the synchronous resize; tests inject fees through
 ///      `addPendingFee`. Maintenance margin is a flat bps of the actual
 ///      notional, only to give `availableMarginUsd` a stated meaning.
 ///      Test hooks (`setMarkPrice`, `depositMargin`, `accrueFunding`,
@@ -58,6 +68,37 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     uint256 private _pendingFeesUsd; // 18 decimals
     uint256 private _nextOrderId = 1;
     uint256 public resizeFillBps = 10_000; // test hook: fraction of delta filled
+    uint256 public makerFillBpsOnAdvance; // test hook: ladder fill per crank
+    uint256 public takerSlippageBps; // test hook: escalation fill slippage
+
+    // Maker ladder starting parameters (docs/MAKER_EXECUTION.md §3; to
+    // calibrate with venue measurements, spec §5). Fees in bps x100 so
+    // 1.5 bps is representable: fee = notional * feeBpsX100 / 1e6.
+    uint256 public constant MAKER_OFFSET_BPS = 2;
+    uint256 public constant BATCH_REST = 15 minutes;
+    uint256 public constant DEVIATION_REST = 30 minutes;
+    uint256 public constant BATCH_ESCALATION = 1 hours;
+    uint256 public constant DEVIATION_ESCALATION = 2 hours;
+    uint256 public constant SLIPPAGE_CAP_BPS = 10;
+    uint256 public constant MAKER_FEE_BPS_X100 = 150;
+    uint256 public constant TAKER_FEE_BPS_X100 = 450;
+    uint256 public constant MARK_MAX_AGE = 1 hours;
+
+    /// @notice The resting maker order, if any (ladder state; the
+    ///         interface view is `pendingOrder()`).
+    struct MakerOrder {
+        uint256 orderId;
+        uint256 targetNotionalUsd;
+        bool isIncrease;
+        bool isBatch;
+        uint256 limitPrice; // 8 decimals, never crossing the mark
+        uint256 offsetBps;
+        uint256 step;
+        uint256 placedAt;
+        uint256 stepExpiry;
+    }
+
+    MakerOrder public makerOrder;
 
     error OnlyVault();
     error CollateralNotSet();
@@ -65,6 +106,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     error ZeroAddress();
     error ZeroMarkPrice();
     error InsufficientMargin();
+    error PendingOrderExists();
 
     /// @notice A resize filled (synchronously, in this mock). Carries the
     ///         post-event buckets so the NAV history is reconstructible
@@ -88,6 +130,18 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     event FeeDeducted(uint256 amountUsd, uint256 marginUsd);
     /// @notice Emergency close settled PnL and funding exactly once.
     event ClosedAll(int256 realizedPnlUsd, int256 fundingSettledUsd, uint256 marginUsd);
+    /// @notice Maker ladder events (docs/MAKER_EXECUTION.md §4): every
+    ///         placement, reprice, fill, escalation and cancel carries the
+    ///         trigger, delta, limit, offset step and fee type, so the
+    ///         realized execution cost is reconstructible off-chain.
+    event MakerOrderPlaced(
+        uint256 indexed orderId, bool isBatch, bool isIncrease, int256 deltaUsd, uint256 limitPrice, uint256 offsetBps
+    );
+    event MakerRepriced(uint256 indexed orderId, uint256 step, uint256 limitPrice, uint256 offsetBps, int256 remainingDeltaUsd);
+    event MakerFilled(uint256 indexed orderId, int256 filledDeltaUsd, uint256 fillPrice, uint256 feeUsd, bool isMaker);
+    event ExecutionEscalated(uint256 indexed orderId, int256 filledDeltaUsd, uint256 fillPrice, uint256 feeUsd);
+    event ExecutionCancelled(uint256 indexed orderId, int256 remainingDeltaUsd, bool staleMark);
+    event ExecutionCompleted(uint256 indexed orderId, uint256 actualNotionalUsd);
 
     constructor(address vault_, uint256 dustThresholdUsd_, uint256 maintenanceBps_) {
         if (vault_ == address(0)) revert ZeroAddress();
@@ -146,19 +200,22 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         return (_markPrice, _markUpdatedAt);
     }
 
-    function pendingOrder() external pure override returns (PendingOrder memory) {
-        // Synchronous mock: a resize fills in the same call, so no order is
-        // ever in flight. Async pending behaviour is the real adapter's.
-        return PendingOrder(0, 0, false, 0, 0, 0);
+    function pendingOrder() external view override returns (PendingOrder memory) {
+        MakerOrder memory o = makerOrder;
+        if (o.orderId == 0) return PendingOrder(0, 0, false, 0, 0, 0);
+        int256 remaining = int256(o.targetNotionalUsd) - int256(shortNotionalUsd());
+        uint256 sizeBtc = remaining == 0 ? 0 : (uint256(remaining > 0 ? remaining : -remaining) * 1e8) / _markPrice;
+        return PendingOrder(o.orderId, o.targetNotionalUsd, o.isIncrease, sizeBtc, o.placedAt, o.stepExpiry);
     }
 
     // --- Writes (spec §3) ---
 
     function resizeShort(uint256 targetNotionalUsd) external override onlyVault returns (uint256 orderId) {
         if (_markPrice == 0) revert ZeroMarkPrice();
+        if (makerOrder.orderId != 0) revert PendingOrderExists(); // never stack
         uint256 actual = shortNotionalUsd();
         int256 delta = int256(targetNotionalUsd) - int256(actual);
-        if (delta >= 0 ? uint256(delta) <= dustThresholdUsd : uint256(-delta) <= dustThresholdUsd) {
+        if (_isDust(delta)) {
             emit ResizeNoOp(targetNotionalUsd, actual);
             return 0;
         }
@@ -166,37 +223,117 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         // Partial-fill hook: only this fraction of the delta executes;
         // the remainder is reported drift, never priced as filled.
         delta = (delta * int256(resizeFillBps)) / 10_000;
-        if (delta > 0) {
-            uint256 addSize = (uint256(delta) * 1e8) / _markPrice;
-            // Size-weighted entry; no PnL realized, NAV unchanged (fees aside).
-            _entryPrice = (_sizeBtc * _entryPrice + addSize * _markPrice) / (_sizeBtc + addSize);
-            _sizeBtc += addSize;
-            emit ResizeFilled(
-                orderId, targetNotionalUsd, true, addSize, _markPrice, 0, _marginUsd, _accruedFundingUsd, _pendingFeesUsd
-            );
-        } else {
-            uint256 closeSize = (uint256(-delta) * 1e8) / _markPrice;
-            if (closeSize > _sizeBtc) closeSize = _sizeBtc;
-            int256 realized = _pnlOf(closeSize, _markPrice);
-            _applyToMargin(realized);
-            _sizeBtc -= closeSize;
-            if (_sizeBtc == 0) _entryPrice = 0; // remainder entry unchanged otherwise
-            emit ResizeFilled(
-                orderId,
-                targetNotionalUsd,
-                false,
-                closeSize,
-                _markPrice,
-                realized,
-                _marginUsd,
-                _accruedFundingUsd,
-                _pendingFeesUsd
-            );
-        }
+        (uint256 sizeBtc, int256 realized) = _fillDelta(delta, _markPrice);
+        emit ResizeFilled(
+            orderId, targetNotionalUsd, delta > 0, sizeBtc, _markPrice, realized, _marginUsd, _accruedFundingUsd, _pendingFeesUsd
+        );
         return orderId;
     }
 
+    // --- Maker ladder (docs/MAKER_EXECUTION.md §§2-4) ---
+
+    function placeMakerResize(uint256 targetNotionalUsd, bool isBatch)
+        external
+        override
+        onlyVault
+        returns (uint256 orderId)
+    {
+        if (_markPrice == 0) revert ZeroMarkPrice();
+        if (makerOrder.orderId != 0) revert PendingOrderExists(); // never stack
+        int256 delta = int256(targetNotionalUsd) - int256(shortNotionalUsd());
+        if (_isDust(delta)) {
+            emit ResizeNoOp(targetNotionalUsd, shortNotionalUsd());
+            return 0;
+        }
+        orderId = _nextOrderId++;
+        bool isIncrease = delta > 0;
+        uint256 limitPrice = _limitPrice(isIncrease, MAKER_OFFSET_BPS);
+        makerOrder = MakerOrder(
+            orderId,
+            targetNotionalUsd,
+            isIncrease,
+            isBatch,
+            limitPrice,
+            MAKER_OFFSET_BPS,
+            0,
+            block.timestamp,
+            block.timestamp + (isBatch ? BATCH_REST : DEVIATION_REST)
+        );
+        emit MakerOrderPlaced(orderId, isBatch, isIncrease, delta, limitPrice, MAKER_OFFSET_BPS);
+        return orderId;
+    }
+
+    function advanceExecution() external override returns (bool advanced) {
+        MakerOrder memory o = makerOrder;
+        if (o.orderId == 0) return false;
+        int256 remaining = int256(o.targetNotionalUsd) - int256(shortNotionalUsd());
+
+        // Stale mark: cancel and place nothing until prices agree again.
+        if (block.timestamp > _markUpdatedAt + MARK_MAX_AGE) {
+            delete makerOrder;
+            emit ExecutionCancelled(o.orderId, remaining, true);
+            return true;
+        }
+        if (_isDust(remaining)) {
+            delete makerOrder;
+            emit ExecutionCompleted(o.orderId, shortNotionalUsd());
+            return true;
+        }
+
+        uint256 deadline = o.placedAt + (o.isBatch ? BATCH_ESCALATION : DEVIATION_ESCALATION);
+        if (block.timestamp >= deadline) {
+            // Escalate to taker under the slippage cap: a fill that cannot
+            // happen inside the cap does not happen at a worse price; the
+            // remainder stays as reported drift (spec §3).
+            if (takerSlippageBps > SLIPPAGE_CAP_BPS) {
+                delete makerOrder;
+                emit ExecutionCancelled(o.orderId, remaining, false);
+                return true;
+            }
+            uint256 fillPrice = o.isIncrease
+                ? (_markPrice * (10_000 - takerSlippageBps)) / 10_000
+                : (_markPrice * (10_000 + takerSlippageBps)) / 10_000;
+            uint256 fee = _chargeFee(remaining, TAKER_FEE_BPS_X100);
+            _fillDelta(remaining, fillPrice);
+            delete makerOrder;
+            emit ExecutionEscalated(o.orderId, remaining, fillPrice, fee);
+            emit ExecutionCompleted(o.orderId, shortNotionalUsd());
+            return true;
+        }
+
+        if (block.timestamp >= o.stepExpiry) {
+            // Reprice toward the mark: offset halves (2 -> 1 -> 0), never
+            // negative, so the ladder never crosses to chase. At offset 0
+            // the order rests at the mark until the escalation deadline.
+            o.offsetBps /= 2;
+            o.step += 1;
+            o.limitPrice = _limitPrice(o.isIncrease, o.offsetBps);
+            o.stepExpiry = block.timestamp + (o.isBatch ? BATCH_REST : DEVIATION_REST);
+            makerOrder = o;
+            emit MakerRepriced(o.orderId, o.step, o.limitPrice, o.offsetBps, remaining);
+            return true;
+        }
+
+        // Simulated venue fill at the resting limit (test hook): the filled
+        // part stands, the remainder continues down the ladder.
+        if (makerFillBpsOnAdvance > 0) {
+            int256 filled = (remaining * int256(makerFillBpsOnAdvance)) / 10_000;
+            if (filled != 0) {
+                uint256 fee = _chargeFee(filled, MAKER_FEE_BPS_X100);
+                _fillDelta(filled, o.limitPrice);
+                emit MakerFilled(o.orderId, filled, o.limitPrice, fee, true);
+                int256 left = int256(o.targetNotionalUsd) - int256(shortNotionalUsd());
+                if (_isDust(left)) {
+                    delete makerOrder;
+                    emit ExecutionCompleted(o.orderId, shortNotionalUsd());
+                }
+            }
+        }
+        return true;
+    }
+
     function closeAll() external override onlyVault returns (int256 realizedPnlUsd, int256 fundingSettledUsd) {
+        delete makerOrder; // emergency close cancels any resting order first
         realizedPnlUsd = _pnlOf(_sizeBtc, _markPrice);
         fundingSettledUsd = _accruedFundingUsd;
         // PnL, funding and fees settle into margin exactly once; a second
@@ -237,6 +374,18 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         resizeFillBps = bps > 10_000 ? 10_000 : bps;
     }
 
+    /// @notice Test hook: fraction (bps) of the remaining ladder delta the
+    ///         simulated venue fills at the limit on each crank.
+    function setMakerFillBpsOnAdvance(uint256 bps) external {
+        makerFillBpsOnAdvance = bps > 10_000 ? 10_000 : bps;
+    }
+
+    /// @notice Test hook: slippage (bps from the mark) of the escalation
+    ///         taker fill; above the cap the escalation must not fill.
+    function setTakerSlippageBps(uint256 bps) external {
+        takerSlippageBps = bps;
+    }
+
     function setMarkPrice(uint256 price) external {
         _markPrice = price;
         _markUpdatedAt = block.timestamp;
@@ -273,6 +422,45 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     }
 
     // --- Internals ---
+
+    function _isDust(int256 delta) internal view returns (bool) {
+        return delta >= 0 ? uint256(delta) <= dustThresholdUsd : uint256(-delta) <= dustThresholdUsd;
+    }
+
+    /// @dev Post-only limit off the mark: increasing the short is a sell at
+    ///      or above the mark, decreasing is a buy at or below it. The
+    ///      offset is never negative, so the limit never crosses.
+    function _limitPrice(bool isIncrease, uint256 offsetBps) internal view returns (uint256) {
+        return isIncrease
+            ? (_markPrice * (10_000 + offsetBps)) / 10_000
+            : (_markPrice * (10_000 - offsetBps)) / 10_000;
+    }
+
+    /// @dev Execution fee into the pending-fees bucket: the NAV falls by
+    ///      exactly the fee, recorded as what it was (maker vs taker).
+    function _chargeFee(int256 filledDeltaUsd, uint256 feeBpsX100) internal returns (uint256 feeUsd) {
+        uint256 notional = uint256(filledDeltaUsd > 0 ? filledDeltaUsd : -filledDeltaUsd);
+        feeUsd = (notional * feeBpsX100) / 1_000_000;
+        _pendingFeesUsd += feeUsd;
+    }
+
+    /// @dev Executes a signed delta at `fillPrice`: increase re-weights the
+    ///      entry and realizes nothing; decrease realizes the closed
+    ///      fraction pro-rata into margin, remainder entry unchanged.
+    function _fillDelta(int256 delta, uint256 fillPrice) internal returns (uint256 sizeBtc, int256 realized) {
+        if (delta > 0) {
+            sizeBtc = (uint256(delta) * 1e8) / fillPrice;
+            _entryPrice = (_sizeBtc * _entryPrice + sizeBtc * fillPrice) / (_sizeBtc + sizeBtc);
+            _sizeBtc += sizeBtc;
+        } else if (delta < 0) {
+            sizeBtc = (uint256(-delta) * 1e8) / fillPrice;
+            if (sizeBtc > _sizeBtc) sizeBtc = _sizeBtc;
+            realized = _pnlOf(sizeBtc, fillPrice);
+            _applyToMargin(realized);
+            _sizeBtc -= sizeBtc;
+            if (_sizeBtc == 0) _entryPrice = 0;
+        }
+    }
 
     function _pnlOf(uint256 sizeBtc, uint256 markPrice_) internal view returns (int256) {
         if (sizeBtc == 0 || _entryPrice == 0) return 0;
