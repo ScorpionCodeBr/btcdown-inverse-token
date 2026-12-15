@@ -839,6 +839,8 @@ T145_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t145_gamma_baixo.csv")
 T146_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t146_p_fino_m.csv")
+T147_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t147_gamma_muito_baixo.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -9412,6 +9414,73 @@ def print_t146_comparison():
     print("Decide with T26, T36, T90-T145, section-10.")
 
 
+def print_t147_comparison():
+    """Scenario 160 — T147 very low gamma (< 0.005) under alpha < 2.
+
+    Numbers come from ``sim_t147_gamma_muito_baixo.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor) and
+    BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+    BT9D20, under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, c = 10 bps linear plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175),
+    gamma-equivalent in {0.001, 0.002, 0.005, 0.08}
+    (G001/G002/G005/G080), m = 10% of NAV (M10),
+    p in {0, 0.5} (P00/P50), n in {1, 4} slices;
+    redundant cells not simulated, breakeven s* per
+    extra slice derived per cell). The gamma scale
+    extrapolates two orders below the base and s*
+    falls to cents (anchor p=0 median US$ 0.20/0.38
+    at gamma 0.001/0.002 A150), read back from
+    ``results_t147_gamma_muito_baixo.csv``.
+    Full analysis in ``teses-radicais/T147_gamma-muito-baixo.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 147).
+    """
+    print("\n== Scenario 160 — T147: very low gamma (below 0.005), alpha < 2 ==")
+    print("gamma scale extrapolates to 0.001;")
+    print("s* falls to cents, band still beats L1.")
+    print("Source: sim_t147_gamma_muito_baixo.py /")
+    print("results_t147_gamma_muito_baixo.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T147_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t147_gamma_muito_baixo.csv not found — run sim_t147_gamma_muito_baixo.py to generate it.")
+        return
+    wanted = [
+        ("T147-GEOM-LIN-F50A150M10P00G001N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 A150 gamma=.001 n=1 anchor US$ (extra=beats L1)"),
+        ("T147-GEOM-LIN-F50A150M10P00G001N1-L1", "GEOM NAV LIN Fbar=50 A150 gamma=.001 n=1 L1 US$ (extra=beats)"),
+        ("T147-GEOM-LIN-F50A150M10P00G001N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 gamma=.001 p=0 n=4 anchor US$ (extra=saved)"),
+        ("T147-GEOM-LIN-F50A150M10P00G080N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 gamma=.08 p=0 n=4 anchor US$ (extra=saved)"),
+        ("T147-GEOM-LIN-F50A175M10P50G002N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 gamma=.002 p=.5 n=4 anchor US$ (extra=saved)"),
+        ("T147-GEOM-LIN-F50A175M10P50G080N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 gamma=.08 p=.5 n=4 anchor US$ (extra=saved)"),
+        ("T147-MIN25-QUAD-F10A150M10P50G005N4-W10L10BT9D15UT675M", "MIN25 maxdev A150 gamma=.005 p=.5 BT9D15UT675 (extra=p90)"),
+        ("T147-MIN25-QUAD-F10A150M10P50G005N4-W10L10BT9D25UT675M", "MIN25 maxdev A150 gamma=.005 p=.5 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t147_gamma_muito_baixo.csv: {', '.join(missing)} — re-run sim_t147_gamma_muito_baixo.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: at gamma <= 0.002 slicing pays cents;")
+    print("quote the whole impact curve (M4).")
+    print("Decide with T26, T36, T90-T146, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -10238,6 +10307,8 @@ def main():
     print_t145_comparison()
     # Scenario 159 — T146 fine p under m != 10% (p x m interaction) under alpha < 2 (cross-referenced from sim_t146_p_fino_m.py)
     print_t146_comparison()
+    # Scenario 160 — T147 very low gamma (below 0.005) under alpha < 2 (cross-referenced from sim_t147_gamma_muito_baixo.py)
+    print_t147_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

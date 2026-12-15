@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 159 scenarios in the
-terminal (26 core scenarios computed here, 27–159 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 160 scenarios in the
+terminal (26 core scenarios computed here, 27–160 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4046,6 +4046,44 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package. Full analysis in
    `teses-radicais/T146_p-fino-m.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 146).
+
+160. T147 very low gamma (below 0.005) under
+   alpha < 2 (tese radical T147, added
+   2026-12-15): not computed by `simulate.py` —
+   cross-referenced from
+   `sim_t147_gamma_muito_baixo.py` /
+   `results_t147_gamma_muito_baixo.csv` and printed
+   as Scenario 160. Closes T146's caveat (gamma
+   below 0.005 off-grid): pairs BT9D15, BT9D20
+   (anchor) and BT9D25 UT675, UT45 on BT9D20/BT9D25
+   and A75 on BT9D20, under LIN/QUAD correlated gas
+   at Fbar US$ 10/50, c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent in {0.001, 0.002, 0.005, 0.08}
+   (G001/G002/G005/G080), m = 10% of NAV (M10),
+   p in {0, 0.5} (P00/P50), n in {1, 4} slices
+   (redundant cells not simulated), over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The gamma
+   scale extrapolates two orders below the base and
+   s* falls to cents: anchor s* at p=0 medians
+   US$ 0.20/0.38/1.08/20.70 (A150) and US$ 0.29/
+   0.56/1.53/29.40 (A175) at gamma =
+   0.001/0.002/0.005/0.08, total slicing saving at
+   gamma = 0.001 only US$ 8.80/12.86 in 90 days;
+   s*(gamma)/s*(0.08) medians 0.009-0.010 /
+   0.018-0.020 / 0.053-0.058 against
+   0.0125/0.025/0.0625 predicted (ratio-of-medians
+   noise at tens-of-dollars savings); anchor
+   advantage over L1 stays above ~US$ 3.0k in every
+   combination; UT45 negative in this seed (median
+   -US$ 329 to -20 — sign oscillated across seeds
+   134-147); cap unmoved. Decide with T26, T36,
+   T90-T146 and the section-10 package. Full
+   analysis in `teses-radicais/T147_gamma-muito-baixo.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 147).
 
 ## Limitations
 
