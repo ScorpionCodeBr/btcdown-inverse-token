@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 168 scenarios in the
-terminal (26 core scenarios computed here, 27–168 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 169 scenarios in the
+terminal (26 core scenarios computed here, 27–169 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4368,6 +4368,43 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T155_c-estresse-curva-w.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 155).
+
+169. T156 w in quarters for stress-correlated c on
+   one seed under alpha < 2 (tese radical T156,
+   added 2026-12-15): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t156_c_estresse_w_quartos.py` /
+   `results_t156_c_estresse_w_quartos.csv` and
+   printed as Scenario 169. T155 measured w in
+   {0 fixed, 0.5, 1} LIN/QUAD on one seed and found
+   a nearly linear curve, leaving w = 0.25/0.75
+   off-grid; this measures w in {0 fixed, 0.25,
+   0.5, 0.75, 1} LIN/QUAD at cbar = 10 bps on the
+   same seed/grid (pairs BT9D15, BT9D20 (anchor)
+   and BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75
+   on BT9D20, LIN/QUAD gas at Fbar US$ 10/50,
+   impact gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75}, gamma-equivalent
+   0.08, m = 10% of NAV, p in {0, 0.5}, n in
+   {1, 4} slices, 2,000 seeded synthetic 90-day
+   AR(1) paths per shape GEOM/MIN25/FIXO). In the
+   quarters the curve follows the straight line
+   point by point: paired gain +US$ 21/+45/+66/+93
+   (LIN w=0.25/0.5/0.75/1) and +US$ 38/+78/+126/+158
+   (QUAD), ratios gain(w)/gain(1) of 0.23/0.48/0.71
+   and 0.24/0.49/0.80 vs the linear 0.25/0.50/0.75.
+   Anchor NAV loss vs fixed US$ 36/73/111/138 (LIN)
+   and US$ 72/127/187/258 (QUAD), effective c
+   ~12/14/16/18 and ~14/17/20/24 bps at a 10 bps
+   mean, so quote effective c with an estimated w
+   (M4) in any quarter. UT45 negative at all nine
+   c (-US$ 49 to -119 — sign oscillated across
+   seeds 134-156); s* nearly invariant to w; cap
+   unmoved. Decide with T26, T36, T90-T155 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T156_c-estresse-w-quartos.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 156).
 
 ## Limitations
 

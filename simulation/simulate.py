@@ -857,6 +857,8 @@ T154_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t154_c_estresse_w50.csv")
 T155_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t155_c_estresse_curva_w.csv")
+T156_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t156_c_estresse_w_quartos.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -10063,6 +10065,83 @@ def print_t155_comparison():
     print("Decide with T26, T36, T90-T154, section-10.")
 
 
+def print_t156_comparison():
+    """Scenario 169 — T156 w in quarters for stress c
+    on one seed, alpha < 2.
+
+    Numbers come from ``sim_t156_c_estresse_w_quartos.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor) and
+    BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+    BT9D20, under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, mean cbar = 10 bps with
+    c_t = cbar*((1-w) + w*|r_t|/E|r|) (LIN) or
+    cbar*((1-w) + w*r_t^2/E[r^2]) (QUAD), w in
+    {0, 0.25, 0.5, 0.75, 1} LIN/QUAD, plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175),
+    gamma-equivalent 0.08 (G08), m = 10% of NAV,
+    p in {0, 0.5} (P00/P50), n in {1, 4} slices;
+    redundant cells not simulated, breakeven s* per
+    extra slice derived per cell). In the quarters
+    the w-curve follows the straight line point by
+    point (paired gain +US$ 21/+45/+66/+93 LIN and
+    +US$ 38/+78/+126/+158 QUAD at w=0.25/0.5/0.75/1,
+    ratios 0.23/0.48/0.71 and 0.24/0.49/0.80 vs the
+    linear 0.25/0.50/0.75); anchor NAV loss vs fixed
+    is US$ 36/73/111/138 (LIN) and US$ 72/127/187/258
+    (QUAD) median, i.e. effective c ~12/14/16/18 and
+    ~14/17/20/24 bps for the anchor at a 10 bps mean.
+    Read back from
+    ``results_t156_c_estresse_w_quartos.csv``.
+    Full analysis in ``teses-radicais/T156_c-estresse-w-quartos.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 156).
+    """
+    print("\n== Scenario 169 — T156: stress c w in quarters, alpha < 2 ==")
+    print("w-curve follows the straight line in the quarters;")
+    print("quote effective c with w (M4).")
+    print("Source: sim_t156_c_estresse_w_quartos.py /")
+    print("results_t156_c_estresse_w_quartos.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T156_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t156_c_estresse_w_quartos.csv not found — run sim_t156_c_estresse_w_quartos.py to generate it.")
+        return
+    wanted = [
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10F00-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c fixed anchor US$ (extra=capture)"),
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10L25-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c LIN w=.25 anchor US$ (extra=capture)"),
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10L75-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c LIN w=.75 anchor US$ (extra=capture)"),
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10Q25-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c QUAD w=.25 anchor US$ (extra=capture)"),
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10Q75-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c QUAD w=.75 anchor US$ (extra=capture)"),
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10Q100-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c QUAD w=1 anchor US$ (extra=capture)"),
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10Q100-L1", "GEOM NAV A150 p=0 n=4 c QUAD w=1 L1 US$ (extra=capture)"),
+        ("T156-GEOM-LIN-F50A175M10P00G08N4C+10Q100-W10L10BT9D20UT675", "GEOM NAV A175 p=0 n=4 c QUAD w=1 anchor US$ (extra=capture)"),
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10F00-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 c fixed anchor US$ (extra=saved)"),
+        ("T156-GEOM-LIN-F50A150M10P00G08N4C+10Q100-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 c QUAD w=1 anchor US$ (extra=saved)"),
+        ("T156-MIN25-QUAD-F10A150M10P50G08N4C+10Q100-W10L10BT9D15UT675M", "MIN25 maxdev A150 p=.5 c QUAD w=1 BT9D15UT675 (extra=p90)"),
+        ("T156-MIN25-QUAD-F10A150M10P50G08N4C+10Q100-W10L10BT9D25UT675M", "MIN25 maxdev A150 p=.5 c QUAD w=1 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t156_c_estresse_w_quartos.csv: {', '.join(missing)} — re-run sim_t156_c_estresse_w_quartos.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+
+
 def main():
     scenarios = []
 
@@ -10907,6 +10986,8 @@ def main():
     print_t154_comparison()
     # Scenario 168 — T155 stress c w-curve under alpha < 2 (cross-referenced from sim_t155_c_estresse_curva_w.py)
     print_t155_comparison()
+    # Scenario 169 — T156 stress c w in quarters under alpha < 2 (cross-referenced from sim_t156_c_estresse_w_quartos.py)
+    print_t156_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
