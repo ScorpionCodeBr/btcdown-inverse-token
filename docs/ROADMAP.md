@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 143 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 145 with the RPC set.
+  Current suite (last verified 2026-12-15): 144 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 146 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -104,20 +104,37 @@
 
 ## Phase 2 — Real adapter
 
-> **Gate (2026-12-10):** Phase 2 does not start until the project owner decides
-> the §10 out-of-the-box package first, then Teses 1, 4 and 7 — in that order
-> (see `DECISOES_TESES_1_4_7.md`, local decision material). Deciding Tese 1
-> before the package would pay for the most expensive redesign and then throw
-> it away if the package is accepted, since the package dispenses Tese 1.
-> In particular, the venue order below is **not** settled: the list reads
-> "GMX first, Hyperliquid as alternative", but the Tese 4 decision material
-> (question 5) keeps the venue open — GMX first means full async execution
-> (heavy Tese 4), Hyperliquid first (Tese 14) shrinks the async problem to
-> ~1 block and makes the reconciliation a cheap check. Deciding the Tese 4
-> mechanism before the venue would size the solution for the worst case
-> without knowing whether it exists. Likewise, the async-execution form
-> (revert / pause / hold, Tese 4 question 2) and the keeper gap (question 6)
-> are Phase 2 design decisions, not settled here.
+> **Approved direction (2026-12-15):** the project owner approved the
+> credible package, and Phase 2 implements it: **USDC collateral, a 1x
+> short target** (unleveraged -1x exposure; liquidation boundary about
+> +100% per period instead of the legacy ~+50%), **weekly batching** of
+> flows and settlement, **lazy settlement** (NAV carries unrealized PnL
+> and accrued funding; only the delta trades), **maker execution
+> triggered by deviation**, and **notional reconciliation** (accounting
+> reads the venue's actual notional and flags drift; a pending or failed
+> order is never priced as filled — the legacy vault already exposes
+> `targetShortNotionalUsd()` / `notionalDriftBps()`). Superseded where
+> they conflict: BTC collateral with a 2x short, daily full settlement on
+> every operation, calendar/taker rebalancing, and thesis recommendations
+> assuming those. The venue is chosen on execution quality (maker fees,
+> funding, async-execution behaviour, margin custody/bridge path), not
+> settled by name here. No mainnet and no real money in this phase.
+>
+> Redesign checklist before any real adapter code:
+>
+> - [ ] Vault accounting for dollar collateral (6-decimal stablecoin) and
+>   a 1x target: NAV formula, mint/redemption denomination and the exit
+>   swap back to BTC, with depeg handling stated (scenarios 25-26).
+> - [ ] Weekly batch window for deposits/redemptions/settlement, with the
+>   deviation trigger able to pull a maker adjustment forward.
+> - [ ] Lazy settlement in the adapter interface: unrealized PnL and
+>   accrued funding in the NAV, delta-only trades, no full close/reopen
+>   per operation.
+> - [ ] Maker-by-deviation execution with an explicit non-fill policy
+>   (how long an order may rest, when it is repriced or escalated).
+> - [ ] Notional reconciliation as a gate: drift beyond a stated band
+>   pauses mint/redemption pricing until the venue's actual notional is
+>   back in line or the NAV is restated from it.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,
@@ -132,11 +149,10 @@
   getting margin there or back for BTC redemption.
 - [ ] Adapter integration tests on a fork, including order execution
   failure and price gap.
-- [ ] Decide the collateral: wBTC or tBTC (or both, with a limit per type).
-      tBTC has 18 decimals and the vault only accepts 8-decimal collateral,
-      so it can only back DOWN through an 8-decimal wrapper — a direct
-      plug-in reverts `WrongDecimals` in the constructor (see WHITEPAPER.md
-      §10 item 6).
+- [x] Decide the collateral — decided 2026-12-15: USDC (see the approved
+      direction above). The wBTC/tBTC question is superseded; the legacy
+      vault still only accepts 8-decimal collateral and reverts
+      `WrongDecimals` otherwise, which the redesign replaces.
 
 ## Phase 3 — Security and governance
 

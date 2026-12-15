@@ -374,13 +374,15 @@ what the vault holds (see `docs/ARCHITECTURE.md`).
   implemented the same day: deposits revert `CircuitBreakerTripped` while
   the price moved more than 15% from the reference, redemptions are never
   blocked by it, and a rebalance resets the reference and clears it).
-- **Phase 2:** implement the real adapter (GMX v2 and/or Hyperliquid) and
-  test it on a fork. **Gate:** Phase 2 does not start until the project owner
-  decides the §10 out-of-the-box package (USDC collateral + weekly batch +
-  Hyperliquid maker) first, then Teses 1, 4 and 7 — in that order — and the
-  venue order is not settled either (GMX first means full async execution;
-  Hyperliquid first shrinks it to ~1 block). See `docs/ROADMAP.md` and the
-  local decision material `DECISOES_TESES_1_4_7.md`.
+- **Phase 2:** implement the approved direction (2026-12-15): USDC
+  collateral, a 1x short target (unleveraged -1x exposure, liquidation
+  boundary about +100% per period), weekly batching, lazy settlement,
+  maker execution triggered by deviation, and notional reconciliation
+  against the venue's actual position; then the real adapter for the
+  chosen venue, tested on a fork. The legacy design in §§1-11 (BTC
+  collateral, 2x short, daily full settlement) is superseded as a product
+  design and kept as the tested educational skeleton. See
+  `docs/ROADMAP.md`.
 - **Phase 3:** external audit, bug bounty, governance with timelock,
   public proof of reserves.
 - **Phase 4:** public testnet with small amounts, observation, and only then
@@ -391,8 +393,11 @@ Each phase only starts once the previous one is verified.
 
 ## 13. Conclusion
 
-DOWN is a simple, transparent bet on bitcoin falling, backed
-by BTC and executed with a 2x NAV perpetual short to get -1x daily.
+DOWN is a simple, transparent bet on bitcoin falling. As approved on
+2026-12-15, the product direction is USDC collateral with a 1x perpetual
+short (unleveraged -1x exposure), weekly batching, lazy settlement, maker
+execution by deviation and notional reconciliation; the BTC-backed 2x
+design described in the body of this paper is the superseded legacy MVP.
 The design openly owns its limits: limited upside, decay in
 a sideways market and risk of going to zero in a strong rise. It is an educational skeleton
 to be tested, audited and only then — if it passes everything — taken to a

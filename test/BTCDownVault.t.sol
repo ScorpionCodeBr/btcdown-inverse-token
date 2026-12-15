@@ -1681,6 +1681,27 @@ contract BTCDownVaultTest is Test {
         assertEq(vault.currentNavUsd(), 179_850e18, "NAV 134,850 + 45,000 = 179,850");
         assertEq(adapter.shortNotionalUsd(), 359_700e18, "short resized to 2x the NAV");
     }
+
+    // ------------------------------------- notional reconciliation (2026-12-15)
+    function testReconciliacaoDeNotional() public {
+        // No holders, no short: nothing to reconcile.
+        assertEq(vault.targetShortNotionalUsd(), 0, "target is zero with no NAV");
+        assertEq(vault.notionalDriftBps(), 0, "no drift with no short and no NAV");
+
+        _depositOneBtc(); // NAV US$ 90,000, short 2x = US$ 180,000
+        assertEq(vault.targetShortNotionalUsd(), 180_000e18, "target is 2x the NAV in the legacy MVP");
+        assertEq(vault.notionalDriftBps(), 0, "synchronous adapter: actual equals target after deposit");
+
+        // BTC halves: NAV US$ 135,000, target US$ 270,000, actual still
+        // US$ 180,000 -- drift is 90,000/270,000 = 3,333 bps (floor).
+        _setPrice(PRICE_45K);
+        assertEq(vault.targetShortNotionalUsd(), 270_000e18, "target follows the moved NAV");
+        assertEq(vault.notionalDriftBps(), 3333, "drift flags the stale notional before any rebalance");
+
+        vault.rebalance();
+        assertEq(adapter.shortNotionalUsd(), 270_000e18, "rebalance resizes to the target");
+        assertEq(vault.notionalDriftBps(), 0, "drift back to zero after rebalancing");
+    }
 }
 
 /// @notice 18-decimal mintable token: stands in for tBTC (18 decimals),

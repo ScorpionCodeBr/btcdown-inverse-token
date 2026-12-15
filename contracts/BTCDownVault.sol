@@ -375,6 +375,33 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
         return (currentNavUsd() * 1e18) / supply;
     }
 
+    /// @notice Target short notional in USD (18 decimals) for the current NAV.
+    /// @dev Notional reconciliation (approved direction, 2026-12-15): the
+    ///      accounting must be checked against the notional the venue
+    ///      actually holds, never assumed. In this legacy MVP the target is
+    ///      `SHORT_MULTIPLIER` times the NAV; the approved redesign keeps
+    ///      the same reconciliation against its 1x target.
+    function targetShortNotionalUsd() public view returns (uint256) {
+        return SHORT_MULTIPLIER * currentNavUsd();
+    }
+
+    /// @notice Drift between the venue's actual short notional and the
+    ///         target, in bps of the target (10,000 = 100%).
+    /// @dev Zero right after a deposit/rebalance on a synchronous adapter;
+    ///      it grows as the price moves the NAV away from the open notional
+    ///      and, on an async venue, while an adjustment order is pending or
+    ///      after one fails. A closed short against a positive NAV reads
+    ///      10,000 (the whole hedge is missing). If the target is zero
+    ///      (no holders, or a zero NAV) any open notional also reads
+    ///      10,000, and no open notional reads 0.
+    function notionalDriftBps() public view returns (uint256) {
+        uint256 target = targetShortNotionalUsd();
+        uint256 actual = perpAdapter.shortNotionalUsd();
+        if (target == 0) return actual == 0 ? 0 : BPS_DENOMINATOR;
+        uint256 diff = actual > target ? actual - target : target - actual;
+        return (diff * BPS_DENOMINATOR) / target;
+    }
+
     // ------------------------------------------------------------------ internal settlement
     /// @notice Realizes the PnL and the funding up to the current price: records the live NAV
     ///         as the new `storedNavUsd` and resets `referencePrice` to the

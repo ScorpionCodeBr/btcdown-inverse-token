@@ -1,5 +1,15 @@
 # Economics — BTCDOWN Inverse
 
+> **Approved direction (2026-12-15):** USDC collateral with a **1x short**
+> (unleveraged -1x exposure), weekly batching, lazy settlement, maker
+> execution by deviation and notional reconciliation. The formulas below
+> are the legacy MVP's (BTC collateral, 2x short, daily reset) and are
+> superseded as the product design: under the approved direction the
+> collateral leg is flat in dollars, so `NAV(P) = NAV0 * (2 - P/P0)` over
+> a weekly period, the zero/liquidation boundary is a +100% rise in the
+> period (not ~+50%), and the depeg/exit-swap stresses (scenarios 25-26)
+> become first-class costs. The legacy numbers stay as measured evidence.
+
 ## Target
 
 -1x the daily return of BTC. DOWN rises when BTC falls and falls when BTC

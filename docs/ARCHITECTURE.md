@@ -1,5 +1,14 @@
 # Architecture — BTCDOWN Inverse
 
+> **Approved direction (2026-12-15):** USDC collateral, 1x short target,
+> weekly batching, lazy settlement, maker execution by deviation and
+> notional reconciliation. This document describes the legacy MVP
+> (BTC collateral, 2x short, full settlement on every operation), which is
+> superseded as a product design; the redesign checklist is in
+> `docs/ROADMAP.md`. The one approved-direction piece already in the
+> legacy code is the reconciliation check:
+> `targetShortNotionalUsd()` / `notionalDriftBps()`.
+
 ## Overview
 
 The system has 4 parts: the DOWN token, the vault, the oracle and the perp adapter.
@@ -284,16 +293,11 @@ false positives, triaged one by one:
 
 ## Deferred decisions (not invented here)
 
-Real GMX/Hyperliquid adapter,
-governance with timelock and audit. How to pay for settlement on a real perp
-is also deferred: settle lazily or only partially, or price the
-full-turnover costs into the model — the 0.10% flow fees do not fund
-rebalance costs paid from the NAV (see `docs/RISKS.md` §5). How to handle
-async execution is also deferred: the vault assumes `adjustShort` takes
-effect synchronously and never reconciles the real notional, so a real
-adapter must define what "pending" or "failed" adjustment means for the
-NAV before the next mint/redeem (see `docs/RISKS.md` §5 and TODO 7 of
-`GMXAdapter`). TWAP or price averaging on the oracle
-is also deferred: today the vault uses the primary source's spot price, with
-1-hour freshness and maximum 1% divergence between the two sources (see
-`docs/RISKS.md` §4). See `docs/ROADMAP.md`.
+Decided 2026-12-15 (no longer deferred): USDC collateral, 1x target,
+weekly batching, lazy settlement, maker execution by deviation and
+notional reconciliation — see the banner above and `docs/ROADMAP.md`.
+Still deferred: the venue choice itself (on execution quality, including
+the margin custody/bridge path and its halt fallback), governance with
+timelock, audit, and TWAP or price averaging on the oracle (today the
+vault uses the primary source's spot price, with 1-hour freshness and
+maximum 1% divergence between the two sources — see `docs/RISKS.md` §4).
