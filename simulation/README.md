@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 165 scenarios in the
-terminal (26 core scenarios computed here, 27–165 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 166 scenarios in the
+terminal (26 core scenarios computed here, 27–166 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4255,6 +4255,47 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T152_c-taker-alto.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 152).
+
+166. T153 stress-correlated c (spread opens in
+   stress) under alpha < 2 (tese radical T153,
+   added 2026-12-15): not computed by
+   `simulate.py` — cross-referenced from
+   `sim_t153_c_estresse.py` /
+   `results_t153_c_estresse.csv` and printed as
+   Scenario 166. Closes the T152 caveat at the
+   same unconditional mean: cbar = 10 bps with
+   c_t = cbar*((1-w) + w*|r_t|/E|r|) (LIN) or
+   cbar*((1-w) + w*r_t^2/E[r^2]) (QUAD), w in
+   {0, 1 LIN, 1 QUAD}; pairs BT9D15, BT9D20
+   (anchor) and BT9D25 UT675, UT45 on
+   BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50,
+   plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent 0.08 (G08), m = 10% of NAV,
+   p in {0, 0.5} (P00/P50), n in {1, 4} slices
+   (redundant cells not simulated), over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The
+   prediction inverts: at the same mean, stress
+   correlation widens the anchor advantage over
+   L1 from US$ 3,957 (fixed) to US$ 4,113 (LIN)
+   and US$ 4,239 (QUAD) median, paired QUAD gain
+   +US$ 197 median and positive in 72/72 cells,
+   because L1 turnover also scales with |r|.
+   Anchor NAV loss vs fixed is US$ 128/235
+   median (LIN/QUAD) vs US$ 247/445 for L1 —
+   effective c ~17/23 bps for the anchor at a
+   10 bps mean, so quote effective c, not the
+   mean (M4). UT45 without separation in all
+   three c forms (median -US$ 88/-95/-119 — sign
+   oscillated across seeds 134-153); s* nearly
+   invariant to c form; cap unmoved. Decide with
+   T26, T36, T90-T152 and the section-10 package.
+   Full analysis in `teses-radicais/T153_c-estresse.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 153).
 
 ## Limitations
 
