@@ -2,6 +2,8 @@
 pragma solidity ^0.8.20;
 
 import "../interfaces/ILazyPerpAdapter.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /// @title MockLazyPerpAdapter — synchronous mock of the lazy-settlement adapter
 /// @notice Implements `docs/LAZY_SETTLEMENT.md` §§1–5 for vault tests of the
@@ -27,6 +29,14 @@ import "../interfaces/ILazyPerpAdapter.sol";
 ///      permissionless, like `MockPerpAdapter.setPendingFunding`; only the
 ///      vault can call `resizeShort`/`closeAll`. No mainnet, no real money.
 contract MockLazyPerpAdapter is ILazyPerpAdapter {
+    using SafeERC20 for IERC20;
+
+    /// @notice Collateral token held as margin (6 decimals). Set once by
+    ///         the test harness; margin transfers move real mock tokens so
+    ///         vault cash accounting stays coherent. Transfers convert at
+    ///         par (venue margins as if q = 1 — the depeg gap of
+    ///         `docs/REDESIGN_USDC_1X.md` §4, stated not modelled).
+    IERC20 public collateral;
     address public immutable vault;
     /// @notice Deltas within this band (USD, 18 dec) are a no-op (spec §3).
     ///         A parameter fixed at construction, never silently defaulted
@@ -45,6 +55,8 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     uint256 private _nextOrderId = 1;
 
     error OnlyVault();
+    error CollateralNotSet();
+    error WithdrawAboveAvailable();
     error ZeroAddress();
     error ZeroMarkPrice();
     error InsufficientMargin();
@@ -190,7 +202,25 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         return (realizedPnlUsd, fundingSettledUsd);
     }
 
+    function depositMarginUsd(uint256 amountUsd) external override onlyVault {
+        if (address(collateral) == address(0)) revert CollateralNotSet();
+        collateral.safeTransferFrom(vault, address(this), amountUsd / 1e12);
+        _marginUsd += amountUsd;
+    }
+
+    function withdrawMarginUsd(uint256 amountUsd) external override onlyVault {
+        if (address(collateral) == address(0)) revert CollateralNotSet();
+        if (amountUsd > this.availableMarginUsd()) revert WithdrawAboveAvailable();
+        _marginUsd -= amountUsd;
+        collateral.safeTransfer(vault, amountUsd / 1e12);
+    }
+
     // --- Test hooks (permissionless, mock only) ---
+
+    function setCollateral(address collateral_) external {
+        collateral = IERC20(collateral_);
+    }
+
 
     function setMarkPrice(uint256 price) external {
         _markPrice = price;

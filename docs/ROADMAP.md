@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 144 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 146 with the RPC set.
+  Current suite (last verified 2026-12-15): 165 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 167 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -125,9 +125,13 @@
 > - [ ] Vault accounting for dollar collateral (6-decimal stablecoin) and
 >   a 1x target: NAV formula, mint/redemption denomination and the exit
 >   swap back to BTC, with depeg handling stated (scenarios 25-26).
->   Specified in `docs/REDESIGN_USDC_1X.md` (2026-12-15); implementation
->   and the two open sub-decisions there (depeg deposit-pause threshold,
->   default payout asset) remain.
+>   Specified in `docs/REDESIGN_USDC_1X.md` (2026-12-15); vault
+>   accounting implemented 2026-12-15 in `contracts/BTCDownVaultV2.sol`
+>   (6-decimal check, single NAV identity with depeg-marked signed cash,
+>   1x target, fees to NAV; 10 tests with the batch item below, suite
+>   165 pass / 1 skipped). The two open sub-decisions there (depeg
+>   deposit-pause threshold, default payout asset) and the exit swap
+>   remain.
 > - [ ] Weekly batch window for deposits/redemptions/settlement, with the
 >   deviation trigger able to pull a maker adjustment forward.
 >   Specified in `docs/WEEKLY_BATCH.md` (2026-12-15): 7-day epochs with
@@ -137,8 +141,13 @@
 >   flows, netting before any transfer, delta-only resize, reconcile-
 >   before-release, permissionless settlement crank, deviation
 >   adjustment that never settles flows early, and the stale-oracle /
->   missed-batch / terminal-NAV / depeg edge cases. Implementation
->   and the cutoff/deviation parameter values remain.
+>   missed-batch / terminal-NAV / depeg edge cases. Queue, cutoff,
+>   escrow segregation, permissionless settlement, netting, claims and
+>   terminal refunds implemented 2026-12-15 in
+>   `contracts/BTCDownVaultV2.sol` against the synchronous mock
+>   (worked example pinned: supply 910, NAV US$ 136,500, delta
+>   +US$ 91,500). The deviation trigger, async two-phase release and
+>   the cutoff/deviation parameter values remain.
 > - [ ] Lazy settlement in the adapter interface: unrealized PnL and
 >   accrued funding in the NAV, delta-only trades, no full close/reopen
 >   per operation.
@@ -161,7 +170,9 @@
 >   §3 examples, bucket-move NAV invariance, dust no-op, delta from the
 >   actual notional and close-exactly-once; suite 155 pass / 1 skipped).
 >   The mock fills synchronously, so async pending/partial-fill behaviour
->   remains the real adapter's; vault integration and the
+>   remains the real adapter's. Vault integration done 2026-12-15
+>   (`BTCDownVaultV2` settles against the mock; margin deposit/withdraw
+>   added to the interface for the §4 cash waterfall); the
 >   dust/margin-buffer parameter values remain.
 > - [ ] Maker-by-deviation execution with an explicit non-fill policy
 >   (how long an order may rest, when it is repriced or escalated).

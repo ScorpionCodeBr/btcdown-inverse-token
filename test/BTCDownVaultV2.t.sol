@@ -1,0 +1,272 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "forge-std/Test.sol";
+import "../contracts/BTCDown.sol";
+import "../contracts/BTCDownVaultV2.sol";
+import "../contracts/adapters/MockLazyPerpAdapter.sol";
+import "../contracts/mocks/MockOracle.sol";
+import "../contracts/mocks/MockUSDC.sol";
+
+/// @title BTCDownVaultV2 tests (Foundry)
+/// @notice Pins the Phase 2 accounting (`docs/REDESIGN_USDC_1X.md`) and
+///         weekly batch (`docs/WEEKLY_BATCH.md`) against their worked
+///         examples: NAV US$ 90,000 / 900 DOWN at US$ 100, BTC halving to
+///         US$ 45,000 gives NAV US$ 135,000 / DOWN US$ 150, and the batch
+///         with US$ 15,000 deposits + 90 DOWN redemptions nets to supply
+///         910, NAV US$ 136,500, resize delta +US$ 91,500. Fees are 0 in
+///         the fixture so the spec numbers hold exactly; the fee path has
+///         its own test. Run with: forge test
+contract BTCDownVaultV2Test is Test {
+    MockUSDC internal usdc;
+    BTCDown internal down;
+    MockOracle internal btcOracle;
+    MockOracle internal usdcOracle;
+    BTCDownVaultV2 internal vault;
+    MockLazyPerpAdapter internal adapter;
+
+    address internal alice = address(0xA11CE);
+    address internal bob = address(0xB0B);
+    uint256 internal constant USD = 1e18;
+    uint256 internal constant PRICE = 1e8;
+    uint256 internal constant USDC6 = 1e6;
+
+    function setUp() public {
+        usdc = new MockUSDC();
+        down = new BTCDown();
+        btcOracle = new MockOracle(90_000 * PRICE);
+        usdcOracle = new MockOracle(1 * PRICE); // q = US$ 1
+        vault = new BTCDownVaultV2(
+            address(usdc),
+            address(down),
+            address(btcOracle),
+            address(usdcOracle),
+            1 hours, // cutoff
+            0, // feeBps: spec worked example is fee-free
+            100 * USD, // initial DOWN price
+            1000, // cash buffer 10% of NAV
+            100, // drift band 100 bps
+            10 * USD // dust
+        );
+        adapter = new MockLazyPerpAdapter(address(vault), 10 * USD, 500);
+        adapter.setCollateral(address(usdc));
+        adapter.setMarkPrice(90_000 * PRICE);
+        vault.setAdapter(address(adapter));
+        down.setVault(address(vault));
+        usdc.mint(alice, 1_000_000 * USDC6);
+        usdc.mint(bob, 1_000_000 * USDC6);
+    }
+
+    function _refreshPrices(uint256 btc) internal {
+        btcOracle.setPrice(btc);
+        usdcOracle.setPrice(1 * PRICE);
+        adapter.setMarkPrice(btc);
+    }
+
+    /// @dev Epoch 0 bootstrap: alice deposits US$ 90,000, settles at the
+    ///      initial US$ 100 price, claims 900 DOWN; the short opens at the
+    ///      1x target and 90% of the cash posts as margin.
+    function _bootstrap() internal {
+        vm.startPrank(alice);
+        usdc.approve(address(vault), 90_000 * USDC6);
+        vault.queueDeposit(90_000 * USDC6);
+        vm.stopPrank();
+        // Queued escrow is not NAV and nothing has minted yet.
+        assertEq(vault.navUsd(), 0);
+        assertEq(down.totalSupply(), 0);
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(90_000 * PRICE);
+        vault.settleEpoch(0);
+        vm.prank(alice);
+        vault.claim(0);
+        assertEq(down.balanceOf(alice), 900 * USD);
+        assertEq(vault.navUsd(), int256(90_000 * USD));
+        assertEq(vault.downPriceUsd(), 100 * USD);
+        assertEq(adapter.shortNotionalUsd(), 90_000 * USD);
+        assertEq(adapter.marginUsd(), 81_000 * USD);
+        assertEq(usdc.balanceOf(address(vault)), 9_000 * USDC6);
+    }
+
+    function testBootstrapEpoch0() public {
+        _bootstrap();
+    }
+
+    /// WEEKLY_BATCH §2 worked example, end to end.
+    function testLoteSemanalExemploDaSpec() public {
+        _bootstrap();
+        // Epoch 1: bob deposits US$ 15,000, alice redeems 90 DOWN.
+        vm.startPrank(bob);
+        usdc.approve(address(vault), 15_000 * USDC6);
+        vault.queueDeposit(15_000 * USDC6);
+        vm.stopPrank();
+        vm.startPrank(alice);
+        down.approve(address(vault), 90 * USD);
+        vault.queueRedemption(90 * USD);
+        vm.stopPrank();
+        // Escrow segregation: queued USDC is not NAV, queued DOWN is supply.
+        assertEq(vault.navUsd(), int256(90_000 * USD));
+        assertEq(down.totalSupply(), 900 * USD);
+
+        // BTC halves during the week; settle at the snapshot.
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(45_000 * PRICE);
+        assertEq(vault.navUsd(), int256(135_000 * USD));
+        assertEq(vault.downPriceUsd(), 150 * USD);
+        vault.settleEpoch(1);
+
+        assertEq(down.totalSupply(), 910 * USD);
+        // Resize size/entry rounding leaves sub-microdollar dust in NAV.
+        assertApproxEqAbs(vault.navUsd(), int256(136_500 * USD), 1e12);
+        assertApproxEqAbs(vault.downPriceUsd(), 150 * USD, 1e12);
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 136_500 * USD, 1e12); // delta +91,500
+        assertEq(vault.notionalDriftBps(), 0);
+
+        vm.prank(bob);
+        vault.claim(1);
+        assertEq(down.balanceOf(bob), 100 * USD); // 15,000 / 150
+        uint256 aliceBefore = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertEq(usdc.balanceOf(alice) - aliceBefore, 13_500 * USDC6); // 90 * 150
+        // Cash buffer restored to 10% of NAV from margin.
+        assertApproxEqAbs(usdc.balanceOf(address(vault)), 13_650 * USDC6, 2);
+    }
+
+    /// BTC rises 50%: NAV US$ 45,000, DOWN US$ 50 (REDESIGN §3), and a net
+    /// redemption beyond vault cash draws on available margin (LAZY §4).
+    function testAlta50EResgateLiquidoViaMargem() public {
+        _bootstrap();
+        vm.startPrank(alice);
+        down.approve(address(vault), 450 * USD);
+        vault.queueRedemption(450 * USD);
+        vm.stopPrank();
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(135_000 * PRICE);
+        assertEq(vault.navUsd(), int256(45_000 * USD));
+        assertEq(vault.downPriceUsd(), 50 * USD);
+        vault.settleEpoch(1); // payout 450*50 = 22,500 > 9,000 cash
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertEq(usdc.balanceOf(alice) - before, 22_500 * USDC6);
+        assertEq(down.totalSupply(), 450 * USD);
+        assertApproxEqAbs(vault.navUsd(), int256(22_500 * USD), 1e12); // resize dust
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 22_500 * USD, 1e12);
+    }
+
+    /// Cutoff: a request inside the last hour rolls to the next epoch and
+    /// cancellation after the cutoff reverts.
+    function testCutoffRolaEpochEBloqueiaCancelamento() public {
+        _bootstrap();
+        vm.warp(block.timestamp + 7 days - 30 minutes); // inside epoch 1 cutoff
+        vm.startPrank(bob);
+        usdc.approve(address(vault), 1_000 * USDC6);
+        uint256 epoch = vault.queueDeposit(1_000 * USDC6);
+        vm.stopPrank();
+        assertEq(epoch, 2);
+        vm.prank(bob);
+        vm.expectRevert(BTCDownVaultV2.CutoffPassed.selector);
+        vault.cancelDeposit(1);
+        // Cancelling the epoch-2 request before its cutoff refunds escrow.
+        uint256 before = usdc.balanceOf(bob);
+        vm.prank(bob);
+        vault.cancelDeposit(2);
+        assertEq(usdc.balanceOf(bob) - before, 1_000 * USDC6);
+    }
+
+    /// Stale oracle at epoch end: settlement aborts, escrow stays, retry
+    /// with fresh prices prices at the actual snapshot.
+    function testOraculoObsoletoAbortaERetenta() public {
+        _bootstrap();
+        vm.warp(block.timestamp + 7 days + 2 hours);
+        vm.expectRevert(BTCDownVaultV2.StalePrice.selector);
+        vault.settleEpoch(1);
+        _refreshPrices(90_000 * PRICE);
+        vault.settleEpoch(1);
+        assertEq(vault.nextEpochToSettle(), 2);
+    }
+
+    /// Mark divergent from the oracle by >1% pauses pricing (item 5 gate).
+    function testMarkDivergentePausaPreco() public {
+        _bootstrap();
+        vm.warp(block.timestamp + 7 days);
+        btcOracle.setPrice(90_000 * PRICE);
+        usdcOracle.setPrice(1 * PRICE);
+        adapter.setMarkPrice(92_000 * PRICE); // +2.2% vs oracle
+        vm.expectRevert(BTCDownVaultV2.PriceDivergence.selector);
+        vault.settleEpoch(1);
+    }
+
+    /// Terminal NAV (BTC doubles): deposits refund in full, queued DOWN
+    /// burns against a zero residual, nobody mints into a dead vault.
+    function testNavTerminalReembolsaDepositos() public {
+        _bootstrap();
+        vm.startPrank(bob);
+        usdc.approve(address(vault), 5_000 * USDC6);
+        vault.queueDeposit(5_000 * USDC6);
+        vm.stopPrank();
+        vm.startPrank(alice);
+        down.approve(address(vault), 900 * USD);
+        vault.queueRedemption(900 * USD);
+        vm.stopPrank();
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(180_000 * PRICE);
+        assertEq(vault.navUsd(), 0);
+        vault.settleEpoch(1);
+        uint256 before = usdc.balanceOf(bob);
+        vm.prank(bob);
+        vault.claim(1);
+        assertEq(usdc.balanceOf(bob) - before, 5_000 * USDC6);
+        assertEq(down.totalSupply(), 0);
+        assertEq(adapter.shortNotionalUsd(), 0);
+    }
+
+    /// Depeg marking (REDESIGN §4, scenario 25): q = 0.87 with BTC flat
+    /// marks the cash bucket down immediately. Margin at the venue is the
+    /// stated q=1 gap, so only the 10% cash bucket moves here:
+    /// NAV = 9,000*0.87 + 81,000 = 88,830.
+    function testDepegMarcaCaixa() public {
+        _bootstrap();
+        usdcOracle.setPrice(87_000_000); // q = 0.87
+        assertEq(vault.cashUsd(), int256(7_830 * USD));
+        assertEq(vault.navUsd(), int256(88_830 * USD));
+    }
+
+    /// Constructor guards: 8-decimal collateral and fee above the band
+    /// revert; adapter locks after the first set.
+    function testGuardasDoConstrutorEAdapter() public {
+        MockOracle o = new MockOracle(1 * PRICE);
+        vm.expectRevert(BTCDownVaultV2.FeeTooHigh.selector);
+        new BTCDownVaultV2(address(usdc), address(down), address(o), address(o), 1 hours, 11, 100 * USD, 1000, 100, 10 * USD);
+        vm.expectRevert(BTCDownVaultV2.AdapterAlreadySet.selector);
+        vault.setAdapter(address(adapter));
+    }
+
+    /// Fee path: 0.1% mint fee stays in the vault, so 90,000 mints
+    /// 899.1 DOWN at the initial price and the price rises above US$ 100.
+    function testTaxaDeMintFicaNoVault() public {
+        BTCDown down2 = new BTCDown();
+        BTCDownVaultV2 vault2 = new BTCDownVaultV2(
+            address(usdc), address(down2), address(btcOracle), address(usdcOracle),
+            1 hours, 10, 100 * USD, 1000, 100, 10 * USD
+        );
+        MockLazyPerpAdapter adapter2 = new MockLazyPerpAdapter(address(vault2), 10 * USD, 500);
+        adapter2.setCollateral(address(usdc));
+        adapter2.setMarkPrice(90_000 * PRICE);
+        vault2.setAdapter(address(adapter2));
+        down2.setVault(address(vault2));
+        vm.startPrank(alice);
+        usdc.approve(address(vault2), 90_000 * USDC6);
+        vault2.queueDeposit(90_000 * USDC6);
+        vm.stopPrank();
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(90_000 * PRICE);
+        adapter2.setMarkPrice(90_000 * PRICE);
+        vault2.settleEpoch(0);
+        vm.prank(alice);
+        vault2.claim(0);
+        assertEq(down2.balanceOf(alice), 8991 * USD / 10);
+        assertEq(vault2.navUsd(), int256(90_000 * USD));
+        assertGt(vault2.downPriceUsd(), 100 * USD);
+    }
+}

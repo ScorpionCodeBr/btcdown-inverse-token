@@ -96,6 +96,23 @@ interface ILazyPerpAdapter {
     ///         notional is only what `shortNotionalUsd()` later reads.
     function resizeShort(uint256 targetNotionalUsd) external returns (uint256 orderId);
 
+    /// @notice Posts stablecoin margin from the vault to the venue
+    ///         (spec §4: cash moves for margin safety and to fund the
+    ///         hedge). Transfers `amountUsd` worth of collateral (USD,
+    ///         18 dec) from the vault and raises the margin bucket by the
+    ///         same amount — a bucket move inside `collateralUsd`, NAV
+    ///         unchanged. Vault only.
+    function depositMarginUsd(uint256 amountUsd) external;
+
+    /// @notice Withdraws stablecoin margin from the venue back to the
+    ///         vault (spec §4: net batch payout beyond vault cash draws on
+    ///         available margin before any partial decrease). Transfers
+    ///         `amountUsd` worth of collateral (USD, 18 dec) to the vault
+    ///         and lowers the margin bucket by the same amount — NAV
+    ///         unchanged. Must revert above `availableMarginUsd()`: margin
+    ///         backing the open short is not withdrawable cash. Vault only.
+    function withdrawMarginUsd(uint256 amountUsd) external;
+
     /// @notice Emergency full close (spec §3): realizes all PnL and funding
     ///         exactly once — funding already credited to margin is not
     ///         settled again — deducts pending fees, and leaves notional,
