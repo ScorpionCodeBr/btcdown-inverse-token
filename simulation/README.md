@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 163 scenarios in the
-terminal (26 core scenarios computed here, 27–163 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 164 scenarios in the
+terminal (26 core scenarios computed here, 27–164 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4184,6 +4184,41 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    and the section-10 package. Full analysis in
    `teses-radicais/T150_n128-alfa.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 150).
+
+164. T151 maker rebate (c < 0) under alpha < 2
+   (tese radical T151, added 2026-12-15): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t151_rebate_maker.py` /
+   `results_t151_rebate_maker.csv` and printed as
+   Scenario 164. Closes the maker-rebate caveat
+   open since T127 (c fixed at 10 bps taker in
+   T127-T150): pairs BT9D15, BT9D20 (anchor) and
+   BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+   BT9D20, under LIN/QUAD correlated gas at Fbar
+   US$ 10/50, c in {-5, 0, 10} bps linear on
+   turnover plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent 0.08 (G08), m = 10% of NAV,
+   p in {0, 0.5} (P00/P50), n in {1, 4} slices
+   (redundant cells not simulated), over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The rebate
+   pays whoever turns over more (L1 median
+   turnover ~US$ 430k vs anchor ~US$ 182k; NAV
+   gain from c=+10 to c=-5 bps is US$ 611 median
+   for L1 vs US$ 247 for the anchor), yet the
+   anchor advantage over L1 only falls from
+   US$ 3,918 to US$ 3,526 median (minimum
+   US$ 1,664 over the 72 cells at c=-5); slope
+   ~US$ 19-28/bp, implied breakeven rebate -115
+   to -224 bps. UT45 without separation at any c
+   (median -US$ 40 to -26 — sign oscillated
+   across seeds 134-151); s* invariant to c; cap
+   unmoved. Decide with T26, T36, T90-T150 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T151_rebate-maker.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 151).
 
 ## Limitations
 
