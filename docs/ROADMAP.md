@@ -158,6 +158,15 @@
 >   Implementation and the dust/margin-buffer parameter values remain.
 > - [ ] Maker-by-deviation execution with an explicit non-fill policy
 >   (how long an order may rest, when it is repriced or escalated).
+>   Specified in `docs/MAKER_EXECUTION.md` (2026-12-15): the fee
+>   saving is small against drift risk (3 bps break-even adverse
+>   drift at the simulation cost model), so rest windows are short
+>   with a mechanical reprice ladder toward the mark (never
+>   crossing it), escalation to taker under a slippage cap at a
+>   stated deadline, still-unfilled leaving reported drift with
+>   payouts unreleased, margin safety bypassing the ladder, and
+>   stale/divergent marks cancelling resting orders. Implementation
+>   and the parameter values remain.
 > - [ ] Notional reconciliation as a gate: drift beyond a stated band
 >   pauses mint/redemption pricing until the venue's actual notional is
 >   back in line or the NAV is restated from it.
