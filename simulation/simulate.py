@@ -845,6 +845,8 @@ T148_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t148_m_fino_gamma.csv")
 T149_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t149_gamma_zero.csv")
+T150_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t150_n128_alfa.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -9617,6 +9619,72 @@ def print_t149_comparison():
     print("Decide with T26, T36, T90-T148, section-10.")
 
 
+def print_t150_comparison():
+    """Scenario 163 — T150 n=128 slices, alpha < 2.
+
+    Numbers come from ``sim_t150_n128_alfa.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor) and
+    BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+    BT9D20, under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, c = 10 bps linear plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175),
+    gamma-equivalent 0.08 (G08), m = 10% of NAV,
+    p in {0, 0.5} (P00/P50), n in {1, 4, 8, 16,
+    32, 64, 128} slices; redundant cells not
+    simulated, breakeven s* per extra slice derived
+    per cell). The sixth doubling (64->128) is
+    worth ~1/3 of the fifth per extra order and
+    only cents, read back from
+    ``results_t150_n128_alfa.csv``.
+    Full analysis in ``teses-radicais/T150_n128-alfa.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 150).
+    """
+    print("\n== Scenario 163 — T150: n=128 slices, alpha < 2 ==")
+    print("sixth doubling worth cents per extra order;")
+    print("decide n in {4, 8, 16} by quoted s (M4).")
+    print("Source: sim_t150_n128_alfa.py /")
+    print("results_t150_n128_alfa.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T150_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t150_n128_alfa.csv not found — run sim_t150_n128_alfa.py to generate it.")
+        return
+    wanted = [
+        ("T150-GEOM-LIN-F50A150M10P00G08N128-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 p=0 n=128 anchor US$ (extra=saved)"),
+        ("T150-GEOM-LIN-F50A175M10P00G08N128-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 p=0 n=128 anchor US$ (extra=saved)"),
+        ("T150-GEOM-LIN-F50A150M10P50G08N128-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 p=.5 n=128 anchor US$ (extra=saved)"),
+        ("T150-GEOM-LIN-F50A175M10P50G08N128-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 p=.5 n=128 anchor US$ (extra=saved)"),
+        ("T150-GEOM-LIN-F50A150M10P00G08N64-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 p=0 n=64 anchor US$ (extra=saved)"),
+        ("T150-GEOM-LIN-F50A175M10P00G08N64-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 p=0 n=64 anchor US$ (extra=saved)"),
+        ("T150-MIN25-QUAD-F10A150M10P50G08N128-W10L10BT9D15UT675M", "MIN25 maxdev A150 p=.5 n=128 BT9D15UT675 (extra=p90)"),
+        ("T150-MIN25-QUAD-F10A150M10P50G08N128-W10L10BT9D25UT675M", "MIN25 maxdev A150 p=.5 n=128 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t150_n128_alfa.csv: {', '.join(missing)} — re-run sim_t150_n128_alfa.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: beyond n=16 slicing pays cents;")
+    print("quote the whole impact curve (M4).")
+    print("Decide with T26, T36, T90-T149, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -10449,6 +10517,8 @@ def main():
     print_t148_comparison()
     # Scenario 162 — T149 gamma=0 exact under alpha < 2 (cross-referenced from sim_t149_gamma_zero.py)
     print_t149_comparison()
+    # Scenario 163 — T150 n=128 slices under alpha < 2 (cross-referenced from sim_t150_n128_alfa.py)
+    print_t150_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

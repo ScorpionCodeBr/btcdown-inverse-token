@@ -5788,6 +5788,52 @@ NAV).
 Decidir junto com a T26, T36, T90–T148 e o
 pacote §10.
 
+## Tese 150 — n = 128 fatias, expoente α < 2 (tese radical, 2026-12-15)
+
+Arquivo: `teses-radicais/T150_n128-alfa.md`;
+números de `simulation/sim_t150_n128_alfa.py`
+(self-checks OK, semente fixa 150), cenário 163
+cruza os mesmos números. Nada aplicado ao contrato.
+
+Fecha a ressalva da T149 (n = 128 fora da grade
+sob α < 2): pares BT9D15, BT9D20 (âncora) e BT9D25
+em UT675, UT45 nos pares BT9D20/BT9D25 e A75 no
+BT9D20, sob gas LIN/QUAD a F̄ ∈ {10; 50}
+US$/chamada, c = 10 bps linear mais impacto
+γ·m^(2−α)·NAV·x^α·(p + (1−p)/n^(α−1)) com
+α ∈ {1,5; 1,75} (A150/A175), γ-eq = 0,08 (G08),
+m = 10%, p ∈ {0; 0,5} (P00/P50),
+n ∈ {1; 4; 8; 16; 32; 64; 128} fatias (células
+redundantes não simuladas), GEOM, MIN25 e FIXO
+(média 30), em 2.000 caminhos AR(1) de 90 dias por
+forma. A sexta dobra vale ~1/3 da quinta por ordem
+extra e só centavos: s* marginal 64→128 mediano
+US$ 0,06 (A150) / US$ 0,04 (A175) a p = 0,
+US$ 0,04/0,02 a p = 0,5, acrescentando só
+~US$ 35–59 à economia de 90 dias; s* médio a
+n = 128 de US$ 0,81/0,98. Vantagem da âncora sobre
+o L1 acima de ~US$ 3,2 mil nas 26 combinações
+α × p/n. UT45 sem separação na âncora (diferença
+mediana −US$ 152 a −US$ 12, 0/26 positivas —
+sinal oscilando entre as sementes 134–150). Teto
+imóvel (D15 312/312, D25 0/312, p90 14,9%/24,7%
+do NAV).
+
+### Recomendação: BT9D20UT675 segue — decidir n ∈ {4; 8; 16} pelo s cotado contra o marginal de cada dobra; n = 32 só se a ordem extra for praticamente grátis e n ≥ 64 nem isso (janela longa não modelada domina); banda/teto se justificam pelo gas/chamadas; teto D15/D20 pela promessa declarada
+
+### O que o responsável pelo projeto precisa decidir (Tese 150)
+
+1. Aceita fechar a pergunta do n em toda a grade
+   (além de 16 fatias o retorno é centavos) e
+   decidir n ∈ {4; 8; 16} pelo custo s cotado na
+   venue (M4)?
+2. Aceita esta grade (α de 1,5 a 1,75, γ-eq =
+   0,08, n até 128) como fecho da ressalva da
+   T149, ou a decisão espera a curva cotada?
+
+Decidir junto com a T26, T36, T90–T149 e o
+pacote §10.
+
 ## Decisões em aberto — checklist para o responsável pelo projeto
 
 
@@ -5937,6 +5983,7 @@ pacote §10.
 - [ ] **Tese 147 (γ muito baixo, abaixo de 0,005, sob α < 2):** a escala em γ extrapola duas ordens abaixo da base e o s* vira centavos — s* mediano da âncora a p = 0 de US$ 0,20/0,38 a γ = 0,001/0,002 (A150), economia total de fatiar a γ = 0,001 de só US$ 8,80/12,86 em 90 dias, e a vantagem da âncora segue acima de ~US$ 3,0 mil em toda combinação; UT45 negativo nesta semente (mediana −US$ 329 a −20 — sinal oscilando entre sementes) e teto imóvel. Fecha a ressalva do γ abaixo de 0,005 da T146 e cota a curva inteira e o custo s por ordem extra na venue (M4)? Decidir com a T26, T36, T90–T146 e o pacote §10.
 - [ ] **Tese 148 (m fino 7,5%/15% sob γ ≠ 0,08, α < 2):** a escala interior se confirma nos dois γ — razão s*(m)/s*(10%) da âncora de 0,853/0,828 a m = 7,5% e 1,237/1,246 a m = 15% (A150) contra 0,866/1,225 previstos, sem gradiente em γ, e a vantagem da âncora segue acima de ~US$ 3,2 mil em toda combinação; UT45 sem separação (mediana −US$ 179 a +US$ 69 — sinal oscilando entre sementes) e teto imóvel. Fecha a ressalva do m fino sob γ ≠ 0,08 da T147 e cota a curva inteira e o custo s por ordem extra na venue (M4)? Decidir com a T26, T36, T90–T147 e o pacote §10.
 - [ ] **Tese 149 (γ = 0 exato, α < 2):** invariância exata a α/p/n e s* = 0 nas 336 células BE — fatiar só paga se houver impacto; a banda vence o L1 mesmo sem impacto (US$ 1.283–4.956); UT45 sem separação (mediana −US$ 318 a +US$ 235 — sinal oscilando entre sementes) e teto imóvel. Fecha a ressalva do γ = 0 da T148 e cota o impacto antes do custo s por ordem extra na venue (M4)? Decidir com a T26, T36, T90–T148 e o pacote §10.
+- [ ] **Tese 150 (n = 128 fatias, α < 2):** sexta dobra vale ~1/3 da quinta e só centavos (s* marginal 64→128 US$ 0,06/0,04 a p = 0, razão 0,35/0,30; s* médio a n = 128 US$ 0,81/0,98); vantagem da âncora acima de ~US$ 3,2 mil em todo n; UT45 sem separação na âncora (mediana −US$ 152 a −US$ 12 — sinal oscilando entre sementes) e teto imóvel. Fecha a ressalva do n = 128 da T149 e decide n ∈ {4; 8; 16} pelo s cotado (M4)? Decidir com a T26, T36, T90–T149 e o pacote §10.
 
 
 
@@ -6082,3 +6129,4 @@ pacote §10.
 - **Tese 147 (γ muito baixo, abaixo de 0,005, sob α < 2):** criada e integrada 2026-12-15 — números verificados rodando `sim_t147_gamma_muito_baixo.py` (batem com `results_t147_gamma_muito_baixo.csv`, semente fixa 147, trocas medianas 3 nas três formas, fração de dias φ<0 de 48,9%/50,0%/50,0%, identidades do γ muito baixo em α = 1,5/1,75 — custo linear em γ com razão exata γ/0,08 inclusive 0,001/0,002, custo pelo fator p + (1−p)/n^(α−1), economia fracionária (1−p) exata, n = 1 qualquer p igual, p = 1 qualquer n igual, casamento exato a trade = m = 10% — em self-check, células redundantes não simuladas), cenário 160 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), m fino (7,5%/15%) sob γ ≠ 0,08, γ = 0 exato e n = 128 fora da grade e p estilizado, hedge parcial e preço durante o TWAP não modelados (marginal medido é teto), impacto como fração do NAV (capacidade T43), s* é razão de medianas e a razão s*(γ)/s*(0,08) é mediana de razões por célula — a γ ≤ 0,005 a economia absoluta é de dezenas de dólares e a razão fica ~20% abaixo da reta, leitura limitada pelo ruído —, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é o s* em centavos a γ ≤ 0,002, a vantagem da banda acima de US$ 3,0 mil em toda combinação e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–147, não é ranking.
 - **Tese 148 (m fino 7,5%/15% sob γ ≠ 0,08, α < 2):** criada e integrada 2026-12-15 — números verificados rodando `sim_t148_m_fino_gamma.py` (batem com `results_t148_m_fino_gamma.csv`, semente fixa 148, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0%/50,0%/50,0%, identidades do m fino em α = 1,5/1,75 — razão de custo entre m igual a (m/0,10)^(2−α) inclusive 7,5%/15% em qualquer γ, razão entre γ igual a γ/0,08, custo pelo fator p + (1−p)/n^(α−1), economia fracionária (1−p) exata, n = 1 qualquer p igual, p = 1 qualquer n igual, casamento exato a trade = m — em self-check, células redundantes não simuladas), cenário 161 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ = 0 exato, n = 128 e m entre 7,5% e 15% fora dos pontos medidos fora da grade e p estilizado, hedge parcial e preço durante o TWAP não modelados (marginal medido é teto), impacto como fração do NAV (capacidade T43), s* é razão de medianas e a razão s*(m)/s*(10%) é mediana de razões por célula — a γ = 0,01 as razões por célula variam muito, leitura limitada pelo ruído —, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, sinal robusto é a razão interior perto do previsto nos dois γ, a vantagem da banda acima de US$ 3,2 mil em toda combinação e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–148, não é ranking.
 - **Tese 149 (γ = 0 exato, α < 2):** criada e integrada 2026-12-15 — números verificados rodando `sim_t149_gamma_zero.py` (batem com `results_t149_gamma_zero.csv`, semente fixa 149, trocas medianas 3 nas três formas, fração de dias φ<0 de 51,1%/50,0%/50,0%, identidades em α = 1,5/1,75 — impacto identicamente zero a γ = 0 em qualquer α/trade/p/n, razão entre γ igual a γ/0,08, custo pelo fator p + (1−p)/n^(α−1), economia fracionária (1−p) exata a γ > 0, n = 1 qualquer p igual, p = 1 qualquer n igual, casamento exato a trade = m — em self-check, células redundantes não simuladas), cenário 162 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), γ = 0 é limite idealizado (venue real tem impacto/spread além do c linear; spread fixo entraria como s > 0 e reforçaria n = 1), n = 128, c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, a invariância a γ = 0 é identidade algébrica do modelo — o conteúdo medido é a vantagem da banda sem impacto e o UT45/teto nesse limite —, sinal robusto é s* = 0 exato, a vantagem da banda acima de US$ 1,2 mil sem impacto e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–149, não é ranking.
+- **Tese 150 (n = 128 fatias, α < 2):** criada e integrada 2026-12-15 — números verificados rodando `sim_t150_n128_alfa.py` (batem com `results_t150_n128_alfa.csv`, semente fixa 150, trocas medianas 3 nas três formas, fração de dias φ<0 de 50,0%/50,0%/50,0%, identidades em α = 1,5/1,75 — custo pelo fator p + (1−p)/n^(α−1) em n = 4/8/16/32/64/128, n = 1 qualquer p igual, p = 1 qualquer n igual, casamento exato a trade = m — em self-check, células redundantes não simuladas), cenário 163 cruza os mesmos números. Ressalvas: caminhos sintéticos AR(1) sem série real (M9), grade não é cotação de keeper/gas/venue (M4), c correlacionado com |r|, rebate maker, teto entre 15% e 25%, alvo só-teto entre 4,5% e 6,75% e piso entre 0,50 e 0,75 fora da grade, hedge parcial e movimento de preço durante o TWAP não modelados (marginal medido é teto, não piso), s* é razão de medianas e o marginal 64→128 é diferença de economias medianas — sinal robusto é o marginal de 64→128 na casa dos centavos nos dois α e nos dois p, a vantagem da banda acima de US$ 3,2 mil em toda combinação e o p90 imóvel — contagem de células do UT45 oscilou entre as sementes 134–150, não é ranking.

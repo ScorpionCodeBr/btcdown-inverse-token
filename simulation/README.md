@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 162 scenarios in the
-terminal (26 core scenarios computed here, 27–162 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 163 scenarios in the
+terminal (26 core scenarios computed here, 27–163 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4152,6 +4152,38 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    package. Full analysis in
    `teses-radicais/T149_gamma-zero.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 149).
+
+163. T150 n=128 slices under alpha < 2 (tese
+   radical T150, added 2026-12-15): not computed
+   by `simulate.py` — cross-referenced from
+   `sim_t150_n128_alfa.py` /
+   `results_t150_n128_alfa.csv` and printed as
+   Scenario 163. Closes T149's caveat (n=128
+   off-grid): pairs BT9D15, BT9D20 (anchor) and
+   BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+   BT9D20, under LIN/QUAD correlated gas at Fbar
+   US$ 10/50, c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent 0.08 (G08), m = 10% of NAV,
+   p in {0, 0.5} (P00/P50), n in {1, 4, 8, 16,
+   32, 64, 128} slices (redundant cells not
+   simulated), over 2,000 seeded synthetic 90-day
+   AR(1) paths per shape (GEOM/MIN25/FIXO, same
+   30-day mean). The sixth doubling is worth
+   ~1/3 of the fifth per extra order and only
+   cents: marginal s* 64->128 median US$ 0.06
+   (A150) / US$ 0.04 (A175) at p=0, US$ 0.04/0.02
+   at p=0.5, adding only ~US$ 35-59 to the 90-day
+   saving; average s* at n=128 is US$ 0.81/0.98.
+   Anchor advantage over L1 above ~US$ 3.2k in
+   all 26 alpha x p/n combinations; UT45 without
+   separation on the anchor (median -US$ 152 to
+   -12 — sign oscillated across seeds 134-150);
+   cap unmoved. Decide with T26, T36, T90-T149
+   and the section-10 package. Full analysis in
+   `teses-radicais/T150_n128-alfa.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 150).
 
 ## Limitations
 
