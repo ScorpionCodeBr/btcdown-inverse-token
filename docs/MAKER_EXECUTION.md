@@ -122,7 +122,7 @@ The parameter values above (deviation band, offset, rest windows,
 ladder length, slippage cap, dust threshold) are starting points to
 fix with venue measurements before code, not settled constants; each
 must be stated in code and docs when fixed. Also open: venue choice,
-the drift band value (item 5), the depeg deposit-pause threshold and
+the depeg deposit-pause threshold and
 default payout asset (`docs/REDESIGN_USDC_1X.md` §4–§5), launch
 limits, and anything about mainnet or real money. None of these
 blocks writing the execution state machine against §§2–4.

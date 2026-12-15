@@ -121,7 +121,10 @@ navUsd = collateralUsd            (stablecoin balance, marked per §4)
   pauses until the notional is back in line or the NAV is restated
   from the actual notional. The band value is a parameter to fix
   before adapter code, with the drift views (`notionalDriftBps()`)
-  as the measuring instrument.
+  as the measuring instrument. Specified in
+  `docs/RECONCILIATION_GATE.md` (2026-12-15), which separates the
+  accounting-mismatch gate (pauses pricing) from the hedge-drift gate
+  (gates post-resize release and, after restatement, new deposits).
 
 ## 7. What this spec does not decide
 

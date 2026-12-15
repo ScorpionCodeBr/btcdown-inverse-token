@@ -170,6 +170,16 @@
 > - [ ] Notional reconciliation as a gate: drift beyond a stated band
 >   pauses mint/redemption pricing until the venue's actual notional is
 >   back in line or the NAV is restated from it.
+>   Specified in `docs/RECONCILIATION_GATE.md` (2026-12-15): two gates,
+>   not one — an accounting mismatch (PnL cross-check, bucket sum,
+>   unknown orders, stale/divergent mark) pauses pricing and release
+>   with no owner override, while hedge drift (the normal state
+>   between resizes) gates only the post-resize release (starting band
+>   100 bps of target) and, after a permissionless restatement past a
+>   stated grace, new deposits until the hedge is back in band;
+>   redemptions keep settling at the restated NAV. Implementation and
+>   the parameter values remain. All five checklist items are now
+>   specified; implementation against the specs is what remains.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,
