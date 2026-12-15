@@ -125,6 +125,9 @@
 > - [ ] Vault accounting for dollar collateral (6-decimal stablecoin) and
 >   a 1x target: NAV formula, mint/redemption denomination and the exit
 >   swap back to BTC, with depeg handling stated (scenarios 25-26).
+>   Specified in `docs/REDESIGN_USDC_1X.md` (2026-12-15); implementation
+>   and the two open sub-decisions there (depeg deposit-pause threshold,
+>   default payout asset) remain.
 > - [ ] Weekly batch window for deposits/redemptions/settlement, with the
 >   deviation trigger able to pull a maker adjustment forward.
 > - [ ] Lazy settlement in the adapter interface: unrealized PnL and
