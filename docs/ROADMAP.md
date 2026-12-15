@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 213 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 215 with the RPC set.
+  Current suite (last verified 2026-12-15): 214 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 216 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -256,7 +256,12 @@
 >   claims now use the collateral mark q struck at pricing, not the
 >   claim-time q, so a later depeg cannot promise more units than the
 >   batch reserved. A real venue adapter, audit, testnet and mainnet
->   remain post-v1.0 work.
+>   remain post-v1.0 work. The local/emulated operational package
+>   followed 2026-12-15: `script/DeployV2.s.sol` wires the adopted
+>   design against the emulated venue (zero-config mocks, shipped
+>   defaults, mainnet guard, recorded sub-decisions left unset) with
+>   `docs/RUNBOOK_V2.md` for the weekly crank cadence and health
+>   checks (1 test, suite 214 pass / 1 skipped).
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,

@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "forge-std/Script.sol";
+import "forge-std/console.sol";
+import "../contracts/BTCDown.sol";
+import "../contracts/BTCDownVaultV2.sol";
+import "../contracts/adapters/MockLazyPerpAdapter.sol";
+import "../contracts/mocks/MockOracle.sol";
+import "../contracts/mocks/MockUSDC.sol";
+
+/// @title Local/emulated deploy of the adopted BTCDOWN redesign
+/// @notice USDC collateral (6 decimals), 1x short target, weekly batching.
+///         This is the operational package for the emulated venue only:
+///         the perp adapter deployed here is MockLazyPerpAdapter, so the
+///         result must never custody real money. It reverts on Ethereum
+///         mainnet (1) and Arbitrum One (42161); a real venue adapter,
+///         audit, testnet and mainnet remain post-v1.0 work.
+///
+///         Zero-config local run deploys MockUSDC and two MockOracles.
+///         Existing contracts can be supplied instead:
+///           V2_COLLATERAL        6-decimal stablecoin (optional; mock if unset)
+///           V2_BTC_ORACLE        BTC/USD oracle, 8 decimals (optional)
+///           V2_COLLATERAL_ORACLE stablecoin/USD oracle q, 8 decimals (optional)
+///         Parameters (defaults are the calibrated/shipped values in
+///         docs/CALIBRATION.md; changing one is an explicit operator act):
+///           V2_INITIAL_BTC_PRICE_USD whole USD for mock oracle/mark (90000)
+///           V2_CUTOFF_SECONDS        queue cutoff before epoch end (3600)
+///           V2_FEE_BPS               mint/redemption fee (10 = 0.10%)
+///           V2_INITIAL_DOWN_PRICE_USD whole USD, empty-vault price (100)
+///           V2_CASH_BUFFER_BPS       NAV share kept as cash (1000 = 10%)
+///           V2_DRIFT_BAND_BPS        post-resize release band (100)
+///           V2_DUST_USD              whole USD drift/resize dust (10)
+///           V2_DEVIATION_BAND_BPS    intra-epoch trigger band (500 = 5%;
+///                                    widening to 1000 is proposed in
+///                                    docs/CALIBRATION.md, NOT adopted)
+///           V2_MAINTENANCE_BPS       emulated venue maintenance (500)
+///
+///         Deliberately NOT set here, because each is a recorded owner
+///         sub-decision that a deploy script must not adopt silently:
+///         insurance fee split (stays 0), depeg deposit-pause threshold
+///         (stays 0 = disabled) and the opt-in BTC exit swap (stays
+///         unset, so claims pay the stablecoin). See docs/RUNBOOK_V2.md.
+///
+///         Run locally with:
+///           forge script script/DeployV2.s.sol --rpc-url <local-url> --broadcast
+contract DeployV2 is Script {
+    error MainnetForbidden(uint256 chainId);
+
+    struct Deployed {
+        address collateral;
+        address down;
+        address vault;
+        address adapter;
+        address btcOracle;
+        address collateralOracle;
+    }
+
+    function run() external returns (Deployed memory deployed) {
+        if (block.chainid == 1 || block.chainid == 42161) {
+            revert MainnetForbidden(block.chainid);
+        }
+
+        uint256 initialBtcPriceUsd = vm.envOr("V2_INITIAL_BTC_PRICE_USD", uint256(90_000));
+        uint256 cutoffSeconds = vm.envOr("V2_CUTOFF_SECONDS", uint256(1 hours));
+        uint256 feeBps = vm.envOr("V2_FEE_BPS", uint256(10));
+        uint256 initialDownPriceUsd = vm.envOr("V2_INITIAL_DOWN_PRICE_USD", uint256(100));
+        uint256 cashBufferBps = vm.envOr("V2_CASH_BUFFER_BPS", uint256(1000));
+        uint256 driftBandBps = vm.envOr("V2_DRIFT_BAND_BPS", uint256(100));
+        uint256 dustUsd = vm.envOr("V2_DUST_USD", uint256(10));
+        uint256 deviationBandBps = vm.envOr("V2_DEVIATION_BAND_BPS", uint256(500));
+        uint256 maintenanceBps = vm.envOr("V2_MAINTENANCE_BPS", uint256(500));
+
+        deployed.collateral = vm.envOr("V2_COLLATERAL", address(0));
+        deployed.btcOracle = vm.envOr("V2_BTC_ORACLE", address(0));
+        deployed.collateralOracle = vm.envOr("V2_COLLATERAL_ORACLE", address(0));
+
+        vm.startBroadcast();
+
+        if (deployed.collateral == address(0)) {
+            deployed.collateral = address(new MockUSDC());
+        }
+        if (deployed.btcOracle == address(0)) {
+            deployed.btcOracle = address(new MockOracle(initialBtcPriceUsd * 1e8));
+        }
+        if (deployed.collateralOracle == address(0)) {
+            deployed.collateralOracle = address(new MockOracle(1e8));
+        }
+
+        BTCDown down = new BTCDown();
+        BTCDownVaultV2 vault = new BTCDownVaultV2(
+            deployed.collateral,
+            address(down),
+            deployed.btcOracle,
+            deployed.collateralOracle,
+            cutoffSeconds,
+            feeBps,
+            initialDownPriceUsd * 1e18,
+            cashBufferBps,
+            driftBandBps,
+            dustUsd * 1e18,
+            deviationBandBps
+        );
+        // The adapter is constructed with the vault and wired back once;
+        // setAdapter locks, so no address prediction is needed (unlike the
+        // legacy Deploy.s.sol, whose adapter predates the set-once path).
+        MockLazyPerpAdapter adapter =
+            new MockLazyPerpAdapter(address(vault), dustUsd * 1e18, maintenanceBps);
+        adapter.setCollateral(deployed.collateral);
+        adapter.setMarkPrice(initialBtcPriceUsd * 1e8);
+        vault.setAdapter(address(adapter));
+        down.setVault(address(vault));
+
+        vm.stopBroadcast();
+
+        deployed.down = address(down);
+        deployed.vault = address(vault);
+        deployed.adapter = address(adapter);
+
+        console.log("Collateral (6 dec):", deployed.collateral);
+        console.log("DOWN:", deployed.down);
+        console.log("Vault V2 (USDC, 1x, weekly):", deployed.vault);
+        console.log("Emulated adapter:", deployed.adapter);
+        console.log("BTC oracle:", deployed.btcOracle);
+        console.log("Collateral oracle:", deployed.collateralOracle);
+        console.log("Epoch 0 ends at:", vault.epochEnd(0));
+        console.log("Unset by design: insurance split, depeg pause, exit swap");
+    }
+}
