@@ -152,6 +152,35 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 begunAt;
     }
 
+    /// @notice What prompted a gate evaluation (RECONCILIATION_GATE §5).
+    enum GateTrigger {
+        BatchPricing,
+        BatchRelease,
+        Deviation,
+        Restatement
+    }
+
+    /// @notice One gate evaluation's measured values and verdict (§§2-3, 5):
+    ///         every §2 check's reading, so any holder can reproduce the
+    ///         verdict from the event or from `gateState()` — no second,
+    ///         divergent drift computation anywhere.
+    struct GateState {
+        bool accountingPass; // §2: fresh/agreeing prices, PnL cross-check, no pending order
+        bool driftInBand; // §3: |actual - target| within band/dust
+        uint256 targetNotionalUsd;
+        uint256 actualNotionalUsd;
+        int256 signedDriftBps; // of target; 10,000 if target 0 and a short is open
+        uint256 effectiveLeverageBps; // actual / NAV; 10,000 = exactly -1x
+        int256 pnlReportedUsd;
+        int256 pnlImpliedUsd; // size * (entry - mark)
+        uint256 pnlToleranceUsd; // max(US$ 1, 1 bp of NAV)
+        uint256 markPrice; // venue mark, 8 dec (0 if unreadable)
+        uint256 oraclePrice; // BTC oracle, 8 dec (0 if unreadable)
+        uint256 divergenceBps; // mark vs oracle
+        uint256 collateralQ; // stablecoin mark q, 8 dec (venue-margin gap vs q=1 is visible here)
+        uint256 pendingOrderId;
+    }
+
     PendingDeviation public pendingDeviation;
     mapping(uint256 => Epoch) public epochs;
     mapping(uint256 => PendingBatch) public pendingBatch;
@@ -215,6 +244,28 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     );
     event DeviationResizeRetried(
         uint256 targetNotionalUsd, uint256 actualNotionalUsd, uint256 orderId
+    );
+    /// @notice Every gate evaluation that does not revert (§5). A failing
+    ///         evaluation reverts with its specific error, which rolls the
+    ///         event back with the rest of the transaction — the failing
+    ///         verdict stays reproducible off the revert path via the
+    ///         non-reverting `gateState()` view.
+    event GateEvaluated(
+        GateTrigger indexed trigger,
+        bool accountingPass,
+        bool driftInBand,
+        uint256 targetNotionalUsd,
+        uint256 actualNotionalUsd,
+        int256 signedDriftBps,
+        uint256 effectiveLeverageBps,
+        int256 pnlReportedUsd,
+        int256 pnlImpliedUsd,
+        uint256 pnlToleranceUsd,
+        uint256 markPrice,
+        uint256 oraclePrice,
+        uint256 divergenceBps,
+        uint256 collateralQ,
+        uint256 pendingOrderId
     );
     event DeviationAdjusted(
         address indexed caller,
@@ -454,7 +505,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     function notionalDriftBps() external view returns (int256) {
         if (address(adapter) == address(0)) return 0;
         uint256 target = targetShortNotionalUsd();
-        if (target == 0) return 0;
+        if (target == 0) return adapter.shortNotionalUsd() > 0 ? int256(BPS) : int256(0);
         int256 diff = int256(adapter.shortNotionalUsd()) - int256(target);
         return (diff * int256(BPS)) / int256(target);
     }
@@ -466,6 +517,92 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         int256 nav = navUsd();
         if (nav <= 0) return 0;
         return (adapter.shortNotionalUsd() * BPS) / uint256(nav);
+    }
+
+    /// @notice The current gate verdict with every measured value (§5).
+    ///         Reporting read: never reverts — stale/divergent prices, a
+    ///         pending order or a PnL mismatch read as
+    ///         `accountingPass == false` with the offending values in
+    ///         place, so a holder can reproduce why pricing is paused
+    ///         without sending a reverting transaction.
+    function gateState() external view returns (GateState memory) {
+        return _measureGate();
+    }
+
+    function _measureGate() internal view returns (GateState memory g) {
+        g.collateralQ = _collateralPrice();
+        if (address(adapter) == address(0)) return g;
+        g.actualNotionalUsd = adapter.shortNotionalUsd();
+        g.pendingOrderId = adapter.pendingOrder().orderId;
+        int256 nav = navUsd();
+        g.targetNotionalUsd = nav > 0 ? uint256(nav) : 0;
+        if (g.targetNotionalUsd == 0) {
+            g.signedDriftBps = g.actualNotionalUsd > 0 ? int256(BPS) : int256(0);
+        } else {
+            g.signedDriftBps =
+                ((int256(g.actualNotionalUsd) - int256(g.targetNotionalUsd)) * int256(BPS))
+                / int256(g.targetNotionalUsd);
+            g.effectiveLeverageBps = (g.actualNotionalUsd * BPS) / g.targetNotionalUsd;
+        }
+        g.driftInBand = _driftWithinBand(g.targetNotionalUsd);
+        bool fresh = true;
+        try btcOracle.getPrice() returns (uint256 price, uint256 updatedAt) {
+            g.oraclePrice = price;
+            if (price == 0 || updatedAt > block.timestamp || block.timestamp - updatedAt > MAX_PRICE_AGE) {
+                fresh = false;
+            }
+        } catch {
+            fresh = false;
+        }
+        try collateralOracle.getPrice() returns (uint256 q, uint256 qAt) {
+            if (q == 0 || qAt > block.timestamp || block.timestamp - qAt > MAX_PRICE_AGE) fresh = false;
+        } catch {
+            fresh = false;
+        }
+        (uint256 mark, uint256 markAt) = adapter.markPrice();
+        g.markPrice = mark;
+        if (mark == 0 || markAt > block.timestamp || block.timestamp - markAt > MAX_PRICE_AGE) {
+            fresh = false;
+        }
+        if (mark > 0 && g.oraclePrice > 0) {
+            uint256 hi = mark > g.oraclePrice ? mark : g.oraclePrice;
+            uint256 lo = mark > g.oraclePrice ? g.oraclePrice : mark;
+            g.divergenceBps = ((hi - lo) * BPS) / lo;
+        }
+        uint256 size = adapter.shortSizeBtc();
+        if (size > 0 && mark > 0) {
+            g.pnlImpliedUsd = (int256(size) * (int256(adapter.entryPrice()) - int256(mark))) / 1e8;
+            g.pnlReportedUsd = adapter.unrealizedPnlUsd(mark);
+        }
+        uint256 navAbs = nav >= 0 ? uint256(nav) : uint256(-nav);
+        g.pnlToleranceUsd = navAbs / BPS;
+        if (g.pnlToleranceUsd < 1e18) g.pnlToleranceUsd = 1e18; // US$ 1
+        int256 pnlDiff = g.pnlReportedUsd > g.pnlImpliedUsd
+            ? g.pnlReportedUsd - g.pnlImpliedUsd
+            : g.pnlImpliedUsd - g.pnlReportedUsd;
+        g.accountingPass = fresh && g.divergenceBps <= MAX_DIVERGENCE_BPS && g.pendingOrderId == 0
+            && uint256(pnlDiff) <= g.pnlToleranceUsd;
+    }
+
+    function _emitGate(GateTrigger trigger) internal {
+        GateState memory g = _measureGate();
+        emit GateEvaluated(
+            trigger,
+            g.accountingPass,
+            g.driftInBand,
+            g.targetNotionalUsd,
+            g.actualNotionalUsd,
+            g.signedDriftBps,
+            g.effectiveLeverageBps,
+            g.pnlReportedUsd,
+            g.pnlImpliedUsd,
+            g.pnlToleranceUsd,
+            g.markPrice,
+            g.oraclePrice,
+            g.divergenceBps,
+            g.collateralQ,
+            g.pendingOrderId
+        );
     }
 
     // --- Queue ---
@@ -572,7 +709,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
         Epoch storage e = epochs[epoch];
 
-        (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = _snapshot();
+        (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.BatchPricing);
         totalQueuedDeposits -= e.totalDeposits;
         if (nav <= 0 && supply > 0) {
             _settleTerminal(epoch, e, nav);
@@ -614,7 +751,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     function retryEpochResize(uint256 epoch) external nonReentrant {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         if (!pendingBatch[epoch].priced) revert EpochNotPriced();
-        (,, , uint256 btcPrice) = _snapshot();
+        (,, , uint256 btcPrice) = _snapshot(GateTrigger.BatchRelease);
         uint256 target = targetShortNotionalUsd();
         pendingBatch[epoch].targetNotionalUsd = target;
         uint256 orderId = adapter.placeMakerResize(target, true);
@@ -627,7 +764,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     function _finalize(uint256 epoch, bool restate) internal {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         if (!pendingBatch[epoch].priced) revert EpochNotPriced();
-        (,, , uint256 btcPrice) = _snapshot(); // pending order / mismatch block here
+        (,, , uint256 btcPrice) = _snapshot(restate ? GateTrigger.Restatement : GateTrigger.BatchRelease); // pending order / mismatch block here
         _release(epoch, btcPrice, restate);
     }
 
@@ -659,7 +796,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         Epoch storage e = epochs[epoch];
 
         // 1. Snapshot with the accounting-mismatch gate (item 5).
-        (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = _snapshot();
+        (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) =
+            _snapshot(restate ? GateTrigger.Restatement : GateTrigger.BatchPricing);
         totalQueuedDeposits -= e.totalDeposits;
         if (nav <= 0 && supply > 0) {
             _settleTerminal(epoch, e, nav);
@@ -708,6 +846,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 target = p.targetNotionalUsd;
         bool inBand = _driftWithinBand(target);
         if (!inBand && !restate) revert DriftTooHigh();
+        _emitGate(restate ? GateTrigger.Restatement : GateTrigger.BatchRelease);
 
         _rebalanceCash(target);
         hedgeActive = true;
@@ -736,7 +875,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///      fresh, agreeing prices and a PnL that cross-checks against
     ///      size * (entry - mark), or nothing prices. A pending resize
     ///      order also blocks pricing: pending is not filled.
-    function _snapshot() internal view returns (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) {
+    function _snapshot(GateTrigger trigger) internal returns (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) {
         btcPrice = _freshPrice(btcOracle);
         q = _freshPrice(collateralOracle);
         (uint256 mark, uint256 markAt) = adapter.markPrice();
@@ -750,6 +889,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         nav = navUsd();
         supply = down.totalSupply();
         _checkPnlCrossCheck(mark, nav);
+        _emitGate(trigger); // §5: the passing evaluation, fully measured
     }
 
     /// @dev Drift gate (RECONCILIATION_GATE §3): release requires
@@ -857,7 +997,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
         if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
-        (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot();
+        (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Deviation);
         if (supply == 0 || nav <= 0) revert HedgeInactive();
         if (!depositsPaused && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
             revert DeviationNotTriggered();
@@ -888,7 +1028,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
         if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
-        (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot();
+        (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Deviation);
         if (supply == 0 || nav <= 0) revert HedgeInactive();
         if (!depositsPaused && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
             revert DeviationNotTriggered();
@@ -922,7 +1062,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         if (!pendingDeviation.active) revert NoDeviationAdjustmentPending();
         if (!hedgeActive) revert HedgeInactive();
-        _snapshot(); // pending order / mismatch block here
+        _snapshot(GateTrigger.Deviation); // pending order / mismatch block here
         _finalizeDeviation();
     }
 
@@ -933,7 +1073,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         if (!pendingDeviation.active) revert NoDeviationAdjustmentPending();
         if (!hedgeActive) revert HedgeInactive();
-        (int256 nav,,, uint256 btcPrice) = _snapshot();
+        (int256 nav,,, uint256 btcPrice) = _snapshot(GateTrigger.Deviation);
         if (nav <= 0) revert HedgeInactive();
         uint256 target = uint256(nav);
         pendingDeviation.targetNotionalUsd = target;
@@ -948,6 +1088,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     function _finalizeDeviation() internal {
         PendingDeviation memory p = pendingDeviation;
         _checkDrift(p.targetNotionalUsd);
+        _emitGate(GateTrigger.Deviation);
         _rebalanceCash(p.targetNotionalUsd);
         _clearDepositsPause(p.targetNotionalUsd);
         lastResizePriceUsd = p.triggerPriceUsd;

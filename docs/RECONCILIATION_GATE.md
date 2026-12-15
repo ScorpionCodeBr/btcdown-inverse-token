@@ -14,10 +14,16 @@ signed drift and effective-leverage views (§§1, 5) and restatement
 queueing paused until the first in-band resize, redemptions settling
 throughout, never through a mismatch) are implemented in
 `contracts/BTCDownVaultV2.sol` and pinned by tests using the mock
-adapter's partial-fill hook. Still open: the bucket-sum and
-known-orders checks against a real venue's reads, the gate-evaluation
-event carrying every §2 measured value, and parameter calibration
-with venue fill data. This document specifies when the
+adapter's partial-fill hook. The gate-evaluation event (§5) is
+implemented 2026-12-15 (`GateEvaluated` with trigger, both verdicts
+and every §2 measured value, emitted at batch pricing, batch
+release, deviation and restatement; a failing evaluation reverts
+with its specific error, rolling the event back, so the
+non-reverting `gateState()` view carries the failing verdict with
+the offending values in place; zero target with an open short reads
+10,000 bps signed drift; 4 tests, suite 205 pass / 1 skipped).
+Still open: the bucket-sum and known-orders checks against a real
+venue's reads, and parameter calibration with venue fill data. This document specifies when the
 venue's actual state is trusted enough to price a batch and to release
 its payouts. It is not code, not a deploy, and not a promise of return.
 No mainnet, no real money. Where this spec and the legacy design

@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 201 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 203 with the RPC set.
+  Current suite (last verified 2026-12-15): 205 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 207 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -228,8 +228,10 @@
 >   redemptions keep settling at the restated NAV. Implemented against
 >   the mock (2026-12-15): accounting gate, drift band, signed drift /
 >   effective-leverage views and the restatement path with deposit
->   pause; bucket-sum/known-orders checks against a real venue, the
->   full gate-evaluation event and parameter calibration remain. All five checklist items are now
+>   pause; the full gate-evaluation event and `gateState()` verdict
+>   view followed 2026-12-15 (4 tests, suite 205 pass / 1 skipped);
+>   bucket-sum/known-orders checks against a real venue and parameter
+>   calibration remain. All five checklist items are now
 >   specified; implementation against the specs is what remains.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
