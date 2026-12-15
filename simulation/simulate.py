@@ -849,6 +849,8 @@ T150_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t150_n128_alfa.csv")
 T151_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t151_rebate_maker.csv")
+T152_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t152_c_taker_alto.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -9758,6 +9760,76 @@ def print_t151_comparison():
     print("quote c with the whole impact curve (M4).")
     print("Decide with T26, T36, T90-T150, section-10.")
 
+def print_t152_comparison():
+    """Scenario 165 — T152 high taker c (25/50 bps), alpha < 2.
+
+    Numbers come from ``sim_t152_c_taker_alto.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor) and
+    BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+    BT9D20, under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, c in {10, 25, 50} bps linear on
+    turnover plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175),
+    gamma-equivalent 0.08 (G08), m = 10% of NAV,
+    p in {0, 0.5} (P00/P50), n in {1, 4} slices;
+    redundant cells not simulated, breakeven s* per
+    extra slice derived per cell). High c punishes
+    whoever turns over more (L1 median turnover
+    ~US$ 426k vs anchor ~US$ 181k in 90 days): the
+    anchor advantage over L1 rises from US$ 3,830
+    (c=10) to US$ 4,907 (c=50) median, slope
+    ~US$ 25/bp with no curvature; anchor NAV loss
+    from c=10 to 50 is US$ 639 median vs US$ 1,601
+    for L1. Read back from
+    ``results_t152_c_taker_alto.csv``.
+    Full analysis in ``teses-radicais/T152_c-taker-alto.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 152).
+    """
+    print("\n== Scenario 165 — T152: high taker c 25/50bps, alpha < 2 ==")
+    print("high c widens the band advantage ~US$ 25/bp;")
+    print("anchor loses only ~US$ 16/bp of NAV (M4).")
+    print("Source: sim_t152_c_taker_alto.py /")
+    print("results_t152_c_taker_alto.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T152_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t152_c_taker_alto.csv not found — run sim_t152_c_taker_alto.py to generate it.")
+        return
+    wanted = [
+        ("T152-GEOM-LIN-F50A150M10P00G08N4C+10-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c=+10bps anchor US$ (extra=beats L1)"),
+        ("T152-GEOM-LIN-F50A150M10P00G08N4C+50-W10L10BT9D20UT675", "GEOM NAV A150 p=0 n=4 c=+50bps anchor US$ (extra=beats L1)"),
+        ("T152-GEOM-LIN-F50A150M10P00G08N4C+50-L1", "GEOM NAV A150 p=0 n=4 c=+50bps L1 US$ (extra=beats L1)"),
+        ("T152-GEOM-LIN-F50A175M10P00G08N4C+50-W10L10BT9D20UT675", "GEOM NAV A175 p=0 n=4 c=+50bps anchor US$ (extra=beats L1)"),
+        ("T152-GEOM-LIN-F50A150M10P00G08N4C+10-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 c=+10bps anchor US$ (extra=saved)"),
+        ("T152-GEOM-LIN-F50A150M10P00G08N4C+50-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 c=+50bps anchor US$ (extra=saved)"),
+        ("T152-MIN25-QUAD-F10A150M10P50G08N4C+50-W10L10BT9D15UT675M", "MIN25 maxdev A150 p=.5 c=+50bps BT9D15UT675 (extra=p90)"),
+        ("T152-MIN25-QUAD-F10A150M10P50G08N4C+50-W10L10BT9D25UT675M", "MIN25 maxdev A150 p=.5 c=+50bps BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t152_c_taker_alto.csv: {', '.join(missing)} — re-run sim_t152_c_taker_alto.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: expensive venue asks for c negotiation,")
+    print("not a wider band; quote c with impact (M4).")
+    print("Decide with T26, T36, T90-T151, section-10.")
+
 
 def main():
     scenarios = []
@@ -10595,6 +10667,8 @@ def main():
     print_t150_comparison()
     # Scenario 164 — T151 maker rebate c<0 under alpha < 2 (cross-referenced from sim_t151_rebate_maker.py)
     print_t151_comparison()
+    # Scenario 165 — T152 high taker c 25/50bps under alpha < 2 (cross-referenced from sim_t152_c_taker_alto.py)
+    print_t152_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:

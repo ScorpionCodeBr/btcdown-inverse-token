@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 164 scenarios in the
-terminal (26 core scenarios computed here, 27–164 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 165 scenarios in the
+terminal (26 core scenarios computed here, 27–165 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4219,6 +4219,42 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package. Full analysis in
    `teses-radicais/T151_rebate-maker.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 151).
+
+165. T152 high taker c (25/50 bps) under alpha < 2
+   (tese radical T152, added 2026-12-15): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t152_c_taker_alto.py` /
+   `results_t152_c_taker_alto.csv` and printed as
+   Scenario 165. Closes the opposite side of T151
+   (expensive venue, undiscounted taker): pairs
+   BT9D15, BT9D20 (anchor) and BT9D25 UT675, UT45
+   on BT9D20/BT9D25 and A75 on BT9D20, under
+   LIN/QUAD correlated gas at Fbar US$ 10/50, c in
+   {10, 25, 50} bps linear on turnover plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent 0.08 (G08), m = 10% of NAV,
+   p in {0, 0.5} (P00/P50), n in {1, 4} slices
+   (redundant cells not simulated), over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). High c
+   punishes whoever turns over more (L1 median
+   turnover ~US$ 426k vs anchor ~US$ 181k): the
+   anchor advantage over L1 rises from US$ 3,830
+   (c=10) to US$ 4,221 (c=25) and US$ 4,907 (c=50)
+   median (minimum US$ 3,118 over the 72 cells at
+   c=50), slope ~US$ 25/bp in all six alpha/p/n
+   groups with no curvature between the 10-25 and
+   25-50 stretches. Anchor NAV loss from c=10 to
+   50 is US$ 639 median (~US$ 16/bp) vs US$ 1,601
+   for L1 (~US$ 40/bp). UT45 without separation at
+   any c (median -US$ 106/-93/-104 — sign
+   oscillated across seeds 134-152); s* invariant
+   to c on the high side too; cap unmoved. Decide
+   with T26, T36, T90-T151 and the section-10
+   package. Full analysis in
+   `teses-radicais/T152_c-taker-alto.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 152).
 
 ## Limitations
 
