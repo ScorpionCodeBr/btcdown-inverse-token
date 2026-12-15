@@ -64,6 +64,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     uint256 private _markPrice; // 8 decimals
     uint256 private _markUpdatedAt;
     uint256 private _marginUsd; // 18 decimals
+    uint256 private _collateralBucketUsd; // venue's independent collateral read (gate §2)
     int256 private _accruedFundingUsd; // 18 decimals, since the watermark
     uint256 private _pendingFeesUsd; // 18 decimals
     uint256 private _nextOrderId = 1;
@@ -183,6 +184,10 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
 
     function marginUsd() external view override returns (uint256) {
         return _marginUsd;
+    }
+
+    function collateralBucketUsd() external view override returns (uint256) {
+        return _collateralBucketUsd;
     }
 
     function availableMarginUsd() external view override returns (uint256) {
@@ -351,12 +356,14 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         if (address(collateral) == address(0)) revert CollateralNotSet();
         collateral.safeTransferFrom(vault, address(this), amountUsd / 1e12);
         _marginUsd += amountUsd;
+        _collateralBucketUsd += amountUsd;
     }
 
     function withdrawMarginUsd(uint256 amountUsd) external override onlyVault {
         if (address(collateral) == address(0)) revert CollateralNotSet();
         if (amountUsd > this.availableMarginUsd()) revert WithdrawAboveAvailable();
         _marginUsd -= amountUsd;
+        _collateralBucketUsd -= amountUsd;
         collateral.safeTransfer(vault, amountUsd / 1e12);
     }
 
@@ -393,6 +400,36 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
 
     function depositMargin(uint256 amountUsd) external {
         _marginUsd += amountUsd;
+        _collateralBucketUsd += amountUsd;
+    }
+
+    /// @notice Test hook: venue-side collateral discrepancy — the venue's
+    ///         collateral-balance read moves without the margin bucket
+    ///         moving (manual withdrawal, venue adjustment, escrow leak).
+    ///         The vault's bucket-sum gate must pause pricing on it.
+    function skewCollateralBucket(int256 deltaUsd) external {
+        int256 next = int256(_collateralBucketUsd) + deltaUsd;
+        if (next < 0) revert InsufficientMargin();
+        _collateralBucketUsd = uint256(next);
+    }
+
+    /// @notice Test hook: an order the vault never placed appears at the
+    ///         venue (manual trade / venue-side action). The vault's
+    ///         known-orders gate must treat it as a mismatch, distinct
+    ///         from its own resting resize.
+    function injectUnknownOrder() external returns (uint256 orderId) {
+        if (makerOrder.orderId != 0) revert PendingOrderExists();
+        orderId = _nextOrderId++;
+        makerOrder = MakerOrder(
+            orderId, shortNotionalUsd(), true, false, _markPrice, 0, 0,
+            block.timestamp, block.timestamp + BATCH_REST
+        );
+    }
+
+    /// @notice Test hook: the venue cancels whatever order rests (the
+    ///         recovery path after an unknown order is investigated).
+    function dropPendingOrder() external {
+        delete makerOrder;
     }
 
     /// @notice Accrues funding since the watermark (enters the NAV now,
@@ -474,5 +511,8 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         int256 next = int256(_marginUsd) + amountUsd;
         if (next < 0) revert InsufficientMargin();
         _marginUsd = uint256(next);
+        int256 nextBucket = int256(_collateralBucketUsd) + amountUsd;
+        if (nextBucket < 0) revert InsufficientMargin();
+        _collateralBucketUsd = uint256(nextBucket);
     }
 }

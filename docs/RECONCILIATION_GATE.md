@@ -22,8 +22,20 @@ with its specific error, rolling the event back, so the
 non-reverting `gateState()` view carries the failing verdict with
 the offending values in place; zero target with an open short reads
 10,000 bps signed drift; 4 tests, suite 205 pass / 1 skipped).
-Still open: the bucket-sum and known-orders checks against a real
-venue's reads, and parameter calibration with venue fill data. This document specifies when the
+The bucket-sum and known-orders checks (§2) are implemented
+2026-12-15 against the emulated venue: `collateralBucketUsd()` is the
+venue's independent collateral-balance read, the margin bucket must
+agree with it within max(US$ 1, 1 bp of NAV) or pricing/release
+reverts `BucketSumMismatch`, queued escrow sits in neither read, the
+vault records the maker order id it placed (`expectedOrderId`,
+cleared when nothing rests) and a resting order with any other id
+reverts `UnknownOrder` — distinct from its own pending resize, which
+blocks as pending-not-filled. The readings ride a companion
+`GateAccountingEvaluated` event (one flat event with every §2 value
+exceeds the compiler stack) and `gateState()`; 6 tests, suite 211
+pass / 1 skipped. Still open, as post-v1.0 limits rather than gates:
+the same checks against a real venue's reads, and parameter
+calibration with venue fill data. This document specifies when the
 venue's actual state is trusted enough to price a batch and to release
 its payouts. It is not code, not a deploy, and not a promise of return.
 No mainnet, no real money. Where this spec and the legacy design

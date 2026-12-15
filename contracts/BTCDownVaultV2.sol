@@ -115,6 +115,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     uint256 public insuranceSplitBps; // share of mint/redemption fees to insurance
     uint256 public depegPauseThresholdQ; // 8 dec; 0 = depeg pause disabled (undecided)
     uint256 public totalQueuedDeposits; // collateral units, all unsettled epochs
+    uint256 public expectedOrderId; // maker order this vault placed (gate §2 known-orders); 0 = none
     uint256 public totalClaimablePayouts; // collateral units reserved for claims
 
     struct Epoch {
@@ -179,6 +180,11 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 divergenceBps; // mark vs oracle
         uint256 collateralQ; // stablecoin mark q, 8 dec (venue-margin gap vs q=1 is visible here)
         uint256 pendingOrderId;
+        uint256 marginUsd; // venue margin bucket read
+        uint256 collateralBucketUsd; // venue's independent collateral-balance read
+        uint256 bucketDiffUsd; // |margin - collateral bucket| (bucket-sum check, §2)
+        uint256 expectedOrderId; // order this vault placed; pending must be 0 or this
+        bool knownOrder; // pending is none or the vault's own (known-orders, §2)
     }
 
     PendingDeviation public pendingDeviation;
@@ -267,6 +273,18 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 collateralQ,
         uint256 pendingOrderId
     );
+    /// @notice Companion to GateEvaluated (§§2, 5): the bucket-sum and
+    ///         known-orders readings of the same evaluation, split into
+    ///         a second event because one flat event with every §2 value
+    ///         exceeds the compiler stack. Same transaction, same verdict.
+    event GateAccountingEvaluated(
+        GateTrigger indexed trigger,
+        uint256 marginUsd,
+        uint256 collateralBucketUsd,
+        uint256 bucketDiffUsd,
+        uint256 expectedOrderId,
+        bool knownOrder
+    );
     event DeviationAdjusted(
         address indexed caller,
         uint256 referencePriceUsd,
@@ -291,6 +309,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error StalePrice();
     error PriceDivergence();
     error AccountingMismatch();
+    error UnknownOrder(uint256 pendingOrderId, uint256 expectedOrderId);
+    error BucketSumMismatch(uint256 marginUsd, uint256 collateralBucketUsd);
     error PendingOrderExists();
     error DriftTooHigh();
     error InsufficientLiquidity();
@@ -534,6 +554,13 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (address(adapter) == address(0)) return g;
         g.actualNotionalUsd = adapter.shortNotionalUsd();
         g.pendingOrderId = adapter.pendingOrder().orderId;
+        g.marginUsd = adapter.marginUsd();
+        g.collateralBucketUsd = adapter.collateralBucketUsd();
+        g.bucketDiffUsd = g.marginUsd > g.collateralBucketUsd
+            ? g.marginUsd - g.collateralBucketUsd
+            : g.collateralBucketUsd - g.marginUsd;
+        g.expectedOrderId = expectedOrderId;
+        g.knownOrder = g.pendingOrderId == 0 || g.pendingOrderId == expectedOrderId;
         int256 nav = navUsd();
         g.targetNotionalUsd = nav > 0 ? uint256(nav) : 0;
         if (g.targetNotionalUsd == 0) {
@@ -581,10 +608,16 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
             ? g.pnlReportedUsd - g.pnlImpliedUsd
             : g.pnlImpliedUsd - g.pnlReportedUsd;
         g.accountingPass = fresh && g.divergenceBps <= MAX_DIVERGENCE_BPS && g.pendingOrderId == 0
+            && g.knownOrder && g.bucketDiffUsd <= g.pnlToleranceUsd
             && uint256(pnlDiff) <= g.pnlToleranceUsd;
     }
 
     function _emitGate(GateTrigger trigger) internal {
+        // A filled/cancelled order is no longer expected: clear the stale
+        // id so a later venue order reusing reads cannot pass as known.
+        if (address(adapter) != address(0) && adapter.pendingOrder().orderId == 0) {
+            expectedOrderId = 0;
+        }
         GateState memory g = _measureGate();
         emit GateEvaluated(
             trigger,
@@ -602,6 +635,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
             g.divergenceBps,
             g.collateralQ,
             g.pendingOrderId
+        );
+        emit GateAccountingEvaluated(
+            trigger, g.marginUsd, g.collateralBucketUsd, g.bucketDiffUsd, g.expectedOrderId, g.knownOrder
         );
     }
 
@@ -728,6 +764,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
             pricedAt: block.timestamp
         });
         uint256 orderId = adapter.placeMakerResize(target, true);
+        expectedOrderId = orderId; // known-orders gate (§2)
         emit EpochPriced(epoch, price, nav, target, adapter.shortNotionalUsd(), orderId);
         if (orderId == 0 && _driftWithinBand(target)) {
             _release(epoch, btcPrice, false);
@@ -755,6 +792,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 target = targetShortNotionalUsd();
         pendingBatch[epoch].targetNotionalUsd = target;
         uint256 orderId = adapter.placeMakerResize(target, true);
+        expectedOrderId = orderId; // known-orders gate (§2)
         emit EpochResizeRetried(epoch, target, adapter.shortNotionalUsd(), orderId);
         if (orderId == 0 && _driftWithinBand(target)) {
             _release(epoch, btcPrice, false);
@@ -885,9 +923,16 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 hi = mark > btcPrice ? mark : btcPrice;
         uint256 lo = mark > btcPrice ? btcPrice : mark;
         if (((hi - lo) * BPS) / lo > MAX_DIVERGENCE_BPS) revert PriceDivergence();
-        if (adapter.pendingOrder().orderId != 0) revert PendingOrderExists();
+        uint256 pendingId = adapter.pendingOrder().orderId;
+        if (pendingId != 0) {
+            // Known-orders (§2): our own resting resize blocks pricing as
+            // pending-not-filled; an order we never placed is a mismatch.
+            if (pendingId != expectedOrderId) revert UnknownOrder(pendingId, expectedOrderId);
+            revert PendingOrderExists();
+        }
         nav = navUsd();
         supply = down.totalSupply();
+        _checkBucketSum(nav);
         _checkPnlCrossCheck(mark, nav);
         _emitGate(trigger); // §5: the passing evaluation, fully measured
     }
@@ -1043,6 +1088,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
             begunAt: block.timestamp
         });
         uint256 orderId = adapter.placeMakerResize(target, false);
+        expectedOrderId = orderId; // known-orders gate (§2)
         emit DeviationAdjustmentBegun(
             msg.sender, lastResizePriceUsd, btcPrice, target, pendingDeviation.actualBeforeUsd, orderId
         );
@@ -1079,6 +1125,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         pendingDeviation.targetNotionalUsd = target;
         pendingDeviation.triggerPriceUsd = btcPrice;
         uint256 orderId = adapter.placeMakerResize(target, false);
+        expectedOrderId = orderId; // known-orders gate (§2)
         emit DeviationResizeRetried(target, adapter.shortNotionalUsd(), orderId);
         if (orderId == 0 && _driftWithinBand(target)) {
             _finalizeDeviation();
@@ -1262,6 +1309,22 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///      unrealized PnL must agree with size * (entry - mark) within
     ///      the larger of US$ 1 and 1 bp of NAV — rounding room, not
     ///      disagreement room.
+    /// @dev Bucket-sum gate (RECONCILIATION_GATE §2): the venue margin
+    ///      bucket the NAV identity consumes must agree with the venue's
+    ///      independent collateral-balance read, within the same
+    ///      max(US$ 1, 1 bp of NAV) rounding tolerance as the PnL
+    ///      cross-check. Queued escrow sits in vault cash excluded from
+    ///      both reads, so it can never leak into the bucket silently.
+    function _checkBucketSum(int256 nav) internal view {
+        uint256 margin = adapter.marginUsd();
+        uint256 bucket = adapter.collateralBucketUsd();
+        uint256 diff = margin > bucket ? margin - bucket : bucket - margin;
+        uint256 navAbs = nav >= 0 ? uint256(nav) : uint256(-nav);
+        uint256 tolerance = navAbs / BPS;
+        if (tolerance < 1e18) tolerance = 1e18; // US$ 1
+        if (diff > tolerance) revert BucketSumMismatch(margin, bucket);
+    }
+
     function _checkPnlCrossCheck(uint256 mark, int256 nav) internal view {
         uint256 size = adapter.shortSizeBtc();
         if (size == 0) return;

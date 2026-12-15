@@ -64,6 +64,19 @@ interface ILazyPerpAdapter {
     ///         `collateralUsd` NAV bucket (vault cash is the other part).
     function marginUsd() external view returns (uint256);
 
+    /// @notice The venue's own collateral-balance read (USD, 18 dec): an
+    ///         independent second reading of the same bucket `marginUsd()`
+    ///         reports, so the vault can run the bucket-sum check
+    ///         (RECONCILIATION_GATE §2: vault cash + venue margin equals
+    ///         the collateral bucket; queued escrow is in neither). On a
+    ///         real venue these are two distinct reads (position margin
+    ///         vs account collateral balance); a gap between them — a
+    ///         manual withdrawal, a venue-side adjustment, escrow leaking
+    ///         into the bucket — is an accounting mismatch, not a number
+    ///         to price through. Bucket moves (realization, funding
+    ///         credit, fee deduction) move both readings together.
+    function collateralBucketUsd() external view returns (uint256);
+
     /// @notice Margin withdrawable without breaching venue maintenance
     ///         margin (USD, 18 dec). The liquidity waterfall and the
     ///         liquidation boundary read this, not the NAV (spec §4).
