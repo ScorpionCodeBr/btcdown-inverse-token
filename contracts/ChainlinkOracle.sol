@@ -25,7 +25,9 @@ interface AggregatorV3Interface {
 ///         a huge uint256: the vault would reject a zero price, but a
 ///         negative answer must never reach it as a large number. An
 ///         incomplete round (`answeredInRound < roundId`) reverts
-///         `IncompleteRound` for the same fail-closed reason.
+///         `IncompleteRound` for the same fail-closed reason — on the
+///         sequencer uptime feed too: an "up" answer not computed in
+///         the latest round may hide a pending status change.
 ///         On an L2 (e.g. Arbitrum) the adapter can also read the Chainlink
 ///         L2 Sequencer Uptime Feed: while the sequencer is down the price
 ///         feed stops updating while its last price stays "fresh" for up to
@@ -84,9 +86,16 @@ contract ChainlinkOracle is IOracle {
     ///         A `startedAt` of zero (feed never initialized) or in the
     ///         future is not trusted either — same underflow guard as the
     ///         price-freshness check (see `_currentPrice` in the vault).
+    ///         An incomplete round (`answeredInRound < roundId`) reverts
+    ///         `IncompleteRound`, like the price feed: the "up" answer
+    ///         was not computed in the latest round, so a status change
+    ///         may be pending unanswered — trusting it would be
+    ///         fail-open in the check whose job is failing closed.
     function _checkSequencer() internal view {
         if (address(sequencerUptimeFeed) == address(0)) return;
-        (, int256 answer, uint256 startedAt,,) = sequencerUptimeFeed.latestRoundData();
+        (uint80 roundId, int256 answer, uint256 startedAt,, uint80 answeredInRound) =
+            sequencerUptimeFeed.latestRoundData();
+        if (answeredInRound < roundId) revert IncompleteRound();
         if (answer != 0) revert SequencerDown();
         uint256 now_ = block.timestamp;
         if (startedAt == 0 || startedAt > now_ || now_ - startedAt <= SEQUENCER_GRACE_PERIOD) {
@@ -109,8 +118,12 @@ contract ChainlinkOracle is IOracle {
     function isFresh(uint256 maxAgeSeconds) external view override returns (bool) {
         uint256 now_ = block.timestamp;
         if (address(sequencerUptimeFeed) != address(0)) {
-            (, int256 answer, uint256 startedAt,,) = sequencerUptimeFeed.latestRoundData();
-            if (answer != 0) return false;
+            (uint80 seqRoundId, int256 seqAnswer, uint256 startedAt,, uint80 seqAnsweredInRound) =
+                sequencerUptimeFeed.latestRoundData();
+            // Incomplete sequencer round: not fresh, agreeing with
+            // `getPrice` (which reverts `IncompleteRound` on it).
+            if (seqAnsweredInRound < seqRoundId) return false;
+            if (seqAnswer != 0) return false;
             if (startedAt == 0 || startedAt > now_ || now_ - startedAt <= SEQUENCER_GRACE_PERIOD) {
                 return false;
             }

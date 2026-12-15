@@ -23,7 +23,7 @@ User --deposits wBTC--> Vault --minting--> DOWN (ERC-20)
 | `contracts/BTCDown.sol` | ERC-20 DOWN, mint/burn only by the vault. |
 | `contracts/BTCDownVault.sol` | Core: deposit/mint, burn/redeem, NAV, rebalance, pause, fees, insurance. |
 | `contracts/interfaces/IOracle.sol` | BTC/USD price, 8 decimals, with freshness. The vault reads two sources (primary and secondary) and rejects divergence greater than 1%. |
-| `contracts/ChainlinkOracle.sol` | `IOracle` adapter over a Chainlink Data Feed (8 decimals, reverts on a non-positive answer or an incomplete round, `answeredInRound < roundId`); on an L2 it also reads the Sequencer Uptime Feed and reverts while the sequencer is down or within the 1-hour grace period after it recovers. |
+| `contracts/ChainlinkOracle.sol` | `IOracle` adapter over a Chainlink Data Feed (8 decimals, reverts on a non-positive answer or an incomplete round, `answeredInRound < roundId`); on an L2 it also reads the Sequencer Uptime Feed and reverts while the sequencer is down, within the 1-hour grace period after it recovers, or on an incomplete round of the uptime feed. |
 | `contracts/interfaces/IPerpAdapter.sol` | Pluggable interface for the perpetual short. |
 | `contracts/adapters/MockPerpAdapter.sol` | Simulated perp, functional, for tests. |
 | `contracts/adapters/GMXAdapter.sol` | Stub: all functions revert, with TODOs. |
@@ -276,11 +276,11 @@ false positives, triaged one by one:
   (`storedNavUsd = currentNavUsd()`); what matters in the call is the
   wBTC movement, not the returned value. The other 4, added 2026-12-07,
   are the sequencer `latestRoundData()` calls in `ChainlinkOracle`:
-  `roundId`, `updatedAt` and `answeredInRound` are deliberately ignored
-  there — the sequencer check needs only `answer` and `startedAt`. The
-  price path does read `roundId`/`answeredInRound` since 2026-12-15 and
-  rejects an incomplete round (`IncompleteRound`); only `startedAt` is
-  ignored there.
+  only `updatedAt` is deliberately ignored there. The price path reads
+  `roundId`/`answeredInRound` since 2026-12-15 and rejects an incomplete
+  round (`IncompleteRound`), and the sequencer path does the same since
+  2026-12-15 — an "up" answer from an incomplete round may hide a
+  pending status change; only `startedAt` is ignored on the price path.
 
 ## Deferred decisions (not invented here)
 

@@ -217,8 +217,11 @@ the vault could mint and redeem at a stale price during an outage. The
 and reverts (`SequencerDown`) while the sequencer is down, and for 1 hour
 after it comes back up (`GracePeriodNotOver`, Chainlink's example grace
 period), so the vault cannot transact on a price frozen by an outage. Any
-non-zero answer from the uptime feed counts as down, and a `startedAt` of
-zero (feed never initialized) or in the future is not trusted either — the
+non-zero answer from the uptime feed counts as down, a `startedAt` of
+zero (feed never initialized) or in the future is not trusted either, and
+an incomplete round on the uptime feed (`answeredInRound < roundId`)
+reverts `IncompleteRound` like on the price feed — an "up" answer not
+computed in the latest round may hide a pending status change. The
 check is fail-closed, like the freshness check. On chains without a
 sequencer feed (e.g. Ethereum L1) the adapter is deployed with
 `address(0)` and no sequencer check runs.

@@ -48,10 +48,17 @@ contract MockPriceFeed is AggregatorV3Interface {
 contract MockSequencerFeed is AggregatorV3Interface {
     int256 internal _answer;
     uint256 internal _startedAt;
+    uint80 internal _roundId;
+    uint80 internal _answeredInRound;
 
     function setStatus(int256 answer_, uint256 startedAt_) external {
         _answer = answer_;
         _startedAt = startedAt_;
+    }
+
+    function setRound(uint80 roundId_, uint80 answeredInRound_) external {
+        _roundId = roundId_;
+        _answeredInRound = answeredInRound_;
     }
 
     function decimals() external pure returns (uint8) {
@@ -67,7 +74,7 @@ contract MockSequencerFeed is AggregatorV3Interface {
     }
 
     function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80) {
-        return (0, _answer, _startedAt, _startedAt, 0);
+        return (_roundId, _answer, _startedAt, _startedAt, _answeredInRound);
     }
 }
 
@@ -220,6 +227,26 @@ contract ChainlinkOracleTest is Test {
         vm.expectRevert(ChainlinkOracle.GracePeriodNotOver.selector);
         oracle.getPrice();
         assertFalse(oracle.isFresh(3600));
+    }
+
+    /// @notice An incomplete round on the SEQUENCER feed is not trusted
+    ///         either: the "up" answer (with an old `startedAt`, grace
+    ///         long passed) was not computed in the latest round, so a
+    ///         status change may be pending unanswered. Before this check
+    ///         the sequencer path ignored `roundId`/`answeredInRound`
+    ///         entirely — the price path rejected incomplete rounds, the
+    ///         sequencer path trusted them (fail-open in the one check
+    ///         whose whole job is failing closed during an outage).
+    function testSequencerRodadaIncompletaReverteEIsFreshFalso() public {
+        sequencer.setRound(10, 9);
+        vm.expectRevert(ChainlinkOracle.IncompleteRound.selector);
+        oracle.getPrice();
+        assertFalse(oracle.isFresh(3600));
+        // Complete round again: accepted.
+        sequencer.setRound(10, 10);
+        (uint256 price,) = oracle.getPrice();
+        assertEq(price, PRICE);
+        assertTrue(oracle.isFresh(3600));
     }
 
     /// @notice The feed only ever answers 0 (up) or 1 (down): any other
