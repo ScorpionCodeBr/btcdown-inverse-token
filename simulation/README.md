@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 167 scenarios in the
-terminal (26 core scenarios computed here, 27–167 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 168 scenarios in the
+terminal (26 core scenarios computed here, 27–168 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4332,6 +4332,42 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T154_c-estresse-w50.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 154).
+
+168. T155 w-curve for stress-correlated c on one
+   seed under alpha < 2 (tese radical T155, added
+   2026-12-15): not computed by `simulate.py` —
+   cross-referenced from
+   `sim_t155_c_estresse_curva_w.py` /
+   `results_t155_c_estresse_curva_w.csv` and
+   printed as Scenario 168. T153 measured w = 1
+   (seed 153) and T154 w = 0.5 (seed 154), with
+   the paired gain at w = 0.5 about 1/3 of w = 1
+   across seeds; this measures w in {0 fixed,
+   0.5 LIN, 1 LIN, 0.5 QUAD, 1 QUAD} at cbar =
+   10 bps on the same seed/grid (pairs BT9D15,
+   BT9D20 (anchor) and BT9D25 UT675, UT45 on
+   BT9D20/BT9D25 and A75 on BT9D20, LIN/QUAD gas
+   at Fbar US$ 10/50, impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75}, gamma-equivalent
+   0.08, m = 10% of NAV, p in {0, 0.5}, n in
+   {1, 4} slices, 2,000 seeded synthetic 90-day
+   AR(1) paths per shape GEOM/MIN25/FIXO). On one
+   seed the curve is nearly linear: paired gain
+   +US$ 51/+84 (LIN w=0.5/1) and +US$ 63/+112
+   (QUAD), ratio gain(0.5)/gain(1) of 0.61/0.56 —
+   the ~1/3 across seeds was seed noise. Anchor
+   NAV loss vs fixed US$ 58/144 (LIN) and
+   US$ 136/288 (QUAD), effective c ~13/18 and
+   ~18/26 bps at a 10 bps mean, so quote
+   effective c with an estimated w (M4). UT45
+   negative at all five c (-US$ 157 to -94 — sign
+   oscillated across seeds 134-155); s* nearly
+   invariant to w; cap unmoved. Decide with T26,
+   T36, T90-T154 and the section-10 package. Full
+   analysis in `teses-radicais/T155_c-estresse-curva-w.md`;
+   decision summary in `DECISOES_TESES_1_4_7.md`
+   (Tese 155).
 
 ## Limitations
 
