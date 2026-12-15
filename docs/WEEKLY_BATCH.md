@@ -87,12 +87,19 @@ flows and price move, instead of a full close/reopen per operation.
 ## 3. Deviation trigger (intra-epoch)
 
 - The batch settles flows; it is not the only moment the hedge may
-  move. If intra-epoch the short's actual notional drifts from the
-  1x target by more than the stated band (starting parameter: a 5%
-  BTC move from the last resize reference, the legacy deviation
-  trigger, to calibrate before code), a maker adjustment pulls the
-  resize forward. It trades only the delta, under the same non-fill
-  policy as a batch resize.
+  move. If intra-epoch BTC moves strictly more than the stated band
+  from the last resize reference (constructor parameter
+  `deviationBandBps`; starting value 500 bps = 5%, the legacy
+  deviation trigger, to calibrate with venue measurements), anyone
+  may crank `adjustForDeviation()` and pull the resize forward. It
+  trades only the delta back to the 1x NAV target, under the same
+  accounting and post-resize drift gates as batch settlement, and
+  updates the reference only on success — a failed crank changes
+  nothing and stays retryable. Implemented 2026-12-15 in
+  `contracts/BTCDownVaultV2.sol` against the synchronous mock; the
+  maker ladder/non-fill policy itself (item 4) is not implemented
+  yet, so the crank currently assumes the mock's confirmed fill. An
+  emergency-closed or terminal hedge is never reopened by the crank.
 - A deviation adjustment does not settle queued flows early, does not
   strike a batch price, and does not reset the epoch clock. Holders
   who queued keep waiting for the epoch price; the trigger exists to
@@ -135,8 +142,8 @@ flows and price move, instead of a full close/reopen per operation.
 
 ## 5. What this spec does not decide
 
-The exact cutoff length and deviation band values (parameters above,
-to fix with measurements before code), the maker non-fill policy
+The exact cutoff length and deviation band values (stated parameters
+above, to calibrate with measurements), the maker non-fill policy
 (checklist item 4), the drift band value (item 5), the depeg
 deposit-pause threshold and default payout asset
 (`docs/REDESIGN_USDC_1X.md` §4–§5), venue choice, launch limits, and

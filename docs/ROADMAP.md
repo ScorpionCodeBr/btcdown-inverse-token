@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 165 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 167 with the RPC set.
+  Current suite (last verified 2026-12-15): 168 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 170 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -146,8 +146,12 @@
 >   terminal refunds implemented 2026-12-15 in
 >   `contracts/BTCDownVaultV2.sol` against the synchronous mock
 >   (worked example pinned: supply 910, NAV US$ 136,500, delta
->   +US$ 91,500). The deviation trigger, async two-phase release and
->   the cutoff/deviation parameter values remain.
+>   +US$ 91,500). The deviation trigger followed 2026-12-15
+>   (`adjustForDeviation()`: strict >5% starting band from the last
+>   resize reference, permissionless, queue/epoch untouched, same
+>   gates as settlement, never reopens an emergency-closed hedge;
+>   3 tests, suite 168 pass / 1 skipped). Async two-phase release
+>   and the cutoff/deviation parameter calibration remain.
 > - [ ] Lazy settlement in the adapter interface: unrealized PnL and
 >   accrued funding in the NAV, delta-only trades, no full close/reopen
 >   per operation.
@@ -183,8 +187,9 @@
 >   crossing it), escalation to taker under a slippage cap at a
 >   stated deadline, still-unfilled leaving reported drift with
 >   payouts unreleased, margin safety bypassing the ladder, and
->   stale/divergent marks cancelling resting orders. Implementation
->   and the parameter values remain.
+>   stale/divergent marks cancelling resting orders. The deviation
+>   trigger crank is implemented (above); the ladder, escalation
+>   and parameter calibration remain.
 > - [ ] Notional reconciliation as a gate: drift beyond a stated band
 >   pauses mint/redemption pricing until the venue's actual notional is
 >   back in line or the NAV is restated from it.

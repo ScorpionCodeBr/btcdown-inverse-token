@@ -46,7 +46,8 @@ contract BTCDownVaultV2Test is Test {
             100 * USD, // initial DOWN price
             1000, // cash buffer 10% of NAV
             100, // drift band 100 bps
-            10 * USD // dust
+            10 * USD, // dust
+            500 // deviation band 5% (WEEKLY_BATCH §3 starting parameter)
         );
         adapter = new MockLazyPerpAdapter(address(vault), 10 * USD, 500);
         adapter.setCollateral(address(usdc));
@@ -85,6 +86,9 @@ contract BTCDownVaultV2Test is Test {
         assertEq(adapter.shortNotionalUsd(), 90_000 * USD);
         assertEq(adapter.marginUsd(), 81_000 * USD);
         assertEq(usdc.balanceOf(address(vault)), 9_000 * USDC6);
+        assertTrue(vault.hedgeActive());
+        assertEq(vault.lastResizePriceUsd(), 90_000 * PRICE);
+        assertFalse(vault.deviationAdjustmentNeeded());
     }
 
     function testBootstrapEpoch0() public {
@@ -152,6 +156,86 @@ contract BTCDownVaultV2Test is Test {
         assertEq(down.totalSupply(), 450 * USD);
         assertApproxEqAbs(vault.navUsd(), int256(22_500 * USD), 1e12); // resize dust
         assertApproxEqAbs(adapter.shortNotionalUsd(), 22_500 * USD, 1e12);
+    }
+
+
+    /// Deviation trigger (WEEKLY_BATCH §3): exactly +5% is not enough;
+    /// +6% lets anyone resize only the delta back to the 1x target
+    /// intra-epoch, without settling queued flows or moving the epoch.
+    /// NAV 90,000 -> 84,600, actual notional 95,400 -> target 84,600.
+    function testDesvioIntraEpochNaoLiquidaFila() public {
+        _bootstrap();
+        // Queue both flow types in epoch 1; the crank must not touch them.
+        vm.startPrank(bob);
+        usdc.approve(address(vault), 15_000 * USDC6);
+        vault.queueDeposit(15_000 * USDC6);
+        vm.stopPrank();
+        vm.startPrank(alice);
+        down.approve(address(vault), 90 * USD);
+        vault.queueRedemption(90 * USD);
+        vm.stopPrank();
+
+        _refreshPrices(94_500 * PRICE); // exactly +5%: strict band, not due
+        assertFalse(vault.deviationAdjustmentNeeded());
+        vm.expectRevert(BTCDownVaultV2.DeviationNotTriggered.selector);
+        vault.adjustForDeviation();
+
+        _refreshPrices(95_400 * PRICE); // +6%
+        assertTrue(vault.deviationAdjustmentNeeded());
+        assertEq(vault.navUsd(), int256(84_600 * USD)); // escrow excluded
+        assertEq(adapter.shortNotionalUsd(), 95_400 * USD);
+        uint256 epochBefore = vault.currentEpoch();
+        vm.prank(bob); // permissionless crank, caller receives no value
+        vault.adjustForDeviation();
+
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 84_600 * USD, 1e12);
+        assertApproxEqAbs(vault.navUsd(), int256(84_600 * USD), 1e12);
+        assertEq(vault.notionalDriftBps(), 0);
+        assertEq(vault.lastResizePriceUsd(), 95_400 * PRICE);
+        assertFalse(vault.deviationAdjustmentNeeded());
+        // Queue, supply and epoch clock untouched.
+        assertEq(vault.currentEpoch(), epochBefore);
+        assertEq(vault.nextEpochToSettle(), 1);
+        assertEq(vault.queuedDeposit(1, bob), 15_000 * USDC6);
+        assertEq(vault.queuedRedemption(1, alice), 90 * USD);
+        assertEq(down.totalSupply(), 900 * USD);
+        // Immediate second crank: reference moved, band not crossed again.
+        vm.expectRevert(BTCDownVaultV2.DeviationNotTriggered.selector);
+        vault.adjustForDeviation();
+    }
+
+    /// Deviation on the way down increases the short to the grown NAV:
+    /// BTC -6% => NAV 95,400, actual 84,600, delta +10,800.
+    function testDesvioParaBaixoAumentaShort() public {
+        _bootstrap();
+        _refreshPrices(84_600 * PRICE);
+        assertTrue(vault.deviationAdjustmentNeeded());
+        vault.adjustForDeviation();
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 95_400 * USD, 1e12);
+        assertApproxEqAbs(vault.navUsd(), int256(95_400 * USD), 1e12);
+        assertEq(vault.lastResizePriceUsd(), 84_600 * PRICE);
+    }
+
+    /// Stale prices read as not due and the crank reverts through the
+    /// accounting gate; an emergency-closed hedge is never reopened by
+    /// the permissionless crank.
+    function testDesvioObsoletoEEmergenciaNaoReabre() public {
+        _bootstrap();
+        _refreshPrices(95_400 * PRICE);
+        vm.warp(block.timestamp + 2 hours); // prices now stale
+        assertFalse(vault.deviationAdjustmentNeeded());
+        vm.expectRevert(BTCDownVaultV2.StalePrice.selector);
+        vault.adjustForDeviation();
+        assertEq(vault.lastResizePriceUsd(), 90_000 * PRICE); // retry keeps reference
+
+        _refreshPrices(95_400 * PRICE);
+        vault.emergencyClose();
+        assertFalse(vault.hedgeActive());
+        assertEq(adapter.shortNotionalUsd(), 0);
+        assertFalse(vault.deviationAdjustmentNeeded());
+        vm.expectRevert(BTCDownVaultV2.HedgeInactive.selector);
+        vault.adjustForDeviation();
+        assertEq(adapter.shortNotionalUsd(), 0);
     }
 
     /// Cutoff: a request inside the last hour rolls to the next epoch and
@@ -237,7 +321,7 @@ contract BTCDownVaultV2Test is Test {
     function testGuardasDoConstrutorEAdapter() public {
         MockOracle o = new MockOracle(1 * PRICE);
         vm.expectRevert(BTCDownVaultV2.FeeTooHigh.selector);
-        new BTCDownVaultV2(address(usdc), address(down), address(o), address(o), 1 hours, 11, 100 * USD, 1000, 100, 10 * USD);
+        new BTCDownVaultV2(address(usdc), address(down), address(o), address(o), 1 hours, 11, 100 * USD, 1000, 100, 10 * USD, 500);
         vm.expectRevert(BTCDownVaultV2.AdapterAlreadySet.selector);
         vault.setAdapter(address(adapter));
     }
@@ -248,7 +332,7 @@ contract BTCDownVaultV2Test is Test {
         BTCDown down2 = new BTCDown();
         BTCDownVaultV2 vault2 = new BTCDownVaultV2(
             address(usdc), address(down2), address(btcOracle), address(usdcOracle),
-            1 hours, 10, 100 * USD, 1000, 100, 10 * USD
+            1 hours, 10, 100 * USD, 1000, 100, 10 * USD, 500
         );
         MockLazyPerpAdapter adapter2 = new MockLazyPerpAdapter(address(vault2), 10 * USD, 500);
         adapter2.setCollateral(address(usdc));

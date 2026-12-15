@@ -43,11 +43,14 @@ delta from the venue's actual notional (`docs/LAZY_SETTLEMENT.md`
    (`docs/WEEKLY_BATCH.md` §2): resize toward the post-flow target.
    Payouts stay unreleased until reconciliation passes, so this
    order has a user-visible deadline and the shortest leash (§3).
-2. **Deviation adjustment** — intra-epoch, when the actual notional
-   drifts from the 1x target by more than the stated band (starting
-   parameter: 5% BTC move from the last resize reference,
-   `docs/WEEKLY_BATCH.md` §3). It never settles queued flows early
-   and never resets the epoch.
+2. **Deviation adjustment** — intra-epoch, when BTC moves strictly
+   more than the stated band from the last resize reference
+   (`deviationBandBps`, starting value 500 bps = 5%,
+   `docs/WEEKLY_BATCH.md` §3). The permissionless crank
+   (`adjustForDeviation()`, implemented 2026-12-15 against the
+   synchronous mock) never settles queued flows early and never
+   resets the epoch; the ladder below is what remains to implement
+   for a real venue.
 
 Margin safety outranks both: if margin approaches the venue
 maintenance level, the top-up and any risk-reducing resize execute

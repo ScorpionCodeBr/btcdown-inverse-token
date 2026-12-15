@@ -32,8 +32,9 @@ import "./interfaces/ILazyPerpAdapter.sol";
 ///      the async two-phase release for a real venue (maker ladder,
 ///      non-fill policy) is checklist item 4 and not implemented here — a
 ///      pending order reverts settlement instead of being priced as filled.
-///      The deviation trigger (intra-epoch maker adjustment) is likewise
-///      not implemented yet. Mint/redemption fees accrue to the NAV (the
+///      The intra-epoch deviation trigger is implemented against that same
+///      synchronous-fill assumption; the maker ladder itself is not.
+///      Mint/redemption fees accrue to the NAV (the
 ///      insurance-fund split is not implemented). The depeg deposit-pause
 ///      threshold and default payout asset are open sub-decisions
 ///      (`docs/REDESIGN_USDC_1X.md` §§4-5): collateral is marked at q, but
@@ -59,9 +60,13 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     uint256 public immutable cashBufferBps; // share of NAV kept as vault cash
     uint256 public immutable driftBandBps; // post-resize release band (item 5)
     uint256 public immutable dustUsd; // drift floor, same as resize dust
+    uint256 public immutable deviationBandBps; // intra-epoch trigger band (item 4)
 
     ILazyPerpAdapter public adapter; // set once, then locked (like BTCDown.setVault)
     uint256 public nextEpochToSettle;
+    uint256 public lastResizePriceUsd; // BTC oracle price (8 dec) at last resize
+    uint256 public lastResizeAt;
+    bool public hedgeActive; // false before bootstrap, terminal, or emergency close
     uint256 public totalQueuedDeposits; // collateral units, all unsettled epochs
     uint256 public totalClaimablePayouts; // collateral units reserved for claims
 
@@ -97,6 +102,14 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         bool terminal
     );
     event Claimed(uint256 indexed epoch, address indexed user, uint256 downAmount, uint256 payoutAmount);
+    event DeviationAdjusted(
+        address indexed caller,
+        uint256 referencePriceUsd,
+        uint256 triggerPriceUsd,
+        uint256 targetNotionalUsd,
+        uint256 actualBeforeUsd,
+        uint256 actualAfterUsd
+    );
 
     error ZeroAddress();
     error WrongDecimals();
@@ -116,6 +129,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error PendingOrderExists();
     error DriftTooHigh();
     error InsufficientLiquidity();
+    error InvalidDeviationBand();
+    error DeviationNotTriggered();
+    error HedgeInactive();
 
     constructor(
         address collateral_,
@@ -127,7 +143,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 initialPriceUsd_,
         uint256 cashBufferBps_,
         uint256 driftBandBps_,
-        uint256 dustUsd_
+        uint256 dustUsd_,
+        uint256 deviationBandBps_
     ) Ownable(msg.sender) {
         if (
             collateral_ == address(0) || down_ == address(0) || btcOracle_ == address(0)
@@ -137,6 +154,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         // mistake (REDESIGN §1); the legacy 8-decimal check does not carry.
         if (IERC20Metadata(collateral_).decimals() != 6) revert WrongDecimals();
         if (feeBps_ > MAX_FEE_BPS) revert FeeTooHigh();
+        if (deviationBandBps_ == 0 || deviationBandBps_ >= BPS) revert InvalidDeviationBand();
         collateral = IERC20(collateral_);
         down = BTCDown(down_);
         btcOracle = IOracle(btcOracle_);
@@ -148,6 +166,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         cashBufferBps = cashBufferBps_;
         driftBandBps = driftBandBps_;
         dustUsd = dustUsd_;
+        deviationBandBps = deviationBandBps_;
     }
 
     /// @notice Sets the perp adapter — only once, then locked. The adapter
@@ -290,7 +309,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         Epoch storage e = epochs[epoch];
 
         // 1. Snapshot with the accounting-mismatch gate (item 5).
-        (int256 nav, uint256 q, uint256 supply) = _snapshot();
+        (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = _snapshot();
 
         e.settled = true;
         e.settledAt = block.timestamp;
@@ -303,6 +322,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         // (a venue that cannot close does not trap the escrow refund).
         if (nav <= 0 && supply > 0) {
             e.terminal = true;
+            hedgeActive = false;
             if (e.totalRedemptions > 0) down.burn(address(this), e.totalRedemptions);
             totalClaimablePayouts += e.totalDeposits; // full refunds, claimable
             _topUpMarginFromCash();
@@ -331,6 +351,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         _checkDrift(target);
 
         _rebalanceCash(target);
+        hedgeActive = true;
+        lastResizePriceUsd = btcPrice;
+        lastResizeAt = block.timestamp;
         _emitSettled(epoch, e, price, nav, minted, payout, target, false);
     }
 
@@ -338,8 +361,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///      fresh, agreeing prices and a PnL that cross-checks against
     ///      size * (entry - mark), or nothing prices. A pending resize
     ///      order also blocks pricing: pending is not filled.
-    function _snapshot() internal view returns (int256 nav, uint256 q, uint256 supply) {
-        uint256 btcPrice = _freshPrice(btcOracle);
+    function _snapshot() internal view returns (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) {
+        btcPrice = _freshPrice(btcOracle);
         q = _freshPrice(collateralOracle);
         (uint256 mark, uint256 markAt) = adapter.markPrice();
         if (mark == 0 || markAt > block.timestamp || block.timestamp - markAt > MAX_PRICE_AGE) {
@@ -395,6 +418,63 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         totalClaimablePayouts += payout;
     }
 
+    // --- Deviation trigger (WEEKLY_BATCH §3, MAKER_EXECUTION §2) ---
+
+    /// @notice Whether the intra-epoch deviation crank is due. Reporting
+    ///         read for keepers: stale/unreadable prices, a pending order,
+    ///         an inactive hedge or a terminal NAV read as not due rather
+    ///         than reverting; the crank itself re-checks every gate.
+    function deviationAdjustmentNeeded() external view returns (bool) {
+        if (!hedgeActive || address(adapter) == address(0) || lastResizePriceUsd == 0) return false;
+        if (down.totalSupply() == 0 || navUsd() <= 0) return false;
+        if (adapter.pendingOrder().orderId != 0) return false;
+        try btcOracle.getPrice() returns (uint256 price, uint256 updatedAt) {
+            if (price == 0 || updatedAt > block.timestamp || block.timestamp - updatedAt > MAX_PRICE_AGE) {
+                return false;
+            }
+            return _deviationBps(price, lastResizePriceUsd) > deviationBandBps;
+        } catch {
+            return false;
+        }
+    }
+
+    /// @notice Permissionless intra-epoch hedge adjustment: when BTC has
+    ///         moved strictly more than `deviationBandBps` from the last
+    ///         resize reference, resize only the delta back to the 1x NAV
+    ///         target. Queued flows are not settled, no batch price is
+    ///         struck and the epoch clock does not move — this bounds
+    ///         leverage drift without creating a faster exit lane. The
+    ///         accounting gate (fresh/agreeing prices, PnL cross-check, no
+    ///         pending order) and the post-resize drift gate apply exactly
+    ///         as at batch settlement; on any failure nothing changes and
+    ///         the reference stays put for a retry. An emergency-closed or
+    ///         terminal hedge is never reopened by this crank.
+    function adjustForDeviation() external nonReentrant {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
+        (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot();
+        if (supply == 0 || nav <= 0) revert HedgeInactive();
+        if (_deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
+            revert DeviationNotTriggered();
+        }
+        uint256 referencePrice = lastResizePriceUsd;
+        uint256 actualBefore = adapter.shortNotionalUsd();
+        uint256 target = uint256(nav);
+        adapter.resizeShort(target);
+        _checkDrift(target);
+        _rebalanceCash(target);
+        lastResizePriceUsd = btcPrice;
+        lastResizeAt = block.timestamp;
+        emit DeviationAdjusted(
+            msg.sender, referencePrice, btcPrice, target, actualBefore, adapter.shortNotionalUsd()
+        );
+    }
+
+    function _deviationBps(uint256 price, uint256 referencePrice) internal pure returns (uint256) {
+        uint256 diff = price > referencePrice ? price - referencePrice : referencePrice - price;
+        return (diff * BPS) / referencePrice;
+    }
+
     /// @notice Claims a settled epoch's minted DOWN and/or redemption
     ///         payout (full deposit refund on a terminal epoch). Unclaimed
     ///         amounts do not expire into the vault.
@@ -434,6 +514,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///         actions are never gated by the reconciliation checks.
     function emergencyClose() external onlyOwner {
         if (address(adapter) == address(0)) revert AdapterNotSet();
+        hedgeActive = false;
         _topUpMarginFromCash();
         adapter.closeAll();
     }
