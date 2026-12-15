@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 161 scenarios in the
-terminal (26 core scenarios computed here, 27–161 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 162 scenarios in the
+terminal (26 core scenarios computed here, 27–162 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4118,6 +4118,40 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    section-10 package. Full analysis in
    `teses-radicais/T148_m-fino-gamma.md`; decision
    summary in `DECISOES_TESES_1_4_7.md` (Tese 148).
+
+162. T149 gamma=0 exact (no impact), alpha < 2
+   (tese radical T149, added 2026-12-15): not
+   computed by `simulate.py` — cross-referenced
+   from `sim_t149_gamma_zero.py` /
+   `results_t149_gamma_zero.csv` and printed as
+   Scenario 162. Closes T148's caveat (gamma=0
+   exact off-grid): pairs BT9D15, BT9D20 (anchor)
+   and BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75
+   on BT9D20, under LIN/QUAD correlated gas at
+   Fbar US$ 10/50, c = 10 bps linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent in {0, 0.08} (G000/G080),
+   m = 10% of NAV (M100), p in {0, 0.5} (P00/P50),
+   n in {1, 4} slices (redundant cells not
+   simulated), over 2,000 seeded synthetic 90-day
+   AR(1) paths per shape (GEOM/MIN25/FIXO, same
+   30-day mean). At gamma=0 the NAV of every rule
+   is exactly invariant to alpha/p/n (spread
+   US$ 0.00), slicing saves exactly zero and
+   s* = 0 in all 336 BE cells — any per-order
+   cost s > 0 makes slicing strictly losing,
+   while at gamma=0.08 the anchor s* median is
+   US$ 16.81. The band still beats L1 without any
+   impact (anchor advantage US$ 1,283–4,956 over
+   the 12 unique shape/gas/Fbar combinations,
+   median US$ 2,875); UT45 without separation
+   (median -US$ 318 to +235 — sign oscillated
+   across seeds 134–149); cap unmoved. Decide
+   with T26, T36, T90–T148 and the section-10
+   package. Full analysis in
+   `teses-radicais/T149_gamma-zero.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 149).
 
 ## Limitations
 
