@@ -9,9 +9,15 @@ through the async two-phase batch release (`beginEpochSettlement`
 strikes the price and places the ladder, claims stay locked until
 `finalizeEpochSettlement` reconciles the actual notional;
 `retryEpochResize` re-places an unfilled ladder re-targeted at the
-current NAV; 4 tests in `test/AsyncBatchRelease.t.sol`). The deviation
-crank still resizes synchronously; routing it through the ladder and
-the real venue adapter remain. For
+current NAV; 4 tests in `test/AsyncBatchRelease.t.sol`), and the
+deviation crank was routed through it the same day
+(`beginDeviationAdjustment` places the ladder with the deviation
+leash, `finalizeDeviationAdjustment` reconciles before the reference
+price moves to the trigger price, `retryDeviationResize` re-places an
+unfilled ladder; neither the synchronous crank nor a batch prices
+over a pending adjustment; 4 tests in
+`test/DeviationMakerLadder.t.sol`, suite 186 pass / 1 skipped). The
+real venue adapter remains. For
 the direction approved on 2026-12-15
 (USDC collateral, 1x short target, weekly batching, lazy settlement,
 maker execution triggered by deviation, notional reconciliation — see
@@ -59,10 +65,11 @@ delta from the venue's actual notional (`docs/LAZY_SETTLEMENT.md`
    more than the stated band from the last resize reference
    (`deviationBandBps`, starting value 500 bps = 5%,
    `docs/WEEKLY_BATCH.md` §3). The permissionless crank
-   (`adjustForDeviation()`, implemented 2026-12-15 against the
-   synchronous mock) never settles queued flows early and never
-   resets the epoch; the ladder below is what remains to implement
-   for a real venue.
+   (`beginDeviationAdjustment()` / `finalizeDeviationAdjustment()`,
+   implemented 2026-12-15 against the mock ladder, with
+   `adjustForDeviation()` kept as the synchronous margin-safety
+   bypass) never settles queued flows early and never resets the
+   epoch; the ladder below is what a real venue must reproduce.
 
 Margin safety outranks both: if margin approaches the venue
 maintenance level, the top-up and any risk-reducing resize execute

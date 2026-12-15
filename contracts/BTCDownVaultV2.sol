@@ -41,7 +41,14 @@ import "./interfaces/ILazyPerpAdapter.sol";
 ///      restatement grace, `restateEpoch` releases a priced batch with
 ///      drift exactly as on the synchronous path. The deviation crank
 ///      does not run while a batch is priced-but-unreleased (one owner of
-///      the resize at a time) and still uses the synchronous resize; the
+///      the resize at a time). The deviation crank itself also routes
+///      through the ladder (`beginDeviationAdjustment` places the maker
+///      resize with the deviation leash, `finalizeDeviationAdjustment`
+///      reconciles before the reference price moves, an unfilled ladder
+///      is retried permissionlessly re-targeted at the current NAV);
+///      `adjustForDeviation` remains the synchronous path (margin-safety
+///      bypass, MAKER_EXECUTION §2) and cannot run over a pending ladder
+///      adjustment, nor can a batch price over one. The
 ///      target frozen at pricing can go stale by the price move during
 ///      the ladder's leash, which the drift band and the post-release
 ///      deviation trigger bound. Maker/taker fees land in the pending-
@@ -114,6 +121,20 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 pricedAt;
     }
 
+    /// @notice In-flight async deviation adjustment: maker resize placed,
+    ///         reference price not yet moved. One owner of the resize at
+    ///         a time — batch pricing and the synchronous crank wait for
+    ///         it, and its finalize/retry cranks are permissionless.
+    struct PendingDeviation {
+        bool active;
+        uint256 referencePriceUsd; // lastResizePriceUsd when triggered
+        uint256 triggerPriceUsd; // BTC price the target was struck at
+        uint256 targetNotionalUsd; // frozen at trigger; retry re-targets
+        uint256 actualBeforeUsd;
+        uint256 begunAt;
+    }
+
+    PendingDeviation public pendingDeviation;
     mapping(uint256 => Epoch) public epochs;
     mapping(uint256 => PendingBatch) public pendingBatch;
     mapping(uint256 => mapping(address => uint256)) public queuedDeposit;
@@ -159,6 +180,17 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     event EpochResizeRetried(
         uint256 indexed epoch, uint256 targetNotionalUsd, uint256 actualNotionalUsd, uint256 orderId
     );
+    event DeviationAdjustmentBegun(
+        address indexed caller,
+        uint256 referencePriceUsd,
+        uint256 triggerPriceUsd,
+        uint256 targetNotionalUsd,
+        uint256 actualBeforeUsd,
+        uint256 orderId
+    );
+    event DeviationResizeRetried(
+        uint256 targetNotionalUsd, uint256 actualNotionalUsd, uint256 orderId
+    );
     event DeviationAdjusted(
         address indexed caller,
         uint256 referencePriceUsd,
@@ -194,6 +226,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error EpochAlreadyPriced();
     error EpochNotPriced();
     error BatchReleasePending();
+    error DeviationAdjustmentPending();
+    error NoDeviationAdjustmentPending();
 
     constructor(
         address collateral_,
@@ -414,6 +448,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (epoch != nextEpochToSettle) revert EpochOutOfOrder();
         if (block.timestamp < epochEnd(epoch)) revert EpochNotEnded();
         if (pendingBatch[epoch].priced) revert EpochAlreadyPriced();
+        if (pendingDeviation.active) revert DeviationAdjustmentPending();
         Epoch storage e = epochs[epoch];
 
         (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = _snapshot();
@@ -498,6 +533,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (epoch != nextEpochToSettle) revert EpochOutOfOrder();
         if (block.timestamp < epochEnd(epoch)) revert EpochNotEnded();
         if (pendingBatch[epoch].priced) revert EpochAlreadyPriced();
+        if (pendingDeviation.active) revert DeviationAdjustmentPending();
         Epoch storage e = epochs[epoch];
 
         // 1. Snapshot with the accounting-mismatch gate (item 5).
@@ -657,6 +693,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive || address(adapter) == address(0) || lastResizePriceUsd == 0) return false;
         if (down.totalSupply() == 0 || navUsd() <= 0) return false;
         if (adapter.pendingOrder().orderId != 0) return false;
+        // Ladder ended unfilled: finalize/retry is the due crank.
+        if (pendingDeviation.active) return true;
         // A priced-but-unreleased batch owns the resize; its retry and
         // release cranks are the repair path, not this one.
         if (pendingBatch[nextEpochToSettle].priced) return false;
@@ -687,6 +725,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
         if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
+        if (pendingDeviation.active) revert DeviationAdjustmentPending();
         (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot();
         if (supply == 0 || nav <= 0) revert HedgeInactive();
         if (!depositsPaused && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
@@ -703,6 +742,88 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         lastResizeAt = block.timestamp;
         emit DeviationAdjusted(
             msg.sender, referencePrice, btcPrice, target, actualBefore, adapter.shortNotionalUsd()
+        );
+    }
+
+    /// @notice Async deviation adjustment, phase 1 (MAKER_EXECUTION §2):
+    ///         same trigger and gates as `adjustForDeviation`, but the
+    ///         delta resize rests on the maker ladder with the deviation
+    ///         leash instead of filling synchronously. The reference
+    ///         price does not move until finalize reconciles the actual
+    ///         notional; queued flows and the epoch clock are untouched.
+    ///         A dust delta releases in the same transaction.
+    function beginDeviationAdjustment() external nonReentrant {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
+        if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
+        if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot();
+        if (supply == 0 || nav <= 0) revert HedgeInactive();
+        if (!depositsPaused && _deviationBps(btcPrice, lastResizePriceUsd) <= deviationBandBps) {
+            revert DeviationNotTriggered();
+        }
+        uint256 target = uint256(nav);
+        pendingDeviation = PendingDeviation({
+            active: true,
+            referencePriceUsd: lastResizePriceUsd,
+            triggerPriceUsd: btcPrice,
+            targetNotionalUsd: target,
+            actualBeforeUsd: adapter.shortNotionalUsd(),
+            begunAt: block.timestamp
+        });
+        uint256 orderId = adapter.placeMakerResize(target, false);
+        emit DeviationAdjustmentBegun(
+            msg.sender, lastResizePriceUsd, btcPrice, target, pendingDeviation.actualBeforeUsd, orderId
+        );
+        if (orderId == 0 && _driftWithinBand(target)) {
+            _finalizeDeviation();
+        }
+    }
+
+    /// @notice Async deviation adjustment, phase 2: once no order rests
+    ///         and the actual notional is within the drift band of the
+    ///         frozen target, rebalance cash, clear any restatement
+    ///         deposit pause and move the reference to the trigger price
+    ///         (not the finalize price — the hedge was resized for the
+    ///         trigger NAV, so a further move during the leash must read
+    ///         as fresh deviation, not be absorbed silently).
+    function finalizeDeviationAdjustment() external nonReentrant {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!pendingDeviation.active) revert NoDeviationAdjustmentPending();
+        if (!hedgeActive) revert HedgeInactive();
+        _snapshot(); // pending order / mismatch block here
+        _finalizeDeviation();
+    }
+
+    /// @notice Permissionless retry after a deviation ladder ended
+    ///         unfilled (slippage cap, stale-mark cancel): fresh maker
+    ///         resize re-targeted at the current NAV and trigger price.
+    function retryDeviationResize() external nonReentrant {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!pendingDeviation.active) revert NoDeviationAdjustmentPending();
+        if (!hedgeActive) revert HedgeInactive();
+        (int256 nav,,, uint256 btcPrice) = _snapshot();
+        if (nav <= 0) revert HedgeInactive();
+        uint256 target = uint256(nav);
+        pendingDeviation.targetNotionalUsd = target;
+        pendingDeviation.triggerPriceUsd = btcPrice;
+        uint256 orderId = adapter.placeMakerResize(target, false);
+        emit DeviationResizeRetried(target, adapter.shortNotionalUsd(), orderId);
+        if (orderId == 0 && _driftWithinBand(target)) {
+            _finalizeDeviation();
+        }
+    }
+
+    function _finalizeDeviation() internal {
+        PendingDeviation memory p = pendingDeviation;
+        _checkDrift(p.targetNotionalUsd);
+        _rebalanceCash(p.targetNotionalUsd);
+        _clearDepositsPause(p.targetNotionalUsd);
+        lastResizePriceUsd = p.triggerPriceUsd;
+        lastResizeAt = block.timestamp;
+        delete pendingDeviation;
+        emit DeviationAdjusted(
+            msg.sender, p.referencePriceUsd, p.triggerPriceUsd, p.targetNotionalUsd, p.actualBeforeUsd, adapter.shortNotionalUsd()
         );
     }
 
@@ -751,6 +872,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     function emergencyClose() external onlyOwner {
         if (address(adapter) == address(0)) revert AdapterNotSet();
         hedgeActive = false;
+        delete pendingDeviation; // closeAll cancels any resting order
         _topUpMarginFromCash();
         adapter.closeAll();
     }
