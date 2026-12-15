@@ -8,8 +8,8 @@ Pure Python simulation (stdlib only) of the -1x NAV with daily rebalancing.
 python3 simulation/simulate.py
 ```
 
-Nothing needs installing. The script prints the tables for the 160 scenarios in the
-terminal (26 core scenarios computed here, 27–160 cross-referenced from the
+Nothing needs installing. The script prints the tables for the 161 scenarios in the
+terminal (26 core scenarios computed here, 27–161 cross-referenced from the
 `sim_t*.py` thesis scripts) and saves `simulation/results.csv`.
 
 ## Model
@@ -4084,6 +4084,40 @@ at 76,535.21 (NET DOWN 85.04, NET redemption 0.8504 BTC), below scenario
    analysis in `teses-radicais/T147_gamma-muito-baixo.md`;
    decision summary in `DECISOES_TESES_1_4_7.md`
    (Tese 147).
+
+161. T148 fine m (7.5%/15%) under gamma != 0.08,
+   alpha < 2 (tese radical T148, added
+   2026-12-15): not computed by `simulate.py` —
+   cross-referenced from
+   `sim_t148_m_fino_gamma.py` /
+   `results_t148_m_fino_gamma.csv` and printed
+   as Scenario 161. Closes T147's caveat (fine m
+   under gamma != 0.08 off-grid): pairs BT9D15,
+   BT9D20 (anchor) and BT9D25 UT675, UT45 on
+   BT9D20/BT9D25 and A75 on BT9D20, under LIN/QUAD
+   correlated gas at Fbar US$ 10/50, c = 10 bps
+   linear plus impact
+   gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+   with alpha in {1.5, 1.75} (A150/A175),
+   gamma-equivalent in {0.01, 0.08} (G010/G080),
+   m in {7.5%, 10%, 15%} of NAV (M075/M100/M150),
+   p in {0, 0.5} (P00/P50), n in {1, 4} slices
+   (redundant cells not simulated), over 2,000
+   seeded synthetic 90-day AR(1) paths per shape
+   (GEOM/MIN25/FIXO, same 30-day mean). The
+   interior m scale holds at both gamma:
+   s*(m)/s*(10%) medians 0.853/0.828 at m = 7.5%
+   and 1.237/1.246 at m = 15% (A150, gamma =
+   0.01/0.08) against 0.866/1.225 predicted, and
+   0.931/0.921 and 1.104/1.145 (A175) against
+   0.931/1.107; anchor advantage over L1 stays
+   above ~US$ 3.2k in every combination; UT45
+   without separation (median -US$ 179 to +69 —
+   sign oscillated across seeds 134-148); cap
+   unmoved. Decide with T26, T36, T90-T147 and the
+   section-10 package. Full analysis in
+   `teses-radicais/T148_m-fino-gamma.md`; decision
+   summary in `DECISOES_TESES_1_4_7.md` (Tese 148).
 
 ## Limitations
 
