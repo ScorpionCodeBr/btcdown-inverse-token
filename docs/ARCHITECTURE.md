@@ -173,8 +173,10 @@ was last reset (any deposit/redeem resets it too, via `_settle`) or when
 the price moved more than 5% from the reference (exactly 5% is not
 enough), and false with no holders or while paused. `checkUpkeep` /
 `performUpkeep` expose the Chainlink Automation interface: `checkUpkeep`
-never reverts (a stale/divergent price reads as "not needed", because a
-rebalance would revert on that price anyway) and `performUpkeep` is
+never reverts (a stale/divergent price reads as "not needed" — even
+after the 1-day trigger, since the price is validated before the
+schedule shortcut — because a rebalance would revert on that price
+anyway) and `performUpkeep` is
 keeper-gated and re-checks the need first, reverting `UpkeepNotNeeded`.
 The keeper moves no value to itself and cannot extract funds — but extra
 rebalances are not free to the vault: each call settles PnL, paid from

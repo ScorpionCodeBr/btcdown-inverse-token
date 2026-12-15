@@ -1387,8 +1387,7 @@ contract BTCDownVaultTest is Test {
     function testRebalanceNeededVerdadeiroApos1Dia() public {
         _depositOneBtc();
         vm.warp(block.timestamp + 1 days);
-        // No price read needed: the 1-day interval triggers first, before
-        // the (now stale) oracle price is read.
+        _setPrice(PRICE_90K); // refresh: a stale price reverts (see below)
         assertTrue(vault.rebalanceNeeded(), "1 day since the reference reset: rebalance due");
     }
 
@@ -1426,8 +1425,26 @@ contract BTCDownVaultTest is Test {
     function testCheckUpkeepVerdadeiroQuandoPrecisa() public {
         _depositOneBtc();
         vm.warp(block.timestamp + 1 days);
+        _setPrice(PRICE_90K); // refresh the oracle timestamps at the warped time
         (bool needed,) = vault.checkUpkeep("");
         assertTrue(needed, "checkUpkeep must report the 1-day trigger");
+    }
+
+    /// @notice Regression: the 1-day shortcut used to return true before
+    ///         reading the price, so once a day had passed `checkUpkeep`
+    ///         reported "needed" on a stale price and Automation would
+    ///         call a `performUpkeep` that reverts `StalePrice`. The
+    ///         price is now validated first, at any age of the reference.
+    function testCheckUpkeepFalsoComPrecoObsoletoApos1Dia() public {
+        _depositOneBtc();
+        vm.warp(block.timestamp + 1 days); // due by schedule, price stale
+        (bool needed,) = vault.checkUpkeep("");
+        assertFalse(needed, "stale price reads as not needed, even after 1 day");
+        vm.expectRevert(BTCDownVault.StalePrice.selector);
+        vault.rebalanceNeeded();
+        _setPrice(PRICE_90K); // price fresh again: the trigger reports
+        (needed,) = vault.checkUpkeep("");
+        assertTrue(needed, "fresh price after 1 day: rebalance due again");
     }
 
     function testCheckUpkeepFalsoComPrecoObsoleto() public {
@@ -1480,6 +1497,7 @@ contract BTCDownVaultTest is Test {
         _setPrice(PRICE_90K);
         assertFalse(vault.rebalanceNeeded(), "23h after the 2nd deposit: still not due");
         vm.warp(vm.getBlockTimestamp() + 2 hours); // 25h after the 2nd deposit
+        _setPrice(PRICE_90K); // refresh: the price went stale in those 2h
         assertTrue(vault.rebalanceNeeded(), "25h after the 2nd deposit: due");
     }
 

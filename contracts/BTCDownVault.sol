@@ -655,15 +655,20 @@ contract BTCDownVault is Pausable, ReentrancyGuard, Ownable {
     ///         `REBALANCE_DEVIATION_BPS` (5%) from the reference.
     /// @dev False with no holders (nothing to rebalance) and while paused.
     ///      Reverts on a stale/divergent price, like `currentPrice()` —
-    ///      a rebalance on that price would revert anyway. A deposit or
-    ///      redeem resets the timer, so a vault with user activity does not
-    ///      need a keeper call. The deviation limit is strict: exactly 5%
-    ///      is not enough (same convention as the 1% oracle divergence).
+    ///      a rebalance on that price would revert anyway. The price is
+    ///      read BEFORE the 1-day shortcut: returning true on the interval
+    ///      alone made `checkUpkeep` report "needed" on a stale price once
+    ///      a day had passed, so Automation would call a `performUpkeep`
+    ///      that reverts `StalePrice` — the opposite of the documented
+    ///      "stale reads as not needed". A deposit or redeem resets the
+    ///      timer, so a vault with user activity does not need a keeper
+    ///      call. The deviation limit is strict: exactly 5% is not enough
+    ///      (same convention as the 1% oracle divergence).
     function rebalanceNeeded() public view returns (bool) {
         if (paused()) return false;
         if (down.totalSupply() == 0) return false;
-        if (block.timestamp - lastReferenceResetAt >= REBALANCE_INTERVAL) return true;
         uint256 price = _currentPrice();
+        if (block.timestamp - lastReferenceResetAt >= REBALANCE_INTERVAL) return true;
         uint256 diff = price > referencePrice ? price - referencePrice : referencePrice - price;
         return (diff * BPS_DENOMINATOR) / referencePrice > REBALANCE_DEVIATION_BPS;
     }

@@ -30,8 +30,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 141 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 143 with the RPC set.
+  Current suite (last verified 2026-12-15): 142 pass offline, 0 failures,
+  1 skipped (the fork contract — 2 fork tests); 144 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
