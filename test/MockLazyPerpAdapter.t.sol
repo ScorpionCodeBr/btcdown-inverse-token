@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "forge-std/Test.sol";
+import "../contracts/adapters/MockLazyPerpAdapter.sol";
+
+/// @title MockLazyPerpAdapter tests (Foundry)
+/// @notice Pins the lazy-settlement semantics of `docs/LAZY_SETTLEMENT.md`
+///         §§1–3 and §6 against the mock: NAV invariance under pure bucket
+///         moves (funding credit, partial-decrease realization, fee
+///         deduction), delta computed from the actual notional, dust
+///         no-op, and the emergency close settling funding exactly once.
+///         Fixtures are the spec's §3 worked examples (NAV US$ 90,000,
+///         short 1 BTC opened at BTC US$ 90,000, 1x target).
+///         Run with: forge test
+contract MockLazyPerpAdapterTest is Test {
+    MockLazyPerpAdapter internal adapter;
+
+    address internal vaultAddr = address(0xBEEF);
+    uint256 internal constant USD = 1e18;
+    uint256 internal constant PRICE = 1e8;
+
+    function setUp() public {
+        // Dust US$ 10, maintenance 5% of notional (mock parameters, stated).
+        adapter = new MockLazyPerpAdapter(vaultAddr, 10 * USD, 500);
+        adapter.depositMargin(90_000 * USD);
+        adapter.setMarkPrice(90_000 * PRICE);
+        vm.prank(vaultAddr);
+        adapter.resizeShort(90_000 * USD); // open 1 BTC short at 90,000 (1x)
+    }
+
+    /// @dev The NAV identity of the spec §1, read from the buckets. Vault
+    ///      cash is zero in these fixtures, so margin is the whole
+    ///      collateral bucket.
+    function _navUsd() internal view returns (int256) {
+        (uint256 mark,) = adapter.markPrice();
+        return int256(adapter.marginUsd()) + adapter.unrealizedPnlUsd(mark) + adapter.accruedFundingUsd()
+            - int256(adapter.pendingFeesUsd());
+    }
+
+    function testAberturaUmBtcUmX() public view {
+        assertEq(adapter.shortSizeBtc(), 1 * USD);
+        assertEq(adapter.entryPrice(), 90_000 * PRICE);
+        assertEq(adapter.shortNotionalUsd(), 90_000 * USD);
+        assertEq(_navUsd(), int256(90_000 * USD));
+        // PnL cross-check of spec §2: size * (entry - mark) == unrealized.
+        (uint256 mark,) = adapter.markPrice();
+        int256 crossCheck = (int256(adapter.shortSizeBtc()) * (int256(adapter.entryPrice()) - int256(mark))) / 1e8;
+        assertEq(crossCheck, adapter.unrealizedPnlUsd(mark));
+    }
+
+    /// Spec §3, BTC halves: resize up trades only the +US$ 90,000 delta,
+    /// entry re-weights to US$ 60,000, unrealized PnL stays +US$ 45,000,
+    /// nothing is realized and the NAV stays US$ 135,000.
+    function testQueda50ResizeSoDeltaSemRealizar() public {
+        adapter.setMarkPrice(45_000 * PRICE);
+        assertEq(adapter.unrealizedPnlUsd(45_000 * PRICE), int256(45_000 * USD));
+        assertEq(adapter.shortNotionalUsd(), 45_000 * USD);
+        assertEq(_navUsd(), int256(135_000 * USD));
+
+        vm.prank(vaultAddr);
+        uint256 orderId = adapter.resizeShort(135_000 * USD);
+        assertGt(orderId, 0);
+        assertEq(adapter.shortSizeBtc(), 3 * USD);
+        assertEq(adapter.entryPrice(), 60_000 * PRICE);
+        assertEq(adapter.unrealizedPnlUsd(45_000 * PRICE), int256(45_000 * USD));
+        assertEq(adapter.marginUsd(), 90_000 * USD); // nothing realized
+        assertEq(adapter.shortNotionalUsd(), 135_000 * USD);
+        assertEq(_navUsd(), int256(135_000 * USD));
+    }
+
+    /// Spec §3, BTC rises 50%: resize down closes 2/3, realized -US$ 30,000
+    /// moves to margin (90,000 -> 60,000), the remaining 1/3 BTC keeps the
+    /// US$ 90,000 entry and -US$ 15,000 unrealized, NAV stays US$ 45,000.
+    function testAlta50ResizeRealizaProRata() public {
+        adapter.setMarkPrice(135_000 * PRICE);
+        assertEq(adapter.unrealizedPnlUsd(135_000 * PRICE), -int256(45_000 * USD));
+        assertEq(_navUsd(), int256(45_000 * USD));
+
+        vm.prank(vaultAddr);
+        adapter.resizeShort(45_000 * USD);
+        assertApproxEqAbs(adapter.shortSizeBtc(), USD / 3, 1e12);
+        assertEq(adapter.entryPrice(), 90_000 * PRICE); // remainder unchanged
+        assertApproxEqAbs(adapter.marginUsd(), 60_000 * USD, 1e12);
+        assertApproxEqAbs(adapter.unrealizedPnlUsd(135_000 * PRICE), -int256(15_000 * USD), 1e12);
+        assertApproxEqAbs(_navUsd(), int256(45_000 * USD), 1e12);
+    }
+
+    /// Spec §§1/3: +US$ 900 funding reads NAV US$ 90,900 on accrual and the
+    /// same US$ 90,900 after the venue credits it to margin — credited
+    /// funding is never also reported as accrued (double-count guard).
+    function testFundingCreditadoNaoContaDuasVezes() public {
+        adapter.accrueFunding(int256(900 * USD));
+        assertEq(_navUsd(), int256(90_900 * USD));
+        adapter.creditFunding();
+        assertEq(adapter.marginUsd(), 90_900 * USD);
+        assertEq(adapter.accruedFundingUsd(), 0);
+        assertEq(_navUsd(), int256(90_900 * USD));
+    }
+
+    /// Spec §1: a pending fee lowers the NAV once; deducting it from margin
+    /// moves buckets and does not lower the NAV a second time.
+    function testTaxaDeduzidaNaoContaDuasVezes() public {
+        adapter.addPendingFee(100 * USD);
+        assertEq(_navUsd(), int256(89_900 * USD));
+        adapter.deductPendingFee();
+        assertEq(adapter.marginUsd(), 89_900 * USD);
+        assertEq(adapter.pendingFeesUsd(), 0);
+        assertEq(_navUsd(), int256(89_900 * USD));
+    }
+
+    /// Spec §3: a delta within the dust threshold is success with no order.
+    function testDeltaDustEhNoOp() public {
+        vm.prank(vaultAddr);
+        uint256 orderId = adapter.resizeShort(90_005 * USD); // delta US$ 5 <= dust US$ 10
+        assertEq(orderId, 0);
+        assertEq(adapter.shortSizeBtc(), 1 * USD);
+        assertEq(adapter.pendingOrder().orderId, 0);
+    }
+
+    /// Spec §§3/5: after a partial move toward the target, the next resize
+    /// recomputes the delta from the actual notional, not the old target.
+    function testDeltaRecalculadoDoNocionalReal() public {
+        adapter.setMarkPrice(45_000 * PRICE); // actual notional now 45,000
+        vm.prank(vaultAddr);
+        adapter.resizeShort(90_000 * USD); // partial: adds 1 BTC at 45,000
+        assertEq(adapter.shortSizeBtc(), 2 * USD);
+        assertEq(adapter.entryPrice(), 67_500 * PRICE);
+        vm.prank(vaultAddr);
+        adapter.resizeShort(135_000 * USD); // delta from actual 90,000
+        assertEq(adapter.shortSizeBtc(), 3 * USD);
+        assertEq(adapter.entryPrice(), 60_000 * PRICE);
+        assertEq(_navUsd(), int256(135_000 * USD));
+    }
+
+    /// Spec §§3/6: emergency close realizes PnL and funding exactly once,
+    /// deducts pending fees, zeroes the buckets, and is idempotent.
+    function testCloseAllLiquidaUmaVezSo() public {
+        adapter.setMarkPrice(45_000 * PRICE);
+        adapter.accrueFunding(int256(900 * USD));
+        adapter.addPendingFee(100 * USD);
+        assertEq(_navUsd(), int256(135_800 * USD));
+
+        vm.prank(vaultAddr);
+        (int256 pnl, int256 funding) = adapter.closeAll();
+        assertEq(pnl, int256(45_000 * USD));
+        assertEq(funding, int256(900 * USD));
+        assertEq(adapter.marginUsd(), 135_800 * USD);
+        assertEq(adapter.shortSizeBtc(), 0);
+        assertEq(adapter.entryPrice(), 0);
+        assertEq(adapter.accruedFundingUsd(), 0);
+        assertEq(adapter.pendingFeesUsd(), 0);
+        assertEq(_navUsd(), int256(135_800 * USD));
+
+        vm.prank(vaultAddr);
+        (int256 pnl2, int256 funding2) = adapter.closeAll();
+        assertEq(pnl2, 0);
+        assertEq(funding2, 0);
+        assertEq(adapter.marginUsd(), 135_800 * USD);
+    }
+
+    /// Available margin reads maintenance, not the NAV (spec §§2/4):
+    /// equity US$ 90,000, maintenance 5% of US$ 90,000 = US$ 4,500.
+    function testMargemDisponivelDescontaManutencao() public view {
+        assertEq(adapter.availableMarginUsd(), 85_500 * USD);
+    }
+
+    function testSomenteVaultRedimensionaEFecha() public {
+        vm.expectRevert(MockLazyPerpAdapter.OnlyVault.selector);
+        adapter.resizeShort(45_000 * USD);
+        vm.expectRevert(MockLazyPerpAdapter.OnlyVault.selector);
+        adapter.closeAll();
+    }
+
+    function testConstrutorComEnderecoZeroReverte() public {
+        vm.expectRevert(MockLazyPerpAdapter.ZeroAddress.selector);
+        new MockLazyPerpAdapter(address(0), 10 * USD, 500);
+    }
+}

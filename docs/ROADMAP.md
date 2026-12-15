@@ -155,7 +155,14 @@
 >   exactly once), cash moving only for net batch payout, margin
 >   safety or venue debits, one pending order at a time never priced
 >   as filled, and the invariant tests the implementation must ship.
->   Implementation and the dust/margin-buffer parameter values remain.
+>   Interface and mock implemented 2026-12-15
+>   (`contracts/interfaces/ILazyPerpAdapter.sol`,
+>   `contracts/adapters/MockLazyPerpAdapter.sol`, 11 tests pinning the
+>   §3 examples, bucket-move NAV invariance, dust no-op, delta from the
+>   actual notional and close-exactly-once; suite 155 pass / 1 skipped).
+>   The mock fills synchronously, so async pending/partial-fill behaviour
+>   remains the real adapter's; vault integration and the
+>   dust/margin-buffer parameter values remain.
 > - [ ] Maker-by-deviation execution with an explicit non-fill policy
 >   (how long an order may rest, when it is repriced or escalated).
 >   Specified in `docs/MAKER_EXECUTION.md` (2026-12-15): the fee

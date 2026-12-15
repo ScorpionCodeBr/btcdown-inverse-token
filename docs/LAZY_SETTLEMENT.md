@@ -13,7 +13,13 @@ of return. No mainnet, no real money. The legacy interface
 `settleFunding` realizing everything in wBTC on every operation, then
 `adjustShort` to a 2x target) stays as the Phase 1 skeleton until this
 redesign replaces it; where this spec and the legacy design conflict,
-this spec wins for Phase 2 work.
+this spec wins for Phase 2 work. Update 2026-12-15: the interface and a
+synchronous mock are implemented against §§1–6
+(`contracts/interfaces/ILazyPerpAdapter.sol`,
+`contracts/adapters/MockLazyPerpAdapter.sol`, tests in
+`test/MockLazyPerpAdapter.t.sol`); the mock fills instantly at its mark,
+so async pending/partial-fill behaviour (§5) is still only specified,
+not modelled, until the real adapter.
 
 ## 1. The one rule: bucket moves never change the NAV
 
