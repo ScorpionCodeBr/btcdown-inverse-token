@@ -261,7 +261,18 @@
 >   design against the emulated venue (zero-config mocks, shipped
 >   defaults, mainnet guard, recorded sub-decisions left unset) with
 >   `docs/RUNBOOK_V2.md` for the weekly crank cadence and health
->   checks (1 test, suite 214 pass / 1 skipped).
+>   checks (1 test, suite 214 pass / 1 skipped). The
+   win-in-the-fall / stop-in-the-rise intelligence was then measured
+   against pure weekly -1x (`docs/INTELLIGENCE.md`,
+   `simulation/intelligence_triggers.py`, emulated paths): epoch-
+   anchored triggers barely fire because the weekly batch re-anchors
+   them; persistent cycle state (take-profit steps, adverse and
+   reversal stops, quiet band, trend/time re-entry) keeps fall profits
+   through a V reversal (+27.6% vs -11.1% deterministic) and cuts
+   drawdown in every regime, at the cost of roughly half the
+   continued-fall gain (+27.0% vs +50.6% mean in the fall regime).
+   Thresholds are a recorded sub-decision, not adopted: pure weekly
+   -1x stays the default promise, intelligence would ship opt-in.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,

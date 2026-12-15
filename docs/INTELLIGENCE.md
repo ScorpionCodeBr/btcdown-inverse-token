@@ -1,0 +1,80 @@
+# Win-in-the-fall / stop-in-the-rise intelligence — measured, not adopted
+
+Owner criterion (2026-12-15): DOWN should have internal intelligence to
+gain while BTC falls and stop out on the way up, judged by net-of-cost
+profit in a fall. This note measures candidate trigger rules against
+the adopted design (USDC collateral, 1x short, weekly batch) with
+`simulation/intelligence_triggers.py`. **Nothing here is adopted**: the
+thresholds change what DOWN promises (it stops being a faithful weekly
+-1x), so the choice and the numbers are a recorded sub-decision for the
+owner. The next implementation step, if he approves the direction, is
+an opt-in state machine in the vault, disabled by default.
+
+## Emulation, not evidence
+
+Seeded synthetic GBM (vol 60%/yr, 60 paths x 26 weeks, trigger crank
+every 4h, maker 1.5 bps on traded delta; taker = 3x the fee column),
+funding +10%/yr received by the short unless stated, plus hand-built
+deterministic paths. No real price, funding or venue data. Under
+zero-drift GBM no trigger rule creates expected profit; it only reshapes
+the path. Anyone selling these rules as alpha is lying.
+
+## The anchor flaw (first finding)
+
+Triggers anchored to the weekly epoch barely fire: a gradual move
+re-anchors every week, so a -40% fall over 4 weeks never crosses a
+-10% intra-epoch take-profit step, and a +40% rise never crosses a
++10% adverse stop (deterministic paths: epoch-anchored `combined`
+-2.8% / -29.6%, close to pure weekly -11.1% / -29.6%). Intelligence
+that resets weekly is decoration. The state must persist across
+batches: the weekly batch resizes to the *current* target exposure
+instead of restoring 1x.
+
+## Candidate: persistent combined
+
+Cycle state (entry, peak since entry, trough since peak). Exposure
+only falls intra-cycle: take-profit steps at -10%/-20%/-30% from the
+peak cut exposure to 0.75/0.50/0.25; adverse rise +10%/+20% from entry
+cuts to 0.50/0; rebound +7.5%/+15% from the trough (after a >=10%
+fall) cuts to 0.50/0. Re-entry only on trend resumption (new trough 2%
+below the trough that preceded a reversal cut restores the take-profit
+level), a completed V (price back at the cycle peak), or a 4-week time
+re-entry decided at a weekly batch. Inside the quiet band nothing
+trades: a +-5% sine and +-8% weekly whipsaw produce exactly the pure
+weekly result (+1.5% / -3.2% over 8 weeks, funding included). Tight
+5% thresholds fail that test catastrophically (-19.0% on the sine):
+quietude is a requirement, not a nicety.
+
+## Measured trade-off (mean final NAV return, 26 weeks)
+
+| regime | pure weekly | combined (epoch) | combined persistent | wide persistent |
+|---|---|---|---|---|
+| fall, drift -80%/yr (BTC med -33%) | +50.6% | +46.0% | +27.0% | +18.2% |
+| rise, drift +80%/yr (BTC med +30%) | -29.2% | -26.7% | -22.6% | -17.5% |
+| sideways, drift 0 | -8.5% | -6.4% | -0.9% | -3.4% |
+| whipsaw +-160%/yr weekly | +5.9% | +5.9% | +7.3% | +4.8% |
+
+Persistent rules cut max NAV drawdown in every regime (e.g. sideways
+44.2% -> 32.2%, whipsaw 40.1% -> 26.9%) and improve the 10th
+percentile outside the fall regime (whipsaw -42.7% -> -28.6%). Fees
+are not the cost: 13.2 bps of NAV over 26 weeks vs 6.4 bps pure. The
+real cost is surrendered fall upside: deterministic -40% then -60%
+total pays +64.1% persistent vs +130.2% pure, while the V-shaped
+-40% then rebound to flat pays +27.6% vs -11.1%. Funding shifts the
+level, not the ranking (sideways mean at funding -10%/0/+10%:
+pure -17.3%/-13.0%/-8.5%, epoch-combined -14.8%/-10.7%/-6.4%).
+
+## Recommendation (decision material, not adopted)
+
+1. Keep pure weekly -1x as the default promise; it is the adopted
+   design and the only version that can honestly be called "-1x".
+2. If the owner wants the intelligence, ship `combined_persistent`
+   thresholds as an owner-set, opt-in exposure mode (default off),
+   documented as path insurance: roughly half the continued-fall gain
+   in exchange for keeping fall profits through a reversal, smaller
+   rise losses and a quieter sideways bleed. Wide thresholds protect
+   more and surrender more; tight thresholds whipsaw and are rejected
+   by the sine test.
+3. Before any real-money use (post-v1.0), re-run on real BTC/funding
+   history; GBM has no momentum, gaps or funding regime shifts, and
+   those are exactly what stop rules live or die on.
