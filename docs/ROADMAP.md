@@ -164,7 +164,14 @@
 >   the maker resize, claims locked until `finalizeEpochSettlement`
 >   reconciles, `retryEpochResize` re-places an unfilled ladder,
 >   priced batches restate past the grace; 4 tests, suite 182 pass /
->   1 skipped). The cutoff/deviation parameter calibration remains.
+>   1 skipped). Cutoff/deviation/buffer/dust/drift parameters were
+   calibrated against emulated paths 2026-12-15
+   (`docs/CALIBRATION.md`, `simulation/calibrate_v2_params.py`):
+   intra-week resizes create tracking error against -1x weekly, so
+   the deviation band is leverage/tail insurance; widening it from
+   the shipped 5% to 10% is proposed for the owner's decision, not
+   adopted. Buffer 10%, dust US$ 10, drift band 100 bps and cutoff
+   1h keep their values on the emulated evidence.
 > - [ ] Lazy settlement in the adapter interface: unrealized PnL and
 >   accrued funding in the NAV, delta-only trades, no full close/reopen
 >   per operation.
@@ -214,7 +221,8 @@
 >   deviation crank routes through the ladder too (2026-12-15,
 >   `beginDeviationAdjustment` / `finalizeDeviationAdjustment` /
 >   `retryDeviationResize`; reference moves only on reconciliation).
->   The real venue adapter and parameter calibration remain.
+>   The real venue adapter remains (post-v1.0); parameter
+   calibration against emulated paths is done (above).
 > - [ ] Notional reconciliation as a gate: drift beyond a stated band
 >   pauses mint/redemption pricing until the venue's actual notional is
 >   back in line or the NAV is restated from it.
