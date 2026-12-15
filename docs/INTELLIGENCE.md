@@ -88,6 +88,24 @@ total pays +64.1% persistent vs +130.2% pure, while the V-shaped
 level, not the ranking (sideways mean at funding -10%/0/+10%:
 pure -17.3%/-13.0%/-8.5%, epoch-combined -14.8%/-10.7%/-6.4%).
 
+## Execution in the vault (shipped, disabled by default)
+
+`BTCDownVaultV2` implements the persistent rules behind
+`enableIntelligence(params)` (owner-only; every threshold explicit,
+none shipped) / `disableIntelligence()` (restores the pure 1x target
+and makes the deviation crank due). While disabled the vault is the
+pure weekly -1x and the crank reverts. Two crank paths step the same
+state machine: `crankIntelligence()` resizes synchronously;
+`beginIntelligenceAdjustment()` rests the resize on the maker ladder
+with the deviation leash (`finalizeIntelligenceAdjustment()`
+reconciles, `retryIntelligenceResize()` re-places an unfilled ladder)
+— the simulated 1.5 bps maker fee instead of taker. The exposure
+state steps at begin; until finalize the adjustment owns the resize
+(batch pricing, deviation and sync cranks wait, disabling waits), so
+a pending ladder is never silently retargeted. Emergency/terminal
+close clears the cycle. The simulation cranks every 4h; that cadence
+is an operational choice, not a contract rule.
+
 ## Recommendation (decision material, not adopted)
 
 1. Keep pure weekly -1x as the default promise; it is the adopted

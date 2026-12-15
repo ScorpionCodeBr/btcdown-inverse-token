@@ -64,6 +64,16 @@ Epochs are 7 days from the vault anchor; requests queue into
    ladder rests). This resizes only the hedge: queue, supply and the
    epoch clock do not move. It is leverage/tail insurance, not a
    tracking improvement (`docs/CALIBRATION.md`).
+5. **Intelligence (only if the owner enabled it)** — off by default;
+   while off, skip this step entirely. If enabled, crank every ~4h
+   (the simulated cadence): `beginIntelligenceAdjustment()` steps the
+   exposure state and rests any resize on the maker ladder;
+   `finalizeIntelligenceAdjustment()` after the fill reconciles
+   (`retryIntelligenceResize()` if the ladder ended unfilled).
+   `crankIntelligence()` is the synchronous alternative. Inside the
+   quiet band the crank places nothing. While an intelligence ladder
+   is pending it owns the resize: batch/deviation cranks and
+   `disableIntelligence()` wait for finalize/retry (or emergency).
 
 ## 3. Health checks before and after each crank
 

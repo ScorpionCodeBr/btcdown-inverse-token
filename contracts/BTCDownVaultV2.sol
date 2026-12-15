@@ -240,7 +240,22 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         bool knownOrder; // pending is none or the vault's own (known-orders, §2)
     }
 
+    /// @notice In-flight async intelligence adjustment: a trigger moved
+    ///         the target exposure and its resize rests on the maker
+    ///         ladder (deviation leash). One owner of the resize at a
+    ///         time, exactly as `PendingDeviation`; the exposure state
+    ///         has already stepped, the hedge catches up at finalize.
+    struct PendingIntelligence {
+        bool active;
+        uint256 triggerPriceUsd; // BTC price the step was struck at
+        uint256 exposureBpsBefore;
+        uint256 exposureBpsAfter;
+        uint256 targetNotionalUsd; // frozen at trigger; retry re-targets
+        uint256 begunAt;
+    }
+
     PendingDeviation public pendingDeviation;
+    PendingIntelligence public pendingIntelligence;
     mapping(uint256 => Epoch) public epochs;
     mapping(uint256 => PendingBatch) public pendingBatch;
     mapping(uint256 => mapping(address => uint256)) public queuedDeposit;
@@ -352,6 +367,17 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 priceUsd, uint256 exposureBpsBefore, uint256 exposureBpsAfter, uint256 targetNotionalUsd
     );
     event IntelligenceCycleReset(uint256 priceUsd);
+    event IntelligenceAdjustmentBegun(
+        address indexed caller,
+        uint256 triggerPriceUsd,
+        uint256 exposureBpsBefore,
+        uint256 exposureBpsAfter,
+        uint256 targetNotionalUsd,
+        uint256 orderId
+    );
+    event IntelligenceResizeRetried(
+        uint256 targetNotionalUsd, uint256 actualNotionalUsd, uint256 orderId
+    );
 
     error ZeroAddress();
     error WrongDecimals();
@@ -392,6 +418,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error NoPayoutToSwap();
     error ExitSwapSlippage(uint256 btcOut, uint256 minBtcOut);
     error IntelligenceNotEnabled();
+    error IntelligenceAdjustmentPending();
+    error NoIntelligenceAdjustmentPending();
     error InvalidIntelligenceParams();
 
     constructor(
@@ -533,6 +561,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive || down.totalSupply() == 0) revert HedgeInactive();
         if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        if (pendingIntelligence.active) revert IntelligenceAdjustmentPending();
         _validateIntelligenceParams(p);
         intelligenceParams = p;
         intelligenceEnabled = true;
@@ -553,6 +582,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///         disabling never leaves a silently reduced hedge.
     function disableIntelligence() external onlyOwner {
         if (!intelligenceEnabled) revert IntelligenceNotEnabled();
+        // Disabling mid-ladder would retarget the hedge under a resting
+        // order; finalize/retry (permissionless) or emergency first.
+        if (pendingIntelligence.active) revert IntelligenceAdjustmentPending();
         uint256 before = exposureBps;
         intelligenceEnabled = false;
         exposureBps = BPS;
@@ -649,6 +681,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive) revert HedgeInactive();
         if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        if (pendingIntelligence.active) revert IntelligenceAdjustmentPending();
         (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Intelligence);
         if (supply == 0 || nav <= 0) revert HedgeInactive();
         uint256 before = exposureBps;
@@ -662,6 +695,95 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         lastResizePriceUsd = btcPrice;
         lastResizeAt = block.timestamp;
         emit IntelligenceExposureChanged(btcPrice, before, exposureBps, target);
+    }
+
+    /// @notice Async intelligence crank, phase 1 (MAKER_EXECUTION §2):
+    ///         same state-machine step as `crankIntelligence`, but the
+    ///         exposure resize rests on the maker ladder with the
+    ///         deviation leash instead of filling synchronously — the
+    ///         simulated maker fee (1.5 bps) instead of taker. Quiet
+    ///         inside the band: anchors move, nothing is placed. The
+    ///         exposure state steps at once; the hedge catches up at
+    ///         finalize, and until then this adjustment owns the resize
+    ///         (batch, deviation and sync cranks wait). A dust delta
+    ///         finalizes in the same transaction.
+    function beginIntelligenceAdjustment() external nonReentrant {
+        if (!intelligenceEnabled) revert IntelligenceNotEnabled();
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!hedgeActive) revert HedgeInactive();
+        if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
+        if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        if (pendingIntelligence.active) revert IntelligenceAdjustmentPending();
+        (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Intelligence);
+        if (supply == 0 || nav <= 0) revert HedgeInactive();
+        uint256 before = exposureBps;
+        _updateIntelligence(btcPrice, false);
+        if (exposureBps == before) return; // quiet: anchors moved, no trade
+        uint256 target = _targetForNav(uint256(nav));
+        pendingIntelligence = PendingIntelligence({
+            active: true,
+            triggerPriceUsd: btcPrice,
+            exposureBpsBefore: before,
+            exposureBpsAfter: exposureBps,
+            targetNotionalUsd: target,
+            begunAt: block.timestamp
+        });
+        uint256 orderId = adapter.placeMakerResize(target, false);
+        expectedOrderId = orderId; // known-orders gate (§2)
+        emit IntelligenceAdjustmentBegun(msg.sender, btcPrice, before, exposureBps, target, orderId);
+        if (orderId == 0 && _driftWithinBand(target)) {
+            _finalizeIntelligence();
+        }
+    }
+
+    /// @notice Async intelligence crank, phase 2: once no order rests
+    ///         and the actual notional is within the drift band of the
+    ///         frozen target, rebalance cash and move the resize
+    ///         reference to the trigger price (a further move during
+    ///         the leash then reads as fresh deviation/intelligence,
+    ///         never absorbed silently).
+    function finalizeIntelligenceAdjustment() external nonReentrant {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!pendingIntelligence.active) revert NoIntelligenceAdjustmentPending();
+        if (!hedgeActive) revert HedgeInactive();
+        _snapshot(GateTrigger.Intelligence); // pending order / mismatch block here
+        _finalizeIntelligence();
+    }
+
+    /// @notice Permissionless retry after an intelligence ladder ended
+    ///         unfilled (slippage cap, stale-mark cancel): fresh maker
+    ///         resize re-targeted at the current NAV and the stepped
+    ///         exposure (the state machine does not step again here).
+    function retryIntelligenceResize() external nonReentrant {
+        if (address(adapter) == address(0)) revert AdapterNotSet();
+        if (!pendingIntelligence.active) revert NoIntelligenceAdjustmentPending();
+        if (!hedgeActive) revert HedgeInactive();
+        (int256 nav,,, uint256 btcPrice) = _snapshot(GateTrigger.Intelligence);
+        if (nav <= 0) revert HedgeInactive();
+        uint256 target = _targetForNav(uint256(nav));
+        pendingIntelligence.targetNotionalUsd = target;
+        pendingIntelligence.triggerPriceUsd = btcPrice;
+        uint256 orderId = adapter.placeMakerResize(target, false);
+        expectedOrderId = orderId; // known-orders gate (§2)
+        emit IntelligenceResizeRetried(target, adapter.shortNotionalUsd(), orderId);
+        if (orderId == 0 && _driftWithinBand(target)) {
+            _finalizeIntelligence();
+        }
+    }
+
+    function _finalizeIntelligence() internal {
+        PendingIntelligence memory p = pendingIntelligence;
+        _checkDrift(p.targetNotionalUsd);
+        _emitGate(GateTrigger.Intelligence);
+        int256 navNow = navUsd();
+        _rebalanceCash(navNow > 0 ? uint256(navNow) : 0);
+        _clearDepositsPause(p.targetNotionalUsd);
+        lastResizePriceUsd = p.triggerPriceUsd;
+        lastResizeAt = block.timestamp;
+        delete pendingIntelligence;
+        emit IntelligenceExposureChanged(
+            p.triggerPriceUsd, p.exposureBpsBefore, p.exposureBpsAfter, p.targetNotionalUsd
+        );
     }
 
     /// @dev One state-machine step at `price`, mirroring
@@ -1045,6 +1167,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (block.timestamp < epochEnd(epoch)) revert EpochNotEnded();
         if (pendingBatch[epoch].priced) revert EpochAlreadyPriced();
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        if (pendingIntelligence.active) revert IntelligenceAdjustmentPending();
         Epoch storage e = epochs[epoch];
 
         (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.BatchPricing);
@@ -1139,6 +1262,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (block.timestamp < epochEnd(epoch)) revert EpochNotEnded();
         if (pendingBatch[epoch].priced) revert EpochAlreadyPriced();
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        if (pendingIntelligence.active) revert IntelligenceAdjustmentPending();
         Epoch storage e = epochs[epoch];
 
         // 1. Snapshot with the accounting-mismatch gate (item 5).
@@ -1329,6 +1453,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (adapter.pendingOrder().orderId != 0) return false;
         // Ladder ended unfilled: finalize/retry is the due crank.
         if (pendingDeviation.active) return true;
+        if (pendingIntelligence.active) return false; // its finalize owns the resize
         // A priced-but-unreleased batch owns the resize; its retry and
         // release cranks are the repair path, not this one.
         if (pendingBatch[nextEpochToSettle].priced) return false;
@@ -1361,6 +1486,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
         if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        if (pendingIntelligence.active) revert IntelligenceAdjustmentPending();
         (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Deviation);
         if (supply == 0 || nav <= 0) revert HedgeInactive();
         if (
@@ -1396,6 +1522,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         if (!hedgeActive || lastResizePriceUsd == 0) revert HedgeInactive();
         if (pendingBatch[nextEpochToSettle].priced) revert BatchReleasePending();
         if (pendingDeviation.active) revert DeviationAdjustmentPending();
+        if (pendingIntelligence.active) revert IntelligenceAdjustmentPending();
         (int256 nav,, uint256 supply, uint256 btcPrice) = _snapshot(GateTrigger.Deviation);
         if (supply == 0 || nav <= 0) revert HedgeInactive();
         if (
@@ -1588,6 +1715,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///      cycle: re-enabling later starts fresh over a live hedge,
     ///      never resurrecting stale anchors or a cut exposure.
     function _resetIntelligenceAfterClose() internal {
+        delete pendingIntelligence; // closeAll cancels any resting order
         intelligenceEnabled = false;
         exposureBps = BPS;
         exposureRestorePending = false;

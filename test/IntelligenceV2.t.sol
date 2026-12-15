@@ -282,4 +282,110 @@ contract IntelligenceV2Test is Test {
         assertEq(vault.exposureBps(), 10_000);
         assertEq(adapter.shortNotionalUsd(), 0);
     }
+
+    /// Async path: the take-profit step rests on the maker ladder
+    /// (deviation leash), exposure steps at once, the hedge catches
+    /// up only at finalize, and every other resize owner waits.
+    function testInteligenciaAssincronaExemplo() public {
+        _enable();
+        _refreshPrices(81_000 * PRICE); // -10%: TP1 -> 75% of NAV 99k
+        vault.beginIntelligenceAdjustment();
+        (bool active, uint256 trigger, uint256 before, uint256 after_, uint256 target,) =
+            vault.pendingIntelligence();
+        assertTrue(active);
+        assertEq(trigger, 81_000 * PRICE);
+        assertEq(before, 10_000);
+        assertEq(after_, 7500);
+        assertEq(target, 74_250 * USD);
+        assertEq(vault.exposureBps(), 7500); // state stepped
+        assertEq(adapter.shortNotionalUsd(), 81_000 * USD); // hedge not yet
+        assertGt(adapter.pendingOrder().orderId, 0);
+        assertFalse(vault.deviationAdjustmentNeeded()); // finalize owns it
+
+        vm.expectRevert(BTCDownVaultV2.IntelligenceAdjustmentPending.selector);
+        vault.beginIntelligenceAdjustment();
+        vm.expectRevert(BTCDownVaultV2.IntelligenceAdjustmentPending.selector);
+        vault.crankIntelligence();
+        vm.expectRevert(BTCDownVaultV2.IntelligenceAdjustmentPending.selector);
+        vault.adjustForDeviation();
+        vm.expectRevert(BTCDownVaultV2.IntelligenceAdjustmentPending.selector);
+        vault.disableIntelligence();
+        vm.expectRevert(BTCDownVaultV2.PendingOrderExists.selector);
+        vault.finalizeIntelligenceAdjustment();
+
+        vm.warp(block.timestamp + 2 hours); // deviation escalation leash
+        _refreshPrices(81_000 * PRICE);
+        assertTrue(adapter.advanceExecution());
+        assertEq(adapter.pendingOrder().orderId, 0);
+        vault.finalizeIntelligenceAdjustment();
+        (bool stillActive,,,,,) = vault.pendingIntelligence();
+        assertFalse(stillActive);
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 74_250 * USD, 1e12);
+        assertEq(vault.lastResizePriceUsd(), 81_000 * PRICE);
+    }
+
+    /// Quiet inside the band: begin places nothing and leaves no
+    /// pending record; finalize/retry with nothing pending revert.
+    function testInteligenciaAssincronaQuietudeEGuardas() public {
+        vm.expectRevert(BTCDownVaultV2.IntelligenceNotEnabled.selector);
+        vault.beginIntelligenceAdjustment();
+        vm.expectRevert(BTCDownVaultV2.NoIntelligenceAdjustmentPending.selector);
+        vault.finalizeIntelligenceAdjustment();
+        vm.expectRevert(BTCDownVaultV2.NoIntelligenceAdjustmentPending.selector);
+        vault.retryIntelligenceResize();
+        _enable();
+        _refreshPrices(85_500 * PRICE); // -5%: inside the quiet band
+        vault.beginIntelligenceAdjustment();
+        (bool active,,,,,) = vault.pendingIntelligence();
+        assertFalse(active);
+        assertEq(adapter.pendingOrder().orderId, 0);
+        assertEq(vault.exposureBps(), 10_000);
+    }
+
+    /// Ladder cancelled unfilled (slippage cap): finalize reverts on
+    /// drift, the stepped exposure stands, retry re-targets and fills.
+    function testInteligenciaSemFillRetryFinaliza() public {
+        _enable();
+        adapter.setTakerSlippageBps(11); // above the 10 bps cap
+        _refreshPrices(81_000 * PRICE);
+        vault.beginIntelligenceAdjustment();
+        vm.warp(block.timestamp + 2 hours);
+        _refreshPrices(81_000 * PRICE);
+        assertTrue(adapter.advanceExecution());
+        assertEq(adapter.pendingOrder().orderId, 0);
+        assertEq(adapter.shortNotionalUsd(), 81_000 * USD); // reported drift
+        vm.expectRevert(BTCDownVaultV2.DriftTooHigh.selector);
+        vault.finalizeIntelligenceAdjustment();
+        assertEq(vault.exposureBps(), 7500);
+
+        adapter.setTakerSlippageBps(0);
+        vault.retryIntelligenceResize();
+        assertGt(adapter.pendingOrder().orderId, 0);
+        vm.warp(block.timestamp + 2 hours);
+        _refreshPrices(81_000 * PRICE);
+        assertTrue(adapter.advanceExecution());
+        vault.finalizeIntelligenceAdjustment();
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 74_250 * USD, 1e12);
+    }
+
+    /// One owner of the resize: a batch cannot price over a pending
+    /// intelligence adjustment, and emergency close clears it.
+    function testLoteEsperaInteligenciaEEmergenciaLimpa() public {
+        _enable();
+        _refreshPrices(81_000 * PRICE);
+        vault.beginIntelligenceAdjustment();
+        vm.warp(vault.epochEnd(1));
+        _refreshPrices(81_000 * PRICE);
+        vm.expectRevert(BTCDownVaultV2.IntelligenceAdjustmentPending.selector);
+        vault.settleEpoch(1);
+        vm.expectRevert(BTCDownVaultV2.IntelligenceAdjustmentPending.selector);
+        vault.beginEpochSettlement(1);
+
+        vault.emergencyClose(); // owner; cancels resting order
+        (bool active,,,,,) = vault.pendingIntelligence();
+        assertFalse(active);
+        assertFalse(vault.intelligenceEnabled());
+        vm.expectRevert(BTCDownVaultV2.NoIntelligenceAdjustmentPending.selector);
+        vault.finalizeIntelligenceAdjustment();
+    }
 }

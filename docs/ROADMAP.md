@@ -277,9 +277,11 @@
    disabled by default, mirroring the measured persistent rules
    (owner supplies every threshold at enable time; cycle state
    persists across batches; disabling below 1x makes the deviation
-   crank restore the pure target; 11 tests, suite 225 pass /
-   1 skipped). Enabling it with any thresholds remains the owner's
-   recorded sub-decision.
+   crank restore the pure target; 11 tests). Its resize also runs
+   async on the maker ladder (deviation leash, begin/finalize/retry,
+   one resize owner at a time; +4 tests, suite 229 pass / 1 skipped;
+   crank cadence in `docs/RUNBOOK_V2.md` §2). Enabling it with any
+   thresholds remains the owner's recorded sub-decision.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,
