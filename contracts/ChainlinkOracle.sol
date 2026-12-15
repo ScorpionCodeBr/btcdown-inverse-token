@@ -23,7 +23,9 @@ interface AggregatorV3Interface {
 ///         `decimals()` returns 8 as a constant because `IOracle.decimals`
 ///         is `pure`. A non-positive answer reverts instead of being cast to
 ///         a huge uint256: the vault would reject a zero price, but a
-///         negative answer must never reach it as a large number.
+///         negative answer must never reach it as a large number. An
+///         incomplete round (`answeredInRound < roundId`) reverts
+///         `IncompleteRound` for the same fail-closed reason.
 ///         On an L2 (e.g. Arbitrum) the adapter can also read the Chainlink
 ///         L2 Sequencer Uptime Feed: while the sequencer is down the price
 ///         feed stops updating while its last price stays "fresh" for up to
@@ -52,6 +54,11 @@ contract ChainlinkOracle is IOracle {
     error ZeroAddress();
     /// @notice The feed answered zero or a negative price.
     error InvalidAnswer();
+    /// @notice The latest round is incomplete (`answeredInRound < roundId`):
+    ///         the answer was not computed in the latest round, so it is
+    ///         not trusted as the current price (Chainlink's consumption
+    ///         guidance). `isFresh` returns false for it too.
+    error IncompleteRound();
     /// @notice The feed does not use 8 decimals, so it cannot feed this vault.
     error WrongDecimals(uint8 feedDecimals);
     /// @notice The L2 sequencer is down (the uptime feed answered non-zero).
@@ -89,8 +96,9 @@ contract ChainlinkOracle is IOracle {
 
     function getPrice() external view override returns (uint256 price, uint256 updatedAt) {
         _checkSequencer();
-        (, int256 answer,, uint256 updatedAt_,) = feed.latestRoundData();
+        (uint80 roundId, int256 answer,, uint256 updatedAt_, uint80 answeredInRound) = feed.latestRoundData();
         if (answer <= 0) revert InvalidAnswer();
+        if (answeredInRound < roundId) revert IncompleteRound();
         return (uint256(answer), updatedAt_);
     }
 
@@ -107,9 +115,13 @@ contract ChainlinkOracle is IOracle {
                 return false;
             }
         }
-        (,,, uint256 updatedAt_,) = feed.latestRoundData();
-        // A future timestamp is not fresh: without the check the subtraction
-        // would underflow and panic (same case as the vault, see `_currentPrice`).
+        (uint80 roundId, int256 answer,, uint256 updatedAt_, uint80 answeredInRound) = feed.latestRoundData();
+        // A zero/negative answer or an incomplete round is never fresh,
+        // however recent the timestamp: `isFresh` must agree with
+        // `getPrice`, which reverts on both. A future timestamp is not
+        // fresh either: without the check the subtraction would underflow
+        // and panic (same case as the vault, see `_currentPrice`).
+        if (answer <= 0 || answeredInRound < roundId) return false;
         return updatedAt_ <= now_ && now_ - updatedAt_ <= maxAgeSeconds;
     }
 }

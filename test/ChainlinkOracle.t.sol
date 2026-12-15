@@ -9,10 +9,17 @@ contract MockPriceFeed is AggregatorV3Interface {
     int256 internal _answer;
     uint256 internal _updatedAt;
     uint8 internal _decimals = 8;
+    uint80 internal _roundId;
+    uint80 internal _answeredInRound;
 
     function setPrice(int256 answer_, uint256 updatedAt_) external {
         _answer = answer_;
         _updatedAt = updatedAt_;
+    }
+
+    function setRound(uint80 roundId_, uint80 answeredInRound_) external {
+        _roundId = roundId_;
+        _answeredInRound = answeredInRound_;
     }
 
     function setDecimals(uint8 decimals_) external {
@@ -32,7 +39,7 @@ contract MockPriceFeed is AggregatorV3Interface {
     }
 
     function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80) {
-        return (0, _answer, _updatedAt, _updatedAt, 0);
+        return (_roundId, _answer, _updatedAt, _updatedAt, _answeredInRound);
     }
 }
 
@@ -127,6 +134,25 @@ contract ChainlinkOracleTest is Test {
         feed.setPrice(-1, NOW);
         vm.expectRevert(ChainlinkOracle.InvalidAnswer.selector);
         oracle.getPrice();
+    }
+
+    /// @notice An incomplete round (`answeredInRound < roundId`) means the
+    ///         answer was not computed in the latest round — Chainlink's
+    ///         own consumption guidance is to reject it. Before this check
+    ///         `getPrice` returned such an answer as if it were final and
+    ///         `isFresh` called it fresh (and also called a zero/negative
+    ///         answer fresh, since it only looked at the timestamp).
+    function testRodadaIncompletaReverteEIsFreshFalso() public {
+        feed.setRound(10, 9);
+        vm.expectRevert(ChainlinkOracle.IncompleteRound.selector);
+        oracle.getPrice();
+        assertFalse(oracle.isFresh(3600));
+        // Complete round again: accepted; invalid answer is never fresh.
+        feed.setRound(10, 10);
+        (uint256 price,) = oracle.getPrice();
+        assertEq(price, PRICE);
+        feed.setPrice(0, NOW);
+        assertFalse(oracle.isFresh(3600));
     }
 
     /// @notice Without a sequencer feed (e.g. Ethereum L1) no check runs.

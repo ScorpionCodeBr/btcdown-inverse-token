@@ -203,7 +203,10 @@ and reverts (`PriceDivergence`) if the sources diverge by more than
 is fail-closed: while they diverge, every operation and every price read
 reverts, the equivalent of a pause, and it recovers on its own when the sources
 agree again, with no owner action. The price used is always the primary
-source's. In production the oracle is never a manually set price; the
+source's. The Chainlink adapter also rejects an incomplete round
+(`answeredInRound < roundId`, reverting `IncompleteRound`): an answer not
+computed in the latest round is not trusted as the current price. In
+production the oracle is never a manually set price; the
 `MockOracle` exists only for tests (in the tests, two instances of the mock
 play the role of the two sources).
 
