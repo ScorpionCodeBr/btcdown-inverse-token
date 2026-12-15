@@ -30,7 +30,7 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 186 pass offline, 0 failures,
+  Current suite (last verified 2026-12-15): 190 pass offline, 0 failures,
   1 skipped (the fork contract — 2 fork tests); 188 with the RPC set.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
@@ -129,9 +129,12 @@
 >   accounting implemented 2026-12-15 in `contracts/BTCDownVaultV2.sol`
 >   (6-decimal check, single NAV identity with depeg-marked signed cash,
 >   1x target, fees to NAV; 10 tests with the batch item below, suite
->   165 pass / 1 skipped). The two open sub-decisions there (depeg
->   deposit-pause threshold, default payout asset) and the exit swap
->   remain.
+>   165 pass / 1 skipped). The insurance-fund fee split is implemented
+>   2026-12-15 (`insuranceSplitBps`, default 0 until calibrated;
+>   earmark excluded from NAV, held as cash, reconciled after a full
+>   close; 4 tests, suite 190 pass / 1 skipped). The two open
+>   sub-decisions there (depeg deposit-pause threshold, default
+>   payout asset) and the exit swap remain.
 > - [ ] Weekly batch window for deposits/redemptions/settlement, with the
 >   deviation trigger able to pull a maker adjustment forward.
 >   Specified in `docs/WEEKLY_BATCH.md` (2026-12-15): 7-day epochs with

@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "forge-std/Test.sol";
+import "../contracts/BTCDown.sol";
+import "../contracts/BTCDownVaultV2.sol";
+import "../contracts/adapters/MockLazyPerpAdapter.sol";
+import "../contracts/mocks/MockOracle.sol";
+import "../contracts/mocks/MockUSDC.sol";
+
+/// @notice Insurance fund in the V2 vault: fee split earmarked outside
+///         the NAV identity, top-ups mint nothing, withdrawals cannot
+///         touch holder money. Fee 10 bps, split 50% in the fixture.
+contract InsuranceFundV2Test is Test {
+    MockUSDC internal usdc;
+    BTCDown internal down;
+    MockOracle internal btcOracle;
+    MockOracle internal usdcOracle;
+    BTCDownVaultV2 internal vault;
+    MockLazyPerpAdapter internal adapter;
+    address internal alice = address(0xA11CE);
+    uint256 internal constant USD = 1e18;
+    uint256 internal constant PRICE = 1e8;
+    uint256 internal constant USDC6 = 1e6;
+
+    function setUp() public {
+        usdc = new MockUSDC();
+        down = new BTCDown();
+        btcOracle = new MockOracle(90_000 * PRICE);
+        usdcOracle = new MockOracle(1 * PRICE);
+        vault = new BTCDownVaultV2(
+            address(usdc), address(down), address(btcOracle), address(usdcOracle),
+            1 hours, 10, 100 * USD, 1000, 100, 10 * USD, 500
+        );
+        adapter = new MockLazyPerpAdapter(address(vault), 10 * USD, 500);
+        adapter.setCollateral(address(usdc));
+        adapter.setMarkPrice(90_000 * PRICE);
+        vault.setAdapter(address(adapter));
+        down.setVault(address(vault));
+        usdc.mint(alice, 1_000_000 * USDC6);
+    }
+
+    function _bootstrap() internal {
+        vault.setInsuranceSplitBps(5000); // 50% of fees to insurance
+        vm.startPrank(alice);
+        usdc.approve(address(vault), 90_000 * USDC6);
+        vault.queueDeposit(90_000 * USDC6);
+        vm.stopPrank();
+        vm.warp(block.timestamp + 7 days);
+        btcOracle.setPrice(90_000 * PRICE);
+        usdcOracle.setPrice(1 * PRICE);
+        adapter.setMarkPrice(90_000 * PRICE);
+        vault.settleEpoch(0);
+        vm.prank(alice);
+        vault.claim(0);
+    }
+
+    /// Deposit US$ 90,000 at 10 bps fee: fee US$ 90, half (US$ 45) to
+    /// insurance, minted 899.1 DOWN, NAV 89,955 = 90,000 - 45 earmark.
+    function testFeeSplitEarmarkedOutsideNav() public {
+        _bootstrap();
+        assertEq(vault.insuranceFundUsd(), 45 * USD);
+        assertEq(down.balanceOf(alice), 8991 * USD / 10);
+        assertEq(vault.navUsd(), int256(89_955 * USD));
+        assertEq(adapter.shortNotionalUsd(), 89_955 * USD); // 1x of NAV ex-insurance
+        // Insurance held as vault cash on top of the 10% buffer.
+        assertEq(usdc.balanceOf(address(vault)), 9040 * USDC6 + 500_000);
+    }
+
+    function testTopUpMintsNothingAndKeepsNav() public {
+        _bootstrap();
+        int256 navBefore = vault.navUsd();
+        vm.startPrank(alice);
+        usdc.approve(address(vault), 1_000 * USDC6);
+        vault.depositInsurance(1_000 * USDC6);
+        vm.stopPrank();
+        assertEq(vault.insuranceFundUsd(), 1_045 * USD);
+        assertEq(vault.navUsd(), navBefore);
+        assertEq(down.totalSupply(), 8991 * USD / 10);
+    }
+
+    function testWithdrawCappedAtEarmarkAndFreeCash() public {
+        _bootstrap();
+        vm.expectRevert(BTCDownVaultV2.InsufficientInsuranceBalance.selector);
+        vault.withdrawInsurance(alice, 46 * USDC6); // earmark is US$ 45
+        vm.expectRevert(BTCDownVaultV2.ZeroAddress.selector);
+        vault.withdrawInsurance(address(0), 1 * USDC6);
+        uint256 before = usdc.balanceOf(alice);
+        vault.withdrawInsurance(alice, 45 * USDC6);
+        assertEq(usdc.balanceOf(alice), before + 45 * USDC6);
+        assertEq(vault.insuranceFundUsd(), 0);
+        assertEq(vault.navUsd(), int256(89_955 * USD)); // holder NAV untouched
+    }
+
+    function testSplitGuardsAndDefaultZero() public {
+        assertEq(vault.insuranceSplitBps(), 0); // uncalibrated default
+        vm.expectRevert(BTCDownVaultV2.InvalidInsuranceSplit.selector);
+        vault.setInsuranceSplitBps(10_001);
+        vm.prank(alice);
+        vm.expectRevert();
+        vault.setInsuranceSplitBps(5000); // owner only
+        vm.expectRevert(BTCDownVaultV2.ZeroAmount.selector);
+        vault.depositInsurance(0);
+    }
+}

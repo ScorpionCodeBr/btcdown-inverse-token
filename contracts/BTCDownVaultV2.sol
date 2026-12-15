@@ -61,8 +61,10 @@ import "./interfaces/ILazyPerpAdapter.sol";
 ///      queued before the pause still settle (the pause gates queueing,
 ///      as specified), and an accounting mismatch blocks restatement
 ///      exactly as it blocks normal settlement.
-///      Mint/redemption fees accrue to the NAV (the
-///      insurance-fund split is not implemented). The depeg deposit-pause
+///      Mint/redemption fees accrue to the NAV except the
+///      `insuranceSplitBps` share earmarked to the insurance fund
+///      (excluded from the NAV identity, held as vault cash, never
+///      minted against; default split 0 until calibrated). The depeg deposit-pause
 ///      threshold and default payout asset are open sub-decisions
 ///      (`docs/REDESIGN_USDC_1X.md` §§4-5): collateral is marked at q, but
 ///      deposits do not pause on depeg yet, and payouts are in the
@@ -96,6 +98,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     uint256 public lastResizeAt;
     bool public hedgeActive; // false before bootstrap, terminal, or emergency close
     bool public depositsPaused; // restated drift: no new deposits until in band (§4)
+    uint256 public insuranceFundUsd; // earmarked, excluded from NAV (18 dec)
+    uint256 public insuranceSplitBps; // share of mint/redemption fees to insurance
     uint256 public totalQueuedDeposits; // collateral units, all unsettled epochs
     uint256 public totalClaimablePayouts; // collateral units reserved for claims
 
@@ -142,6 +146,10 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     mapping(uint256 => mapping(address => bool)) public claimed;
 
     event AdapterSet(address indexed adapter);
+    event InsuranceSplitSet(uint256 splitBps);
+    event InsuranceDeposited(address indexed from, uint256 amount, uint256 insuranceFundUsd);
+    event InsuranceWithdrawn(address indexed to, uint256 amount, uint256 insuranceFundUsd);
+    event FeesEarmarkedToInsurance(uint256 feeUsd, uint256 toInsuranceUsd, uint256 insuranceFundUsd);
     event DepositQueued(uint256 indexed epoch, address indexed user, uint256 amount);
     event RedemptionQueued(uint256 indexed epoch, address indexed user, uint256 amount);
     event DepositCancelled(uint256 indexed epoch, address indexed user, uint256 amount);
@@ -228,6 +236,8 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     error BatchReleasePending();
     error DeviationAdjustmentPending();
     error NoDeviationAdjustmentPending();
+    error InvalidInsuranceSplit();
+    error InsufficientInsuranceBalance();
 
     constructor(
         address collateral_,
@@ -275,6 +285,42 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         emit AdapterSet(adapter_);
     }
 
+    // --- Insurance fund (excluded from NAV, held as vault cash) ---
+
+    /// @notice Owner sets the share of mint/redemption fees earmarked to
+    ///         insurance (0 = all fees to NAV, the uncalibrated default).
+    function setInsuranceSplitBps(uint256 splitBps) external onlyOwner {
+        if (splitBps > BPS) revert InvalidInsuranceSplit();
+        insuranceSplitBps = splitBps;
+        emit InsuranceSplitSet(splitBps);
+    }
+
+    /// @notice Anyone may top up insurance; it mints nothing and does not
+    ///         move the NAV or the DOWN price.
+    function depositInsurance(uint256 amount) external nonReentrant {
+        if (amount == 0) revert ZeroAmount();
+        collateral.safeTransferFrom(msg.sender, address(this), amount);
+        insuranceFundUsd += _collateralToUsd(amount, _collateralPrice());
+        emit InsuranceDeposited(msg.sender, amount, insuranceFundUsd);
+    }
+
+    /// @notice Owner withdraws insurance collateral, capped at the
+    ///         earmark's marked value and at cash beyond escrow/payouts,
+    ///         so holder money can never leave through this path.
+    function withdrawInsurance(address to, uint256 amount) external onlyOwner nonReentrant {
+        if (to == address(0)) revert ZeroAddress();
+        if (amount == 0) revert ZeroAmount();
+        uint256 valueUsd = _collateralToUsd(amount, _collateralPrice());
+        uint256 balance = collateral.balanceOf(address(this));
+        uint256 reserved = totalQueuedDeposits + totalClaimablePayouts;
+        if (valueUsd > insuranceFundUsd || amount > (balance > reserved ? balance - reserved : 0)) {
+            revert InsufficientInsuranceBalance();
+        }
+        insuranceFundUsd -= valueUsd;
+        collateral.safeTransfer(to, amount);
+        emit InsuranceWithdrawn(to, amount, insuranceFundUsd);
+    }
+
     // --- Epoch clock ---
 
     function epochEnd(uint256 epoch) public view returns (uint256) {
@@ -314,10 +360,11 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     /// @notice The single NAV identity. Reporting read: no freshness checks
     ///         (settlement enforces them before pricing anything).
     function navUsd() public view returns (int256) {
-        if (address(adapter) == address(0)) return cashUsd();
+        if (address(adapter) == address(0)) return cashUsd() - int256(insuranceFundUsd);
         (uint256 mark,) = adapter.markPrice();
         return cashUsd() + int256(adapter.marginUsd()) + adapter.unrealizedPnlUsd(mark)
-            + adapter.accruedFundingUsd() - int256(adapter.pendingFeesUsd());
+            + adapter.accruedFundingUsd() - int256(adapter.pendingFeesUsd())
+            - int256(insuranceFundUsd);
     }
 
     /// @notice DOWN price in USD (18 dec): NAV / supply, initial price when
@@ -525,6 +572,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         totalClaimablePayouts += e.totalDeposits; // full refunds, claimable
         _topUpMarginFromCash();
         try adapter.closeAll() {} catch {}
+        _reconcileInsuranceAfterClose();
         _emitSettled(epoch, e, 0, nav, 0, e.totalDeposits, 0, true);
     }
 
@@ -678,6 +726,15 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         minted = (depositUsd * (BPS - feeBps) / BPS * 1e18) / price;
         uint256 payoutUsd = (e.totalRedemptions * price / 1e18) * (BPS - feeBps) / BPS;
         payout = _usdToCollateral(payoutUsd, q);
+        if (insuranceSplitBps > 0 && feeBps > 0) {
+            uint256 feeUsd = (depositUsd * feeBps) / BPS
+                + ((e.totalRedemptions * price / 1e18) * feeBps) / BPS;
+            uint256 toInsurance = (feeUsd * insuranceSplitBps) / BPS;
+            if (toInsurance > 0) {
+                insuranceFundUsd += toInsurance;
+                emit FeesEarmarkedToInsurance(feeUsd, toInsurance, insuranceFundUsd);
+            }
+        }
         if (minted > 0) down.mint(address(this), minted); // claimable, in supply now
         if (e.totalRedemptions > 0) down.burn(address(this), e.totalRedemptions);
         totalClaimablePayouts += payout;
@@ -875,6 +932,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         delete pendingDeviation; // closeAll cancels any resting order
         _topUpMarginFromCash();
         adapter.closeAll();
+        _reconcileInsuranceAfterClose();
     }
 
     /// @dev Posts free vault cash (balance beyond escrow and reserved
@@ -892,6 +950,17 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         try adapter.depositMarginUsd(freeUsd) {} catch {}
     }
 
+    /// @dev After a full close the insurance earmark is bookkeeping over
+    ///      whatever value actually remains (cash + margin + funding -
+    ///      fees, before the earmark itself): a loss that ate the fund
+    ///      must shrink it, never leave it overstated (legacy rule).
+    function _reconcileInsuranceAfterClose() internal {
+        int256 remaining = cashUsd() + int256(adapter.marginUsd())
+            + adapter.accruedFundingUsd() - int256(adapter.pendingFeesUsd());
+        uint256 cap = remaining > 0 ? uint256(remaining) : 0;
+        if (insuranceFundUsd > cap) insuranceFundUsd = cap;
+    }
+
     // --- Internals ---
 
     /// @dev Cash moves only for the net payout and margin safety
@@ -903,7 +972,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     function _rebalanceCash(uint256 navAfterFlows) internal {
         uint256 q = _collateralPrice();
         uint256 bufferUsd = (navAfterFlows * cashBufferBps) / BPS;
-        uint256 wantBalance = totalClaimablePayouts + _usdToCollateral(bufferUsd, q);
+        uint256 wantBalance = totalClaimablePayouts + _usdToCollateral(bufferUsd + insuranceFundUsd, q);
         uint256 balance = collateral.balanceOf(address(this));
         if (balance < wantBalance) {
             uint256 shortfallUsd = _collateralToUsd(wantBalance - balance, q);
