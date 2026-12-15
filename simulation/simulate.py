@@ -831,6 +831,8 @@ T141_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t141_n32_alfa.csv")
 T142_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "results_t142_interacao_m_gamma.csv")
+T143_RESULTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "results_t143_p_fino_gamma.csv")
 
 
 def daily_settlement_cost_usd(nav_start, position_fee_bps_per_side=4.5,
@@ -9134,6 +9136,73 @@ def print_t142_comparison():
     print("Decide with T26, T36, T90-T141, section-10.")
 
 
+def print_t143_comparison():
+    """Scenario 156 — T143 fine p under gamma != 0.08.
+
+    Numbers come from ``sim_t143_p_fino_gamma.py``
+    (2,000 seeded synthetic 90-day AR(1) paths per
+    duration shape at the same 30-day mean, sigma
+    3.5%/day: pairs BT9D15, BT9D20 (anchor) and
+    BT9D25 UT675, UT45 on BT9D20/BT9D25 and A75 on
+    BT9D20, under LIN/QUAD correlated gas at Fbar
+    US$ 10/50, c = 10 bps linear plus impact
+    gamma*m^(2-alpha)*NAV*x^alpha*(p+(1-p)/n^(alpha-1))
+    with alpha in {1.5, 1.75} (A150/A175),
+    gamma-equivalent in {0.04, 0.08, 0.16}
+    (G04/G08/G16), m = 10% of NAV, p in
+    {0, 0.25, 0.5, 0.75} (P00/P25/P50/P75), n in
+    {1, 4} slices; redundant cells not simulated,
+    breakeven s* per extra slice derived per cell).
+    The (1-p) discount does not depend on gamma:
+    s*(p)/s*(0) follows 0.75/0.50/0.25 at every
+    gamma, read back from
+    ``results_t143_p_fino_gamma.csv``. Full analysis
+    in ``teses-radicais/T143_p-fino-gamma.md``;
+    decision summary in ``DECISOES_TESES_1_4_7.md``
+    (Tese 143).
+    """
+    print("\n== Scenario 156 — T143: fine p under gamma != 0.08 (p x gamma) ==")
+    print("The (1-p) TWAP discount holds at every")
+    print("gamma; gamma only scales the s* level.")
+    print("Source: sim_t143_p_fino_gamma.py /")
+    print("results_t143_p_fino_gamma.csv —")
+    print("cross-referenced here, not recomputed.")
+    try:
+        with open(T143_RESULTS_PATH, newline="", encoding="utf-8") as f:
+            rows = {}
+            for r in csv.DictReader(f):
+                key = (r.get("key") or "").strip()
+                if key:
+                    rows[key] = r
+    except FileNotFoundError:
+        print("results_t143_p_fino_gamma.csv not found — run sim_t143_p_fino_gamma.py to generate it.")
+        return
+    wanted = [
+        ("T143-GEOM-LIN-F50A150M10P00G08N1-W10L10BT9D20UT675", "GEOM NAV LIN Fbar=50 A150 G08 n=1 anchor US$ (extra=beats L1)"),
+        ("T143-GEOM-LIN-F50A150M10P00G08N1-L1", "GEOM NAV LIN Fbar=50 A150 G08 n=1 L1 US$ (extra=beats)"),
+        ("T143-GEOM-LIN-F50A150M10P00G16N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 G16 p=0 US$ (extra=saved)"),
+        ("T143-GEOM-LIN-F50A150M10P75G16N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A150 G16 p=.75 US$ (extra=saved)"),
+        ("T143-GEOM-LIN-F50A175M10P00G04N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 G04 p=0 US$ (extra=saved)"),
+        ("T143-GEOM-LIN-F50A175M10P25G04N4-W10L10BT9D20UT675BE", "GEOM breakeven s*/slice A175 G04 p=.25 US$ (extra=saved)"),
+        ("T143-MIN25-QUAD-F10A150M10P75G16N4-W10L10BT9D15UT675M", "MIN25 maxdev A150 G16 p=.75 BT9D15UT675 (extra=p90)"),
+        ("T143-MIN25-QUAD-F10A150M10P75G16N4-W10L10BT9D25UT675M", "MIN25 maxdev A150 G16 p=.75 BT9D25UT675 (extra=p90)"),
+    ]
+    missing = [k for k, _ in wanted if k not in rows]
+    if missing:
+        print(f"Missing rows in results_t143_p_fino_gamma.csv: {', '.join(missing)} — re-run sim_t143_p_fino_gamma.py.")
+        return
+    cols = ["valor_usd", "extra"]
+    print(f"{'case':<46} | " + " | ".join(f"{c:>22}" for c in cols))
+    print("-" * 120)
+    for key, label in wanted:
+        r = rows[key]
+        print(f"{label:<46} | " + " | ".join(
+            f"{float(r[c]):>22,.4f}" for c in cols))
+    print("Read: TWAP budget stays multiplicative;")
+    print("(1-p) discount independent of gamma.")
+    print("Decide with T26, T36, T90-T142, section-10.")
+
+
 def main():
     scenarios = []
 
@@ -9952,6 +10021,8 @@ def main():
     print_t141_comparison()
     # Scenario 155 — T142 m x gamma interaction under alpha < 2 (cross-referenced from sim_t142_interacao_m_gamma.py)
     print_t142_comparison()
+    # Scenario 156 — T143 fine p under gamma != 0.08 (cross-referenced from sim_t143_p_fino_gamma.py)
+    print_t143_comparison()
 
     # Save results.csv (one file, all series)
     with open(RESULTS_PATH, "w", newline="", encoding="utf-8") as f:
