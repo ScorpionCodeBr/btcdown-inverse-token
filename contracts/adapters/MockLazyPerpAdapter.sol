@@ -94,6 +94,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     uint256 private _marginUnits; // collateral units (6 dec), marked at q
     uint256 private _collateralBucketUnits; // venue's independent collateral read (gate §2)
     int256 private _accruedFundingUsd; // 18 decimals, since the watermark
+    int256 private _reportedPnlSkewUsd; // test hook: venue-reported PnL gap (gate §2)
     uint256 private _pendingFeesUsd; // 18 decimals
     uint256 private _nextOrderId = 1;
     uint256 public resizeFillBps = 10_000; // test hook: fraction of delta filled
@@ -220,7 +221,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     }
 
     function unrealizedPnlUsd(uint256 markPrice_) public view override returns (int256) {
-        return _pnlOf(_sizeBtc, markPrice_);
+        return _pnlOf(_sizeBtc, markPrice_) + _reportedPnlSkewUsd;
     }
 
     function accruedFundingUsd() external view override returns (int256) {
@@ -503,6 +504,15 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         int256 next = int256(_collateralBucketUnits) + deltaUnits;
         if (next < 0) revert InsufficientMargin();
         _collateralBucketUnits = uint256(next);
+    }
+
+    /// @notice Test hook: venue-reported unrealized PnL diverges from
+    ///         size * (entry - mark) without the position moving (venue
+    ///         accounting bug / misreported PnL). Only the reported read
+    ///         moves — margin, bucket and available margin keep the true
+    ///         PnL. The vault's PnL cross-check gate must pause pricing.
+    function skewReportedPnl(int256 deltaUsd) external onlyOperator {
+        _reportedPnlSkewUsd += deltaUsd;
     }
 
     /// @notice Test hook: an order the vault never placed appears at the

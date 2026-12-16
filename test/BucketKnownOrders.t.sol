@@ -103,6 +103,33 @@ contract BucketKnownOrdersTest is Test {
         assertEq(vault.nextEpochToSettle(), 2);
     }
 
+    /// Venue-reported PnL diverging from size * (entry - mark) beyond
+    /// the max(US$ 1, 1 bp of NAV) tolerance blocks pricing with
+    /// AccountingMismatch — the NAV must never price through a PnL
+    /// read the position itself contradicts. Inside the tolerance it
+    /// prices; once the reads agree again settlement recovers.
+    function testReportedPnlGapBlocksPricingAndRecovers() public {
+        _bootstrap();
+        adapter.skewReportedPnl(int256(5 * USD)); // within ~US$ 9 tolerance
+        assertTrue(vault.gateState().accountingPass);
+
+        adapter.skewReportedPnl(int256(95 * USD)); // US$ 100 total gap
+        BTCDownVaultV2.GateState memory g = vault.gateState();
+        assertFalse(g.accountingPass);
+        assertEq(g.pnlReportedUsd - g.pnlImpliedUsd, int256(100 * USD));
+        assertLt(g.pnlToleranceUsd, 100 * USD);
+        assertEq(g.bucketDiffUsd, 0); // bucket reads still agree
+
+        vm.warp(block.timestamp + 7 days);
+        _refresh();
+        vm.expectRevert(BTCDownVaultV2.AccountingMismatch.selector);
+        vault.settleEpoch(1);
+
+        adapter.skewReportedPnl(-int256(100 * USD));
+        vault.settleEpoch(1); // reads agree: pricing resumes
+        assertEq(vault.nextEpochToSettle(), 2);
+    }
+
     /// Queued escrow is in neither bucket (§2): queueing a deposit
     /// moves neither margin nor the collateral read, and the gate
     /// still passes with the escrow sitting in the vault.
