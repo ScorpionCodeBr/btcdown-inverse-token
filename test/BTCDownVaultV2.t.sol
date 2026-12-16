@@ -616,4 +616,24 @@ contract BTCDownVaultV2Test is Test {
         assertApproxEqAbs(usdc.balanceOf(alice) - before, 13_500 * USDC6, 2);
         assertEq(down.totalSupply(), 820 * USD);
     }
+
+    /// Constructor guard never exercised before: a deviation band of 0
+    /// (adjust on any tick) or >= 100% (never adjust) would silently
+    /// disable the weekly-batch deviation intelligence, so deployment
+    /// must revert; the widest sane band (99.99%) still deploys.
+    function testBandaDesvioInvalidaReverteNoConstrutor() public {
+        uint256[2] memory bad = [uint256(0), uint256(10_000)];
+        for (uint256 i = 0; i < bad.length; i++) {
+            vm.expectRevert(BTCDownVaultV2.InvalidDeviationBand.selector);
+            new BTCDownVaultV2(
+                address(usdc), address(down), address(btcOracle), address(usdcOracle),
+                1 hours, 0, 100 * USD, 1000, 100, 10 * USD, bad[i]
+            );
+        }
+        BTCDownVaultV2 wide = new BTCDownVaultV2(
+            address(usdc), address(down), address(btcOracle), address(usdcOracle),
+            1 hours, 0, 100 * USD, 1000, 100, 10 * USD, 9_999
+        );
+        assertEq(wide.deviationBandBps(), 9_999);
+    }
 }
