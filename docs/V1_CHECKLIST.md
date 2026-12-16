@@ -49,6 +49,18 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       `--disable-code-size-limit` (Foundry deploys and links the
       libraries automatically); on-chain codesizes match the build
 
+- [x] Total redemption after a profitable fall settles and pays in
+      full (2026-12-15): the AI human-use pass found the emulated
+      venue credited realized PnL to the margin bucket with no
+      counterparty paying it in tokens, so a full exit after BTC
+      halved (NAV US$ 135,000 vs US$ 90,000 of mock tokens) reverted.
+      `MockLazyPerpAdapter` now settles realized PnL/funding/fees in
+      mock tokens against a labelled counterparty (profit minted in,
+      losses paid out to the sink), the margin bucket is token-backed,
+      and `test/TotalRedemptionAfterProfit.t.sol` pins both the profit
+      exit (pays 135,000) and the loss exit (pays 45,000, counterparty
+      receives 45,000). Suite 232 passed / 0 failed / 1 skipped
+
 Nothing remains: v1.0 is closed against the emulated venue.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)

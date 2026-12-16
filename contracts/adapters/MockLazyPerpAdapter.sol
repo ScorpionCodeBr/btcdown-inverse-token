@@ -42,6 +42,18 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 ///      `creditFunding`, `addPendingFee`, `deductPendingFee`) are
 ///      permissionless, like `MockPerpAdapter.setPendingFunding`; only the
 ///      vault can call `resizeShort`/`closeAll`. No mainnet, no real money.
+/// @dev The emulated counterparty settles in the mock token itself:
+///      realized profit/funding is minted to the adapter (the long side
+///      pays), realized losses/fees are paid out to the counterparty
+///      sink. Without this the margin bucket was accounting-only and a
+///      total redemption after a profitable fall could not settle —
+///      the payout exceeded every mock token in existence (AI human-use
+///      pass + adversarial re-verification, 2026-12-15). Labelled
+///      emulation: a real venue's margin is real balance paid by longs.
+interface IMockMintable {
+    function mint(address to, uint256 amount) external;
+}
+
 contract MockLazyPerpAdapter is ILazyPerpAdapter {
     using SafeERC20 for IERC20;
 
@@ -100,6 +112,10 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     }
 
     MakerOrder public makerOrder;
+
+    /// @notice Sink for realized losses/fees paid to the emulated
+    ///         counterparty (the long side). Mock only.
+    address public constant COUNTERPARTY = address(0xdead);
 
     error OnlyVault();
     error CollateralNotSet();
@@ -401,6 +417,9 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     function depositMargin(uint256 amountUsd) external {
         _marginUsd += amountUsd;
         _collateralBucketUsd += amountUsd;
+        // Margin at the venue is token-backed in the emulation too, so
+        // the adapter's token balance tracks the margin bucket.
+        _counterpartyPayIn(amountUsd);
     }
 
     /// @notice Test hook: venue-side collateral discrepancy — the venue's
@@ -506,7 +525,11 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
 
     /// @dev Margin never goes negative in the mock: a loss beyond the posted
     ///      margin means the venue would have liquidated first, so the mock
-    ///      fails closed instead of booking a negative bucket.
+    ///      fails closed instead of booking a negative bucket. The move is
+    ///      settled in mock tokens against the emulated counterparty, so
+    ///      `collateral.balanceOf(adapter)` tracks the margin bucket at
+    ///      par whenever collateral is wired: profit/funding credited to
+    ///      margin arrives as tokens the vault can actually withdraw.
     function _applyToMargin(int256 amountUsd) internal {
         int256 next = int256(_marginUsd) + amountUsd;
         if (next < 0) revert InsufficientMargin();
@@ -514,5 +537,29 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         int256 nextBucket = int256(_collateralBucketUsd) + amountUsd;
         if (nextBucket < 0) revert InsufficientMargin();
         _collateralBucketUsd = uint256(nextBucket);
+        if (amountUsd > 0) {
+            _counterpartyPayIn(uint256(amountUsd));
+        } else if (amountUsd < 0) {
+            _counterpartyPayOut(uint256(-amountUsd));
+        }
+    }
+
+    /// @dev Counterparty pays `amountUsd` (18 dec) into the adapter in
+    ///      mock collateral (6 dec, at par). No-op before collateral is
+    ///      wired (pure-accounting fixtures) or if the token cannot mint.
+    function _counterpartyPayIn(uint256 amountUsd) internal {
+        if (address(collateral) == address(0) || amountUsd < 1e12) return;
+        try IMockMintable(address(collateral)).mint(address(this), amountUsd / 1e12) {} catch {}
+    }
+
+    /// @dev Adapter pays `amountUsd` (18 dec) of realized loss/fees out
+    ///      to the counterparty sink, capped at the token balance held
+    ///      (accounting-only fixtures may hold none).
+    function _counterpartyPayOut(uint256 amountUsd) internal {
+        if (address(collateral) == address(0) || amountUsd < 1e12) return;
+        uint256 units = amountUsd / 1e12;
+        uint256 balance = collateral.balanceOf(address(this));
+        if (units > balance) units = balance;
+        if (units > 0) collateral.safeTransfer(COUNTERPARTY, units);
     }
 }
