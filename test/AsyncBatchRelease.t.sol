@@ -213,4 +213,61 @@ contract AsyncBatchReleaseTest is Test {
         (,, bool settled,,,,,) = vault.epochs(1);
         assertTrue(settled);
     }
+
+    /// Struck payout senior to release: alice redeems half the supply,
+    /// phase 1 strikes a US$ 45,000 payout at flat BTC, then BTC jumps
+    /// to US$ 150,000 before the ladder fills. Total vault value
+    /// (US$ 30,000) no longer covers the struck payout, so phase 2
+    /// must refuse to release claims it cannot pay
+    /// (`InsufficientLiquidity`) and roll back whole — batch stays
+    /// priced, payout stays reserved, no claim opens. When BTC
+    /// returns to US$ 90,000 the same batch restates past the grace
+    /// and alice claims the full struck US$ 45,000.
+    function testPayoutTravadoSemLiquidezNaoLiberaERecupera() public {
+        _bootstrap();
+        vm.startPrank(alice);
+        down.approve(address(vault), 450 * USD);
+        vault.queueRedemption(450 * USD);
+        vm.stopPrank();
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(90_000 * PRICE);
+        vault.beginEpochSettlement(1);
+        assertEq(vault.totalClaimablePayouts(), 45_000 * USDC6);
+        assertGt(adapter.pendingOrder().orderId, 0);
+
+        // Adverse move while the resize rests; escalation fills the
+        // reduction at the new mark, realizing most of the loss.
+        vm.warp(block.timestamp + 1 hours);
+        _refreshPrices(150_000 * PRICE);
+        assertTrue(adapter.advanceExecution());
+        assertEq(adapter.pendingOrder().orderId, 0);
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 45_000 * USD, 1e12);
+        // NAV is the US$ 15,000 shortfall plus the escalation taker fee.
+        assertApproxEqAbs(vault.navUsd(), -int256(15_000 * USD), 50 * USD);
+
+        vm.expectRevert(BTCDownVaultV2.InsufficientLiquidity.selector);
+        vault.finalizeEpochSettlement(1);
+        // Whole release rolled back: nothing claimable, payout still
+        // reserved, cash untouched, batch still priced.
+        (bool priced,,,,,) = vault.pendingBatch(1);
+        assertTrue(priced);
+        assertEq(vault.nextEpochToSettle(), 1);
+        assertEq(vault.totalClaimablePayouts(), 45_000 * USDC6);
+        assertEq(usdc.balanceOf(address(vault)), 9_000 * USDC6);
+        vm.prank(alice);
+        vm.expectRevert(BTCDownVaultV2.EpochNotSettled.selector);
+        vault.claim(1);
+
+        // Price returns; past the grace the batch restates at the
+        // struck price and the payout is funded from margin.
+        vm.warp(vault.epochEnd(1) + 24 hours);
+        _refreshPrices(90_000 * PRICE);
+        vault.restateEpoch(1);
+        assertEq(vault.nextEpochToSettle(), 2);
+        uint256 aliceBefore = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertEq(usdc.balanceOf(alice) - aliceBefore, 45_000 * USDC6);
+        assertEq(vault.totalClaimablePayouts(), 0);
+    }
 }
