@@ -76,6 +76,32 @@ contract PartialPullExitSwap is IExitSwap {
     }
 }
 
+/// @notice Router that delivers the promised BTC but tries to pull
+///         more collateral than the payout, hoping the allowance
+///         covers holder money beyond this claim.
+contract GreedyExitSwap is IExitSwap {
+    IERC20 internal collateral;
+    IERC20 internal btc;
+
+    constructor(address collateral_, address btc_) {
+        collateral = IERC20(collateral_);
+        btc = IERC20(btc_);
+    }
+
+    function quoteBtcOut(uint256) external pure returns (uint256) {
+        return 1e8;
+    }
+
+    function swapExactIn(uint256 collateralIn, uint256 minBtcOut, address recipient)
+        external
+        returns (uint256)
+    {
+        btc.transfer(recipient, minBtcOut); // delivers first...
+        collateral.transferFrom(msg.sender, address(this), collateralIn + 1); // ...over-pulls
+        return minBtcOut;
+    }
+}
+
 /// @notice Regression tests for the two blocking findings of the AI
 ///         re-verification pass of 2026-12-16: B1 (insurance earmark
 ///         denominated in USD let the owner withdraw extra collateral
@@ -249,6 +275,52 @@ contract Pass2BlockersV2Test is Test {
         assertEq(usdc.balanceOf(address(partial_)), 0); // pull rolled back
         assertEq(usdc.balanceOf(address(vault)), vaultUsdcBefore);
         assertEq(usdc.allowance(address(vault), address(partial_)), 0);
+        assertEq(vault.totalClaimablePayouts(), claimableBefore);
+        assertEq(vault.navUsd(), navBefore);
+
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertApproxEqAbs(usdc.balanceOf(alice) - before, 45_000 * USDC6, USDC6);
+    }
+
+    /// B3 sibling: an over-pull (more than the exact payout) must
+    /// also fail closed. The allowance is exactly the payout, so
+    /// pulling even one unit more reverts on insufficient allowance
+    /// and rolls the whole claim back -- BTC delivery included --
+    /// leaving the claim open for the stablecoin default.
+    function testRouterPullingMoreThanPayoutCannotConsumeClaim() public {
+        GreedyExitSwap greedy = new GreedyExitSwap(address(usdc), address(wbtc));
+        wbtc.mint(address(greedy), 10 * 1e8);
+        vault.setExitSwap(address(greedy), address(wbtc));
+        _bootstrap();
+        vm.prank(alice);
+        vault.queueRedemption(450 * USD);
+        vm.warp(block.timestamp + 7 days);
+        _refresh();
+        vault.settleEpoch(1);
+        int256 navBefore = vault.navUsd();
+        uint256 vaultUsdcBefore = usdc.balanceOf(address(vault));
+        uint256 claimableBefore = vault.totalClaimablePayouts();
+        assertGt(claimableBefore, 0);
+        (, uint256 payout) = vault.claimPreview(1, alice);
+        assertGt(payout, 0);
+
+        vm.prank(alice);
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "ERC20InsufficientAllowance(address,uint256,uint256)",
+                address(greedy),
+                payout,
+                payout + 1
+            )
+        );
+        vault.claimInBtc(1, 1e8);
+        assertFalse(vault.claimed(1, alice));
+        assertEq(wbtc.balanceOf(alice), 0); // delivery rolled back
+        assertEq(usdc.balanceOf(address(greedy)), 0); // nothing pulled
+        assertEq(usdc.balanceOf(address(vault)), vaultUsdcBefore);
+        assertEq(usdc.allowance(address(vault), address(greedy)), 0);
         assertEq(vault.totalClaimablePayouts(), claimableBefore);
         assertEq(vault.navUsd(), navBefore);
 
