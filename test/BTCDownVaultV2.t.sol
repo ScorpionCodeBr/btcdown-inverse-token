@@ -636,4 +636,46 @@ contract BTCDownVaultV2Test is Test {
         );
         assertEq(wide.deviationBandBps(), 9_999);
     }
+
+    /// AdapterNotSet was never exercised: a vault deployed but not yet
+    /// wired to its perp adapter must refuse both settlement paths
+    /// (sync and async phase 1) without touching the queued escrow,
+    /// and wiring the adapter afterwards must unblock the same epoch
+    /// so depositors are never stranded by a late wiring step.
+    function testSemAdapterSettleReverteEEscrowSobrevive() public {
+        BTCDown down2 = new BTCDown();
+        BTCDownVaultV2 bare = new BTCDownVaultV2(
+            address(usdc), address(down2), address(btcOracle), address(usdcOracle),
+            1 hours, 0, 100 * USD, 1000, 100, 10 * USD, 500
+        );
+        down2.setVault(address(bare));
+        vm.startPrank(alice);
+        usdc.approve(address(bare), 90_000 * USDC6);
+        bare.queueDeposit(90_000 * USDC6);
+        vm.stopPrank();
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(90_000 * PRICE);
+
+        vm.expectRevert(BTCDownVaultV2.AdapterNotSet.selector);
+        bare.settleEpoch(0);
+        vm.expectRevert(BTCDownVaultV2.AdapterNotSet.selector);
+        bare.beginEpochSettlement(0);
+        // Escrow untouched, nothing minted, epoch still next to settle.
+        assertEq(usdc.balanceOf(address(bare)), 90_000 * USDC6);
+        assertEq(down2.totalSupply(), 0);
+        assertEq(bare.nextEpochToSettle(), 0);
+
+        // Late wiring unblocks the very same epoch end to end.
+        MockLazyPerpAdapter adapter2 = new MockLazyPerpAdapter(address(bare), 10 * USD, 500);
+        adapter2.setCollateral(address(usdc));
+        adapter2.setCollateralOracle(address(usdcOracle));
+        adapter2.setMarkPrice(90_000 * PRICE);
+        bare.setAdapter(address(adapter2));
+        bare.settleEpoch(0);
+        vm.prank(alice);
+        bare.claim(0);
+        assertEq(down2.balanceOf(alice), 900 * USD);
+        assertEq(bare.navUsd(), int256(90_000 * USD));
+        assertEq(adapter2.shortNotionalUsd(), 90_000 * USD);
+    }
 }
