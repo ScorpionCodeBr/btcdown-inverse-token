@@ -126,11 +126,19 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       insurance tracked in collateral units marked at q (fee split
       and orphan sweep convert at the settle mark), BTC claim
       measures the recipient's actual balance delta. Regression
-      tests in test/Pass2BlockersV2.t.sol; suite 243 passed /
+      tests in test/Pass2BlockersV2.t.sol; suite 244 passed /
       0 failed / 1 skipped. Six non-blocking findings (emergency
       close in deep loss, maker residual to zero, crank liveness,
       boundary whipsaw, constructor wiring traps, stale RISKS.md)
       recorded for hardening; they do not gate v1.0.
+
+- [x] Adversarial pass repeated again (2026-12-16): B1/B2 confirmed
+      closed, one new blocker B3 — a router delivering BTC while
+      pulling no collateral kept a live allowance over the payout
+      and could drain vault cash later. Fixed same round: allowance
+      zeroed after the swap and the pulled collateral delta must
+      equal the payout exactly; regression test added, suite
+      244 passed / 0 failed / 1 skipped.
 
 Still open before 100%: repeating the adversarial re-verification
 pass against the fixed tree until it passes. v1.0 is NOT closed yet.

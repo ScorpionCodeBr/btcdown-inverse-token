@@ -157,10 +157,24 @@ library VaultFlowsLib {
                 // the recipient's actual BTC balance delta; a short
                 // delivery reverts and the claim stays open.
                 uint256 btcBefore = s.payoutBtc.balanceOf(msg.sender);
+                uint256 collateralBefore = s.collateral.balanceOf(address(this));
                 s.exitSwap.swapExactIn(payoutAmount, minBtcOut, msg.sender);
+                // Never leave a live allowance behind: a router that
+                // delivered BTC while pulling nothing kept an allowance
+                // over the whole payout and could drain vault cash
+                // later (AI re-verification finding B3).
+                s.collateral.forceApprove(address(s.exitSwap), 0);
                 uint256 btcAfter = s.payoutBtc.balanceOf(msg.sender);
                 uint256 btcOut = btcAfter > btcBefore ? btcAfter - btcBefore : 0;
                 if (btcOut < minBtcOut) revert ExitSwapSlippage(btcOut, minBtcOut);
+                // The interface promises the router pulls exactly
+                // collateralIn; anything else leaves the payout in the
+                // vault (inflating NAV) or takes holder money.
+                uint256 collateralAfter = s.collateral.balanceOf(address(this));
+                uint256 pulled = collateralBefore > collateralAfter
+                    ? collateralBefore - collateralAfter
+                    : 0;
+                if (pulled != payoutAmount) revert ExitSwapSlippage(btcOut, minBtcOut);
                 emit ClaimedInBtc(epoch, msg.sender, payoutAmount, btcOut);
             } else {
                 s.collateral.safeTransfer(msg.sender, payoutAmount);

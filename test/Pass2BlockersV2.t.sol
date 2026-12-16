@@ -30,6 +30,26 @@ contract LyingExitSwap is IExitSwap {
     }
 }
 
+/// @notice Router that delivers the promised BTC from its own funds
+///         while pulling no collateral, hoping to keep a live allowance
+///         over the payout (AI re-verification finding B3).
+contract AllowanceHoardingExitSwap is IExitSwap {
+    IERC20 internal btc;
+
+    constructor(address btc_) {
+        btc = IERC20(btc_);
+    }
+
+    function quoteBtcOut(uint256) external pure returns (uint256) {
+        return 1e8;
+    }
+
+    function swapExactIn(uint256, uint256 minBtcOut, address recipient) external returns (uint256) {
+        btc.transfer(recipient, minBtcOut); // delivers, pulls nothing
+        return minBtcOut;
+    }
+}
+
 /// @notice Regression tests for the two blocking findings of the AI
 ///         re-verification pass of 2026-12-16: B1 (insurance earmark
 ///         denominated in USD let the owner withdraw extra collateral
@@ -138,6 +158,34 @@ contract Pass2BlockersV2Test is Test {
         assertFalse(vault.claimed(1, alice));
         assertEq(usdc.balanceOf(address(liar)), 0);
         assertEq(wbtc.balanceOf(alice), 0);
+
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertApproxEqAbs(usdc.balanceOf(alice) - before, 45_000 * USDC6, USDC6);
+    }
+
+    /// B3: delivering BTC while pulling no collateral must not consume
+    /// the claim, inflate NAV, or leave a live allowance the router
+    /// could drain later.
+    function testRouterPullingNothingCannotHoardAllowance() public {
+        AllowanceHoardingExitSwap hoarder = new AllowanceHoardingExitSwap(address(wbtc));
+        wbtc.mint(address(hoarder), 10 * 1e8);
+        vault.setExitSwap(address(hoarder), address(wbtc));
+        _bootstrap();
+        vm.prank(alice);
+        vault.queueRedemption(450 * USD);
+        vm.warp(block.timestamp + 7 days);
+        _refresh();
+        vault.settleEpoch(1);
+        int256 navBefore = vault.navUsd();
+
+        vm.prank(alice);
+        vm.expectRevert();
+        vault.claimInBtc(1, 1e8);
+        assertFalse(vault.claimed(1, alice));
+        assertEq(usdc.allowance(address(vault), address(hoarder)), 0);
+        assertEq(vault.navUsd(), navBefore);
 
         uint256 before = usdc.balanceOf(alice);
         vm.prank(alice);
