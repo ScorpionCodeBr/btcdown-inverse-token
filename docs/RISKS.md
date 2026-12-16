@@ -1,9 +1,61 @@
 # Risks — BTCDOWN Inverse
 
-Read before any use. This project is an educational MVP, not audited,
-and should not receive real money.
+Read before any use. This project is not audited, has no mainnet
+deploy, and should not receive real money.
 
-## 1. Liquidation by a BTC rise
+## 0. Adopted design (2026-12-15) — the current risks
+
+The current design is USDC collateral, a 1x short and weekly batching
+(WHITEPAPER.md §0, docs/OWNER_DECISIONS.md). Its risks:
+
+- **A rise still zeroes it, on the epoch clock.** Per weekly epoch
+  `NAV(P) = NAV0 * (2 - P/P0)`: a +100% BTC rise inside one epoch
+  takes the NAV to zero, and a real perp would liquidate the 1x
+  short near that boundary (exact point depends on the venue's
+  margin rules — unmeasured, post-v1.0). Weekly batching also means
+  deposits/redemptions price at the epoch settlement, not on demand:
+  a holder cannot exit intra-epoch at a live price.
+- **Depeg hits the collateral itself.** NAV marks cash and margin at
+  the stablecoin price q; new deposits pause while q < 0.98
+  (redemptions never pause), but a permanent depeg is a permanent
+  NAV loss — the pause stops new money entering, it does not make
+  existing holders whole.
+- **Funding and sideways bleed.** Negative funding is paid by the
+  short and erodes NAV even with BTC flat. In labelled emulation
+  (seeded GBM, docs/INTELLIGENCE.md) the pure weekly -1x lost
+  -8.5%/26 weeks sideways at +10%/yr funding received, worse at
+  zero/negative funding (-13.0%/-17.3%); the adopted stop-only
+  intelligence bled -4.7% sideways — better than pure, worse than
+  the rejected take-profit variant (-0.9%), the accepted cost of
+  keeping the full fall gain. Emulation, not market evidence.
+- **Intelligence is path insurance, not -1x.** With the stop-only
+  rules on, exposure cuts on a rising reversal and re-enters only
+  on trend resumption or after 4 weeks; whipsaw around the
+  thresholds can exit before a renewed fall and miss it. It depends
+  on someone cranking (`crankIntelligence` is permissionless and
+  unpaid): if nobody cranks, the stops do not fire.
+- **Execution is emulated.** Maker fills, lazy settlement and the
+  reconciliation gate are verified only against the emulated venue;
+  a real venue's async fills, partial fills, liquidation and
+  insolvency behaviour are post-v1.0 limits. An insolvent close on
+  the emulated venue (debt above margin+cash at NAV <= 0) is a
+  recorded non-blocking hardening finding (docs/V1_CHECKLIST.md).
+- **Insurance is thin and senior by design.** 25% of fees accrue
+  slowly (docs/OWNER_DECISIONS.md #5: ~13 bps/yr at 10% weekly
+  flow); the earmark sits outside NAV in collateral units, so it
+  does not automatically top up a redemption shortfall.
+- **Oracle and owner key.** Mint/redeem pricing trusts fresh oracle
+  reads with a 1% divergence pause (no TWAP — spot manipulation
+  within agreement still passes, §4 below); pause, fees, intelligence
+  enable/disable, emergency close and insurance withdrawal depend
+  on the owner key. No audit, no timelock/governance yet.
+
+Sections 1–9 below describe the **legacy** wBTC-collateral / 2x /
+daily design. They are superseded as the product design and kept as
+labelled history (the oracle §4 and counterparty §5 analysis still
+informs §0); never read them as the current design.
+
+## 1. Liquidation by a BTC rise (legacy design — superseded, see §0)
 
 DOWN loses when BTC rises, by design. On a real perp the short is liquidated at about a 50%
 rise in a single period, not 100%: the margin is in dollars (USDC) on both GMX v2 (a short
@@ -24,14 +76,14 @@ before the NAV zeroes is an unexplored idea, not a planned feature. Once the NAV
 deposits revert with an explicit error (`NavZero`, see `BTCDownVault.sol`)
 and DOWN never becomes worth anything again — only a new vault restarts the token.
 
-## 2. Volatility decay
+## 2. Volatility decay (legacy — see §0)
 
 In a sideways, volatile market DOWN loses even with BTC ending at the
 same price: -8.77% over 10 days in the simulated 10% swing scenario.
 Whoever holds DOWN for weeks in a directionless market loses value. The token is
 a short-term directional bet, not a store of value.
 
-## 3. Negative funding
+## 3. Negative funding (legacy — see §0)
 
 If perp funding stays negative for a long time, the short pays funding
 every day and the NAV is eroded even with BTC flat or falling slightly. The
@@ -43,7 +95,7 @@ lose everything to funding even with BTC flat, the short closes (2x a zero
 NAV), and the vault becomes terminal: no new deposit is accepted (`NavZero`
 on the zero DOWN price).
 
-## 4. Oracle
+## 4. Oracle (legacy — see §0)
 
 A wrong or stale price produces mint and redemption at the wrong price. Mitigations
 in the design: reject a price older than 1 hour from either source (a
@@ -66,7 +118,7 @@ or within the 1-hour grace period after it comes back up — see WHITEPAPER.md
 docs.chain.link; the address remembered from memory was wrong and had no code
 on Arbitrum — the docs corrected it).
 
-## 5. Perp counterparty
+## 5. Perp counterparty (legacy — see §0)
 
 The short lives on a decentralized perp (GMX v2 or Hyperliquid in the design).
 Risks: order execution failure, liquidation of the short on a price gap,
@@ -116,7 +168,7 @@ costs into the model — not decided here. Note the cost scales with the
 number of operations, not just with rebalances: every deposit and every
 redemption triggers a settlement too.
 
-## 6. wBTC custody
+## 6. wBTC custody (legacy — see §0)
 
 The backing is wBTC (or tBTC — only through an 8-decimal wrapper:
 tBTC has 18 decimals and the vault only accepts 8-decimal collateral,
@@ -125,7 +177,7 @@ so it cannot be plugged in directly; the constructor reverts
 on a custodian (BitGo) and can depeg from BTC. tBTC reduces custody, but
 has its own bridge and contract risks. The vault doesn't control this risk.
 
-## 7. Smart contract
+## 7. Smart contract (legacy — see §0)
 
 Unaudited contracts, with a centralized owner in the MVP (pause, fees,
 rebalancing and insurance depend on a single key). Bugs in `deposit`,
@@ -137,7 +189,7 @@ pause, fees, keeper, limits and insurance.
 The NAV accounting was designed to settle the PnL before each
 mint and redemption, but that doesn't replace an audit and fork tests.
 
-## 8. Liquidity and redemption
+## 8. Liquidity and redemption (legacy — see §0)
 
 If the vault doesn't have enough wBTC for a large redemption (for example,
 after the short has consumed margin), the redemption reverts and fails — it
@@ -148,13 +200,13 @@ function tops up a redemption from it — it can only be withdrawn by the owner
 in an emergency (`withdrawInsurance`), so it is limited and doesn't guarantee
 full coverage.
 
-## 9. Regulatory
+## 9. Regulatory (legacy — see §0)
 
 A leveraged inverse token can be treated as a security or
 derivative in several jurisdictions. This project offers no legal
 advice and should not be offered to the public without legal analysis.
 
-## Summary
+## Summary (legacy — see §0)
 
 DOWN can go to zero. Don't put in money you can't afford to lose —
 and, at this stage, don't put in any money at all: it is an educational skeleton.
