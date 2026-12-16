@@ -206,4 +206,25 @@ contract ExitSwapTest is Test {
         assertGt(down.balanceOf(alice), downBefore);
         assertEq(wbtc.balanceOf(alice), quote);
     }
+
+    /// Deposit-only epoch: there is no stablecoin payout to swap, so a
+    /// BTC claim reverts NoPayoutToSwap without consuming the claim,
+    /// and the plain claim still delivers the minted DOWN.
+    function testClaimInBtcWithoutPayoutReverts() public {
+        vault.setExitSwap(address(swap), address(wbtc));
+        vm.prank(alice);
+        vault.queueDeposit(90_000 * USDC6);
+        vm.warp(block.timestamp + 7 days);
+        _refresh();
+        vault.settleEpoch(0);
+        assertEq(vault.exitSwapQuote(0, alice), 0);
+        vm.prank(alice);
+        vm.expectRevert(BTCDownVaultV2.NoPayoutToSwap.selector);
+        vault.claimInBtc(0, 0);
+        assertFalse(vault.claimed(0, alice));
+        vm.prank(alice);
+        vault.claim(0);
+        assertGt(down.balanceOf(alice), 0);
+        assertEq(wbtc.balanceOf(alice), 0);
+    }
 }
