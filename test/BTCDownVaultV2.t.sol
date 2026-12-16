@@ -288,6 +288,51 @@ contract BTCDownVaultV2Test is Test {
         assertEq(usdc.balanceOf(bob) - before, 1_000 * USDC6);
     }
 
+    /// Redemption cancellation mirrors deposits: free before the
+    /// cutoff (escrowed DOWN returns, a second cancel reverts
+    /// NothingQueued), firm after it — the escrow stays in the vault
+    /// and the redemption settles and pays at the epoch price.
+    function testCancelamentoResgateAntesEDepoisDoCutoff() public {
+        _bootstrap();
+        vm.startPrank(alice);
+        down.approve(address(vault), 90 * USD);
+        uint256 epoch = vault.queueRedemption(90 * USD);
+        vm.stopPrank();
+        assertEq(epoch, 1);
+        assertEq(down.balanceOf(alice), 810 * USD);
+        assertEq(down.balanceOf(address(vault)), 90 * USD);
+
+        // Before the cutoff: cancel returns the escrowed DOWN whole.
+        vm.prank(alice);
+        vault.cancelRedemption(1);
+        assertEq(down.balanceOf(alice), 900 * USD);
+        assertEq(down.balanceOf(address(vault)), 0);
+        vm.prank(alice);
+        vm.expectRevert(BTCDownVaultV2.NothingQueued.selector);
+        vault.cancelRedemption(1);
+
+        // Re-queue, then enter the cutoff hour: the request is firm.
+        vm.startPrank(alice);
+        down.approve(address(vault), 90 * USD);
+        vault.queueRedemption(90 * USD);
+        vm.stopPrank();
+        vm.warp(vault.epochEnd(1) - 30 minutes);
+        vm.prank(alice);
+        vm.expectRevert(BTCDownVaultV2.CutoffPassed.selector);
+        vault.cancelRedemption(1);
+        assertEq(down.balanceOf(address(vault)), 90 * USD);
+
+        // It settles at the unchanged US$ 100 price and pays in full.
+        vm.warp(vault.epochEnd(1));
+        _refreshPrices(90_000 * PRICE);
+        vault.settleEpoch(1);
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertEq(usdc.balanceOf(alice) - before, 9_000 * USDC6);
+        assertEq(down.totalSupply(), 810 * USD);
+    }
+
     /// Stale oracle at epoch end: settlement aborts, escrow stays, retry
     /// with fresh prices prices at the actual snapshot.
     function testOraculoObsoletoAbortaERetenta() public {

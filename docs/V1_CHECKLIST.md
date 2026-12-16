@@ -192,7 +192,7 @@ full-close paths. Suite 247 passed / 0 failed / 1 skipped. No
 recorded non-blocking findings remain open. The sibling sweep path
 is now pinned too (`testSeguroSacavelAposEmergencyClose`): after
 `emergencyClose` with holder NAV intact, the US$ 1,045 earmark is
-back in vault cash and withdrawable in full. Suite 248 passed /
+back in vault cash and withdrawable in full. Suite 249 passed /
 0 failed / 1 skipped.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
