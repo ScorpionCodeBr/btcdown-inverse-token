@@ -1,12 +1,44 @@
 # BTCDOWN Inverse (DOWN) — Whitepaper
 
-**Version:** 0.1 (skeleton / educational MVP)
-**Date:** 7 December 2026
+**Version:** 0.2 (adopted design in §0; §§1–11 are the superseded legacy MVP, kept as labelled history)
+**Date:** 7 December 2026; §0 added 15 December 2026
 **Suggested network:** Arbitrum
 **Status:** not audited, no mainnet deploy, no audit and no
 partnership. Not investment advice and promises no return.
 
-## 1. Summary
+## 0. Adopted design (2026-12-15) — this is the current design
+
+The project owner adopted the credible package on 2026-12-15. DOWN is an
+ERC-20 with elastic supply targeting -1x BTC per weekly epoch, judged by
+net-of-cost profit while BTC falls:
+
+- **USDC collateral** (not wBTC). A depeg therefore hits the collateral
+  itself; deposits can pause below an owner-set depeg threshold (recorded
+  sub-decision, default off — docs/OWNER_DECISIONS.md).
+- **1x perpetual short** of the NAV (unleveraged -1x; liquidation boundary
+  about +100% within an epoch, the model's zero). Per epoch,
+  `NAV(P) = NAV0 * (2 - P/P0)`, `DOWN price = NAV / supply`; a pure `1/P`
+  price is impossible to back with finite collateral and is not promised.
+- **Weekly batching** of deposits/redemptions at the epoch price, lazy
+  settlement (NAV carries unrealized PnL and accrued funding; only the
+  delta trades), maker execution triggered by deviation, and notional
+  reconciliation against the venue's actual position (emulated venue in
+  v1.0; real venue/audit/testnet/mainnet are post-v1.0 limits).
+- **Redemption** pays the stablecoin by default, with an opt-in exit swap
+  to BTC; mint/redemption fees 0.05%–0.10%, oracle pause above 1%
+  divergence, insurance fund fed by a fee split (split is a recorded
+  sub-decision, default 0).
+- **Intelligence (opt-in, off by default):** step take-profit during a
+  fall, stop/reduction on a rising reversal, quiet in sideways markets,
+  measured against pure weekly -1x including whipsaw and funding
+  (docs/INTELLIGENCE.md). Thresholds are a recorded owner sub-decision;
+  none is adopted, and with it off the token is pure weekly -1x.
+
+Everything in §§1–11 below describes the **legacy** BTC-collateral / 2x /
+daily design. It is superseded as a product design and kept only as
+labelled history and measured comparison — never as the current design.
+
+## 1. Summary (legacy design — superseded, see §0)
 
 BTCDOWN Inverse is an ERC-20 token called DOWN that bets on bitcoin
 falling: it rises when BTC falls and falls when BTC rises, targeting -1x

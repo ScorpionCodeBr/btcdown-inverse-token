@@ -10,8 +10,10 @@ precisar saber.
 O DOWN resolve isso transformando o short num token. Você compra DOWN,
 guarda na sua própria carteira como qualquer cripto, em autocustódia, e
 o vault faz o short por você. Sobe quando o BTC cai, cai quando o BTC
-sobe, com alvo de -1x o retorno diário do BTC. Lastreado em BTC
-(wBTC/tBTC) num vault, com resgate sempre em BTC.
+sobe, com alvo de -1x o retorno semanal do BTC. No desenho adotado
+(abaixo), é lastreado em USDC num vault com short perpétuo de 1x,
+rebalanceado em lote semanal; o resgate paga a stablecoin por padrão,
+com swap de saída opt-in para BTC.
 
 **Status: MVP educacional, não auditado. Não faça deploy em mainnet e não
 use dinheiro real.**
@@ -115,22 +117,20 @@ um inverso de bitcoin que qualquer pessoa consiga guardar na carteira.
 
 ## Como funciona em 1 parágrafo
 
-Você deposita BTC no vault e recebe DOWN. O vault usa esse BTC como margem
-para manter um short perpétuo de 2x o NAV — precisa ser 2x, e não 1x,
-porque o colateral em BTC já é long 1x, então o neto é +1 - 2 = -1. O preço
-do DOWN é o NAV do vault dividido pelo supply, e o resgate é sempre em BTC:
-queima DOWN e recebe NAV dividido pelo preço do BTC. A cada liquidação o
-PnL do short e o funding acumulado são liquidados em wBTC no vault
-(`settlePnl` e `settleFunding`), para que o saldo do vault acompanhe o
-NAV, o resgate possa ser pago e o preço de mint/resgate inclua o funding.
-Todo dia o vault rebalanceia: realiza o PnL, redefine o preço de
-referência e reajusta o short para 2x o NAV. Guardar BTC parado não
-geraria ganho com a queda — por isso o lastro trabalha como margem
-de short.
+Você enfileira um depósito em USDC (ou um resgate de DOWN) e ele liquida
+no lote semanal, ao preço da época; entre lotes, o NAV carrega o PnL não
+realizado do short de 1x e o funding acumulado (liquidação preguiçosa), e
+só o delta é negociado, maker primeiro quando o preço sai da banda de
+desvio. O preço do DOWN é o NAV do vault dividido pelo supply. Uma camada
+de inteligência opt-in (desligada por padrão; limiares são sub-decisão
+registrada do dono, nenhum adotado) pode realizar lucro em degraus na
+queda e estopar na reversão de subida entre lotes — medida em
+`docs/INTELLIGENCE.md`. O vault legado (colateral BTC, 2x, diário) segue
+como esqueleto educacional testado.
 
-## Exemplo numérico
+## Exemplo numérico (aritmética do modelo legado)
 
-Depósito de 1 BTC a US$ 90.000 cunha 900 DOWN a US$ 100 (NAV de US$ 90.000).
+A tabela é a aritmética do modelo legado, mantida porque a checagem de referência da simulação a usa; o desenho adotado de 1x tem o mesmo caminho de NAV por época (NAV0 × (2 − P/P0)), com colateral em USDC e épocas semanais. Depósito de 1 BTC a US$ 90.000 cunha 900 DOWN a US$ 100 (NAV de US$ 90.000).
 
 | BTC | NAV | DOWN | Resgate |
 |---|---|---|---|
@@ -138,7 +138,7 @@ Depósito de 1 BTC a US$ 90.000 cunha 900 DOWN a US$ 100 (NAV de US$ 90.000).
 | US$ 45.000 (-50%) | US$ 135.000 | US$ 150 | 3 BTC |
 | US$ 135.000 (+50%) | US$ 45.000 | US$ 50 | 0,33 BTC |
 
-Se o BTC dobrasse num só período sem rebalanceamento, o NAV zeraria no modelo bruto. O rebalanceamento diário só reinicia essa janela a cada dia: uma alta espalhada por vários dias é sobrevivível, mas uma alta de 100% num só dia cruza o limite de liquidação de +50% e liquida o short, então o vault é terminal numa perp real (cenário 20 da simulação: um dia de +50% já liquida o short, NAV LIQ 0). O token também tem decay
+Se o BTC dobrasse num só período sem rebalanceamento, o NAV zeraria no modelo bruto. O lote semanal só reinicia essa janela a cada semana: uma alta espalhada por várias semanas é sobrevivível, mas uma alta de ~100% numa só época zera o NAV (no desenho adotado de 1x, esse é também o limite de liquidação; o limite de +50% era do legado 2x — cenário 20 da simulação, histórico). O token também tem decay
 de volatilidade: com o BTC lateral e oscilando 10% por 10 dias, o NAV cai
 8,77% mesmo com o BTC terminando no mesmo preço. Detalhes e fórmulas em
 `WHITEPAPER.md` e `docs/ECONOMICS.md`.
@@ -235,7 +235,7 @@ Sem `PERP_ADAPTER`, o deploy usa o MockPerpAdapter. Sem `KEEPER` / os limites, o
 
 ## Avisos de risco
 
-- O DOWN pode ir a zero se o BTC subir muito: numa perp real o short é liquidado com uma alta de cerca de 50% em um período — a margem é em dólar (USDC) tanto na GMX v2 quanto na Hyperliquid, então um short de 2x perde toda a margem a +50% — e o rebalanço diário só reinicia essa janela a cada dia. A alta de 100% que zera o NAV no modelo é o piso do modelo, não a liquidação: o vault já é terminal a +50%.
+- O DOWN pode ir a zero se o BTC subir muito: no desenho adotado de 1x, o limite de liquidação é uma alta de ~100% numa época semanal — o zero do próprio modelo — e o lote semanal só reinicia essa janela a cada semana. (O limite de ~50% era do desenho legado 2x.)
 - Decay de volatilidade em mercado lateral: -8,77% em 10 dias no cenário
   simulado.
 - Funding negativo do perp corrói o NAV.

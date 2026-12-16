@@ -7,7 +7,7 @@
 
 **Short bitcoin from your own wallet — no exchange account, no margin, no liquidation call at 3 a.m.**
 
-DOWN is an ERC-20 token that targets -1x the daily return of BTC. You buy it, hold it in self-custody like any crypto, and a vault does the shorting for you. It rises when BTC falls and falls when BTC rises. Backed by BTC (wBTC/tBTC) in a vault, with redemption always in BTC.
+DOWN is an ERC-20 token that targets -1x the weekly return of BTC. You buy it, hold it in self-custody like any crypto, and a vault does the shorting for you. It rises when BTC falls and falls when BTC rises. In the adopted design (below) it is backed by USDC in a vault holding a 1x perpetual short, rebalanced in a weekly batch; redemption pays the stablecoin by default, with an opt-in exit swap to BTC.
 
 > **Status: educational MVP, not audited. Do not deploy on mainnet and do not use real money.**
 >
@@ -72,15 +72,15 @@ Expected output: the simulation prints all 169 scenarios and saves `simulation/r
 
 ## What it is
 
-- A tokenized -1x daily inverse of BTC: hold DOWN, get the opposite of BTC's daily move.
-- A vault that holds BTC as margin for a perpetual short of 2x the NAV — 2x, not 1x, because the BTC collateral is already long 1x, so the net is +1 − 2 = −1.
-- Redemption always in BTC: burn DOWN, receive NAV divided by the BTC price.
+- A tokenized -1x weekly inverse of BTC: hold DOWN, get the opposite of BTC's move over the weekly epoch (plus funding and costs).
+- A vault that holds USDC collateral and a perpetual short of 1x the NAV — no long leg to cancel, so net exposure is -1x unleveraged.
+- Redemption in the stablecoin by default (burn DOWN, receive your share of NAV), with an opt-in exit swap to BTC; the default payout asset is a recorded owner sub-decision (docs/OWNER_DECISIONS.md).
 - Open source with no hidden owner and no promise of return.
 
 ## What it is not
 
 - **Not a savings product.** In a sideways, volatile market DOWN decays: −8.77% over 10 days in the simulated scenario, even with BTC ending at the same price.
-- **Not safe from going to zero.** If BTC rises a lot, DOWN can go to zero. On a real perp the short is liquidated at about a 50% rise in one period — the margin is in dollars (USDC) on both GMX v2 and Hyperliquid, so a 2x short loses the whole margin at +50% — and daily rebalancing only resets that window each day, it does not eliminate it. The +100% rise that zeroes the NAV in the model is the model's floor, not the liquidation: the vault is already terminal at +50%.
+- **Not safe from going to zero.** If BTC rises a lot, DOWN can go to zero. In the adopted 1x design the liquidation boundary is about a +100% rise within one weekly epoch — the model's own zero — and the weekly batch only resets that window each week, it does not eliminate it. (The legacy 2x design liquidated at about +50%; that is history, not the current design.)
 - **Not audited, not production-ready.** The real perp adapter (GMX/Hyperliquid) is still a stub, the owner is centralized in the MVP, and there is no TWAP: the vault uses the primary oracle's spot price, with 1-hour freshness and a maximum 1% divergence between the two price sources.
 - **Not financial advice, and not a bet against bitcoin.** See the disclaimer above.
 
@@ -98,11 +98,11 @@ You don't need to know how to trade perps to hold a bearish thesis. And you can 
 
 ## How it works in 1 paragraph
 
-You deposit BTC into the vault and receive DOWN. The vault uses that BTC as margin to hold a perpetual short of 2x the NAV. The price of DOWN is the vault's NAV divided by the supply, and redemption is always in BTC: burn DOWN and receive NAV divided by the BTC price. At each settlement the short's PnL and the accrued funding are settled in wBTC in the vault (`settlePnl` and `settleFunding`), so the vault balance tracks the NAV, redemption can be paid, and the mint/redemption price includes funding. Every day the vault rebalances: it realizes the PnL, resets the reference price and readjusts the short to 2x the NAV. Holding idle BTC wouldn't gain from a fall — that's why the backing works as short margin.
+You queue a USDC deposit (or a DOWN redemption) and it settles in the weekly batch at the epoch price; between batches the NAV carries the 1x short's unrealized PnL and accrued funding (lazy settlement), and only the delta is traded, maker-first when the price deviates past the band. The price of DOWN is the vault's NAV divided by the supply. An opt-in intelligence layer (off by default; thresholds are a recorded owner sub-decision, none adopted) can take profit in steps during a fall and stop out on a rising reversal between batches — measured in docs/INTELLIGENCE.md. The legacy BTC-collateral/2x/daily vault below remains as a tested educational skeleton.
 
-## Numerical example
+## Numerical example (legacy model arithmetic)
 
-A deposit of 1 BTC at US$ 90,000 mints 900 DOWN at US$ 100 (NAV of US$ 90,000).
+The table below is the legacy model's arithmetic, kept because the simulation's reference check uses it; the adopted 1x design has the same NAV path per epoch (NAV0 × (2 − P/P0)) with USDC collateral and weekly epochs. A deposit of 1 BTC at US$ 90,000 mints 900 DOWN at US$ 100 (NAV of US$ 90,000).
 
 | BTC | NAV | DOWN | Redemption |
 |---|---|---|---|
