@@ -122,6 +122,31 @@ contract InsuranceFundV2Test is Test {
         assertEq(vault.navUsd(), 0); // withdrawal creates no holder value
     }
 
+    /// Sibling path of the terminal-settle sweep: `emergencyClose`
+    /// also tops margin up from cash (earmark included) before
+    /// `closeAll`, so the residual-margin sweep must bring the
+    /// earmark back to vault cash — otherwise `withdrawInsurance`
+    /// reverts with the earmark stranded in adapter margin while
+    /// holder NAV sits intact.
+    function testSeguroSacavelAposEmergencyClose() public {
+        _bootstrap();
+        vm.startPrank(alice);
+        usdc.approve(address(vault), 1_000 * USDC6);
+        vault.depositInsurance(1_000 * USDC6);
+        vm.stopPrank();
+        assertEq(vault.insuranceFundUsd(), 1_045 * USD);
+        vault.emergencyClose();
+        assertTrue(vault.emergencyClosed());
+        assertEq(adapter.shortNotionalUsd(), 0);
+        assertEq(vault.navUsd(), int256(89_955 * USD)); // holders intact
+        assertEq(vault.insuranceFundUsd(), 1_045 * USD);
+        uint256 before = usdc.balanceOf(alice);
+        vault.withdrawInsurance(alice, 1_045 * USDC6);
+        assertEq(usdc.balanceOf(alice) - before, 1_045 * USDC6);
+        assertEq(vault.insuranceFundUsd(), 0);
+        assertEq(vault.navUsd(), int256(89_955 * USD));
+    }
+
     function testSplitGuardsAndDefaultZero() public {
         assertEq(vault.insuranceSplitBps(), 0); // uncalibrated default
         vm.expectRevert(BTCDownVaultV2.InvalidInsuranceSplit.selector);
