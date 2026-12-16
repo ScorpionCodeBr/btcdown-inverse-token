@@ -281,7 +281,14 @@
    async on the maker ladder (deviation leash, begin/finalize/retry,
    one resize owner at a time; +4 tests, suite 229 pass / 1 skipped;
    crank cadence in `docs/RUNBOOK_V2.md` §2). Enabling it with any
-   thresholds remains the owner's recorded sub-decision.
+   thresholds remains the owner's recorded sub-decision. A
+   multi-week acceptance with the intelligence enabled
+   (`test/AcceptanceIntelligenceV2.t.sol`, 1 test, suite 230 pass /
+   1 skipped) then walked seven epochs with user flows between
+   batches — take-profit steps, the batch resizing to cut exposure,
+   funding of both signs, the V-reversal stop banking the fall
+   profit, a deposit at zero exposure, quiet sideways cranks and
+   the 4-week time re-entry — against the emulated venue.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,

@@ -32,7 +32,10 @@ makes the deviation crank due immediately to restore it; emergency
 close and terminal settlement end the cycle. Thresholds in force
 are readable via `intelligenceCutParams()` /
 `intelligenceReversalParams()`; exposure via `exposureBps`.
-Pinned by `test/IntelligenceV2.t.sol` (11 tests).
+Pinned by `test/IntelligenceV2.t.sol` (15 tests) and composed over
+seven weekly epochs with user flows, funding of both signs and the
+time re-entry in `test/AcceptanceIntelligenceV2.t.sol` (see
+`docs/ACCEPTANCE.md`).
 
 ## Emulation, not evidence
 

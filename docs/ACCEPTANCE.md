@@ -75,6 +75,31 @@ never changes how many DOWN or collateral units the batch promised.
 Settled claims also remain claimable if the later `q` reading goes
 stale. `testAcceptanceClaimsFixedAtSettlementQ` pins this.
 
+## Intelligence acceptance (opt-in, thresholds not adopted)
+
+`test/AcceptanceIntelligenceV2.t.sol` walks the shipped opt-in
+win-in-the-fall / stop-in-the-rise machine through seven weekly
+epochs with user flows between batches, against the same emulated
+venue. The fixture enables it with the simulation's
+`combined_persistent` candidate thresholds supplied explicitly;
+enabling them in a test adopts nothing — the vault ships disabled
+with no default thresholds and pure weekly -1x stays the default
+promise. The walk pins composition, not single mechanisms: bootstrap
+pure, enable at US$ 90k, BTC -10% take-profit cut to 0.75 resting on
+the maker ladder while a deposit and a partial redemption queue, the
+epoch-1 async batch settling those flows and resizing to the cut
+exposure instead of restoring 1x, funding received then paid moving
+the NAV by exactly its amount (credit is a bucket move), BTC -20%
+cut to 0.50 with a redemption at the trough, a +15% V rebound zeroing
+the short with DOWN worth more than at the start, a deposit settling
+at zero exposure without reopening the short, +-5% sideways cranks
+trading nothing, and the 4-week time re-entry starting a fresh 1x
+cycle at the epoch-6 batch. Final conservation matches the run
+above. What it does not prove: that the candidate thresholds are the
+right ones (a recorded owner sub-decision), or anything about real
+price/funding paths — the GBM measurement in `docs/INTELLIGENCE.md`
+and its stated limits stand.
+
 ## Limits
 
 - The venue, exit swap, oracles and collateral are emulated mocks.
