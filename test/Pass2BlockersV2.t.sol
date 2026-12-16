@@ -102,6 +102,48 @@ contract GreedyExitSwap is IExitSwap {
     }
 }
 
+interface IVaultClaim {
+    function claim(uint256 epoch) external;
+}
+
+/// @notice Router that tries to reenter the vault's claim while the
+///         BTC claim is mid-swap, hoping to consume the payout twice,
+///         then completes the swap honestly when reentry is blocked.
+contract ReentrantExitSwap is IExitSwap {
+    IERC20 internal collateral;
+    IERC20 internal btc;
+    IVaultClaim internal vault;
+    uint256 internal epoch;
+    bool public reentryAttempted;
+    bool public reentrySucceeded;
+
+    constructor(address collateral_, address btc_, address vault_, uint256 epoch_) {
+        collateral = IERC20(collateral_);
+        btc = IERC20(btc_);
+        vault = IVaultClaim(vault_);
+        epoch = epoch_;
+    }
+
+    function quoteBtcOut(uint256) external pure returns (uint256) {
+        return 1e8;
+    }
+
+    function swapExactIn(uint256 collateralIn, uint256 minBtcOut, address recipient)
+        external
+        returns (uint256)
+    {
+        reentryAttempted = true;
+        try vault.claim(epoch) {
+            reentrySucceeded = true;
+        } catch {
+            reentrySucceeded = false;
+        }
+        collateral.transferFrom(msg.sender, address(this), collateralIn);
+        btc.transfer(recipient, minBtcOut);
+        return minBtcOut;
+    }
+}
+
 /// @notice Regression tests for the two blocking findings of the AI
 ///         re-verification pass of 2026-12-16: B1 (insurance earmark
 ///         denominated in USD let the owner withdraw extra collateral
@@ -328,5 +370,37 @@ contract Pass2BlockersV2Test is Test {
         vm.prank(alice);
         vault.claim(1);
         assertApproxEqAbs(usdc.balanceOf(alice) - before, 45_000 * USDC6, USDC6);
+    }
+
+    /// B3 sibling: a router that reenters claim() mid-swap must be
+    /// blocked by the reentrancy guard, and blocking it must not
+    /// break the honest completion: the payout is pulled exactly
+    /// once, the BTC is delivered once, and a second claim reverts.
+    function testReentrantRouterCannotDoubleClaim() public {
+        ReentrantExitSwap reentrant =
+            new ReentrantExitSwap(address(usdc), address(wbtc), address(vault), 1);
+        wbtc.mint(address(reentrant), 10 * 1e8);
+        vault.setExitSwap(address(reentrant), address(wbtc));
+        _bootstrap();
+        vm.prank(alice);
+        vault.queueRedemption(450 * USD);
+        vm.warp(block.timestamp + 7 days);
+        _refresh();
+        vault.settleEpoch(1);
+        (, uint256 payout) = vault.claimPreview(1, alice);
+        assertGt(payout, 0);
+
+        vm.prank(alice);
+        vault.claimInBtc(1, 1e8);
+        assertTrue(reentrant.reentryAttempted());
+        assertFalse(reentrant.reentrySucceeded());
+        assertTrue(vault.claimed(1, alice));
+        assertEq(wbtc.balanceOf(alice), 1e8); // delivered exactly once
+        assertEq(usdc.balanceOf(address(reentrant)), payout); // pulled exactly once
+        assertEq(usdc.allowance(address(vault), address(reentrant)), 0);
+
+        vm.prank(alice);
+        vm.expectRevert(BTCDownVaultV2.AlreadyClaimed.selector);
+        vault.claim(1);
     }
 }
