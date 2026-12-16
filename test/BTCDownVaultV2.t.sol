@@ -333,6 +333,40 @@ contract BTCDownVaultV2Test is Test {
         assertEq(down.totalSupply(), 810 * USD);
     }
 
+    /// Double claim: a settled epoch pays each user exactly once — the
+    /// second claim reverts AlreadyClaimed on both legs (minted DOWN
+    /// and redemption payout) without moving any balance, and a user
+    /// who queued nothing in the epoch reverts NothingQueued.
+    function testClaimDuploReverteSemMoverSaldo() public {
+        _bootstrap(); // alice already claimed epoch 0 (900 DOWN)
+        vm.prank(alice);
+        vm.expectRevert(BTCDownVaultV2.AlreadyClaimed.selector);
+        vault.claim(0);
+        assertEq(down.balanceOf(alice), 900 * USD);
+        vm.prank(bob); // queued nothing in epoch 0
+        vm.expectRevert(BTCDownVaultV2.NothingQueued.selector);
+        vault.claim(0);
+
+        // Redemption leg: epoch 1 pays 90 DOWN * US$ 100 once only.
+        vm.startPrank(alice);
+        down.approve(address(vault), 90 * USD);
+        vault.queueRedemption(90 * USD);
+        vm.stopPrank();
+        vm.warp(vault.epochEnd(1));
+        _refreshPrices(90_000 * PRICE);
+        vault.settleEpoch(1);
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertEq(usdc.balanceOf(alice) - before, 9_000 * USDC6);
+        assertEq(vault.totalClaimablePayouts(), 0);
+        vm.prank(alice);
+        vm.expectRevert(BTCDownVaultV2.AlreadyClaimed.selector);
+        vault.claim(1);
+        assertEq(usdc.balanceOf(alice) - before, 9_000 * USDC6);
+        assertEq(down.totalSupply(), 810 * USD);
+    }
+
     /// Stale oracle at epoch end: settlement aborts, escrow stays, retry
     /// with fresh prices prices at the actual snapshot.
     function testOraculoObsoletoAbortaERetenta() public {

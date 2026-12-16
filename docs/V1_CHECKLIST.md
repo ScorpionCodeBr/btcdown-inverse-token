@@ -193,7 +193,12 @@ recorded non-blocking findings remain open. The sibling sweep path
 is now pinned too (`testSeguroSacavelAposEmergencyClose`): after
 `emergencyClose` with holder NAV intact, the US$ 1,045 earmark is
 back in vault cash and withdrawable in full. Suite 249 passed /
-0 failed / 1 skipped.
+0 failed / 1 skipped. Double claim is pinned too
+(`testClaimDuploReverteSemMoverSaldo`): a settled epoch pays each
+user exactly once — the second claim reverts `AlreadyClaimed` on
+both legs without moving any balance, and a user who queued
+nothing reverts `NothingQueued`. Suite 250 passed / 0 failed /
+1 skipped.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,
