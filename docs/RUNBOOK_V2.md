@@ -13,7 +13,8 @@ wires the superseded wBTC / 2x / daily vault and is kept as history.
 anvil   # terminal 1, local chain 31337
 forge script script/DeployV2.s.sol \
   --rpc-url http://127.0.0.1:8545 --broadcast --non-interactive \
-  --private-key <anvil-dev-key>   # terminal 2
+  --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80   # terminal 2
+  # ^ anvil's well-known dev account #0 key — local only, never use elsewhere
 ```
 
 No size-limit flags: since the external-library split (2026-12-15,
@@ -120,6 +121,10 @@ itself. Treat any use as an incident: record the gate state, NAV,
 notional and oracle reads before and after.
 
 ## 5. Verification
+
+Prerequisite on a fresh clone: install the pinned dependencies first
+(`forge install --no-commit OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4`),
+and make sure `forge` is on your PATH (`export PATH="$HOME/.foundry/bin:$PATH"`).
 
 ```bash
 python3 simulation/simulate.py   # reference: -50% => NAV 135k, DOWN 150

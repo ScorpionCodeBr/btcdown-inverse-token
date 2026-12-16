@@ -14,9 +14,10 @@ DOWN is an ERC-20 token that targets -1x the weekly return of BTC. You buy it, h
 ## Approved direction (2026-12-15) — read this first
 
 The project owner approved the credible package on 2026-12-15. This is the
-direction Phase 2 implements; everything below that describes the current
-code describes the **legacy MVP**, kept as a tested educational skeleton and
-**superseded** as a product design:
+direction Phase 2 implements (the V2 vault, weekly batching and runbook
+below). Sections explicitly labelled "legacy" describe the old MVP
+(wBTC collateral, 2x short, daily settlement), kept as a tested
+educational skeleton and **superseded** as a product design:
 
 - **USDC collateral** (a dollar stablecoin), not BTC collateral. The new
   risk this buys is stated plainly: a depeg hits the collateral itself
@@ -45,8 +46,10 @@ rebalancing, and every thesis or scenario recommendation that assumes those
 (the scenarios stay as measured evidence, not as the plan). The venue itself
 is still chosen on execution quality — maker fees, funding, async-execution
 behaviour, and the margin custody/bridge path — not named here as settled.
-No mainnet, no real money: the redesign is testnet work until a real
-adapter, an audit and timelocked governance exist. The emulated-venue
+No mainnet, no real money: the redesign runs only locally against an
+emulated venue (`DeployV2` refuses non-local chains) until a real
+adapter, an audit and timelocked governance exist; a public testnet is
+a post-v1.0 limit, not a step to take now. The emulated-venue
 end-to-end acceptance run is recorded in
 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md); local operation of the
 redesign (deploy script + weekly crank runbook, emulated venue only)
@@ -54,7 +57,7 @@ is in [`docs/RUNBOOK_V2.md`](docs/RUNBOOK_V2.md).
 
 > **Disclaimer: we believe in the power of bitcoin.** BTCDOWN is not rooting for BTC to fall — it uses the window of a fall to build cash and buy bitcoin on the dip, as soon as a rise is perceived. In other words: we use the falls to increase our bitcoin stock.
 
-## Quickstart — under 5 minutes
+## Quickstart — about 5 minutes (plus Foundry install if needed)
 
 ```bash
 git clone https://github.com/ScorpionCodeBr/btcdown-inverse-token.git
@@ -63,9 +66,14 @@ cd btcdown-inverse-token
 # 1. See the math: 169 scenarios, no install needed
 python3 simulation/simulate.py
 
-# 2. Run the test suite (needs Foundry: https://getfoundry.sh)
-forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
+# 2. Run the test suite (needs Foundry: curl -L https://foundry.paradigm.xyz | bash && foundryup;
+#    if `forge` is not found afterwards: export PATH="$HOME/.foundry/bin:$PATH")
+forge install --no-commit OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
 forge test
+
+# 3. Use it locally end to end (fresh anvil, emulated venue): deposit,
+#    BTC -50%, full redemption — see docs/RUNBOOK_V2.md
+bash script/runbook_e2e.sh
 ```
 
 Expected output: the simulation prints all 169 scenarios and saves `simulation/results.csv`; the tests report **241 passed, 0 failed, 1 skipped** (the skipped entry is the Arbitrum fork contract — 2 fork tests — which needs `ARBITRUM_RPC_URL`; with it set, 243 passed) (last verified 2026-12-15, Foundry 1.10.1, OpenZeppelin 5.0.2, forge-std 1.9.4).
@@ -123,28 +131,31 @@ GOOD_FIRST_ISSUES.md       starter tasks for new contributors (all 7 done — se
 CONTRIBUTING.md            how to contribute
 CODE_OF_CONDUCT.md         community rules
 SECURITY.md                how to report a vulnerability
-docs/
-  ARCHITECTURE.md          architecture and flows
-  ECONOMICS.md             formulas, fees, funding, decay
-  RISKS.md                 risks, no shortcuts
-  ROADMAP.md               phases 0 to 4
+docs/                      15 docs: ARCHITECTURE, ECONOMICS, RISKS, ROADMAP,
+                           REDESIGN_USDC_1X, WEEKLY_BATCH, LAZY_SETTLEMENT,
+                           MAKER_EXECUTION, RECONCILIATION_GATE, CALIBRATION,
+                           INTELLIGENCE, ACCEPTANCE, RUNBOOK_V2,
+                           OWNER_DECISIONS, V1_CHECKLIST
 contracts/
   BTCDown.sol              ERC-20 DOWN (mint/burn only by the vault)
-  BTCDownVault.sol         core: deposit, redeem, NAV, rebalance, pause
+  BTCDownVaultV2.sol       adopted design: USDC collateral, 1x short, weekly batch
+  libraries/               V2 subsystems (accounting, gate, intelligence,
+                           cranks, settlement, flows) — EIP-170 split
+  BTCDownVault.sol         legacy MVP vault (wBTC, 2x, daily) — superseded
   ChainlinkOracle.sol      IOracle adapter over a Chainlink feed (+ L2 sequencer check)
-  interfaces/              IOracle, IPerpAdapter
+  interfaces/              IOracle, IPerpAdapter, ILazyPerpAdapter
   adapters/
-    MockPerpAdapter.sol    simulated perp, functional, for tests
+    MockLazyPerpAdapter.sol emulated venue for V2 (tests/local only)
+    MockPerpAdapter.sol    simulated perp for the legacy vault
     GMXAdapter.sol         STUB — all functions revert (TODO)
-  mocks/                   MockOracle, MockWBTC (tests only)
-test/
-  BTCDownVault.t.sol       Foundry tests (118 tests)
-  ChainlinkOracle.t.sol    sequencer-uptime-feed tests (15 tests)
-  BTCDownVaultFork.t.sol   fork tests on Arbitrum (2 tests, skipped without ARBITRUM_RPC_URL)
-  Deploy.t.sol             deploy script test (1 test)
-  GMXAdapter.t.sol         stub fail-closed tests (10 tests)
+  mocks/                   MockOracle, MockWBTC, MockUSDC (tests only)
+test/                      23 Foundry suites, 241 tests pass offline
+                           (incl. AcceptanceV2, IntelligenceV2, fork tests
+                           skipped without ARBITRUM_RPC_URL)
 script/
-  Deploy.s.sol             Foundry deploy (testnet/local)
+  DeployV2.s.sol           adopted-design deploy (local chains only)
+  runbook_e2e.sh           RUNBOOK_V2 executed end to end on fresh anvil
+  Deploy.s.sol             legacy deploy (testnet/local)
 simulation/
   simulate.py              -1x NAV simulation (stdlib only)
   README.md                how to run
@@ -167,14 +178,19 @@ Verified result: 50% fall ⇒ NAV US$ 135,000, DOWN US$ 150, redemption 3 BTC; 5
 ## How to run the tests (Foundry)
 
 ```bash
-forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
+forge install --no-commit OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
 forge test
 ```
 
 The tests cover mint (1 BTC ⇒ 900 DOWN), redemption after a 50% fall (3 BTC) and after a 50% rise (0.33 BTC), NAV after −50% and +50%, rebalancing, pause and the 0.10% fee (a fee above 10 bps reverts `FeeTooHigh`, exactly 10 bps is accepted, and 0 is allowed — the 0.05% floor is policy, not enforced), plus PnL and funding settlement in wBTC (including funding settled on every deposit and redeem), the adapter's entry and unrealized-PnL views (`entryPrice()` is the last settled price and `unrealizedPnlUsd()` the linear short PnL since entry — zero with no short, +US$ 90,000 at US$ 45k and −US$ 90,000 at US$ 135k on a US$ 180,000 short, zero again after a rebalance re-anchors the entry), NAV after emergency close, total redemption and orphan funding (including orphan funding paid above the insurance fund, which zeroes the fund instead of underflowing — and below the fund, which drains it partially), insurance-fund reconciliation when the NAV zeroes, redemption burning DOWN directly from the redeemer's balance (no DOWN transfer or allowance to the vault), and the
 second price source (divergence above 1% reverts in either direction — secondary above or below the primary — exactly 1% is accepted, stale secondary source reverts, future timestamp is treated as stale, zero price from either source reverts with `ZeroPrice`), the oracle's own guards (a feed with decimals other than 8 reverts `WrongDecimals` in the constructor, `decimals()` returns 8 — matching the feed — and a zero or negative answer reverts `InvalidAnswer` instead of being cast to a huge uint256, and an incomplete round — `answeredInRound < roundId` — reverts `IncompleteRound`, with `isFresh` false for it and for an invalid answer), and the mock oracle's `isFresh` (fresh within the max age, exactly at the 1-hour boundary, stale past it — the future-timestamp case is covered on the real adapter in `ChainlinkOracle.t.sol`), the L2 sequencer check (sequencer down or inside the 1-hour grace period after it recovers reverts `SequencerDown` / `GracePeriodNotOver`, including a future or zero `startedAt`, and an incomplete round on the uptime feed reverts `IncompleteRound` with `isFresh` false — an "up" answer not computed in the latest round may hide a pending status change), the exposure limits (a single deposit above `maxDepositUsd` reverts `DepositTooLarge`, a deposit that would take the NAV above `navCapUsd` reverts `NavCapExceeded`, the exact limits are accepted, and lowering the caps never blocks a redemption), and the keeper (only the owner or the keeper set with `setKeeper` can rebalance, `rebalanceNeeded()` is true after 1 day or on a price move above 5% — exactly 5% is not enough — `checkUpkeep` never reverts on a stale price and reads "not needed" on one even after the 1-day trigger (so Automation never calls a `performUpkeep` that would revert `StalePrice`), a deposit resets the 1-day timer, and `rebalanceNeeded()` is false while paused (so Automation does not call `performUpkeep`), and the keeper guard of 2026-12-12: a non-owner keeper rebalancing while not due reverts `UpkeepNotNeeded` — 10 spammed calls settle nothing — and a keeper rebalance during a >15% move settles/resizes the hedge but does not clear the tripped breaker, which only an owner rebalance re-anchors), the circuit breaker (a deposit reverts `CircuitBreakerTripped` while the price moved more than 15% from the price at the last rebalance — exactly 15% does not trip — redemptions are never blocked by it, and only an owner rebalance clears it once tripped, so a dust redemption cannot unblock deposits; with the short closed after an emergency close, a price above 2x the close price hits the breaker — US$ 110k, +22% from the US$ 90k anchor — not `NavZero`, because the vault is not terminal there), the emergency close working when the vault was already paused first (pause, then close — the close must not revert `EnforcedPause` and leave the short open), and a redemption that would pay out zero wBTC reverts `InsufficientOutput` instead of burning DOWN for nothing (including redeeming worthless DOWN after the NAV zeroes, not only a 1-wei rounding dust), and a 1-satoshi deposit that would mint 0 DOWN reverts `InsufficientOutput` too (only at a dust BTC price — DOWN ~US$ 200 after a ~100% crash — so the deposit is worth less than 1 wei of DOWN), and funding owed above the NAV zeroes it instead of going negative, making the vault terminal (a later deposit reverts `NavZero` on the zero DOWN price), and the zero-amount guards (`deposit(0)`, `redeem(0)` and `depositInsurance(0)` revert `ZeroAmount`), and the zero-address guards (the vault and oracle constructors revert `ZeroAddress` on a zero address, the vault constructor reverts `ZeroPrice` on a zero initial reference price — a zero reference would divide every NAV computation by zero — and the vault constructor reverts `WrongDecimals` on a collateral token or either oracle with decimals other than 8 — an 18-decimal token such as tBTC, and a 6-decimal oracle, both revert, so a vault can never deploy mispricing by orders of magnitude — and withdrawing more than the insurance fund holds reverts `InsufficientInsuranceBalance`, and withdrawing the insurance fund to the zero address reverts `ZeroAddress` (the vault's only transfer to a caller-supplied address — the check does not depend on the collateral token's own zero-address behaviour)), and the token's access control (mint/burn only by the vault revert `OnlyVault`, `setVault` only by the owner and reverting `ZeroAddress` on a zero address, and locked after the first set — a second set reverts `VaultAlreadySet`), and the mock adapter's guards (its constructor reverts `ZeroAddress` on a zero address, its writes revert `OnlyVault` for anyone but the vault, and a short loss larger than the vault balance is capped at the balance — at 3x the reference price the US$ 360,000 loss is worth 1.333... BTC against a 1 BTC balance, so the rebalance drains the vault and zeroes the NAV instead of reverting), and the GMXAdapter stub's fail-closed behaviour (its constructor reverts `ZeroAddress` on a zero address and all 8 functions revert `NotImplemented`, so a vault wired to the stub by mistake fails loudly instead of silently misbehaving), and the deploy script (its vault-address prediction — from `tx.origin`, the account that actually broadcasts the deploys, not `msg.sender` — the default deploy, the keeper/limits deploy and the external-adapter deploy, with a first deposit through the deployed vault: 1 BTC mints 899.1 DOWN after the default 0.10% fee, and the DOWN price is US$ 100.1001... because the fee stays in the vault). First run on 2026-12-07 with Foundry 1.10.1, OpenZeppelin 5.0.2 and forge-std 1.9.4: 28 tests, 0 failures. Current suite (last verified 2026-12-15): **241 tests pass offline, 0 failures, 1 skipped** (the skipped entry is the Arbitrum fork contract — 2 fork tests with real wBTC + real Chainlink price; the second covers redemption after a 50% drop with real wBTC — deposit 1 wBTC, halve the price, redeem 3 BTC — skipped without `ARBITRUM_RPC_URL`; with it set, 243 pass). Dependencies in `lib/` (via `forge install`, ignored by git).
 
-## Deploy (testnet/local, never mainnet)
+## Deploy
+
+Adopted design (V2): local only, emulated venue — follow
+[`docs/RUNBOOK_V2.md`](docs/RUNBOOK_V2.md) (`script/DeployV2.s.sol`
+refuses non-local chains). The legacy MVP deploy below is kept for the
+educational skeleton (testnet/local, never mainnet):
 
 ```bash
 export WBTC=<address> ORACLE=<address> ORACLE_SECONDARY=<address>
@@ -215,4 +231,7 @@ You don't need to be an expert in everything. Know Solidity, DeFi, oracles, test
 - [Risks](docs/RISKS.md) — read before any use
 - [Roadmap](docs/ROADMAP.md) — phases 0 to 4, and what is not promised
 - [Owner decisions](docs/OWNER_DECISIONS.md) — council decisions (intelligence thresholds, deviation band, depeg pause, payout asset, insurance split): proponent vs adversary, measured costs, adopted parameters
+- [Runbook V2](docs/RUNBOOK_V2.md) — run the adopted design locally end to end
+- [Acceptance](docs/ACCEPTANCE.md) — multi-week emulated-venue acceptance run
+- [v1.0 checklist](docs/V1_CHECKLIST.md) — what is done, what remains, honest limits
 - [Simulation](simulation/README.md) — how to run and extend the model

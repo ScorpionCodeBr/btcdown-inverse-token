@@ -60,6 +60,27 @@ torcer pela queda do bitcoin — é aproveitar a janela de queda para formar
 caixa e comprar bitcoin na baixa, assim que a ascensão for percebida. Ou
 seja: usamos as quedas para aumentar o estoque de bitcoin.**
 
+## Início rápido — cerca de 5 minutos (mais a instalação do Foundry, se precisar)
+
+```bash
+git clone https://github.com/ScorpionCodeBr/btcdown-inverse-token.git
+cd btcdown-inverse-token
+
+# 1. Veja a matemática: 169 cenários, sem instalar nada
+python3 simulation/simulate.py
+
+# 2. Rode a suíte de testes (precisa do Foundry: curl -L https://foundry.paradigm.xyz | bash && foundryup;
+#    se `forge` não for encontrado depois: export PATH="$HOME/.foundry/bin:$PATH")
+forge install --no-commit OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
+forge test
+
+# 3. Use localmente de ponta a ponta (anvil novo, venue emulada): depósito,
+#    BTC -50%, resgate total — ver docs/RUNBOOK_V2.md (em inglês)
+bash script/runbook_e2e.sh
+```
+
+Saída esperada: a simulação imprime os 169 cenários e salva `simulation/results.csv`; os testes reportam **241 passando, 0 falhas, 1 pulado** (o pulado é o contrato de fork na Arbitrum — 2 testes — que precisa de `ARBITRUM_RPC_URL`; com ele, 243 passam). Aceitação de ponta a ponta em [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md); operação local do desenho adotado em [`docs/RUNBOOK_V2.md`](docs/RUNBOOK_V2.md).
+
 ## Por que isso importa
 
 | | Short na corretora | DOWN |
@@ -95,7 +116,7 @@ O que mais falta, e onde sua ajuda muda o jogo:
   hoje são 241 testes passando offline, 0 falhas, 1 pulado (o contrato de
   fork na Arbitrum — 2 testes com wBTC real + preço real do Chainlink;
   o segundo cobre o resgate após queda de 50% com wBTC real; pulados sem
-  `ARBITRUM_RPC_URL`, passam com ele — com ele, 232 passam).
+  `ARBITRUM_RPC_URL`, passam com ele — com ele, 243 passam).
 - **Keeper de rebalanceamento:** feito em 2026-12-08 — keeper descentralizado
   (Chainlink Automation ou Gelato) via `setKeeper`, com gatilho de 1 dia ou
   desvio de preço acima de 5%. A segunda fonte
@@ -198,7 +219,7 @@ resgate 3 BTC; alta de 50% => NAV US$ 45.000, DOWN US$ 50, resgate
 ## Como rodar os testes (Foundry)
 
 ```bash
-forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
+forge install --no-commit OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
 forge test
 ```
 
@@ -220,7 +241,7 @@ OpenZeppelin 5.0.2 e forge-std 1.9.4: 28 testes, 0 falhas. Suíte atual
 1 pulado** (o pulado é o contrato de fork na Arbitrum — 2 testes com wBTC
 real + preço real do Chainlink; o segundo cobre o resgate após queda de 50%
 com wBTC real — deposita 1 wBTC, o preço cai pela metade, resgata 3 BTC;
-pulados sem `ARBITRUM_RPC_URL` — com ele, 232 passam).
+pulados sem `ARBITRUM_RPC_URL` — com ele, 243 passam).
 Dependências em `lib/` (via `forge install`, ignoradas pelo git).
 
 ## Deploy (testnet/local, nunca mainnet)

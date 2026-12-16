@@ -107,9 +107,19 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       the collateral oracle q before settlement (`StalePrice`);
       RUNBOOK_V2 now says refresh all three reads.
 
-Still open from the AI passes (2026-12-15) before 100%: repeating
-both AI passes (human-use, then adversarial re-verification) until
-they pass. v1.0 is NOT closed yet.
+- [x] Human-use pass repeated (2026-12-16, independent AI agent, fresh
+      clone, project instructions only): simulation reference OK
+      (169 scenarios), suite 241 passed / 0 failed / 1 skipped,
+      `script/runbook_e2e.sh` deposit 90,000 -> 899.1 DOWN, BTC -50%
+      NAV US$ 134,966.25 / DOWN US$ 150.11, full redemption pays
+      134,831.28 mock USDC. Seven non-blocking documentation frictions
+      found (PATH/install notes, `--no-commit`, stale repo tree,
+      pt-BR quickstart/counts, legacy framing, runbook dev key) —
+      fixed in the same round.
+
+Still open before 100%: the adversarial re-verification pass (second
+AI pass) repeated against the current tree until it passes.
+v1.0 is NOT closed yet.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,
