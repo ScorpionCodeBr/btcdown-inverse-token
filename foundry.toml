@@ -7,7 +7,7 @@ optimizer = true
 optimizer_runs = 200
 
 # Para compilar, instalar as dependências OpenZeppelin (não incluídas neste esqueleto):
-#   forge install OpenZeppelin/openzeppelin-contracts@v5.0.2
+#   forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
 # e rodar:
 #   forge build
 #   forge test

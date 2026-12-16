@@ -198,7 +198,7 @@ resgate 3 BTC; alta de 50% => NAV US$ 45.000, DOWN US$ 50, resgate
 ## Como rodar os testes (Foundry)
 
 ```bash
-forge install OpenZeppelin/openzeppelin-contracts@v5.0.2
+forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
 forge test
 ```
 

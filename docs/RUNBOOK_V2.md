@@ -10,11 +10,21 @@ wires the superseded wBTC / 2x / daily vault and is kept as history.
 ## 1. Deploy locally
 
 ```bash
-anvil   # terminal 1, local chain 31337
+anvil --disable-code-size-limit   # terminal 1, local chain 31337
 forge script script/DeployV2.s.sol \
-  --rpc-url http://127.0.0.1:8545 --broadcast \
+  --rpc-url http://127.0.0.1:8545 --broadcast --non-interactive \
+  --disable-code-size-limit \
   --private-key <anvil-dev-key>   # terminal 2
 ```
+
+Known limit (measured 2026-12-15, human-use pass): `BTCDownVaultV2`
+runtime bytecode is 32,779 bytes at the shipped optimizer settings
+(32,024 with `optimizer_runs = 1`; 32,306 deployed on anvil), above the EIP-170 limit of 24,576
+bytes — so the flags above are required even on anvil, and the vault
+**cannot deploy on a standard EVM chain** until it is split or shrunk
+below the limit. That is the open v1.0 milestone in
+`docs/V1_CHECKLIST.md`; the local deploy below proves wiring only,
+never deployability.
 
 Zero-config deploys `MockUSDC` and two `MockOracle`s (BTC US$ 90,000,
 q = 1) and wires DOWN, `BTCDownVaultV2` and the emulated adapter.

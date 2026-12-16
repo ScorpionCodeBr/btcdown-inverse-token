@@ -27,10 +27,23 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       adopted design; legacy wBTC/2x/daily labelled history only
 
 ## Remaining for 100%
-- [ ] Final full-suite + simulation re-verification recorded here with
-      counts, and a last personal-data/secret scan of the publishable tree
-- [ ] Human-use pass on this machine: fresh clone, run simulation and
-      suite, follow RUNBOOK_V2 local deploy end to end, fix any friction
+- [x] Final full-suite + simulation re-verification (2026-12-15,
+      fresh clone): simulation exit 0, reference OK (BTC -50% => NAV
+      US$ 135,000, DOWN US$ 150); forge 230 passed / 0 failed /
+      1 skipped; personal-data scan of the tracked tree clean
+      (no owner name in tracked files; exclusions untracked)
+- [x] Human-use pass (2026-12-15): fresh clone + corrected quickstart
+      (both pinned deps — `forge-std` was missing from every install
+      instruction) + simulation + suite all pass; RUNBOOK_V2 deploy
+      exposed the size limit below
+- [ ] Shrink/split `BTCDownVaultV2` below the EIP-170 runtime limit:
+      measured 32,779 bytes (optimizer_runs 200; 32,024 at runs = 1;
+      32,306 deployed on anvil)
+      vs 24,576 allowed, so it cannot deploy on a standard EVM chain
+      yet — local anvil needs `--disable-code-size-limit`
+      (docs/RUNBOOK_V2.md). External libraries / module split are the
+      candidate paths; re-run the human-use deploy without the flags
+      to close this
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,
