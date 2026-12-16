@@ -132,6 +132,15 @@ flows and price move, instead of a full close/reopen per operation.
   the batch price, not diluted onto new depositors or hidden from
   them. The deposit-pause threshold sub-decision recorded there
   applies to queueing, not to already-queued requests.
+- **Full exit / orphan residual:** when a batch burns the last DOWN,
+  the retained fees (and any other residual NAV at zero supply) sweep
+  to the insurance fund in the same settlement and the short closes —
+  zero supply means no holders, so the next depositor mints at the
+  initial price against only their own money and cannot capture the
+  residual. A negative residual (e.g. the taker fee for closing the
+  orphan short on the async path) is absorbed by insurance at the
+  next settlement; what insurance cannot cover settles terminally
+  with deposits refunded, so nobody inherits the debt.
 - **Rounding:** mint/burn/payout rounding dust stays in the vault.
   Aggregate-then-divide (net the epoch first, then split pro-rata)
   keeps dust bounded by one rounding per user claim, never one per

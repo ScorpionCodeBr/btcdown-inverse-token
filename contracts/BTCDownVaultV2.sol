@@ -306,6 +306,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     event InsuranceDeposited(address indexed from, uint256 amount, uint256 insuranceFundUsd);
     event InsuranceWithdrawn(address indexed to, uint256 amount, uint256 insuranceFundUsd);
     event FeesEarmarkedToInsurance(uint256 feeUsd, uint256 toInsuranceUsd, uint256 insuranceFundUsd);
+    event OrphanResidualSweptToInsurance(int256 residualUsd, uint256 insuranceFundUsd);
     event DepositQueued(uint256 indexed epoch, address indexed user, uint256 amount);
     event RedemptionQueued(uint256 indexed epoch, address indexed user, uint256 amount);
     event DepositCancelled(uint256 indexed epoch, address indexed user, uint256 amount);

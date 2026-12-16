@@ -53,6 +53,7 @@ library VaultSettlementLib {
         uint256 indexed epoch, uint256 targetNotionalUsd, uint256 actualNotionalUsd, uint256 orderId
     );
     event FeesEarmarkedToInsurance(uint256 feeUsd, uint256 toInsuranceUsd, uint256 insuranceFundUsd);
+    event OrphanResidualSweptToInsurance(int256 residualUsd, uint256 insuranceFundUsd);
 
     error AdapterNotSet();
     error EpochNotEnded();
@@ -127,8 +128,12 @@ library VaultSettlementLib {
 
         (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) =
             VaultGateLib.snapshotInternal(s, BTCDownVaultV2.GateTrigger.BatchPricing);
+        // Sweep before releasing the epoch's escrow: queued deposits
+        // are excluded from NAV while escrowed, and must not be swept
+        // as if they were orphan residual.
+        if (supply == 0) nav = sweepOrphanResidualInternal(s);
         s.totalQueuedDeposits -= e.totalDeposits;
-        if (nav <= 0 && supply > 0) {
+        if (nav < 0 || (nav <= 0 && supply > 0)) {
             settleTerminalInternal(s, epoch, e, nav);
             return;
         }
@@ -136,6 +141,7 @@ library VaultSettlementLib {
         e.priceUsd = price;
         e.collateralQ = q; // claims are fixed by this snapshot, never repriced
         (uint256 minted, uint256 payout) = applyFlowsInternal(s, e, price, q);
+        sweepOrphanResidualInternal(s); // full exit: no orphan NAV/short
         // Intelligence state persists across batches: the batch resizes
         // to the current target exposure, it does not restore 1x. The
         // batch is also where the time re-entry is decided.
@@ -265,8 +271,12 @@ library VaultSettlementLib {
         (int256 nav, uint256 q, uint256 supply, uint256 btcPrice) = VaultGateLib.snapshotInternal(
             s, restate ? BTCDownVaultV2.GateTrigger.Restatement : BTCDownVaultV2.GateTrigger.BatchPricing
         );
+        // Sweep before releasing the epoch's escrow: queued deposits
+        // are excluded from NAV while escrowed, and must not be swept
+        // as if they were orphan residual.
+        if (supply == 0) nav = sweepOrphanResidualInternal(s);
         s.totalQueuedDeposits -= e.totalDeposits;
-        if (nav <= 0 && supply > 0) {
+        if (nav < 0 || (nav <= 0 && supply > 0)) {
             settleTerminalInternal(s, epoch, e, nav);
             return;
         }
@@ -278,6 +288,7 @@ library VaultSettlementLib {
 
         // 3. Net flows at the batch price, fees to the vault.
         (uint256 minted, uint256 payout) = applyFlowsInternal(s, e, price, q);
+        sweepOrphanResidualInternal(s); // full exit: no orphan NAV/short
 
         // 4. Resize only the delta toward the post-flow target (1x, or
         //    the intelligence exposure while that opt-in mode is on —
@@ -415,6 +426,36 @@ library VaultSettlementLib {
         if (minted > 0) s.down.mint(address(this), minted); // claimable, in supply now
         if (e.totalRedemptions > 0) s.down.burn(address(this), e.totalRedemptions);
         s.totalClaimablePayouts += payout;
+    }
+
+    /// @dev Zero supply means no holders: any residual NAV (retained
+    ///      fees after a full redemption, a donation, funding on an
+    ///      orphan short) belongs to the insurance fund, never to the
+    ///      next depositor minting at the initial price — otherwise a
+    ///      dust deposit captures the whole residual (AI
+    ///      re-verification finding A1; same rule as the legacy
+    ///      vault's orphan sweep). A negative residual is absorbed by
+    ///      insurance first; what insurance cannot cover stays
+    ///      negative and the caller settles terminally (deposits
+    ///      refunded, nobody inherits the debt). Called before pricing
+    ///      an empty vault and after flows that may empty it, so the
+    ///      post-flow target is zero and the orphan short closes in
+    ///      the same batch. No-op while supply is non-zero.
+    function sweepOrphanResidualInternal(BTCDownVaultV2.State storage s) internal returns (int256 navAfter) {
+        if (s.down.totalSupply() != 0) return VaultAccountingLib.navUsdInternal(s);
+        int256 nav = VaultAccountingLib.navUsdInternal(s);
+        if (nav > 0) {
+            s.insuranceFundUsd += uint256(nav);
+            emit OrphanResidualSweptToInsurance(nav, s.insuranceFundUsd);
+            return 0;
+        }
+        if (nav < 0 && s.insuranceFundUsd > 0) {
+            uint256 cover = uint256(-nav) < s.insuranceFundUsd ? uint256(-nav) : s.insuranceFundUsd;
+            s.insuranceFundUsd -= cover;
+            emit OrphanResidualSweptToInsurance(-int256(cover), s.insuranceFundUsd);
+            return nav + int256(cover);
+        }
+        return nav;
     }
 
     function targetShortNotionalInternal(BTCDownVaultV2.State storage s) internal view returns (uint256) {

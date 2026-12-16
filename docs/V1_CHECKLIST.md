@@ -68,8 +68,17 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       the owner's `resumeHedge()` lets the next settlement reopen.
       Suite 233 passed / 0 failed / 1 skipped
 
-Still open from the AI passes (2026-12-15) before 100%: A1 orphan
-residual captured by the next depositor at zero supply, A3 phantom
+- [x] Orphan residual at zero supply sweeps to insurance
+      (2026-12-16, AI re-verification finding A1): a full redemption
+      at an unchanged price pays 89,910 of 90,000, the retained
+      US$ 90 fee sweeps to the insurance fund in the same batch
+      (sync and async paths), NAV and short go to zero, and the
+      next dust depositor mints at ~US$ 100 instead of capturing
+      the residual at US$ 190.19. A negative residual is absorbed
+      by insurance; uncovered debt settles terminally with deposits
+      refunded. Suite 235 passed / 0 failed / 1 skipped
+
+Still open from the AI passes (2026-12-15) before 100%: A3 phantom
 NAV in depeg bootstrap, A4 permissionless mock hooks (chain
 allowlist / owner-gated hooks), an executable end-to-end runbook
 flow, and repeating both AI passes until they pass. v1.0 is NOT
