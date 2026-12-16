@@ -52,10 +52,10 @@ Final conservation checks: no queued deposits remain, no claim payout
 reserve remains, the vault holds no minted DOWN, total supply equals
 the three users' balances, no maker order is pending, the accounting
 gate passes, drift is inside the 100 bps band, and effective leverage
-is within that band of exactly -1x. The depeg epoch reads about
-80 bps over 1x because vault cash marks at `q` while the emulated
-venue margin bucket remains par-denominated; that marking gap is a
-stated adapter limit, not hidden by the acceptance tolerance.
+is within that band of exactly -1x. Vault cash and the emulated venue
+margin both mark at `q` (margin is tracked in collateral units), so
+the depeg epoch reconciles at 1x on the marked NAV; a real venue's
+own margin marking during a depeg remains a post-v1.0 limit.
 
 ## Bug found by acceptance
 

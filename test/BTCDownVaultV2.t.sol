@@ -51,6 +51,7 @@ contract BTCDownVaultV2Test is Test {
         );
         adapter = new MockLazyPerpAdapter(address(vault), 10 * USD, 500);
         adapter.setCollateral(address(usdc));
+        adapter.setCollateralOracle(address(usdcOracle));
         adapter.setMarkPrice(90_000 * PRICE);
         vault.setAdapter(address(adapter));
         down.setVault(address(vault));
@@ -335,14 +336,14 @@ contract BTCDownVaultV2Test is Test {
     }
 
     /// Depeg marking (REDESIGN §4, scenario 25): q = 0.87 with BTC flat
-    /// marks the cash bucket down immediately. Margin at the venue is the
-    /// stated q=1 gap, so only the 10% cash bucket moves here:
-    /// NAV = 9,000*0.87 + 81,000 = 88,830.
+    /// marks cash AND venue margin down together — both are the same
+    /// collateral units at the same q: NAV = 90,000*0.87 = 78,300.
     function testDepegMarcaCaixa() public {
         _bootstrap();
         usdcOracle.setPrice(87_000_000); // q = 0.87
         assertEq(vault.cashUsd(), int256(7_830 * USD));
-        assertEq(vault.navUsd(), int256(88_830 * USD));
+        assertEq(adapter.marginUsd(), 70_470 * USD); // 81,000 units * 0.87
+        assertEq(vault.navUsd(), int256(78_300 * USD));
     }
 
     /// Constructor guards: 8-decimal collateral and fee above the band
@@ -365,6 +366,7 @@ contract BTCDownVaultV2Test is Test {
         );
         MockLazyPerpAdapter adapter2 = new MockLazyPerpAdapter(address(vault2), 10 * USD, 500);
         adapter2.setCollateral(address(usdc));
+        adapter2.setCollateralOracle(address(usdcOracle));
         adapter2.setMarkPrice(90_000 * PRICE);
         vault2.setAdapter(address(adapter2));
         down2.setVault(address(vault2));

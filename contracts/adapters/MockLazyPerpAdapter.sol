@@ -2,6 +2,7 @@
 pragma solidity ^0.8.20;
 
 import "../interfaces/ILazyPerpAdapter.sol";
+import "../interfaces/IOracle.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
@@ -59,10 +60,16 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
 
     /// @notice Collateral token held as margin (6 decimals). Set once by
     ///         the test harness; margin transfers move real mock tokens so
-    ///         vault cash accounting stays coherent. Transfers convert at
-    ///         par (venue margins as if q = 1 — the depeg gap of
-    ///         `docs/REDESIGN_USDC_1X.md` §4, stated not modelled).
+    ///         vault cash accounting stays coherent. Margin is tracked in
+    ///         collateral units and marked at q (`collateralOracle`), the
+    ///         same mark the vault applies to its cash: posting margin is
+    ///         a bucket move inside `collateralUsd`, never a NAV change,
+    ///         and a depeg marks cash and margin down together
+    ///         (`docs/REDESIGN_USDC_1X.md` §4, scenario 25). Without a
+    ///         wired oracle q reads 1 (pure-accounting fixtures).
     IERC20 public collateral;
+    /// @notice Stablecoin mark q (8 dec) for margin marking; see above.
+    IOracle public collateralOracle;
     address public immutable vault;
     /// @notice Deltas within this band (USD, 18 dec) are a no-op (spec §3).
     ///         A parameter fixed at construction, never silently defaulted
@@ -75,8 +82,8 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     uint256 private _entryPrice; // 8 decimals
     uint256 private _markPrice; // 8 decimals
     uint256 private _markUpdatedAt;
-    uint256 private _marginUsd; // 18 decimals
-    uint256 private _collateralBucketUsd; // venue's independent collateral read (gate §2)
+    uint256 private _marginUnits; // collateral units (6 dec), marked at q
+    uint256 private _collateralBucketUnits; // venue's independent collateral read (gate §2)
     int256 private _accruedFundingUsd; // 18 decimals, since the watermark
     uint256 private _pendingFeesUsd; // 18 decimals
     uint256 private _nextOrderId = 1;
@@ -198,23 +205,24 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         return _pendingFeesUsd;
     }
 
-    function marginUsd() external view override returns (uint256) {
-        return _marginUsd;
+    function marginUsd() public view override returns (uint256) {
+        return _unitsToUsd(_marginUnits);
     }
 
     function collateralBucketUsd() external view override returns (uint256) {
-        return _collateralBucketUsd;
+        return _unitsToUsd(_collateralBucketUnits);
     }
 
     function availableMarginUsd() external view override returns (uint256) {
-        int256 equity = int256(_marginUsd) + _pnlOf(_sizeBtc, _markPrice) + _accruedFundingUsd
+        uint256 margin = marginUsd();
+        int256 equity = int256(margin) + _pnlOf(_sizeBtc, _markPrice) + _accruedFundingUsd
             - int256(_pendingFeesUsd);
         uint256 maintenance = (shortNotionalUsd() * maintenanceBps) / 10_000;
         if (equity <= int256(maintenance)) return 0;
         uint256 available = uint256(equity) - maintenance;
         // Withdrawable cash cannot exceed the margin actually posted;
         // unrealized profit becomes cash only when realized (spec §4).
-        return available > _marginUsd ? _marginUsd : available;
+        return available > margin ? margin : available;
     }
 
     function markPrice() external view override returns (uint256 price, uint256 updatedAt) {
@@ -246,7 +254,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         delta = (delta * int256(resizeFillBps)) / 10_000;
         (uint256 sizeBtc, int256 realized) = _fillDelta(delta, _markPrice);
         emit ResizeFilled(
-            orderId, targetNotionalUsd, delta > 0, sizeBtc, _markPrice, realized, _marginUsd, _accruedFundingUsd, _pendingFeesUsd
+            orderId, targetNotionalUsd, delta > 0, sizeBtc, _markPrice, realized, marginUsd(), _accruedFundingUsd, _pendingFeesUsd
         );
         return orderId;
     }
@@ -364,29 +372,44 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         _entryPrice = 0;
         _accruedFundingUsd = 0;
         _pendingFeesUsd = 0;
-        emit ClosedAll(realizedPnlUsd, fundingSettledUsd, _marginUsd);
+        emit ClosedAll(realizedPnlUsd, fundingSettledUsd, marginUsd());
         return (realizedPnlUsd, fundingSettledUsd);
     }
 
+    /// @notice Posts `amountUsd` worth of collateral at the q mark: the
+    ///         units pulled are `amountUsd / q`, so the margin bucket
+    ///         rises by the marked value of exactly the units that left
+    ///         vault cash (bucket move, NAV unchanged — including in a
+    ///         depeg, where pulling par units credited phantom NAV).
     function depositMarginUsd(uint256 amountUsd) external override onlyVault {
         if (address(collateral) == address(0)) revert CollateralNotSet();
-        collateral.safeTransferFrom(vault, address(this), amountUsd / 1e12);
-        _marginUsd += amountUsd;
-        _collateralBucketUsd += amountUsd;
+        uint256 units = _usdToUnits(amountUsd);
+        collateral.safeTransferFrom(vault, address(this), units);
+        _marginUnits += units;
+        _collateralBucketUnits += units;
     }
 
+    /// @notice Withdraws `amountUsd` worth of collateral at the q mark,
+    ///         the mirror of `depositMarginUsd`.
     function withdrawMarginUsd(uint256 amountUsd) external override onlyVault {
         if (address(collateral) == address(0)) revert CollateralNotSet();
         if (amountUsd > this.availableMarginUsd()) revert WithdrawAboveAvailable();
-        _marginUsd -= amountUsd;
-        _collateralBucketUsd -= amountUsd;
-        collateral.safeTransfer(vault, amountUsd / 1e12);
+        uint256 units = _usdToUnits(amountUsd);
+        if (units > _marginUnits) units = _marginUnits;
+        _marginUnits -= units;
+        _collateralBucketUnits -= units > _collateralBucketUnits ? _collateralBucketUnits : units;
+        collateral.safeTransfer(vault, units);
     }
 
     // --- Test hooks (permissionless, mock only) ---
 
     function setCollateral(address collateral_) external {
         collateral = IERC20(collateral_);
+    }
+
+    /// @notice Test hook: stablecoin q oracle used to mark margin units.
+    function setCollateralOracle(address collateralOracle_) external {
+        collateralOracle = IOracle(collateralOracle_);
     }
 
 
@@ -415,11 +438,12 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     }
 
     function depositMargin(uint256 amountUsd) external {
-        _marginUsd += amountUsd;
-        _collateralBucketUsd += amountUsd;
+        uint256 units = _usdToUnits(amountUsd);
+        _marginUnits += units;
+        _collateralBucketUnits += units;
         // Margin at the venue is token-backed in the emulation too, so
         // the adapter's token balance tracks the margin bucket.
-        _counterpartyPayIn(amountUsd);
+        _counterpartyPayIn(units);
     }
 
     /// @notice Test hook: venue-side collateral discrepancy — the venue's
@@ -427,9 +451,12 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     ///         moving (manual withdrawal, venue adjustment, escrow leak).
     ///         The vault's bucket-sum gate must pause pricing on it.
     function skewCollateralBucket(int256 deltaUsd) external {
-        int256 next = int256(_collateralBucketUsd) + deltaUsd;
+        int256 deltaUnits = deltaUsd >= 0
+            ? int256(_usdToUnits(uint256(deltaUsd)))
+            : -int256(_usdToUnits(uint256(-deltaUsd)));
+        int256 next = int256(_collateralBucketUnits) + deltaUnits;
         if (next < 0) revert InsufficientMargin();
-        _collateralBucketUsd = uint256(next);
+        _collateralBucketUnits = uint256(next);
     }
 
     /// @notice Test hook: an order the vault never placed appears at the
@@ -462,7 +489,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         int256 amount = _accruedFundingUsd;
         _applyToMargin(amount);
         _accruedFundingUsd = 0;
-        emit FundingCredited(amount, _marginUsd);
+        emit FundingCredited(amount, marginUsd());
     }
 
     function addPendingFee(uint256 amountUsd) external {
@@ -474,7 +501,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         uint256 amount = _pendingFeesUsd;
         _applyToMargin(-int256(amount));
         _pendingFeesUsd = 0;
-        emit FeeDeducted(amount, _marginUsd);
+        emit FeeDeducted(amount, marginUsd());
     }
 
     // --- Internals ---
@@ -525,39 +552,63 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
 
     /// @dev Margin never goes negative in the mock: a loss beyond the posted
     ///      margin means the venue would have liquidated first, so the mock
-    ///      fails closed instead of booking a negative bucket. The move is
-    ///      settled in mock tokens against the emulated counterparty, so
-    ///      `collateral.balanceOf(adapter)` tracks the margin bucket at
-    ///      par whenever collateral is wired: profit/funding credited to
-    ///      margin arrives as tokens the vault can actually withdraw.
+    ///      fails closed instead of booking a negative bucket. A USD bucket
+    ///      move (realized PnL, funding credit, fee deduction) settles in
+    ///      `amountUsd / q` collateral units against the emulated
+    ///      counterparty, so the marked margin moves by exactly the USD
+    ///      amount and the bucket move never changes the NAV (spec §1) —
+    ///      at any q. `collateral.balanceOf(adapter)` tracks the margin
+    ///      units whenever collateral is wired.
     function _applyToMargin(int256 amountUsd) internal {
-        int256 next = int256(_marginUsd) + amountUsd;
+        int256 deltaUnits = amountUsd >= 0
+            ? int256(_usdToUnits(uint256(amountUsd)))
+            : -int256(_usdToUnits(uint256(-amountUsd)));
+        int256 next = int256(_marginUnits) + deltaUnits;
         if (next < 0) revert InsufficientMargin();
-        _marginUsd = uint256(next);
-        int256 nextBucket = int256(_collateralBucketUsd) + amountUsd;
+        _marginUnits = uint256(next);
+        int256 nextBucket = int256(_collateralBucketUnits) + deltaUnits;
         if (nextBucket < 0) revert InsufficientMargin();
-        _collateralBucketUsd = uint256(nextBucket);
-        if (amountUsd > 0) {
-            _counterpartyPayIn(uint256(amountUsd));
-        } else if (amountUsd < 0) {
-            _counterpartyPayOut(uint256(-amountUsd));
+        _collateralBucketUnits = uint256(nextBucket);
+        if (deltaUnits > 0) {
+            _counterpartyPayIn(uint256(deltaUnits));
+        } else if (deltaUnits < 0) {
+            _counterpartyPayOut(uint256(-deltaUnits));
         }
     }
 
-    /// @dev Counterparty pays `amountUsd` (18 dec) into the adapter in
-    ///      mock collateral (6 dec, at par). No-op before collateral is
-    ///      wired (pure-accounting fixtures) or if the token cannot mint.
-    function _counterpartyPayIn(uint256 amountUsd) internal {
-        if (address(collateral) == address(0) || amountUsd < 1e12) return;
-        try IMockMintable(address(collateral)).mint(address(this), amountUsd / 1e12) {} catch {}
+    /// @dev Stablecoin mark q (8 dec); 1 when no oracle is wired or it
+    ///      reads zero, mirroring the vault's reporting fallback.
+    function _q() internal view returns (uint256) {
+        if (address(collateralOracle) == address(0)) return 1e8;
+        (uint256 q,) = collateralOracle.getPrice();
+        return q == 0 ? 1e8 : q;
     }
 
-    /// @dev Adapter pays `amountUsd` (18 dec) of realized loss/fees out
-    ///      to the counterparty sink, capped at the token balance held
+    /// @dev Collateral units (6 dec) marked at q -> USD (18 dec), the
+    ///      vault's `collateralToUsdInternal` conversion.
+    function _unitsToUsd(uint256 units) internal view returns (uint256) {
+        return units * _q() * 1e4;
+    }
+
+    /// @dev USD (18 dec) -> collateral units (6 dec) at q, floored, the
+    ///      vault's `usdToCollateralInternal` conversion.
+    function _usdToUnits(uint256 amountUsd) internal view returns (uint256) {
+        return amountUsd / (1e4 * _q());
+    }
+
+    /// @dev Counterparty pays `units` of mock collateral into the adapter
+    ///      (the long side settling). No-op before collateral is wired
+    ///      (pure-accounting fixtures) or if the token cannot mint.
+    function _counterpartyPayIn(uint256 units) internal {
+        if (address(collateral) == address(0) || units == 0) return;
+        try IMockMintable(address(collateral)).mint(address(this), units) {} catch {}
+    }
+
+    /// @dev Adapter pays `units` of realized loss/fees out to the
+    ///      counterparty sink, capped at the token balance held
     ///      (accounting-only fixtures may hold none).
-    function _counterpartyPayOut(uint256 amountUsd) internal {
-        if (address(collateral) == address(0) || amountUsd < 1e12) return;
-        uint256 units = amountUsd / 1e12;
+    function _counterpartyPayOut(uint256 units) internal {
+        if (address(collateral) == address(0) || units == 0) return;
         uint256 balance = collateral.balanceOf(address(this));
         if (units > balance) units = balance;
         if (units > 0) collateral.safeTransfer(COUNTERPARTY, units);

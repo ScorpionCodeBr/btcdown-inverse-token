@@ -45,6 +45,7 @@ contract AsyncBatchReleaseTest is Test {
         );
         adapter = new MockLazyPerpAdapter(address(vault), 10 * USD, 500);
         adapter.setCollateral(address(usdc));
+        adapter.setCollateralOracle(address(usdcOracle));
         adapter.setMarkPrice(90_000 * PRICE);
         vault.setAdapter(address(adapter));
         down.setVault(address(vault));

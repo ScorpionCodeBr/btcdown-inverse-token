@@ -120,6 +120,7 @@ contract DeployV2 is Script {
         MockLazyPerpAdapter adapter =
             new MockLazyPerpAdapter(address(vault), dustUsd * 1e18, maintenanceBps);
         adapter.setCollateral(deployed.collateral);
+        adapter.setCollateralOracle(deployed.collateralOracle);
         adapter.setMarkPrice(initialBtcPriceUsd * 1e8);
         vault.setAdapter(address(adapter));
         vault.setDepegPauseThresholdQ(vm.envOr("V2_DEPEG_PAUSE_Q", uint256(98_000_000)));

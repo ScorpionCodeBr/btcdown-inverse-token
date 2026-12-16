@@ -61,6 +61,7 @@ contract AcceptanceV2Test is Test {
         );
         adapter = new MockLazyPerpAdapter(address(vault), 10 * USD, 500);
         adapter.setCollateral(address(usdc));
+        adapter.setCollateralOracle(address(usdcOracle));
         adapter.setMarkPrice(90_000 * PRICE);
         vault.setAdapter(address(adapter));
         down.setVault(address(vault));
@@ -97,9 +98,8 @@ contract AcceptanceV2Test is Test {
         assertTrue(gate.accountingPass);
         assertTrue(gate.driftInBand);
         assertEq(gate.pendingOrderId, 0);
-        // Within the vault's own 100 bps drift band; the depeg epoch
-        // reads about 80 bps over because vault cash marks at q while
-        // the emulated venue margin bucket is still par-denominated.
+        // Within the vault's own 100 bps drift band; cash and venue
+        // margin both mark at q, so the depeg epoch reconciles at 1x.
         assertApproxEqAbs(vault.effectiveLeverageBps(), 10_000, 100);
     }
 

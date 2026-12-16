@@ -78,8 +78,18 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       by insurance; uncovered debt settles terminally with deposits
       refunded. Suite 235 passed / 0 failed / 1 skipped
 
-Still open from the AI passes (2026-12-15) before 100%: A3 phantom
-NAV in depeg bootstrap, A4 permissionless mock hooks (chain
+- [x] No phantom NAV in a depeg bootstrap (2026-12-16, AI
+      re-verification finding A3): emulated margin is tracked in
+      collateral units and marked at the same q as vault cash, USD
+      bucket moves settle in amount/q units, and DeployV2 wires the
+      q oracle into the adapter. Bootstrap at q = 0.5 (90,000 units)
+      reads NAV US$ 45,000, not US$ 65,250; full redemption in the
+      depeg pays the marked value; a later depeg to q = 0.87 marks
+      cash and margin to NAV US$ 78,300 (scenario 25). Suite 238
+      passed / 0 failed / 1 skipped
+
+Still open from the AI passes (2026-12-15) before 100%: A4
+permissionless mock hooks (chain
 allowlist / owner-gated hooks), an executable end-to-end runbook
 flow, and repeating both AI passes until they pass. v1.0 is NOT
 closed yet.

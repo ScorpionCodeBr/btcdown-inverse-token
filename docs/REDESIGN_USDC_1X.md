@@ -90,9 +90,13 @@ navUsd = collateralUsd            (stablecoin balance, marked per §4)
   redeems during the depeg.
 - The venue may still margin the short as if the stablecoin were
   US$ 1; that gap between venue margin marking and vault NAV marking
-  must be reconciled explicitly in the adapter (it changes the real
-  liquidation boundary during a depeg). It is not modelled yet and
-  must not be silently assumed away.
+  changes the real liquidation boundary during a depeg and remains a
+  post-v1.0 limit for a real adapter. In the emulated adapter margin
+  is tracked in collateral units and marked at the same `q` as vault
+  cash, and USD bucket moves (realized PnL, funding, fees) settle in
+  `amount / q` units, so posting margin is a bucket move at any `q`
+  and no phantom NAV appears in a depeg bootstrap (AI re-verification
+  finding A3, closed 2026-12-16; `test/DepegPhantomNav.t.sol`).
 - Open sub-decision for the project owner (does not block this spec):
   a depeg threshold at which new deposits pause (redemptions never
   pause), analogous to the legacy 15% circuit breaker on BTC moves.
