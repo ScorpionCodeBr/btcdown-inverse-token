@@ -231,6 +231,8 @@ export WBTC=<endereco> ORACLE=<endereco> ORACLE_SECONDARY=<endereco>
 forge script script/Deploy.s.sol --rpc-url <url> --broadcast
 ```
 
+O vault do desenho adotado (`BTCDownVaultV2`, script `script/DeployV2.s.sol`, ver `docs/RUNBOOK_V2.md`) tem bytecode de runtime de 10.176 bytes — abaixo do limite EIP-170 de 24.576 após a divisão em bibliotecas externas em `contracts/libraries/` (a maior tem 16.763 bytes) — então o deploy local em anvil não precisa de nenhuma flag de limite de tamanho. Isso é só tamanho: continua sem mainnet, sem dinheiro real e sem auditoria.
+
 Sem `PERP_ADAPTER`, o deploy usa o MockPerpAdapter. Sem `KEEPER` / os limites, o deploy deixa o keeper sem definir (só o owner rebalanceia) e o vault sem teto — os valores de lançamento são decisão de governança, não default do script.
 
 ## Avisos de risco

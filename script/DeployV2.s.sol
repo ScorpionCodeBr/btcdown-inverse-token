@@ -47,6 +47,14 @@ import "../contracts/mocks/MockUSDC.sol";
 ///         (`adoptedIntelligenceParams`); enabling needs a live hedge,
 ///         so it is the runbook step right after the first settlement.
 ///
+///         The vault's subsystems are external libraries
+///         (contracts/libraries/Vault*Lib.sol, delegatecall): Foundry
+///         deploys and links all six automatically before this script
+///         runs, in tests and in broadcast alike — no manual linking
+///         step and no `--disable-code-size-limit`: the vault runtime
+///         is 10,176 bytes and the largest library 16,763 bytes, both
+///         under the EIP-170 limit of 24,576 (measured 2026-12-15).
+///
 ///         Run locally with:
 ///           forge script script/DeployV2.s.sol --rpc-url <local-url> --broadcast
 contract DeployV2 is Script {
@@ -132,5 +140,6 @@ contract DeployV2 is Script {
         console.log("Collateral oracle:", deployed.collateralOracle);
         console.log("Epoch 0 ends at:", vault.epochEnd(0));
         console.log("Adopted: band 10%, depeg pause q<0.98, insurance 25% of fees, stablecoin payout");
+        console.log("Vault libraries (contracts/libraries/) deployed and linked by Foundry; see broadcast output");
     }
 }

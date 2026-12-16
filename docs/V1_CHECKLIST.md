@@ -36,14 +36,20 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       (both pinned deps — `forge-std` was missing from every install
       instruction) + simulation + suite all pass; RUNBOOK_V2 deploy
       exposed the size limit below
-- [ ] Shrink/split `BTCDownVaultV2` below the EIP-170 runtime limit:
-      measured 32,779 bytes (optimizer_runs 200; 32,024 at runs = 1;
-      32,306 deployed on anvil)
-      vs 24,576 allowed, so it cannot deploy on a standard EVM chain
-      yet — local anvil needs `--disable-code-size-limit`
-      (docs/RUNBOOK_V2.md). External libraries / module split are the
-      candidate paths; re-run the human-use deploy without the flags
-      to close this
+- [x] Shrink/split `BTCDownVaultV2` below the EIP-170 runtime limit
+      (2026-12-15): subsystems extracted into six external libraries
+      under `contracts/libraries/` (accounting/NAV 4,487 B, gate
+      4,440 B, intelligence 2,614 B, cranks 16,763 B, settlement
+      15,738 B, flows 4,582 B), delegatecalled over one `State`
+      storage struct; vault runtime 32,779 -> 10,176 bytes
+      (optimizer_runs 200), every contract under the 24,576 limit,
+      external ABI byte-identical, suite 230 passed / 0 failed /
+      1 skipped with no test edits. Fresh anvil deploy via
+      `script/DeployV2.s.sol` succeeds **without**
+      `--disable-code-size-limit` (Foundry deploys and links the
+      libraries automatically); on-chain codesizes match the build
+
+Nothing remains: v1.0 is closed against the emulated venue.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,

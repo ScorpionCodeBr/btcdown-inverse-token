@@ -81,7 +81,7 @@ Expected output: the simulation prints all 169 scenarios and saves `simulation/r
 
 - **Not a savings product.** In a sideways, volatile market DOWN decays: −8.77% over 10 days in the simulated scenario, even with BTC ending at the same price.
 - **Not safe from going to zero.** If BTC rises a lot, DOWN can go to zero. In the adopted 1x design the liquidation boundary is about a +100% rise within one weekly epoch — the model's own zero — and the weekly batch only resets that window each week, it does not eliminate it. (The legacy 2x design liquidated at about +50%; that is history, not the current design.)
-- **Not yet deployable on a standard EVM chain.** `BTCDownVaultV2` runtime bytecode measures 32,779 bytes, above the EIP-170 limit of 24,576; shrinking/splitting it is the open v1.0 milestone (docs/V1_CHECKLIST.md). Local anvil runs need `--disable-code-size-limit` (docs/RUNBOOK_V2.md).
+- **Deployable size, emulated venue only.** `BTCDownVaultV2` runtime bytecode measures 10,176 bytes (largest library 16,763), under the EIP-170 limit of 24,576 after the external-library split in `contracts/libraries/` (docs/V1_CHECKLIST.md); local anvil deploys need no size-limit flags (docs/RUNBOOK_V2.md). That is a size statement, not a mainnet readiness claim — see the next bullet.
 - **Not audited, not production-ready.** The real perp adapter (GMX/Hyperliquid) is still a stub, the owner is centralized in the MVP, and there is no TWAP: the vault uses the primary oracle's spot price, with 1-hour freshness and a maximum 1% divergence between the two price sources.
 - **Not financial advice, and not a bet against bitcoin.** See the disclaimer above.
 

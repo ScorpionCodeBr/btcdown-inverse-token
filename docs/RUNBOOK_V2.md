@@ -10,21 +10,23 @@ wires the superseded wBTC / 2x / daily vault and is kept as history.
 ## 1. Deploy locally
 
 ```bash
-anvil --disable-code-size-limit   # terminal 1, local chain 31337
+anvil   # terminal 1, local chain 31337
 forge script script/DeployV2.s.sol \
   --rpc-url http://127.0.0.1:8545 --broadcast --non-interactive \
-  --disable-code-size-limit \
   --private-key <anvil-dev-key>   # terminal 2
 ```
 
-Known limit (measured 2026-12-15, human-use pass): `BTCDownVaultV2`
-runtime bytecode is 32,779 bytes at the shipped optimizer settings
-(32,024 with `optimizer_runs = 1`; 32,306 deployed on anvil), above the EIP-170 limit of 24,576
-bytes — so the flags above are required even on anvil, and the vault
-**cannot deploy on a standard EVM chain** until it is split or shrunk
-below the limit. That is the open v1.0 milestone in
-`docs/V1_CHECKLIST.md`; the local deploy below proves wiring only,
-never deployability.
+No size-limit flags: since the external-library split (2026-12-15,
+`contracts/libraries/Vault*Lib.sol`, delegatecall over one `State`
+storage struct) `BTCDownVaultV2` runtime bytecode is 10,176 bytes at
+the shipped optimizer settings and the largest library
+(`VaultCrankLib`) is 16,763 bytes — every contract under the EIP-170
+limit of 24,576, down from the vault's previous 32,779. Foundry
+deploys and links the six libraries automatically before the script
+runs (they appear first in the broadcast output); verified on a fresh
+anvil without `--disable-code-size-limit`, on-chain codesizes
+matching the build. Size is not mainnet readiness: the adapter here
+is still the emulated venue.
 
 Zero-config deploys `MockUSDC` and two `MockOracle`s (BTC US$ 90,000,
 q = 1) and wires DOWN, `BTCDownVaultV2` and the emulated adapter.
