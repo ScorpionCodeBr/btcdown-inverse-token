@@ -227,4 +227,22 @@ contract ExitSwapTest is Test {
         assertGt(down.balanceOf(alice), 0);
         assertEq(wbtc.balanceOf(alice), 0);
     }
+
+    /// Impact guard: an impact at or above 100% would zero (or invert)
+    /// every BTC payout, so setImpactBps reverts InvalidImpact and
+    /// leaves the configured haircut untouched; 9,999 bps is accepted
+    /// and the quote keeps exactly the remaining 1 bp.
+    function testInvalidImpactRevertsAndQuoteKeepsRemainder() public {
+        assertEq(swap.impactBps(), 100);
+        vm.expectRevert(MockExitSwap.InvalidImpact.selector);
+        swap.setImpactBps(10_000);
+        vm.expectRevert(MockExitSwap.InvalidImpact.selector);
+        swap.setImpactBps(25_000);
+        assertEq(swap.impactBps(), 100);
+        assertEq(swap.quoteBtcOut(90_000 * USDC6), 99_000_000); // 0.99 BTC
+        swap.setImpactBps(9_999);
+        assertEq(swap.quoteBtcOut(90_000 * USDC6), 10_000); // 0.0001 BTC
+        swap.setImpactBps(100);
+        assertEq(swap.quoteBtcOut(90_000 * USDC6), 99_000_000);
+    }
 }
