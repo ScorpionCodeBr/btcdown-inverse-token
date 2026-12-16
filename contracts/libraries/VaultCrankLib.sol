@@ -372,5 +372,6 @@ library VaultCrankLib {
         VaultAccountingLib.topUpMarginFromCashInternal(s);
         s.adapter.closeAll();
         VaultAccountingLib.reconcileInsuranceAfterCloseInternal(s);
+        VaultAccountingLib.pullResidualMarginToCashInternal(s);
     }
 }

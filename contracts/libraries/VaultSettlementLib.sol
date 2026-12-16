@@ -249,6 +249,7 @@ library VaultSettlementLib {
         VaultAccountingLib.topUpMarginFromCashInternal(s);
         try s.adapter.closeAll() {} catch {}
         VaultAccountingLib.reconcileInsuranceAfterCloseInternal(s);
+        VaultAccountingLib.pullResidualMarginToCashInternal(s);
         emitSettledInternal(s, epoch, e, 0, nav, 0, e.totalDeposits, 0, true);
     }
 

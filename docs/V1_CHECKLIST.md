@@ -177,8 +177,19 @@ longer call the five sub-decisions open/undecided — they state the
 adopted values (insurance 25%, depeg q < 0.98, stablecoin payout,
 stop-only `adoptedIntelligenceParams()`) and that 0/disabled is only
 the unwired constructor state before DeployV2/enable runs. Comment
-only, no behaviour change. Remaining recorded non-blocking item:
-insurance earmark seniority, by design.
+only, no behaviour change. The last recorded non-blocking item —
+insurance earmark seniority, by design — is now pinned by an
+executed regression (`testSeguroSeniorSobreviveAoNavTerminal`):
+BTC +100% zeroes holder NAV, the US$ 1,045 earmark survives
+outside NAV (no automatic top-up of the shortfall) and remains
+withdrawable. Writing that test exposed a real stranding bug:
+the pre-close margin top-up posted the earmark cash to the venue
+and nothing pulled the residual back, so `withdrawInsurance`
+reverted on free cash after a terminal/emergency close;
+`pullResidualMarginToCashInternal` now sweeps residual margin
+back to vault cash (claimable payouts + earmark) after both
+full-close paths. Suite 247 passed / 0 failed / 1 skipped. No
+recorded non-blocking findings remain open.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,

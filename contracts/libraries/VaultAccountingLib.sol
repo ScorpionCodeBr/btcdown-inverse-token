@@ -247,6 +247,26 @@ library VaultAccountingLib {
         try s.adapter.depositMarginUsd(freeUsd) {} catch {}
     }
 
+    /// @dev After a full close, pull residual venue margin back to vault
+    ///      cash up to what cash must hold (claimable payouts + the
+    ///      insurance earmark). The pre-close top-up posts all free cash
+    ///      — earmark included — as margin; without this pull-back the
+    ///      surviving earmark stays stranded on the venue and
+    ///      `withdrawInsurance` reverts on free cash even though the
+    ///      value exists. Best effort: a venue that cannot release
+    ///      margin does not trap the close/refund path.
+    function pullResidualMarginToCashInternal(BTCDownVaultV2.State storage s) internal {
+        uint256 wantBalance = s.totalClaimablePayouts + s.insuranceFundUnits;
+        uint256 balance = s.collateral.balanceOf(address(this));
+        if (balance >= wantBalance) return;
+        uint256 shortfallUsd = collateralToUsdInternal(wantBalance - balance, collateralPriceInternal(s));
+        uint256 available = s.adapter.availableMarginUsd();
+        uint256 withdraw = shortfallUsd > available ? available : shortfallUsd;
+        if (withdraw > 0) {
+            try s.adapter.withdrawMarginUsd(withdraw) {} catch {}
+        }
+    }
+
     /// @dev After a full close the insurance earmark is bookkeeping over
     ///      whatever value actually remains (cash + margin + funding -
     ///      fees, before the earmark itself): a loss that ate the fund

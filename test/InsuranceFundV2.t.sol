@@ -93,6 +93,35 @@ contract InsuranceFundV2Test is Test {
         assertEq(vault.navUsd(), int256(89_955 * USD)); // holder NAV untouched
     }
 
+    /// Seniority by design (RISKS §0, last non-blocking finding of the
+    /// AI passes): the earmark sits outside NAV, so a terminal wipe
+    /// (BTC +100% in the epoch) zeroes holder NAV without touching the
+    /// insurance earmark — it does not auto-top-up the shortfall, and
+    /// the owner can still withdraw exactly the earmark afterwards.
+    function testSeguroSeniorSobreviveAoNavTerminal() public {
+        _bootstrap();
+        vm.startPrank(alice);
+        usdc.approve(address(vault), 1_000 * USDC6);
+        vault.depositInsurance(1_000 * USDC6);
+        vm.stopPrank();
+        assertEq(vault.insuranceFundUsd(), 1_045 * USD);
+        vm.warp(block.timestamp + 7 days);
+        btcOracle.setPrice(180_000 * PRICE);
+        usdcOracle.setPrice(1 * PRICE);
+        adapter.setMarkPrice(180_000 * PRICE);
+        assertEq(vault.navUsd(), 0); // holders wiped, earmark untouched
+        assertEq(vault.insuranceFundUsd(), 1_045 * USD);
+        vault.settleEpoch(1);
+        assertEq(vault.navUsd(), 0);
+        assertEq(adapter.shortNotionalUsd(), 0);
+        assertEq(vault.insuranceFundUsd(), 1_045 * USD);
+        uint256 before = usdc.balanceOf(alice);
+        vault.withdrawInsurance(alice, 1_045 * USDC6);
+        assertEq(usdc.balanceOf(alice) - before, 1_045 * USDC6);
+        assertEq(vault.insuranceFundUsd(), 0);
+        assertEq(vault.navUsd(), 0); // withdrawal creates no holder value
+    }
+
     function testSplitGuardsAndDefaultZero() public {
         assertEq(vault.insuranceSplitBps(), 0); // uncalibrated default
         vm.expectRevert(BTCDownVaultV2.InvalidInsuranceSplit.selector);

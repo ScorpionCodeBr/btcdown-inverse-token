@@ -46,7 +46,11 @@ The current design is USDC collateral, a 1x short and weekly batching
 - **Insurance is thin and senior by design.** 25% of fees accrue
   slowly (docs/OWNER_DECISIONS.md #5: ~13 bps/yr at 10% weekly
   flow); the earmark sits outside NAV in collateral units, so it
-  does not automatically top up a redemption shortfall.
+  does not automatically top up a redemption shortfall. After a
+  terminal/emergency full close the surviving earmark is swept
+  back from venue margin to vault cash and stays withdrawable by
+  the owner while holder NAV is zero (pinned by
+  `testSeguroSeniorSobreviveAoNavTerminal`).
 - **Oracle and owner key.** Mint/redeem pricing trusts fresh oracle
   reads with a 1% divergence pause (no TWAP — spot manipulation
   within agreement still passes, §4 below); pause, fees, intelligence
