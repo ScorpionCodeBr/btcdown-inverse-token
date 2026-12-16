@@ -102,6 +102,61 @@ contract GreedyExitSwap is IExitSwap {
     }
 }
 
+/// @notice Router that pulls exactly the payout and delivers twice
+///         the promised BTC, but reports 0 delivered -- the mirror
+///         image of the lying router (B2): the vault must judge the
+///         measured balance delta, not the return value, in both
+///         directions.
+contract GenerousExitSwap is IExitSwap {
+    IERC20 internal collateral;
+    IERC20 internal btc;
+
+    constructor(address collateral_, address btc_) {
+        collateral = IERC20(collateral_);
+        btc = IERC20(btc_);
+    }
+
+    function quoteBtcOut(uint256) external pure returns (uint256) {
+        return 1e8;
+    }
+
+    function swapExactIn(uint256 collateralIn, uint256 minBtcOut, address recipient)
+        external
+        returns (uint256)
+    {
+        collateral.transferFrom(msg.sender, address(this), collateralIn);
+        btc.transfer(recipient, minBtcOut * 2); // over-delivers...
+        return 0; // ...but reports nothing delivered
+    }
+}
+
+/// @notice Router that pulls exactly the payout and delivers twice
+///         minBtcOut, but reports 0 in its return value. The vault
+///         must trust the measured balance delta, not the report --
+///         in both directions (B2 was the lying-high twin).
+contract GenerousUnderreportingExitSwap is IExitSwap {
+    IERC20 internal collateral;
+    IERC20 internal btc;
+
+    constructor(address collateral_, address btc_) {
+        collateral = IERC20(collateral_);
+        btc = IERC20(btc_);
+    }
+
+    function quoteBtcOut(uint256) external pure returns (uint256) {
+        return 1e8;
+    }
+
+    function swapExactIn(uint256 collateralIn, uint256 minBtcOut, address recipient)
+        external
+        returns (uint256)
+    {
+        collateral.transferFrom(msg.sender, address(this), collateralIn);
+        btc.transfer(recipient, 2 * minBtcOut); // over-delivers...
+        return 0; // ...but under-reports
+    }
+}
+
 interface IVaultClaim {
     function claim(uint256 epoch) external;
 }
@@ -151,6 +206,9 @@ contract ReentrantExitSwap is IExitSwap {
 ///         recovery) and B2 (a lying exit-swap router consumed the
 ///         claim while delivering 0 BTC).
 contract Pass2BlockersV2Test is Test {
+    /// Mirror of VaultFlowsLib.ClaimedInBtc for expectEmit.
+    event ClaimedInBtc(uint256 indexed epoch, address indexed user, uint256 payoutCollateral, uint256 btcOut);
+
     MockUSDC internal usdc;
     MockWBTC internal wbtc;
     BTCDown internal down;
@@ -398,6 +456,39 @@ contract Pass2BlockersV2Test is Test {
         assertEq(wbtc.balanceOf(alice), 1e8); // delivered exactly once
         assertEq(usdc.balanceOf(address(reentrant)), payout); // pulled exactly once
         assertEq(usdc.allowance(address(vault), address(reentrant)), 0);
+
+        vm.prank(alice);
+        vm.expectRevert(BTCDownVaultV2.AlreadyClaimed.selector);
+        vault.claim(1);
+    }
+
+    /// B2 sibling, opposite direction: the return value is ignored
+    /// both ways. A router that delivers twice minBtcOut but reports
+    /// 0 still completes the claim exactly once, the recipient keeps
+    /// the full measured delta, and ClaimedInBtc records that delta
+    /// -- not the router's report.
+    function testOverDeliveringUnderreportingRouterCompletesOnce() public {
+        GenerousUnderreportingExitSwap generous =
+            new GenerousUnderreportingExitSwap(address(usdc), address(wbtc));
+        wbtc.mint(address(generous), 10 * 1e8);
+        vault.setExitSwap(address(generous), address(wbtc));
+        _bootstrap();
+        vm.prank(alice);
+        vault.queueRedemption(450 * USD);
+        vm.warp(block.timestamp + 7 days);
+        _refresh();
+        vault.settleEpoch(1);
+        (, uint256 payout) = vault.claimPreview(1, alice);
+        assertGt(payout, 0);
+
+        vm.expectEmit(true, true, false, true, address(vault));
+        emit ClaimedInBtc(1, alice, payout, 2e8);
+        vm.prank(alice);
+        vault.claimInBtc(1, 1e8);
+        assertTrue(vault.claimed(1, alice));
+        assertEq(wbtc.balanceOf(alice), 2e8); // full delta kept
+        assertEq(usdc.balanceOf(address(generous)), payout); // pulled exactly once
+        assertEq(usdc.allowance(address(vault), address(generous)), 0);
 
         vm.prank(alice);
         vm.expectRevert(BTCDownVaultV2.AlreadyClaimed.selector);
