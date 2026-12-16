@@ -98,9 +98,18 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       mainnets. Suite 241 passed / 0 failed / 1 skipped
       (test/PermissionlessHooksV2.t.sol replays the A4 exploit).
 
-Still open from the AI passes (2026-12-15) before 100%: an
-executable end-to-end runbook flow, and repeating both AI passes
-until they pass. v1.0 is NOT closed yet.
+- [x] Executable end-to-end runbook flow (2026-12-16):
+      `script/runbook_e2e.sh` runs docs/RUNBOOK_V2.md against a
+      fresh anvil — deploy, 90,000 mock-USDC deposit, settle, claim
+      899.1 DOWN, BTC halved (NAV US$ 134,966.25, DOWN US$ 150.11),
+      full redemption next epoch pays 134,831.28 mock USDC, all
+      asserted. Executing it found the runbook omitted refreshing
+      the collateral oracle q before settlement (`StalePrice`);
+      RUNBOOK_V2 now says refresh all three reads.
+
+Still open from the AI passes (2026-12-15) before 100%: repeating
+both AI passes (human-use, then adversarial re-verification) until
+they pass. v1.0 is NOT closed yet.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,

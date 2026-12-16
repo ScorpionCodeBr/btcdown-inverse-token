@@ -63,6 +63,10 @@ Epochs are 7 days from the vault anchor; requests queue into
    fill inside its leash, `retryEpochResize(epoch)` re-places it).
    Oracles and the venue mark must be fresh (≤ 1h) and within 1%
    divergence, or settlement reverts — refresh them, never force it.
+   Refresh ALL THREE reads (BTC oracle, collateral oracle q, venue
+   mark): after a week of chain time the q oracle is stale too and
+   settlement reverts `StalePrice` (found by executing this runbook
+   end to end, 2026-12-16).
 3. **Claim** — each user calls `claim(epoch)`. Claim amounts use the
    collateral mark q struck at pricing, so a later depeg changes the
    payout's value, never the units promised.
@@ -121,7 +125,16 @@ notional and oracle reads before and after.
 python3 simulation/simulate.py   # reference: -50% => NAV 135k, DOWN 150
 forge test                       # full suite incl. test/DeployV2.t.sol
 forge test --match-contract AcceptanceV2Test   # multi-week acceptance
+bash script/runbook_e2e.sh       # this runbook, executed end to end
 ```
+
+`script/runbook_e2e.sh` starts a fresh anvil, deploys via DeployV2,
+queues a 90,000 mock-USDC deposit, settles and claims 899.1 DOWN,
+halves BTC (operator moves oracle + venue mark), checks NAV
+≈ US$ 134,966 / DOWN ≈ US$ 150.11, then redeems in full in the next
+weekly batch and checks ≈ 134,831 mock USDC paid out. It asserts
+each number and exits non-zero on any mismatch (verified
+2026-12-16).
 
 `docs/ACCEPTANCE.md` describes the four-epoch acceptance run this
 runbook mirrors. Nothing here promises a return, an audit, a venue or
