@@ -31,16 +31,21 @@ import "../contracts/mocks/MockUSDC.sol";
 ///           V2_CASH_BUFFER_BPS       NAV share kept as cash (1000 = 10%)
 ///           V2_DRIFT_BAND_BPS        post-resize release band (100)
 ///           V2_DUST_USD              whole USD drift/resize dust (10)
-///           V2_DEVIATION_BAND_BPS    intra-epoch trigger band (500 = 5%;
-///                                    widening to 1000 is proposed in
-///                                    docs/CALIBRATION.md, NOT adopted)
+///           V2_DEVIATION_BAND_BPS    intra-epoch trigger band (1000 = 10%,
+///                                    council-adopted, docs/OWNER_DECISIONS.md)
+///           V2_DEPEG_PAUSE_Q         deposit-pause threshold q, 8 dec
+///                                    (98000000 = 0.98, council-adopted)
+///           V2_INSURANCE_SPLIT_BPS   share of fees to insurance
+///                                    (2500 = 25%, council-adopted)
 ///           V2_MAINTENANCE_BPS       emulated venue maintenance (500)
 ///
-///         Deliberately NOT set here, because each is a recorded owner
-///         sub-decision that a deploy script must not adopt silently:
-///         insurance fee split (stays 0), depeg deposit-pause threshold
-///         (stays 0 = disabled) and the opt-in BTC exit swap (stays
-///         unset, so claims pay the stablecoin). See docs/RUNBOOK_V2.md.
+///         Council-adopted parameters (docs/OWNER_DECISIONS.md) are set
+///         here: 10% deviation band, depeg deposit pause at q < 0.98,
+///         25% of fees to insurance, stablecoin payout by default (the
+///         opt-in BTC exit swap stays unset until a real venue exists).
+///         Intelligence thresholds are adopted in the vault
+///         (`adoptedIntelligenceParams`); enabling needs a live hedge,
+///         so it is the runbook step right after the first settlement.
 ///
 ///         Run locally with:
 ///           forge script script/DeployV2.s.sol --rpc-url <local-url> --broadcast
@@ -68,7 +73,7 @@ contract DeployV2 is Script {
         uint256 cashBufferBps = vm.envOr("V2_CASH_BUFFER_BPS", uint256(1000));
         uint256 driftBandBps = vm.envOr("V2_DRIFT_BAND_BPS", uint256(100));
         uint256 dustUsd = vm.envOr("V2_DUST_USD", uint256(10));
-        uint256 deviationBandBps = vm.envOr("V2_DEVIATION_BAND_BPS", uint256(500));
+        uint256 deviationBandBps = vm.envOr("V2_DEVIATION_BAND_BPS", uint256(1000));
         uint256 maintenanceBps = vm.envOr("V2_MAINTENANCE_BPS", uint256(500));
 
         deployed.collateral = vm.envOr("V2_COLLATERAL", address(0));
@@ -109,6 +114,8 @@ contract DeployV2 is Script {
         adapter.setCollateral(deployed.collateral);
         adapter.setMarkPrice(initialBtcPriceUsd * 1e8);
         vault.setAdapter(address(adapter));
+        vault.setDepegPauseThresholdQ(vm.envOr("V2_DEPEG_PAUSE_Q", uint256(98_000_000)));
+        vault.setInsuranceSplitBps(vm.envOr("V2_INSURANCE_SPLIT_BPS", uint256(2500)));
         down.setVault(address(vault));
 
         vm.stopBroadcast();
@@ -124,6 +131,6 @@ contract DeployV2 is Script {
         console.log("BTC oracle:", deployed.btcOracle);
         console.log("Collateral oracle:", deployed.collateralOracle);
         console.log("Epoch 0 ends at:", vault.epochEnd(0));
-        console.log("Unset by design: insurance split, depeg pause, exit swap");
+        console.log("Adopted: band 10%, depeg pause q<0.98, insurance 25% of fees, stablecoin payout");
     }
 }

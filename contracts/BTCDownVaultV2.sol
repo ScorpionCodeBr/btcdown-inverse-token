@@ -157,7 +157,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 reentryWeeks;
     }
 
-    bool public intelligenceEnabled; // default off: pure weekly -1x
+    bool public intelligenceEnabled; // off until owner enables adopted params (hedge must be live)
     // Internal: a public 17-field struct getter exceeds the compiler
     // stack; holders read the thresholds via the two views below.
     IntelligenceParams internal intelligenceParams;
@@ -548,6 +548,30 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     }
 
     // --- Intelligence: opt-in exposure state machine (INTELLIGENCE.md) ---
+
+    /// @notice Council-adopted intelligence thresholds (2026-12-15,
+    ///         docs/OWNER_DECISIONS.md #1): stop-only persistent rules.
+    ///         Take-profit exposures stay at 100% -- cutting into a fall
+    ///         surrendered roughly half the fall gain in emulation, and
+    ///         the product is judged by net profit when BTC falls. The
+    ///         intelligence exits on the way up instead: adverse
+    ///         +10%/+20% from entry cuts to 50%/0, rebound +7.5%/+15%
+    ///         from the trough after a >=10% fall cuts to 50%/0, trend
+    ///         resumption 2% below the reversal-cut trough restores 1x,
+    ///         and a 4-week time re-entry starts a fresh cycle.
+    function adoptedIntelligenceParams() public pure returns (IntelligenceParams memory) {
+        return IntelligenceParams({
+            tp1FallBps: 1000, tp1ExposureBps: BPS,
+            tp2FallBps: 2000, tp2ExposureBps: BPS,
+            tp3FallBps: 3000, tp3ExposureBps: BPS,
+            adverse1RiseBps: 1000, adverse1ExposureBps: 5000,
+            adverse2RiseBps: 2000, adverse2ExposureBps: 0,
+            reversalMinFallBps: 1000,
+            reversal1ReboundBps: 750, reversal1ExposureBps: 5000,
+            reversal2ReboundBps: 1500, reversal2ExposureBps: 0,
+            reentryDropBps: 200, reentryWeeks: 4
+        });
+    }
 
     /// @notice Owner enables the intelligence with explicit thresholds
     ///         and starts a fresh cycle at the current fresh BTC price,

@@ -1,129 +1,126 @@
-# Recorded owner sub-decisions — decision material, none adopted
+# Council decisions — five sub-decisions adopted (2026-12-15)
 
-Status: consolidated 2026-12-15. The credible package itself is
-**adopted** (USDC collateral, 1x short, weekly batching — see
-`docs/REDESIGN_USDC_1X.md`); it is not reopened here. What remains is
-a short list of parameter sub-decisions that were deliberately left
-unset so no deploy or default adopts them silently. Each mechanism is
-already implemented and tested against the emulated venue; only the
-value (or on/off) is the owner's to choose.
+Status: **adopted** by decision council (proponent + adversary +
+consensus) under the owner's standing delegation, judged by his
+criterion: internal intelligence to gain in the fall and exit in the
+rise, measured by net profit when BTC falls. The credible package
+(USDC collateral, 1x short, weekly batching, lazy settlement, maker
+execution) was already adopted and is not reopened. No mainnet, no
+real money; every number below is labelled emulation (seeded GBM,
+`simulation/intelligence_triggers.py`, `docs/CALIBRATION.md`), not
+market evidence. Re-running on real data before any real-money use
+remains a post-v1.0 limit.
 
-**If the owner decides nothing, nothing breaks and nothing waits:**
-every item below ships with the safe default in the "shipped" column,
-the vault runs as the pure weekly -1x, and each choice can be made
-later by the single call named in "how to enact". Numbers are from
-emulated calibration (`docs/CALIBRATION.md`, `docs/INTELLIGENCE.md`) —
-synthetic paths, no real price/funding/venue data; re-running on real
-data before any real-money use is a post-v1.0 limit.
+| # | Sub-decision | Adopted |
+|---|---|---|
+| 1 | Intelligence thresholds | stop-only persistent, enabled over the live hedge (`adoptedIntelligenceParams()`) |
+| 2 | Deviation band | 10% (1000 bps), deploy default |
+| 3 | Depeg deposit-pause | pause new deposits while q < 0.98, set at deploy |
+| 4 | Default payout asset | stablecoin; BTC via opt-in swap, router unset until a real venue |
+| 5 | Insurance fee split | 25% of mint/redemption fees (2500 bps), set at deploy |
 
-| # | Sub-decision | Shipped default | Proposal | Recommendation |
-|---|---|---|---|---|
-| 1 | Intelligence thresholds (win-in-fall / stop-in-rise) | off (pure weekly -1x) | enable with `combined_persistent` thresholds | keep off as the promise; enable only as labelled path insurance |
-| 2 | Deviation band | 5% | widen to 10% | widen to 10% |
-| 3 | Depeg deposit-pause threshold | disabled (0) | pause new deposits while q < 0.98 | enable at 0.98 |
-| 4 | Default payout asset | stablecoin; BTC via opt-in swap (router unset) | keep stablecoin default + opt-in BTC | keep as shipped; wire router only with a real venue |
-| 5 | Insurance fee split | 0 (all fees to NAV) | none proposed | keep 0 until flow exists; seed capital matters more |
+## 1. Intelligence thresholds — stop-only, no take-profit cut
 
-## 1. Intelligence thresholds
+**Proponent (combined take-profit + stops):** persistent combined
+rules keep fall profits through a V reversal (+27.6% deterministic vs
+-11.1% pure), lose less in a rise (-22.6% vs -29.2% mean, 26 weeks)
+and bleed far less sideways (-0.9% vs -8.5%).
 
-The persistent state machine ships disabled; while disabled the target
-is exactly the adopted pure weekly -1x and the crank reverts. Enabling
-requires supplying all 17 thresholds explicitly
-(`enableIntelligence(IntelligenceParams)`); the vault ships no values.
+**Adversary:** the owner's ruler is net profit when BTC falls, and
+take-profit steps surrender roughly half of it: fall-regime mean
++27.0% vs +50.6% pure; deterministic continued fall to -60% pays
++64.1% vs +130.2%. A product judged in the fall must not sell its
+fall. Stop-only persistent rules (same adverse/reversal stops, no
+take-profit cut) measured on the same seeded paths: fall mean
+**+31.2%**, continued-fall deterministic **+130.2%** (full pure gain
+kept), V-reversal **+41.5%** (better than combined), rise mean
+-22.6% (same protection), sine/whipsaw exactly quiet (+1.5%/-3.2%,
+same as pure). Fees 20.2 bps of NAV over 26 weeks in the fall regime
+vs 6.4 pure — real, and two orders below the gain kept.
 
-Measured trade-off (emulated, 26 weeks, mean final NAV return;
-`docs/INTELLIGENCE.md`): in a continued fall, persistent combined
-returns +27.0% vs +50.6% pure — roughly half the fall gain surrendered.
-In exchange it keeps fall profits through a V reversal (+27.6% vs
--11.1% deterministic), loses less in a rise (-22.6% vs -29.2%), bleeds
-far less sideways (-0.9% vs -8.5%), cuts max drawdown in every regime,
-and stays exactly quiet inside a +-5% sine / +-8% weekly whipsaw.
-Fees are not the cost (13.2 bps of NAV over 26 weeks vs 6.4 pure);
-surrendered upside is. Tight 5% thresholds fail the sine test
-catastrophically (-19.0%) and are rejected; wide thresholds protect
-more and surrender more (+18.2% fall / -17.5% rise).
+**Adversary's residual point, accepted and recorded:** stop-only is
+worse sideways (-4.7% vs -0.9% combined) and its fall median is
+lower (+15.1% vs +24.4%) — it wins the mean and the deep fall, not
+every path. Tight 5% thresholds stay rejected (sine -19.0%).
 
-Recommendation: keep pure weekly -1x as the default promise — it is
-the adopted design and the only version honestly called "-1x". If the
-owner wants the intelligence, enable the measured
-`combined_persistent` thresholds (take-profit -10%/-20%/-30% from the
-cycle peak cutting exposure to 0.75/0.50/0.25; adverse +10%/+20% from
-entry cutting to 0.50/0; rebound +7.5%/+15% from the trough after a
->=10% fall cutting to 0.50/0; trend/completed-V/4-week time
-re-entry), documented as path insurance, never as alpha. Enact:
-`enableIntelligence(params)` (owner-only, hedge must be live);
-`disableIntelligence()` restores the pure target.
+**Consensus:** enable the persistent state machine with stop-only
+thresholds, shipped in the vault as `adoptedIntelligenceParams()`:
+take-profit exposures 100%/100%/100% (falls of 10/20/30% cut
+nothing); adverse +10% from entry cuts exposure to 50%, +20% to 0;
+rebound +7.5%/+15% from the trough after a >=10% fall cuts to
+50%/0; trend resumption 2% below the reversal-cut trough restores
+1x; 4-week time re-entry at a weekly batch. Enabling needs a live
+hedge, so it is the runbook step right after the first settlement;
+`disableIntelligence()` restores the pure weekly -1x. Labelled
+honestly: with intelligence on, DOWN is path insurance on a -1x
+core, not a faithful -1x in a rise.
 
-## 2. Deviation band (shipped 5%, proposed 10%)
+## 2. Deviation band — 10%
 
-With weekly batching, intra-week resizes create tracking error against
--1x weekly and pay fees; what they buy is a cap on effective leverage
-and margin-tail insurance (`docs/CALIBRATION.md`, annual vol 60%):
+**Proponent (widen 5% -> 10%):** calibration (vol 60%/yr): tracking
+error 89.9 -> 72.3 bps/week RMS, resizes 167 -> 76/yr, fees
+21.32 -> 13.02 bps NAV/yr (-39%).
 
-| band | tracking err (bps/week RMS) | resizes/yr | fees (bps NAV/yr) | leverage cap before trigger |
-|---|---|---|---|---|
-| **5% (shipped)** | **89.9** | **167.0** | **21.32** | **~1.105x** |
-| 10% (proposed) | 72.3 | 76.4 | 13.02 | ~1.22x |
-| weekly only | 0.2 | 52.0 | 10.32 | 1.5x on a +20% week |
+**Adversary:** the leverage cap before the crank fires loosens from
+~1.105x to ~1.22x; weekly-only would be cheaper still (10.32 bps)
+but leaves 1.5x on a +20% week with no intra-week margin defence.
 
-Recommendation: widen to 10% — fees fall 39% and tracking error 20%
-versus 5%, while the crank remains the intra-week margin defence.
-Keeping 5% is defensible only if capping leverage near 1.1x matters
-more than ~8 bps/yr of fees plus decay. Removing the crank is not
-proposed. Enact: the band is immutable per vault, so this is a deploy
-choice — `V2_DEVIATION_BAND_BPS=1000` in `script/DeployV2.s.sol`
-(default 500). No live vault changes.
+**Consensus:** 10% — the crank remains the margin defence, and with
+the intelligence stops now cutting exposure on a +10% rise, the
+deviation crank no longer carries the whole adverse-move defence.
+Deploy default `V2_DEVIATION_BAND_BPS=1000`; immutable per vault.
 
-## 3. Depeg deposit-pause threshold (shipped disabled, proposed q < 0.98)
+## 3. Depeg deposit-pause — q < 0.98
 
-Collateral is marked at market q, so a depeg is already visible in
-the NAV immediately (q = 0.87, BTC flat: US$ 90,000 NAV reads
-US$ 78,300) and only realized by whoever redeems during it. The open
-question is narrower: should *new deposits* pause while the
-stablecoin trades below a threshold, so new money does not enter at a
-distorted mark? Redemptions never pause under any option.
+**Proponent:** collateral is marked at q, so a depeg is already in
+the NAV; pausing only *new deposits* below 0.98 stops new money
+entering at a distorted mark and costs existing holders nothing.
+Redemptions never pause.
 
-Recommendation: enable at q < 0.98, resume at q >= 0.98 — a 2% depeg
-is already far outside normal stablecoin noise, and pausing only
-deposits costs existing holders nothing. The mechanism also pauses
-when q cannot be verified fresh (stale/future/zero), and a threshold
-above the peg is rejected as a wiring mistake. Enact:
-`setDepegPauseThresholdQ(98_000_000)` (8 decimals); `0` disables.
+**Adversary:** a pause at 0.99+ would trip on ordinary stablecoin
+noise and become a denial-of-service on deposits; a stale-q pause
+could also block deposits on oracle failure alone.
 
-## 4. Default payout asset (shipped: stablecoin, BTC opt-in)
+**Consensus:** 0.98 — 2% is far outside normal noise, resume at
+q >= 0.98, and the stale/unverifiable-q pause stays (new money does
+not enter on an unverifiable peg). Set at deploy
+(`V2_DEPEG_PAUSE_Q=98000000`); `0` disables.
 
-Redemption pays out of dollar collateral. The shipped behaviour pays
-the stablecoin; a redeemer may opt in per claim to `claimInBtc(epoch,
-minBtcOut)`, swapping through a once-wired `IExitSwap` router at their
-own cost and slippage bound (emulated stress: 100 bps impact on a
-7.4388 BTC redemption costs 0.0744 BTC — a stress assumption, not a
-venue quote). The router ships unset, so claims are stablecoin-only
-until wired.
+## 4. Default payout asset — stablecoin, BTC opt-in
 
-Recommendation: keep the stablecoin default with BTC as opt-in, and
-label the product accordingly — it must never claim BTC backing for
-dollar collateral. Making BTC the default would force every redeemer
-to pay crash-time swap impact whether they want BTC or not. Enact:
-nothing for the default; `setExitSwap(router, btcToken)` (once, owner)
-only when a real venue exists (post-v1.0).
+**Proponent (BTC default):** holders bought inverse BTC exposure;
+paying BTC closes the loop without a second trade.
 
-## 5. Insurance fee split (shipped 0, none proposed)
+**Adversary:** collateral is dollars. A BTC default forces every
+redeemer to pay crash-time swap impact whether they want BTC or not
+(emulated stress: 100 bps on a 7.4388 BTC redemption = 0.0744 BTC),
+and must never be marketed as BTC backing.
 
-At the 10 bps mint/redemption fee, a split `s` over gross weekly flow
-`f` (fraction of NAV) accrues `s x f x 10 bps` of NAV per week to the
-fund. Even `s = 50%` at `f = 10%` is 0.5 bp/week, ~26 bps/yr,
-reaching a 2%-of-NAV fund in ~7.7 years from fees alone. There is no
-flow assumption to calibrate against, and none is invented here.
+**Consensus:** stablecoin default, per-claim opt-in
+`claimInBtc(epoch, minBtcOut)` at the redeemer's own cost/slippage
+bound. Router stays unset until a real venue exists (post-v1.0);
+claims are stablecoin-only until then.
 
-Recommendation: keep 0 until real flow exists; early coverage is
-decided by seed capital (`depositInsurance`), not the split, and
-diverting fees before there is flow only slows NAV compounding.
-Enact later: `setInsuranceSplitBps(splitBps)` (owner-only, <= 10000).
+## 5. Insurance fee split — 25% of fees
 
-## What is not on this list
+**Proponent (50%):** the fund is the only buffer between a venue
+loss and holder NAV; at 10 bps fees and 10%-of-NAV weekly flow, 50%
+accrues 0.5 bp/week (~26 bps/yr), reaching 2% of NAV in ~7.7 years.
 
-Venue choice, the real adapter, audit, testnet/mainnet and any real
-money are post-v1.0 limits, not sub-decisions this document can
-settle; each needs its own express owner decision and measurement.
-Launch limits (NAV cap, deposit cap) likewise stay unset until a
-launch is actually decided.
+**Adversary (0%):** that is slow either way — seed capital
+(`depositInsurance`) decides early coverage, not the split — and
+every diverted bp slows NAV compounding, the thing holders are
+judged on. There is no flow data to calibrate against.
+
+**Consensus:** 25% — half the proponent's drag (at 10% weekly flow:
+0.25 bp/week, ~13 bps/yr, 2% of NAV in ~15 years from fees alone;
+at 25% flow, ~32 bps/yr), but the fund now has a permanent,
+automatic funding path instead of depending on donations, and the
+drag is bounded by flow: no flow, no drag. Set at deploy
+(`V2_INSURANCE_SPLIT_BPS=2500`); revisit when real flow exists.
+
+## What is not decided here
+
+Venue choice, the real adapter, audit, testnet/mainnet, real money
+and launch caps (NAV/deposit) remain post-v1.0 limits, each needing
+its own express owner decision and measurement.

@@ -10,8 +10,8 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
 - [x] Maker execution by deviation, async ladder, notional reconciliation
       gate incl. bucket-sum and known-orders (docs/MAKER_EXECUTION.md,
       docs/RECONCILIATION_GATE.md)
-- [x] Insurance fund, depeg deposit pause (threshold unset), opt-in BTC
-      exit swap — mechanisms shipped, values are recorded sub-decisions
+- [x] Insurance fund (25% fee split), depeg deposit pause (q<0.98),
+      opt-in BTC exit swap — mechanisms shipped, values council-adopted
 - [x] Parameter calibration in labelled emulation (docs/CALIBRATION.md)
 - [x] Win-in-the-fall / stop-in-the-rise intelligence measured vs pure
       weekly -1x incl. whipsaw/funding (docs/INTELLIGENCE.md), implemented
@@ -20,8 +20,9 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
 - [x] Multi-week end-to-end acceptance, pure and intelligence-enabled
       (docs/ACCEPTANCE.md)
 - [x] Local operational package: DeployV2 (anti-mainnet guard) + runbook
-- [x] Owner sub-decisions consolidated, none adopted
-      (docs/OWNER_DECISIONS.md)
+- [x] Five sub-decisions adopted by decision council: stop-only
+      intelligence, 10% band, depeg pause q<0.98, stablecoin payout,
+      25% insurance split (docs/OWNER_DECISIONS.md)
 - [x] Docs consistency sweep: README/README.pt-BR/WHITEPAPER lead with the
       adopted design; legacy wBTC/2x/daily labelled history only
 
@@ -33,5 +34,5 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,
-mainnet, real funding history, governance/timelock, and the five recorded
-owner sub-decisions (deciding nothing keeps pure weekly -1x defaults).
+mainnet, real funding history, and governance/timelock. The five
+parameter sub-decisions are adopted (docs/OWNER_DECISIONS.md).

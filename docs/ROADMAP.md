@@ -294,7 +294,15 @@
    decision material in `docs/OWNER_DECISIONS.md` (2026-12-15):
    shipped defaults, options, measured costs and a recommendation
    each, none adopted and none blocking — deciding nothing keeps the
-   pure weekly -1x defaults.
+   pure weekly -1x defaults. The decision council then adopted all
+   five on 2026-12-15 (proponent vs adversary, judged by net profit
+   when BTC falls): stop-only intelligence thresholds shipped as
+   `adoptedIntelligenceParams()` (no take-profit cut — fall mean
+   +31.2% vs combined +27.0%, continued fall +130.2% kept in full),
+   10% deviation band, depeg deposit pause at q < 0.98, stablecoin
+   payout with BTC opt-in, and 25% of fees to insurance — the last
+   three set at deploy by `script/DeployV2.s.sol`
+   (`docs/OWNER_DECISIONS.md`).
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,

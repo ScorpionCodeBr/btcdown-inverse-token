@@ -74,7 +74,7 @@ Expected output: the simulation prints all 169 scenarios and saves `simulation/r
 
 - A tokenized -1x weekly inverse of BTC: hold DOWN, get the opposite of BTC's move over the weekly epoch (plus funding and costs).
 - A vault that holds USDC collateral and a perpetual short of 1x the NAV — no long leg to cancel, so net exposure is -1x unleveraged.
-- Redemption in the stablecoin by default (burn DOWN, receive your share of NAV), with an opt-in exit swap to BTC; the default payout asset is a recorded owner sub-decision (docs/OWNER_DECISIONS.md).
+- Redemption in the stablecoin by default (burn DOWN, receive your share of NAV), with an opt-in exit swap to BTC; the default payout asset is the stablecoin by council decision (docs/OWNER_DECISIONS.md).
 - Open source with no hidden owner and no promise of return.
 
 ## What it is not
@@ -98,7 +98,7 @@ You don't need to know how to trade perps to hold a bearish thesis. And you can 
 
 ## How it works in 1 paragraph
 
-You queue a USDC deposit (or a DOWN redemption) and it settles in the weekly batch at the epoch price; between batches the NAV carries the 1x short's unrealized PnL and accrued funding (lazy settlement), and only the delta is traded, maker-first when the price deviates past the band. The price of DOWN is the vault's NAV divided by the supply. An opt-in intelligence layer (off by default; thresholds are a recorded owner sub-decision, none adopted) can take profit in steps during a fall and stop out on a rising reversal between batches — measured in docs/INTELLIGENCE.md. The legacy BTC-collateral/2x/daily vault below remains as a tested educational skeleton.
+You queue a USDC deposit (or a DOWN redemption) and it settles in the weekly batch at the epoch price; between batches the NAV carries the 1x short's unrealized PnL and accrued funding (lazy settlement), and only the delta is traded, maker-first when the price deviates past the band. The price of DOWN is the vault's NAV divided by the supply. An intelligence layer with council-adopted stop-only thresholds (`adoptedIntelligenceParams()`, enabled over the live hedge) keeps full 1x exposure through a fall and stops out on a rising reversal between batches — measured in docs/INTELLIGENCE.md. The legacy BTC-collateral/2x/daily vault below remains as a tested educational skeleton.
 
 ## Numerical example (legacy model arithmetic)
 
@@ -213,5 +213,5 @@ You don't need to be an expert in everything. Know Solidity, DeFi, oracles, test
 - [Economics](docs/ECONOMICS.md) — formulas, fees, funding, decay
 - [Risks](docs/RISKS.md) — read before any use
 - [Roadmap](docs/ROADMAP.md) — phases 0 to 4, and what is not promised
-- [Owner decisions](docs/OWNER_DECISIONS.md) — recorded sub-decisions (intelligence thresholds, deviation band, depeg pause, payout asset, insurance split): options, measured costs, recommendations, none adopted
+- [Owner decisions](docs/OWNER_DECISIONS.md) — council decisions (intelligence thresholds, deviation band, depeg pause, payout asset, insurance split): proponent vs adversary, measured costs, adopted parameters
 - [Simulation](simulation/README.md) — how to run and extend the model

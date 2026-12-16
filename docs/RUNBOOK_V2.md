@@ -23,20 +23,18 @@ the emulated adapter must never custody real money.
 
 Shipped defaults (see `docs/CALIBRATION.md`): cutoff 1h before epoch
 end, fee 10 bps, initial DOWN price US$ 100, cash buffer 10%, drift
-band 100 bps, dust US$ 10, deviation band 5%, emulated maintenance
+band 100 bps, dust US$ 10, deviation band 10%, emulated maintenance
 5%. Each is overridable by a `V2_*` environment variable listed in
 `script/DeployV2.s.sol`; an override is an explicit operator act and
 should be recorded with the deploy.
 
-Deliberately unset by the script, because each is a recorded owner
-sub-decision a deploy must not adopt silently:
-
-- insurance fee split (`insuranceSplitBps` stays 0);
-- depeg deposit-pause threshold (`depegPauseThresholdQ` stays
-  0 = disabled; q < 0.98 is proposed, not adopted);
-- opt-in BTC exit swap (`exitSwap` unset, claims pay the stablecoin);
-- deviation band stays 5% (widening to 10% is proposed in
-  `docs/CALIBRATION.md`, not adopted).
+Council-adopted parameters set by the script
+(`docs/OWNER_DECISIONS.md`): deviation band 10%, depeg deposit pause
+at q < 0.98, insurance split 25% of fees, stablecoin payout by
+default (opt-in BTC exit swap unset until a real venue exists).
+After the first settlement makes the hedge live, the owner enables
+the adopted intelligence: `enableIntelligence(adoptedIntelligenceParams())`
+(stop-only thresholds; `disableIntelligence()` restores pure -1x).
 
 ## 2. Weekly cadence (permissionless cranks)
 
@@ -57,7 +55,7 @@ Epochs are 7 days from the vault anchor; requests queue into
    collateral mark q struck at pricing, so a later depeg changes the
    payout's value, never the units promised.
 4. **Deviation** — intra-epoch, if `deviationAdjustmentNeeded()`
-   reads true (BTC moved strictly more than the 5% band from the last
+   reads true (BTC moved strictly more than the 10% band from the last
    resize reference), anyone runs `adjustForDeviation()`, or the
    async pair `beginDeviationAdjustment()` /
    `finalizeDeviationAdjustment()` (`retryDeviationResize()` if the

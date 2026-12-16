@@ -14,9 +14,9 @@ import "../script/DeployV2.s.sol";
 ///         script/Deploy.s.sol still wires the superseded wBTC / 2x /
 ///         daily vault. These tests run DeployV2.run() for real and pin
 ///         (a) the zero-config local wiring and shipped defaults,
-///         (b) that recorded owner sub-decisions stay unset (insurance
-///         split, depeg-pause threshold, exit swap) and the proposed
-///         10% deviation band is not silently adopted, (c) a first weekly
+///         (b) that the council-adopted parameters land (10% band,
+///         depeg pause q<0.98, 25% insurance split, stablecoin payout,
+///         stop-only intelligence thresholds enable over the hedge), (c) a first weekly
 ///         epoch end to end through the deployed contracts, and (d) the
 ///         mainnet guard. Env vars are V2_-prefixed so this file cannot
 ///         race test/Deploy.t.sol, and all scenarios run sequentially in
@@ -47,6 +47,8 @@ contract DeployV2Test is Test {
         vm.setEnv("V2_DUST_USD", "10");
         vm.setEnv("V2_DEVIATION_BAND_BPS", deviationBandBps);
         vm.setEnv("V2_MAINTENANCE_BPS", "500");
+        vm.setEnv("V2_DEPEG_PAUSE_Q", "98000000");
+        vm.setEnv("V2_INSURANCE_SPLIT_BPS", "2500");
     }
 
     function testDeployV2Script() public {
@@ -57,11 +59,12 @@ contract DeployV2Test is Test {
 
     /// @notice Zero-config local deploy, then epoch 0 end to end:
     ///         US$ 100,000 queued, settled at the epoch end with BTC
-    ///         unchanged. Fee 10 bps with no insurance split stays in
-    ///         the NAV, so 999 DOWN are minted (99,900 / 100), the NAV
-    ///         is US$ 100,000 and the short targets 1x of it.
+    ///         unchanged. Fee 10 bps, 25% of it to insurance: 999 DOWN
+    ///         are minted (99,900 / 100), NAV is US$ 99,975 (US$ 25 of
+    ///         the US$ 100 fee earmarked to insurance) and the short
+    ///         targets 1x of NAV.
     function _cenarioLocalZeroConfigPrimeiraEpoca() internal {
-        _setEnv(address(0), address(0), address(0), "500");
+        _setEnv(address(0), address(0), address(0), "1000");
         DeployV2.Deployed memory d = new DeployV2().run();
 
         BTCDown down = BTCDown(d.down);
@@ -85,12 +88,12 @@ contract DeployV2Test is Test {
         assertEq(vault.cashBufferBps(), 1000, "cash buffer 10%");
         assertEq(vault.driftBandBps(), 100, "drift band 100 bps");
         assertEq(vault.dustUsd(), 10 * USD, "dust US$ 10");
-        assertEq(vault.deviationBandBps(), 500, "deviation band stays 5%, not proposed 10%");
+        assertEq(vault.deviationBandBps(), 1000, "council-adopted deviation band 10%");
         assertEq(adapter.maintenanceBps(), 500, "emulated maintenance");
 
-        // Recorded sub-decisions stay unset: a deploy adopts none of them.
-        assertEq(vault.insuranceSplitBps(), 0, "insurance split unset");
-        assertEq(vault.depegPauseThresholdQ(), 0, "depeg pause disabled");
+        // Council-adopted parameters land on the vault (OWNER_DECISIONS).
+        assertEq(vault.insuranceSplitBps(), 2500, "insurance split 25% of fees");
+        assertEq(vault.depegPauseThresholdQ(), 98_000_000, "depeg pause q<0.98");
         assertEq(address(vault.exitSwap()), address(0), "exit swap unset");
 
         usdc.mint(user, 100_000 * USDC6);
@@ -109,10 +112,22 @@ contract DeployV2Test is Test {
         vm.prank(user);
         vault.claim(0);
         assertEq(down.balanceOf(user), 999 * USD, "999 DOWN after the 0.10% fee");
-        assertEq(vault.navUsd(), int256(100_000 * USD), "fee stays in NAV, no split");
-        assertApproxEqAbs(adapter.shortNotionalUsd(), 100_000 * USD, 1e12, "short at 1x NAV");
+        assertEq(vault.navUsd(), int256(99_975 * USD), "25% of fee to insurance");
+        assertEq(vault.insuranceFundUsd(), 25 * USD, "insurance earmark");
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 99_975 * USD, 1e12, "short at 1x NAV");
         assertTrue(vault.gateState().accountingPass, "gate accounting passes");
         assertTrue(vault.gateState().driftInBand, "gate drift in band");
+
+        // Council-adopted stop-only thresholds enable over the live hedge.
+        BTCDownVaultV2.IntelligenceParams memory ip = vault.adoptedIntelligenceParams();
+        assertEq(ip.tp1ExposureBps, 10_000, "no take-profit cut");
+        assertEq(ip.adverse1RiseBps, 1000, "adverse +10%");
+        assertEq(ip.adverse2ExposureBps, 0, "adverse +20% exits");
+        assertEq(ip.reversal1ReboundBps, 750, "rebound +7.5%");
+        vm.prank(vault.owner());
+        vault.enableIntelligence(ip);
+        assertTrue(vault.intelligenceEnabled(), "intelligence enabled");
+        assertEq(vault.exposureBps(), 10_000, "starts at 1x");
     }
 
     /// @notice Supplied collateral/oracles are used as-is (no mocks

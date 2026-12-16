@@ -1,13 +1,14 @@
-# Win-in-the-fall / stop-in-the-rise intelligence — measured, implemented opt-in, thresholds not adopted
+# Win-in-the-fall / stop-in-the-rise intelligence — measured; stop-only thresholds adopted by council
 
 Owner criterion (2026-12-15): DOWN should have internal intelligence to
 gain while BTC falls and stop out on the way up, judged by net-of-cost
 profit in a fall. This note measures candidate trigger rules against
 the adopted design (USDC collateral, 1x short, weekly batch) with
-`simulation/intelligence_triggers.py`. **No threshold here is
-adopted**: the thresholds change what DOWN promises (it stops being a
-faithful weekly -1x), so the choice and the numbers are a recorded
-sub-decision for the owner.
+`simulation/intelligence_triggers.py`. The decision council adopted
+the **stop-only persistent** thresholds on 2026-12-15
+(docs/OWNER_DECISIONS.md #1): no take-profit cut, so the fall gain is
+kept in full, and the intelligence exits on the way up. With it on,
+DOWN is path insurance on a -1x core, not a faithful -1x in a rise.
 
 ## Implementation status (2026-12-15)
 
@@ -109,7 +110,22 @@ a pending ladder is never silently retargeted. Emergency/terminal
 close clears the cycle. The simulation cranks every 4h; that cadence
 is an operational choice, not a contract rule.
 
-## Recommendation (decision material, not adopted)
+## Council measurement: stop-only persistent (adopted)
+
+Same seeded paths, `stop_only` run persistent (adverse +10% -> 0.50,
++20% -> 0; rebound +7.5%/+15% after a >=10% fall -> 0.50/0; no
+take-profit cut; 2% trend re-entry, 4-week time re-entry): fall mean
++31.2% (combined +27.0%, pure +50.6%), rise mean -22.6% (same as
+combined), sideways -4.7% (combined -0.9% — the accepted cost),
+deterministic continued fall +130.2% (full pure gain), V reversal
++41.5% (combined +27.6%), sine/whipsaw exactly quiet. Fees 20.2 bps
+of NAV over 26 weeks in the fall regime vs 6.4 pure. Judged by net
+profit when BTC falls, stop-only dominates combined; judged
+sideways, it does not. Full proponent/adversary record:
+docs/OWNER_DECISIONS.md #1.
+
+## Recommendation (superseded by the council decision above)
+
 
 1. Keep pure weekly -1x as the default promise; it is the adopted
    design and the only version that can honestly be called "-1x".

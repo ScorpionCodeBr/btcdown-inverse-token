@@ -75,7 +75,7 @@ never changes how many DOWN or collateral units the batch promised.
 Settled claims also remain claimable if the later `q` reading goes
 stale. `testAcceptanceClaimsFixedAtSettlementQ` pins this.
 
-## Intelligence acceptance (opt-in, thresholds not adopted)
+## Intelligence acceptance (council-adopted stop-only thresholds)
 
 `test/AcceptanceIntelligenceV2.t.sol` walks the shipped opt-in
 win-in-the-fall / stop-in-the-rise machine through seven weekly

@@ -122,9 +122,9 @@ no lote semanal, ao preço da época; entre lotes, o NAV carrega o PnL não
 realizado do short de 1x e o funding acumulado (liquidação preguiçosa), e
 só o delta é negociado, maker primeiro quando o preço sai da banda de
 desvio. O preço do DOWN é o NAV do vault dividido pelo supply. Uma camada
-de inteligência opt-in (desligada por padrão; limiares são sub-decisão
-registrada do dono, nenhum adotado) pode realizar lucro em degraus na
-queda e estopar na reversão de subida entre lotes — medida em
+de inteligência com limiares stop-only adotados por conselho
+(`adoptedIntelligenceParams()`, ativada sobre o hedge vivo) mantém 1x
+cheio na queda e estopa na reversão de subida entre lotes — medida em
 `docs/INTELLIGENCE.md`. O vault legado (colateral BTC, 2x, diário) segue
 como esqueleto educacional testado.
 

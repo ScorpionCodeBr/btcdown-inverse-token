@@ -13,8 +13,8 @@ ERC-20 with elastic supply targeting -1x BTC per weekly epoch, judged by
 net-of-cost profit while BTC falls:
 
 - **USDC collateral** (not wBTC). A depeg therefore hits the collateral
-  itself; deposits can pause below an owner-set depeg threshold (recorded
-  sub-decision, default off — docs/OWNER_DECISIONS.md).
+  itself; new deposits pause while the stablecoin trades below
+  q = 0.98 (council-adopted — docs/OWNER_DECISIONS.md).
 - **1x perpetual short** of the NAV (unleveraged -1x; liquidation boundary
   about +100% within an epoch, the model's zero). Per epoch,
   `NAV(P) = NAV0 * (2 - P/P0)`, `DOWN price = NAV / supply`; a pure `1/P`
@@ -26,13 +26,13 @@ net-of-cost profit while BTC falls:
   v1.0; real venue/audit/testnet/mainnet are post-v1.0 limits).
 - **Redemption** pays the stablecoin by default, with an opt-in exit swap
   to BTC; mint/redemption fees 0.05%–0.10%, oracle pause above 1%
-  divergence, insurance fund fed by a fee split (split is a recorded
-  sub-decision, default 0).
-- **Intelligence (opt-in, off by default):** step take-profit during a
-  fall, stop/reduction on a rising reversal, quiet in sideways markets,
-  measured against pure weekly -1x including whipsaw and funding
-  (docs/INTELLIGENCE.md). Thresholds are a recorded owner sub-decision;
-  none is adopted, and with it off the token is pure weekly -1x.
+  divergence, insurance fund fed by 25% of fees (council-adopted).
+- **Intelligence (council-adopted stop-only thresholds):** full 1x
+  through a fall (no take-profit cut), stop/reduction on a rising
+  reversal, quiet in sideways markets, measured against pure weekly
+  -1x including whipsaw and funding (docs/INTELLIGENCE.md,
+  docs/OWNER_DECISIONS.md). Enabled over the live hedge; disabling
+  restores pure weekly -1x.
 
 Everything in §§1–11 below describes the **legacy** BTC-collateral / 2x /
 daily design. It is superseded as a product design and kept only as

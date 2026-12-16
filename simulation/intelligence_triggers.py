@@ -244,7 +244,7 @@ def main():
           f"{FUNDING_ANN:+.0%}/yr received by short; taker = 3x fees).")
     runners = {n: (lambda row, cfg, f=FUNDING_ANN, sh=STEP_H:
                    run_path(row, cfg, f, sh)) for n in STRATEGIES}
-    for n in ("combined", "combined_wide"):
+    for n in ("combined", "combined_wide", "stop_only"):
         runners[n + "_persistent"] = (
             lambda row, cfg, f=FUNDING_ANN, sh=STEP_H:
             run_path_persistent(row, cfg, f, sh))
@@ -274,7 +274,7 @@ def main():
         row += "  " + "  ".join(
             f"{n}_persistent "
             f"{run_path_persistent(prices, STRATEGIES[n])[0]:+.1%}"
-            for n in ("combined", "combined_wide"))
+            for n in ("combined", "combined_wide", "stop_only"))
         print(f"  {label:34} BTC {prices[-1] - 1:+.0%} | {row}")
     print("\nFunding sensitivity, sideways regime, combined vs pure "
           "(mean ret):")
