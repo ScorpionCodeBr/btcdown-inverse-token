@@ -172,6 +172,13 @@ instead of reverting and leaving the short open at NAV <= 0, with
 regressions in test/MockLazyPerpAdapter.t.sol (funding owed
 US$ 100,000 on US$ 90,000 margin writes down US$ 10,000; BTC +110%
 writes down US$ 9,000; suite 246 passed / 0 failed / 1 skipped).
+The stale-NatDoc finding is also closed: vault/library comments no
+longer call the five sub-decisions open/undecided — they state the
+adopted values (insurance 25%, depeg q < 0.98, stablecoin payout,
+stop-only `adoptedIntelligenceParams()`) and that 0/disabled is only
+the unwired constructor state before DeployV2/enable runs. Comment
+only, no behaviour change. Remaining recorded non-blocking item:
+insurance earmark seniority, by design.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,

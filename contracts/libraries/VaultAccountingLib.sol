@@ -182,7 +182,7 @@ library VaultAccountingLib {
         emit InsuranceWithdrawn(to, amount, insuranceFundUsdInternal(s));
     }
 
-    // --- Depeg deposit pause (REDESIGN §4; threshold undecided) ---
+    // --- Depeg deposit pause (REDESIGN §4; adopted q < 0.98 at deploy) ---
 
     function depegDepositPauseActive(BTCDownVaultV2.State storage s) external view returns (bool) {
         return depegDepositPauseActiveInternal(s);

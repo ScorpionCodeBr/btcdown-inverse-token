@@ -70,25 +70,28 @@ import "./libraries/VaultFlowsLib.sol";
 ///      Mint/redemption fees accrue to the NAV except the
 ///      `insuranceSplitBps` share earmarked to the insurance fund
 ///      (excluded from the NAV identity, held as vault cash, never
-///      minted against; default split 0 until calibrated). The depeg
-///      deposit-pause mechanism is implemented (`depegPauseThresholdQ`,
-///      REDESIGN §4) but ships disabled (threshold 0): the threshold
-///      value is still the owner's open sub-decision, so no value is
-///      silently adopted here. When enabled, new deposit queueing
-///      pauses while a fresh q is below the threshold (or q cannot be
-///      verified fresh); redemption queueing, cancellation, settlement
-///      of already-queued deposits and claims never pause on depeg.
-///      The default payout asset remains an open sub-decision
-///      (REDESIGN §5) and payouts are in the stablecoin; a redeemer may
-///      opt in per claim to an exit swap into BTC (`claimInBtc`)
-///      through a router wired once by the owner, bearing the swap
-///      cost under their own `minBtcOut` — the mechanism adopts no
-///      default. The win-in-the-fall / stop-in-the-rise intelligence
-///      (`docs/INTELLIGENCE.md`) is implemented as an opt-in exposure
-///      state machine, disabled by default: while disabled the target
-///      is exactly the adopted pure weekly -1x. Enabling requires the
-///      owner to supply every threshold explicitly (no threshold is
-///      adopted by shipping the mechanism); the cycle state (entry,
+///      minted against). The five parameter sub-decisions are adopted
+///      (docs/OWNER_DECISIONS.md, 2026-12-15): insurance split 25% of
+///      fees and depeg deposit-pause at q < 0.98 are set at deploy by
+///      script/DeployV2.s.sol, so a bare constructor leaves both at 0
+///      (disabled) until that wiring runs — 0 is the unwired state,
+///      not an open decision. While the pause is wired, new deposit
+///      queueing pauses while a fresh q is below the threshold (or q
+///      cannot be verified fresh); redemption queueing, cancellation,
+///      settlement of already-queued deposits and claims never pause
+///      on depeg. The adopted default payout asset is the stablecoin
+///      (REDESIGN §5); a redeemer may opt in per claim to an exit swap
+///      into BTC (`claimInBtc`) through a router wired once by the
+///      owner, bearing the swap cost under their own `minBtcOut` —
+///      the router stays unset until a real venue exists. The
+///      win-in-the-fall / stop-in-the-rise intelligence
+///      (`docs/INTELLIGENCE.md`) is an opt-in exposure state machine,
+///      disabled until enabled over a live hedge: while disabled the
+///      target is exactly the adopted pure weekly -1x. The adopted
+///      stop-only thresholds ship as `adoptedIntelligenceParams()`;
+///      enabling still takes every threshold explicitly, so the owner
+///      passes that struct (or a deliberate alternative) rather than
+///      the mechanism silently choosing. The cycle state (entry,
 ///      peak, trough) then persists across weekly batches, which
 ///      resize to the current target exposure instead of restoring
 ///      1x. No mainnet,
@@ -132,8 +135,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///         `reentryDropBps` below the trough that preceded a
     ///         reversal cut restores the take-profit level, and
     ///         `reentryWeeks` after the last cut a weekly batch starts
-    ///         a fresh cycle. No values ship as defaults — enabling
-    ///         without choosing them is impossible.
+    ///         a fresh cycle. The adopted stop-only values ship as
+    ///         `adoptedIntelligenceParams()`; enabling without passing
+    ///         a struct explicitly is impossible.
     struct IntelligenceParams {
         uint256 tp1FallBps;
         uint256 tp1ExposureBps;
@@ -272,7 +276,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         bool depositsPaused; // restated drift: no new deposits until in band (§4)
         uint256 insuranceFundUnits; // earmarked collateral units, excluded from NAV, marked at q
         uint256 insuranceSplitBps; // share of mint/redemption fees to insurance
-        uint256 depegPauseThresholdQ; // 8 dec; 0 = depeg pause disabled (undecided)
+        uint256 depegPauseThresholdQ; // 8 dec; adopted 98_000_000 at deploy, 0 = unwired/disabled
         uint256 totalQueuedDeposits; // collateral units, all unsettled epochs
         uint256 expectedOrderId; // maker order this vault placed (gate §2 known-orders); 0 = none
         uint256 totalClaimablePayouts; // collateral units reserved for claims
@@ -658,9 +662,10 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     }
 
     /// @notice Wires the opt-in exit-swap router and its BTC token —
-    ///         only once, then locked. Leaving it unset keeps every
-    ///         payout in the stablecoin; wiring it adopts no default
-    ///         payout asset (REDESIGN §5 sub-decision stays open).
+    ///         only once, then locked. The adopted default payout is
+    ///         the stablecoin (docs/OWNER_DECISIONS.md #4); leaving
+    ///         this unset keeps every payout there, and wiring it only
+    ///         adds the per-claim BTC opt-in.
     function setExitSwap(address router_, address btcToken_) external onlyOwner {
         if (router_ == address(0) || btcToken_ == address(0)) revert ZeroAddress();
         if (address(_s.exitSwap) != address(0)) revert ExitSwapAlreadySet();
@@ -673,7 +678,9 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     // --- Insurance fund (excluded from NAV, held as vault cash) ---
 
     /// @notice Owner sets the share of mint/redemption fees earmarked to
-    ///         insurance (0 = all fees to NAV, the uncalibrated default).
+    ///         insurance. Adopted value 2500 (25%, docs/OWNER_DECISIONS.md
+    ///         #5), set at deploy; 0 (all fees to NAV) is only the
+    ///         unwired constructor state.
     function setInsuranceSplitBps(uint256 splitBps) external onlyOwner {
         if (splitBps > BPS) revert InvalidInsuranceSplit();
         _s.insuranceSplitBps = splitBps;
@@ -693,13 +700,13 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         VaultAccountingLib.withdrawInsurance(_s, to, amount);
     }
 
-    // --- Depeg deposit pause (REDESIGN §4; threshold undecided) ---
+    // --- Depeg deposit pause (REDESIGN §4; adopted q < 0.98) ---
 
     /// @notice Owner sets the depeg threshold q (8 dec) below which new
-    ///         deposit queueing pauses; 0 disables the pause. The
-    ///         proposed starting value in REDESIGN §4 is q < 0.98, but
-    ///         that is the owner's sub-decision — the vault ships with
-    ///         0 so no threshold is adopted by default. A threshold
+    ///         deposit queueing pauses; 0 disables the pause. Adopted
+    ///         value 98_000_000 (q < 0.98, docs/OWNER_DECISIONS.md #3),
+    ///         set at deploy; 0 is only the unwired constructor state.
+    ///         A threshold
     ///         above the peg (q > 1) would pause deposits at par and
     ///         is rejected as a wiring mistake.
     function setDepegPauseThresholdQ(uint256 thresholdQ) external onlyOwner {

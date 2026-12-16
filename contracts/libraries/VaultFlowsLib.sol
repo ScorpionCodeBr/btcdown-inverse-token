@@ -121,8 +121,9 @@ library VaultFlowsLib {
     ///         wired router at the redeemer's cost, reverting below
     ///         `minBtcOut` so a bad fill never consumes the claim.
     ///         Minted DOWN from a same-epoch deposit is still delivered
-    ///         as DOWN. The stablecoin claim remains the default; no
-    ///         payout-asset default is adopted here. Unclaimed amounts
+    ///         as DOWN. The stablecoin claim is the adopted default
+    ///         payout (docs/OWNER_DECISIONS.md #4); BTC is opt-in only.
+    ///         Unclaimed amounts
     ///         do not expire into the vault.
     function claim(
         BTCDownVaultV2.State storage s,

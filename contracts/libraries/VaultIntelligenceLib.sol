@@ -9,11 +9,12 @@ import "./VaultAccountingLib.sol";
 ///         for the EIP-170 runtime limit; behaviour unchanged (see
 ///         VaultAccountingLib header). The win-in-the-fall /
 ///         stop-in-the-rise intelligence (docs/INTELLIGENCE.md) as an
-///         opt-in exposure state machine, disabled by default: while
-///         disabled the target is exactly the adopted pure weekly -1x.
-///         Enabling requires the owner to supply every threshold
-///         explicitly (no threshold is adopted by shipping the
-///         mechanism); the cycle state (entry, peak, trough) persists
+///         opt-in exposure state machine, disabled until enabled over
+///         a live hedge: while disabled the target is exactly the
+///         adopted pure weekly -1x. The adopted stop-only thresholds
+///         are `adoptedParams()` below (docs/OWNER_DECISIONS.md #1);
+///         enabling still takes every threshold explicitly. The cycle
+///         state (entry, peak, trough) persists
 ///         across weekly batches, which resize to the current target
 ///         exposure instead of restoring 1x.
 library VaultIntelligenceLib {
@@ -58,9 +59,9 @@ library VaultIntelligenceLib {
 
     /// @notice Owner enables the intelligence with explicit thresholds
     ///         and starts a fresh cycle at the current fresh BTC price,
-    ///         at full 1x exposure. Shipping the mechanism adopts no
-    ///         threshold: every number is the owner's choice here, and
-    ///         while disabled the vault is the pure weekly -1x. Only
+    ///         at full 1x exposure. Pass `adoptedParams()` for the
+    ///         adopted stop-only thresholds; while disabled the vault
+    ///         is the pure weekly -1x. Only
     ///         over a live hedge with no resize in flight, so the cycle
     ///         anchors to a real position. The onlyOwner gate stays on
     ///         the vault wrapper; `batchPriced` is the vault's
