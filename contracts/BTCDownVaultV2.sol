@@ -268,6 +268,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         uint256 lastResizePriceUsd; // BTC oracle price (8 dec) at last resize
         uint256 lastResizeAt;
         bool hedgeActive; // false before bootstrap, terminal, or emergency close
+        bool emergencyClosed; // owner emergency close: settlement targets 0 until resumeHedge
         bool depositsPaused; // restated drift: no new deposits until in band (§4)
         uint256 insuranceFundUsd; // earmarked, excluded from NAV (18 dec)
         uint256 insuranceSplitBps; // share of mint/redemption fees to insurance
@@ -954,5 +955,22 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
     ///         actions are never gated by the reconciliation checks.
     function emergencyClose() external onlyOwner {
         VaultCrankLib.emergencyClose(_s);
+    }
+
+    /// @notice True after `emergencyClose` until the owner resumes: the
+    ///         weekly settlement then prices flows at the unhedged NAV
+    ///         and targets a zero short — it never reopens by itself.
+    function emergencyClosed() external view returns (bool) {
+        return _s.emergencyClosed;
+    }
+
+    event HedgeResumed();
+
+    /// @notice Owner-only resume after an emergency close: clears the
+    ///         emergency state so the next weekly settlement reopens the
+    ///         short at its target. Nothing reopens in this call itself.
+    function resumeHedge() external onlyOwner {
+        _s.emergencyClosed = false;
+        emit HedgeResumed();
     }
 }

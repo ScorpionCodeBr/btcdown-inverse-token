@@ -61,7 +61,19 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       exit (pays 135,000) and the loss exit (pays 45,000, counterparty
       receives 45,000). Suite 232 passed / 0 failed / 1 skipped
 
-Nothing remains: v1.0 is closed against the emulated venue.
+- [x] Emergency close survives the weekly settlement (2026-12-16,
+      AI re-verification finding A2): `emergencyClose` sets an
+      `emergencyClosed` state the settlement respects — flows price
+      at the unhedged NAV, the batch targets a zero short, and only
+      the owner's `resumeHedge()` lets the next settlement reopen.
+      Suite 233 passed / 0 failed / 1 skipped
+
+Still open from the AI passes (2026-12-15) before 100%: A1 orphan
+residual captured by the next depositor at zero supply, A3 phantom
+NAV in depeg bootstrap, A4 permissionless mock hooks (chain
+allowlist / owner-gated hooks), an executable end-to-end runbook
+flow, and repeating both AI passes until they pass. v1.0 is NOT
+closed yet.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,

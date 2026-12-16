@@ -238,6 +238,35 @@ contract BTCDownVaultV2Test is Test {
         assertEq(adapter.shortNotionalUsd(), 0);
     }
 
+    /// A2 (AI re-verification): an emergency close survives the weekly
+    /// settlement — a permissionless settle of an empty epoch prices at
+    /// the unhedged NAV and targets a zero short; only the owner's
+    /// resumeHedge lets the next settlement reopen.
+    function testEmergenciaSobreviveAoSettleSemanal() public {
+        _bootstrap();
+        vault.emergencyClose();
+        assertTrue(vault.emergencyClosed());
+        assertEq(adapter.shortNotionalUsd(), 0);
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(90_000 * PRICE);
+        vm.prank(bob); // permissionless crank
+        vault.settleEpoch(1);
+        assertEq(adapter.shortNotionalUsd(), 0, "settle must not reopen");
+        assertFalse(vault.hedgeActive());
+        assertTrue(vault.emergencyClosed());
+        // Only the owner resumes; the next settlement reopens at target.
+        vm.prank(bob);
+        vm.expectRevert();
+        vault.resumeHedge();
+        vault.resumeHedge();
+        assertFalse(vault.emergencyClosed());
+        vm.warp(block.timestamp + 7 days);
+        _refreshPrices(90_000 * PRICE);
+        vault.settleEpoch(2);
+        assertEq(adapter.shortNotionalUsd(), 90_000 * USD);
+        assertTrue(vault.hedgeActive());
+    }
+
     /// Cutoff: a request inside the last hour rolls to the next epoch and
     /// cancellation after the cutoff reverts.
     function testCutoffRolaEpochEBloqueiaCancelamento() public {

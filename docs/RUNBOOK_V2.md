@@ -107,9 +107,13 @@ Epochs are 7 days from the vault anchor; requests queue into
 ## 4. Emergency
 
 `emergencyClose()` is owner-only and closes the short; it never
-reopens by itself, and the deviation crank never reopens an
-emergency-closed hedge. Treat any use as an incident: record the
-gate state, NAV, notional and oracle reads before and after.
+reopens by itself: the deviation crank reverts, and the weekly
+settlement prices flows at the unhedged NAV while targeting a zero
+short (`emergencyClosed()` reads true). Only the owner's
+`resumeHedge()` clears the emergency state, and the short then
+reopens at the next weekly settlement — never in the resume call
+itself. Treat any use as an incident: record the gate state, NAV,
+notional and oracle reads before and after.
 
 ## 5. Verification
 

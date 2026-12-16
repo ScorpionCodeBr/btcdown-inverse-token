@@ -366,6 +366,7 @@ library VaultCrankLib {
     function emergencyClose(BTCDownVaultV2.State storage s) external {
         if (address(s.adapter) == address(0)) revert AdapterNotSet();
         s.hedgeActive = false;
+        s.emergencyClosed = true; // settlement must not reopen (A2)
         VaultIntelligenceLib.resetAfterCloseInternal(s);
         delete s.pendingDeviation; // closeAll cancels any resting order
         VaultAccountingLib.topUpMarginFromCashInternal(s);

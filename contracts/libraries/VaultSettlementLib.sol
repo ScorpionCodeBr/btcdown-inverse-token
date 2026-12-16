@@ -334,7 +334,7 @@ library VaultSettlementLib {
         // the vault's cash to the venue as margin it no longer needs.
         int256 navNow = VaultAccountingLib.navUsdInternal(s);
         VaultAccountingLib.rebalanceCashInternal(s, navNow > 0 ? uint256(navNow) : 0);
-        s.hedgeActive = true;
+        s.hedgeActive = !s.emergencyClosed;
         e.settled = true;
         e.settledAt = block.timestamp;
         s.nextEpochToSettle = epoch + 1;
@@ -418,6 +418,7 @@ library VaultSettlementLib {
     }
 
     function targetShortNotionalInternal(BTCDownVaultV2.State storage s) internal view returns (uint256) {
+        if (s.emergencyClosed) return 0; // emergency close survives settlement
         int256 nav = VaultAccountingLib.navUsdInternal(s);
         return nav > 0 ? VaultAccountingLib.targetForNavInternal(s, uint256(nav)) : 0;
     }
