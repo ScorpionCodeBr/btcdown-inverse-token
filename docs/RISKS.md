@@ -37,9 +37,12 @@ The current design is USDC collateral, a 1x short and weekly batching
 - **Execution is emulated.** Maker fills, lazy settlement and the
   reconciliation gate are verified only against the emulated venue;
   a real venue's async fills, partial fills, liquidation and
-  insolvency behaviour are post-v1.0 limits. An insolvent close on
-  the emulated venue (debt above margin+cash at NAV <= 0) is a
-  recorded non-blocking hardening finding (docs/V1_CHECKLIST.md).
+  insolvency behaviour are post-v1.0 limits. On the emulated venue
+  an insolvent full close (debt above margin+cash at NAV <= 0) caps
+  the cash settlement at the posted margin and writes down the
+  excess (`InsolventCloseWriteDown` event) so the terminal state is
+  actually terminal — labelled emulation of venue liquidation/ADL,
+  not a promise that a real venue socializes the same excess.
 - **Insurance is thin and senior by design.** 25% of fees accrue
   slowly (docs/OWNER_DECISIONS.md #5: ~13 bps/yr at 10% weekly
   flow); the earmark sits outside NAV in collateral units, so it

@@ -103,7 +103,14 @@ must reflect the venue's actual state, never the vault's assumption:
   today): it realizes all PnL and funding exactly once — funding
   already credited to margin is not settled again — and leaves
   notional, accrued funding and pending fees at zero, which the vault
-  verifies before unpausing anything.
+  verifies before unpausing anything. If the net debt exceeds the
+  posted margin (NAV <= 0: funding owed past the margin, or a
+  >+100% price jump), the emulated venue caps the cash settlement at
+  the margin and writes down the excess (`InsolventCloseWriteDown`),
+  returning the full PnL/funding truthfully: the close terminates
+  instead of reverting and leaving the short open in a dead vault.
+  Labelled emulation of liquidation/ADL; a real adapter's
+  insolvency behaviour is a post-v1.0 limit.
 - Worked examples (simulation convention, verified by direct
   arithmetic). Start: NAV US$ 90,000, 900 DOWN at US$ 100, short
   1 BTC opened at BTC US$ 90,000 (notional US$ 90,000, 1x).

@@ -164,6 +164,15 @@ human-use pass and adversarial re-verification pass both passed
 with executed evidence (2026-12-16). Hardening continues; the
 limits below remain post-v1.0, never gates.
 
+Post-v1.0 hardening since closure: RISKS.md leads with the adopted
+design's risks (legacy labelled); the insolvent-close finding is
+closed — `closeAll` on the emulated venue caps settlement at the
+posted margin and writes down the excess (`InsolventCloseWriteDown`)
+instead of reverting and leaving the short open at NAV <= 0, with
+regressions in test/MockLazyPerpAdapter.t.sol (funding owed
+US$ 100,000 on US$ 90,000 margin writes down US$ 10,000; BTC +110%
+writes down US$ 9,000; suite 246 passed / 0 failed / 1 skipped).
+
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,
 mainnet, real funding history, and governance/timelock. The five

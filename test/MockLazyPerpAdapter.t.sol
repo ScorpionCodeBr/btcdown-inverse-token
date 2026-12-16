@@ -14,6 +14,9 @@ import "../contracts/adapters/MockLazyPerpAdapter.sol";
 ///         short 1 BTC opened at BTC US$ 90,000, 1x target).
 ///         Run with: forge test
 contract MockLazyPerpAdapterTest is Test {
+    /// Mirror of the adapter event for expectEmit (same signature).
+    event InsolventCloseWriteDown(uint256 writeDownUsd, uint256 marginBeforeUsd);
+
     MockLazyPerpAdapter internal adapter;
 
     address internal vaultAddr = address(0xBEEF);
@@ -157,6 +160,57 @@ contract MockLazyPerpAdapterTest is Test {
         assertEq(pnl2, 0);
         assertEq(funding2, 0);
         assertEq(adapter.marginUsd(), 135_800 * USD);
+    }
+
+    /// Insolvent close (AI re-verification non-blocking finding,
+    /// 2026-12-16): funding owed past the margin (NAV -US$ 10,000) used
+    /// to revert `InsufficientMargin`, leaving the short open in a dead
+    /// vault to "revive" on a later fall. The close now caps the cash
+    /// settlement at the posted margin, writes down the US$ 10,000
+    /// excess with an event, returns the full funding truthfully, and
+    /// terminates: size/funding/fees zero, margin zero, idempotent,
+    /// and a later -50% fall revives nothing.
+    function testCloseAllInsolventePorFundingTerminaComWriteDown() public {
+        adapter.accrueFunding(-int256(100_000 * USD));
+        assertEq(_navUsd(), -int256(10_000 * USD));
+
+        vm.expectEmit(false, false, false, true, address(adapter));
+        emit InsolventCloseWriteDown(10_000 * USD, 90_000 * USD);
+        vm.prank(vaultAddr);
+        (int256 pnl, int256 funding) = adapter.closeAll();
+        assertEq(pnl, 0);
+        assertEq(funding, -int256(100_000 * USD)); // full amount, not capped
+        assertEq(adapter.marginUsd(), 0);
+        assertEq(adapter.collateralBucketUsd(), 0);
+        assertEq(adapter.shortSizeBtc(), 0);
+        assertEq(adapter.accruedFundingUsd(), 0);
+        assertEq(_navUsd(), 0);
+
+        adapter.setMarkPrice(45_000 * PRICE); // no revival of a dead vault
+        assertEq(_navUsd(), 0);
+        vm.prank(vaultAddr);
+        (int256 pnl2, int256 funding2) = adapter.closeAll();
+        assertEq(pnl2, 0);
+        assertEq(funding2, 0);
+        assertEq(adapter.marginUsd(), 0);
+    }
+
+    /// Same terminality on a price jump: BTC +110% in one move makes the
+    /// 1x short owe US$ 99,000 against US$ 90,000 margin; the emergency
+    /// close writes down US$ 9,000 instead of reverting whole.
+    function testCloseAllInsolventePorSaltoDePrecoTermina() public {
+        adapter.setMarkPrice(189_000 * PRICE); // +110% from 90,000
+        assertEq(_navUsd(), -int256(9_000 * USD));
+
+        vm.expectEmit(false, false, false, true, address(adapter));
+        emit InsolventCloseWriteDown(9_000 * USD, 90_000 * USD);
+        vm.prank(vaultAddr);
+        (int256 pnl, int256 funding) = adapter.closeAll();
+        assertEq(pnl, -int256(99_000 * USD));
+        assertEq(funding, 0);
+        assertEq(adapter.marginUsd(), 0);
+        assertEq(adapter.shortSizeBtc(), 0);
+        assertEq(_navUsd(), 0);
     }
 
     /// Available margin reads maintenance, not the NAV (spec §§2/4):

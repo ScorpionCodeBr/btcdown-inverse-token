@@ -164,6 +164,16 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     event FeeDeducted(uint256 amountUsd, uint256 marginUsd);
     /// @notice Emergency close settled PnL and funding exactly once.
     event ClosedAll(int256 realizedPnlUsd, int256 fundingSettledUsd, uint256 marginUsd);
+    /// @notice Insolvent full close: the net debt exceeded the posted
+    ///         margin, so the excess was written down (labelled emulation
+    ///         of venue liquidation/ADL — a real venue liquidates before
+    ///         debt passes margin) and the close still terminated the
+    ///         position instead of reverting and leaving the short open
+    ///         in a dead vault (AI re-verification non-blocking finding,
+    ///         2026-12-16). `writeDownUsd` is the uncollectible excess;
+    ///         holders were already at NAV <= 0, so nobody is made whole
+    ///         or charged by the write-down itself.
+    event InsolventCloseWriteDown(uint256 writeDownUsd, uint256 marginBeforeUsd);
     /// @notice Maker ladder events (docs/MAKER_EXECUTION.md §4): every
     ///         placement, reprice, fill, escalation and cancel carries the
     ///         trigger, delta, limit, offset step and fee type, so the
@@ -382,8 +392,21 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         realizedPnlUsd = _pnlOf(_sizeBtc, _markPrice);
         fundingSettledUsd = _accruedFundingUsd;
         // PnL, funding and fees settle into margin exactly once; a second
-        // call on a flat position returns zeros and moves nothing.
-        _applyToMargin(realizedPnlUsd + fundingSettledUsd - int256(_pendingFeesUsd));
+        // call on a flat position returns zeros and moves nothing. A net
+        // debt beyond the posted margin (NAV <= 0: funding owed past the
+        // margin, or a >+100% price jump) is capped at the margin with
+        // the excess written down — the terminal/emergency close must
+        // actually terminate, never revert and leave the short open to
+        // "revive" if the price later falls. The returned PnL/funding
+        // stay the full truthful amounts; only the cash settlement caps.
+        int256 netUsd = realizedPnlUsd + fundingSettledUsd - int256(_pendingFeesUsd);
+        uint256 marginBeforeUsd = marginUsd();
+        if (netUsd < 0 && uint256(-netUsd) > marginBeforeUsd) {
+            emit InsolventCloseWriteDown(uint256(-netUsd) - marginBeforeUsd, marginBeforeUsd);
+            _applyToMarginCapped(netUsd);
+        } else {
+            _applyToMargin(netUsd);
+        }
         _sizeBtc = 0;
         _entryPrice = 0;
         _accruedFundingUsd = 0;
@@ -590,6 +613,21 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         } else if (deltaUnits < 0) {
             _counterpartyPayOut(uint256(-deltaUnits));
         }
+    }
+
+    /// @dev Insolvent-close settlement: like `_applyToMargin` for a
+    ///      negative amount, but the margin (and the venue collateral
+    ///      bucket read) floor at zero instead of reverting — the excess
+    ///      debt is the write-down `closeAll` already emitted. Only the
+    ///      full-close path caps; partial bucket moves keep failing
+    ///      closed via `_applyToMargin`.
+    function _applyToMarginCapped(int256 amountUsd) internal {
+        int256 deltaUnits = -int256(_usdToUnits(uint256(-amountUsd)));
+        if (deltaUnits < -int256(_marginUnits)) deltaUnits = -int256(_marginUnits);
+        _marginUnits = uint256(int256(_marginUnits) + deltaUnits);
+        int256 nextBucket = int256(_collateralBucketUnits) + deltaUnits;
+        _collateralBucketUnits = nextBucket < 0 ? 0 : uint256(nextBucket);
+        if (deltaUnits < 0) _counterpartyPayOut(uint256(-deltaUnits));
     }
 
     /// @dev Stablecoin mark q (8 dec); 1 when no oracle is wired or it
