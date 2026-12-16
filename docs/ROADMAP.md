@@ -288,7 +288,13 @@
    batches — take-profit steps, the batch resizing to cut exposure,
    funding of both signs, the V-reversal stop banking the fall
    profit, a deposit at zero exposure, quiet sideways cranks and
-   the 4-week time re-entry — against the emulated venue.
+   the 4-week time re-entry — against the emulated venue. The recorded
+   owner sub-decisions (intelligence thresholds, deviation band,
+   depeg pause, payout asset, insurance split) are consolidated as
+   decision material in `docs/OWNER_DECISIONS.md` (2026-12-15):
+   shipped defaults, options, measured costs and a recommendation
+   each, none adopted and none blocking — deciding nothing keeps the
+   pure weekly -1x defaults.
 
 - [ ] Implement the GMXAdapter (TODOs listed in
   `contracts/adapters/GMXAdapter.sol`): orders, position reading,

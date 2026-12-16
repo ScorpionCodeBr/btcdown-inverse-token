@@ -213,4 +213,5 @@ You don't need to be an expert in everything. Know Solidity, DeFi, oracles, test
 - [Economics](docs/ECONOMICS.md) — formulas, fees, funding, decay
 - [Risks](docs/RISKS.md) — read before any use
 - [Roadmap](docs/ROADMAP.md) — phases 0 to 4, and what is not promised
+- [Owner decisions](docs/OWNER_DECISIONS.md) — recorded sub-decisions (intelligence thresholds, deviation band, depeg pause, payout asset, insurance split): options, measured costs, recommendations, none adopted
 - [Simulation](simulation/README.md) — how to run and extend the model
