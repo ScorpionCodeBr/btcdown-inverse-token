@@ -18,7 +18,7 @@ git clone https://github.com/ScorpionCodeBr/btcdown-inverse-token.git
 cd btcdown-inverse-token
 python3 simulation/simulate.py   # no install needed, prints 169 scenarios
 forge install --no-git --shallow OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
-forge test                        # expect: 264 passed, 0 failed, 1 skipped (2 fork tests need ARBITRUM_RPC_URL; with it set, 266 passed)
+forge test                        # expect: 265 passed, 0 failed, 1 skipped (2 fork tests need ARBITRUM_RPC_URL; with it set, 267 passed)
 ```
 
 Requires Python 3 (stdlib only) and [Foundry](https://getfoundry.sh) (forge 1.10.1 or newer).
