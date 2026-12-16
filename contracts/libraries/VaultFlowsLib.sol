@@ -150,9 +150,16 @@ library VaultFlowsLib {
             s.totalClaimablePayouts -= payoutAmount;
             if (inBtc) {
                 s.collateral.forceApprove(address(s.exitSwap), payoutAmount);
-                uint256 btcOut = s.exitSwap.swapExactIn(payoutAmount, minBtcOut, msg.sender);
-                // The router is not trusted to honour minBtcOut; a
-                // short delivery reverts and the claim stays open.
+                // The router is not trusted: neither to honour minBtcOut
+                // nor to report honestly what it delivered (AI
+                // re-verification finding B2 — a lying return value
+                // consumed the claim while delivering 0 BTC). Measure
+                // the recipient's actual BTC balance delta; a short
+                // delivery reverts and the claim stays open.
+                uint256 btcBefore = s.payoutBtc.balanceOf(msg.sender);
+                s.exitSwap.swapExactIn(payoutAmount, minBtcOut, msg.sender);
+                uint256 btcAfter = s.payoutBtc.balanceOf(msg.sender);
+                uint256 btcOut = btcAfter > btcBefore ? btcAfter - btcBefore : 0;
                 if (btcOut < minBtcOut) revert ExitSwapSlippage(btcOut, minBtcOut);
                 emit ClaimedInBtc(epoch, msg.sender, payoutAmount, btcOut);
             } else {

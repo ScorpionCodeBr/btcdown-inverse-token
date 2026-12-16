@@ -119,11 +119,11 @@ library VaultAccountingLib {
     /// @notice The single NAV identity. Reporting read: no freshness checks
     ///         (settlement enforces them before pricing anything).
     function navUsdInternal(BTCDownVaultV2.State storage s) internal view returns (int256) {
-        if (address(s.adapter) == address(0)) return cashUsdInternal(s) - int256(s.insuranceFundUsd);
+        if (address(s.adapter) == address(0)) return cashUsdInternal(s) - int256(insuranceFundUsdInternal(s));
         (uint256 mark,) = s.adapter.markPrice();
         return cashUsdInternal(s) + int256(s.adapter.marginUsd()) + s.adapter.unrealizedPnlUsd(mark)
             + s.adapter.accruedFundingUsd() - int256(s.adapter.pendingFeesUsd())
-            - int256(s.insuranceFundUsd);
+            - int256(insuranceFundUsdInternal(s));
     }
 
     function targetForNavInternal(BTCDownVaultV2.State storage s, uint256 nav) internal view returns (uint256) {
@@ -147,32 +147,39 @@ library VaultAccountingLib {
     }
 
     // --- Insurance fund (excluded from NAV, held as vault cash) ---
+    // Tracked in collateral units and marked at the same q as the cash
+    // (like the adapter margin after finding A3): a USD-fixed earmark let
+    // the owner withdraw extra units during a depeg and capture the
+    // holders' repeg recovery (AI re-verification finding B1).
+
+    function insuranceFundUsdInternal(BTCDownVaultV2.State storage s) internal view returns (uint256) {
+        return collateralToUsdInternal(s.insuranceFundUnits, collateralPriceInternal(s));
+    }
 
     /// @notice Anyone may top up insurance; it mints nothing and does not
     ///         move the NAV or the DOWN price.
     function depositInsurance(BTCDownVaultV2.State storage s, uint256 amount) external {
         if (amount == 0) revert ZeroAmount();
         s.collateral.safeTransferFrom(msg.sender, address(this), amount);
-        s.insuranceFundUsd += collateralToUsdInternal(amount, collateralPriceInternal(s));
-        emit InsuranceDeposited(msg.sender, amount, s.insuranceFundUsd);
+        s.insuranceFundUnits += amount;
+        emit InsuranceDeposited(msg.sender, amount, insuranceFundUsdInternal(s));
     }
 
-    /// @notice Owner withdraws insurance collateral, capped at the
-    ///         earmark's marked value and at cash beyond escrow/payouts,
-    ///         so holder money can never leave through this path. The
-    ///         onlyOwner gate stays on the vault wrapper.
+    /// @notice Owner withdraws insurance collateral, capped at the units
+    ///         the fund actually holds and at cash beyond escrow/payouts,
+    ///         so holder money can never leave through this path — at any
+    ///         q. The onlyOwner gate stays on the vault wrapper.
     function withdrawInsurance(BTCDownVaultV2.State storage s, address to, uint256 amount) external {
         if (to == address(0)) revert ZeroAddress();
         if (amount == 0) revert ZeroAmount();
-        uint256 valueUsd = collateralToUsdInternal(amount, collateralPriceInternal(s));
         uint256 balance = s.collateral.balanceOf(address(this));
         uint256 reserved = s.totalQueuedDeposits + s.totalClaimablePayouts;
-        if (valueUsd > s.insuranceFundUsd || amount > (balance > reserved ? balance - reserved : 0)) {
+        if (amount > s.insuranceFundUnits || amount > (balance > reserved ? balance - reserved : 0)) {
             revert InsufficientInsuranceBalance();
         }
-        s.insuranceFundUsd -= valueUsd;
+        s.insuranceFundUnits -= amount;
         s.collateral.safeTransfer(to, amount);
-        emit InsuranceWithdrawn(to, amount, s.insuranceFundUsd);
+        emit InsuranceWithdrawn(to, amount, insuranceFundUsdInternal(s));
     }
 
     // --- Depeg deposit pause (REDESIGN §4; threshold undecided) ---
@@ -207,7 +214,7 @@ library VaultAccountingLib {
     function rebalanceCashInternal(BTCDownVaultV2.State storage s, uint256 navAfterFlows) internal {
         uint256 q = collateralPriceInternal(s);
         uint256 bufferUsd = (navAfterFlows * s.cashBufferBps) / BPS;
-        uint256 wantBalance = s.totalClaimablePayouts + usdToCollateralInternal(bufferUsd + s.insuranceFundUsd, q);
+        uint256 wantBalance = s.totalClaimablePayouts + usdToCollateralInternal(bufferUsd, q) + s.insuranceFundUnits;
         uint256 balance = s.collateral.balanceOf(address(this));
         if (balance < wantBalance) {
             uint256 shortfallUsd = collateralToUsdInternal(wantBalance - balance, q);
@@ -248,7 +255,8 @@ library VaultAccountingLib {
         int256 remaining = cashUsdInternal(s) + int256(s.adapter.marginUsd())
             + s.adapter.accruedFundingUsd() - int256(s.adapter.pendingFeesUsd());
         uint256 cap = remaining > 0 ? uint256(remaining) : 0;
-        if (s.insuranceFundUsd > cap) s.insuranceFundUsd = cap;
+        uint256 capUnits = usdToCollateralInternal(cap, collateralPriceInternal(s));
+        if (s.insuranceFundUnits > capUnits) s.insuranceFundUnits = capUnits;
     }
 
     /// @dev First in-band resize clears the restatement deposit pause

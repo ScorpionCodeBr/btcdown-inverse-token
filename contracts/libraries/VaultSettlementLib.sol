@@ -419,8 +419,11 @@ library VaultSettlementLib {
                 + ((e.totalRedemptions * price / 1e18) * s.feeBps) / BPS;
             uint256 toInsurance = (feeUsd * s.insuranceSplitBps) / BPS;
             if (toInsurance > 0) {
-                s.insuranceFundUsd += toInsurance;
-                emit FeesEarmarkedToInsurance(feeUsd, toInsurance, s.insuranceFundUsd);
+                // Earmark in collateral units at the settle mark q (B1).
+                s.insuranceFundUnits += VaultAccountingLib.usdToCollateralInternal(toInsurance, q);
+                emit FeesEarmarkedToInsurance(
+                    feeUsd, toInsurance, VaultAccountingLib.insuranceFundUsdInternal(s)
+                );
             }
         }
         if (minted > 0) s.down.mint(address(this), minted); // claimable, in supply now
@@ -444,15 +447,19 @@ library VaultSettlementLib {
     function sweepOrphanResidualInternal(BTCDownVaultV2.State storage s) internal returns (int256 navAfter) {
         if (s.down.totalSupply() != 0) return VaultAccountingLib.navUsdInternal(s);
         int256 nav = VaultAccountingLib.navUsdInternal(s);
+        uint256 q = VaultAccountingLib.collateralPriceInternal(s);
         if (nav > 0) {
-            s.insuranceFundUsd += uint256(nav);
-            emit OrphanResidualSweptToInsurance(nav, s.insuranceFundUsd);
+            s.insuranceFundUnits += VaultAccountingLib.usdToCollateralInternal(uint256(nav), q);
+            emit OrphanResidualSweptToInsurance(nav, VaultAccountingLib.insuranceFundUsdInternal(s));
             return 0;
         }
-        if (nav < 0 && s.insuranceFundUsd > 0) {
-            uint256 cover = uint256(-nav) < s.insuranceFundUsd ? uint256(-nav) : s.insuranceFundUsd;
-            s.insuranceFundUsd -= cover;
-            emit OrphanResidualSweptToInsurance(-int256(cover), s.insuranceFundUsd);
+        uint256 insuranceUsd = VaultAccountingLib.insuranceFundUsdInternal(s);
+        if (nav < 0 && insuranceUsd > 0) {
+            uint256 cover = uint256(-nav) < insuranceUsd ? uint256(-nav) : insuranceUsd;
+            uint256 coverUnits = VaultAccountingLib.usdToCollateralInternal(cover, q);
+            if (coverUnits > s.insuranceFundUnits) coverUnits = s.insuranceFundUnits;
+            s.insuranceFundUnits -= coverUnits;
+            emit OrphanResidualSweptToInsurance(-int256(cover), VaultAccountingLib.insuranceFundUsdInternal(s));
             return nav + int256(cover);
         }
         return nav;

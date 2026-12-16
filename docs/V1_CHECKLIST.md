@@ -117,9 +117,23 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       pt-BR quickstart/counts, legacy framing, runbook dev key) —
       fixed in the same round.
 
-Still open before 100%: the adversarial re-verification pass (second
-AI pass) repeated against the current tree until it passes.
-v1.0 is NOT closed yet.
+- [x] Adversarial re-verification pass repeated (2026-12-16): first
+      run FAILED with two executed blockers — B1 insurance earmark
+      denominated in USD let the owner withdraw extra collateral
+      units during a depeg and capture the holders' repeg recovery
+      (US$ 9,500 of US$ 90,000), B2 a lying exit-swap router consumed
+      the claim while delivering 0 BTC. Both fixed the same round:
+      insurance tracked in collateral units marked at q (fee split
+      and orphan sweep convert at the settle mark), BTC claim
+      measures the recipient's actual balance delta. Regression
+      tests in test/Pass2BlockersV2.t.sol; suite 243 passed /
+      0 failed / 1 skipped. Six non-blocking findings (emergency
+      close in deep loss, maker residual to zero, crank liveness,
+      boundary whipsaw, constructor wiring traps, stale RISKS.md)
+      recorded for hardening; they do not gate v1.0.
+
+Still open before 100%: repeating the adversarial re-verification
+pass against the fixed tree until it passes. v1.0 is NOT closed yet.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,

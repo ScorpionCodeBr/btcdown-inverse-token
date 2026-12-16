@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "forge-std/Test.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "../contracts/BTCDown.sol";
+import "../contracts/BTCDownVaultV2.sol";
+import "../contracts/adapters/MockLazyPerpAdapter.sol";
+import "../contracts/interfaces/IExitSwap.sol";
+import "../contracts/mocks/MockOracle.sol";
+import "../contracts/mocks/MockUSDC.sol";
+import "../contracts/mocks/MockWBTC.sol";
+
+/// @notice Router that pulls the collateral, returns minBtcOut and
+///         delivers nothing (AI re-verification finding B2).
+contract LyingExitSwap is IExitSwap {
+    IERC20 internal collateral;
+
+    constructor(address collateral_) {
+        collateral = IERC20(collateral_);
+    }
+
+    function quoteBtcOut(uint256) external pure returns (uint256) {
+        return 1e8;
+    }
+
+    function swapExactIn(uint256 collateralIn, uint256 minBtcOut, address) external returns (uint256) {
+        collateral.transferFrom(msg.sender, address(this), collateralIn);
+        return minBtcOut; // lies: delivers 0 BTC
+    }
+}
+
+/// @notice Regression tests for the two blocking findings of the AI
+///         re-verification pass of 2026-12-16: B1 (insurance earmark
+///         denominated in USD let the owner withdraw extra collateral
+///         units during a depeg and capture the holders' repeg
+///         recovery) and B2 (a lying exit-swap router consumed the
+///         claim while delivering 0 BTC).
+contract Pass2BlockersV2Test is Test {
+    MockUSDC internal usdc;
+    MockWBTC internal wbtc;
+    BTCDown internal down;
+    MockOracle internal btcOracle;
+    MockOracle internal usdcOracle;
+    BTCDownVaultV2 internal vault;
+    MockLazyPerpAdapter internal adapter;
+    address internal alice = address(0xA11CE);
+    uint256 internal constant USD = 1e18;
+    uint256 internal constant PRICE = 1e8;
+    uint256 internal constant USDC6 = 1e6;
+
+    function setUp() public {
+        usdc = new MockUSDC();
+        wbtc = new MockWBTC();
+        down = new BTCDown();
+        btcOracle = new MockOracle(90_000 * PRICE);
+        usdcOracle = new MockOracle(1 * PRICE);
+        vault = new BTCDownVaultV2(
+            address(usdc), address(down), address(btcOracle), address(usdcOracle),
+            1 hours, 10, 100 * USD, 1000, 100, 10 * USD, 500
+        );
+        adapter = new MockLazyPerpAdapter(address(vault), 10 * USD, 500);
+        adapter.setCollateral(address(usdc));
+        adapter.setCollateralOracle(address(usdcOracle));
+        adapter.setMarkPrice(90_000 * PRICE);
+        vault.setAdapter(address(adapter));
+        down.setVault(address(vault));
+        usdc.mint(alice, 1_000_000 * USDC6);
+        usdc.mint(address(this), 1_000_000 * USDC6);
+        vm.startPrank(alice);
+        usdc.approve(address(vault), type(uint256).max);
+        down.approve(address(vault), type(uint256).max);
+        vm.stopPrank();
+    }
+
+    function _refresh() internal {
+        btcOracle.setPrice(90_000 * PRICE);
+        usdcOracle.setPrice(1 * PRICE);
+        adapter.setMarkPrice(90_000 * PRICE);
+    }
+
+    function _bootstrap() internal {
+        vm.prank(alice);
+        vault.queueDeposit(90_000 * USDC6);
+        vm.warp(block.timestamp + 7 days);
+        _refresh();
+        vault.settleEpoch(0);
+        vm.prank(alice);
+        vault.claim(0); // 899.1 DOWN, NAV US$ 90,000 (fee stays, no split)
+    }
+
+    /// B1: insurance is tracked in collateral units marked at q. At
+    /// q = 0.5 the fund marks to half, NAV marks the holders' 90,000
+    /// units to US$ 45,000, the owner cannot withdraw more units than
+    /// deposited, and the repeg restores the holders' full NAV.
+    function testInsuranceUnitsCannotCaptureRepeg() public {
+        _bootstrap();
+        usdc.approve(address(vault), 10_000 * USDC6);
+        vault.depositInsurance(10_000 * USDC6);
+        assertEq(vault.insuranceFundUnits(), 10_000 * USDC6);
+        assertEq(vault.insuranceFundUsd(), 10_000 * USD);
+        assertEq(vault.navUsd(), int256(90_000 * USD));
+
+        usdcOracle.setPrice(PRICE / 2); // depeg q = 0.5
+        assertEq(vault.insuranceFundUsd(), 5_000 * USD);
+        assertEq(vault.navUsd(), int256(45_000 * USD)); // not 40,000
+
+        // The old USD earmark let 19,000 units leave here.
+        vm.expectRevert(BTCDownVaultV2.InsufficientInsuranceBalance.selector);
+        vault.withdrawInsurance(address(this), 19_000 * USDC6);
+        vm.expectRevert(BTCDownVaultV2.InsufficientInsuranceBalance.selector);
+        vault.withdrawInsurance(address(this), 10_001 * USDC6);
+
+        vault.withdrawInsurance(address(this), 10_000 * USDC6);
+        assertEq(vault.insuranceFundUnits(), 0);
+        usdcOracle.setPrice(1 * PRICE); // repeg
+        assertEq(vault.navUsd(), int256(90_000 * USD)); // nothing captured
+    }
+
+    /// B2: the vault measures the recipient's BTC balance delta, so a
+    /// router that returns minBtcOut but delivers 0 reverts and the
+    /// claim stays open for the stablecoin default.
+    function testLyingExitRouterCannotConsumeClaim() public {
+        LyingExitSwap liar = new LyingExitSwap(address(usdc));
+        vault.setExitSwap(address(liar), address(wbtc));
+        _bootstrap();
+        vm.prank(alice);
+        vault.queueRedemption(450 * USD);
+        vm.warp(block.timestamp + 7 days);
+        _refresh();
+        vault.settleEpoch(1);
+
+        vm.prank(alice);
+        vm.expectRevert(
+            abi.encodeWithSelector(BTCDownVaultV2.ExitSwapSlippage.selector, 0, 1e8)
+        );
+        vault.claimInBtc(1, 1e8);
+        assertFalse(vault.claimed(1, alice));
+        assertEq(usdc.balanceOf(address(liar)), 0);
+        assertEq(wbtc.balanceOf(alice), 0);
+
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        vault.claim(1);
+        assertApproxEqAbs(usdc.balanceOf(alice) - before, 45_000 * USDC6, USDC6);
+    }
+}

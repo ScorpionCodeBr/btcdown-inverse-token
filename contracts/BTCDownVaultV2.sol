@@ -270,7 +270,7 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         bool hedgeActive; // false before bootstrap, terminal, or emergency close
         bool emergencyClosed; // owner emergency close: settlement targets 0 until resumeHedge
         bool depositsPaused; // restated drift: no new deposits until in band (§4)
-        uint256 insuranceFundUsd; // earmarked, excluded from NAV (18 dec)
+        uint256 insuranceFundUnits; // earmarked collateral units, excluded from NAV, marked at q
         uint256 insuranceSplitBps; // share of mint/redemption fees to insurance
         uint256 depegPauseThresholdQ; // 8 dec; 0 = depeg pause disabled (undecided)
         uint256 totalQueuedDeposits; // collateral units, all unsettled epochs
@@ -550,8 +550,17 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         return _s.depositsPaused;
     }
 
+    /// @notice Insurance fund marked at the collateral price q (USD, 18
+    ///         dec). The fund itself is tracked in collateral units, so
+    ///         a depeg marks it down with the cash it sits in and a
+    ///         withdrawal can never take more units than the fund holds
+    ///         (AI re-verification finding B1).
     function insuranceFundUsd() external view returns (uint256) {
-        return _s.insuranceFundUsd;
+        return VaultAccountingLib.insuranceFundUsdInternal(_s);
+    }
+
+    function insuranceFundUnits() external view returns (uint256) {
+        return _s.insuranceFundUnits;
     }
 
     function insuranceSplitBps() external view returns (uint256) {
