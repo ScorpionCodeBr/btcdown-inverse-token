@@ -40,9 +40,14 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 ///      `addPendingFee`. Maintenance margin is a flat bps of the actual
 ///      notional, only to give `availableMarginUsd` a stated meaning.
 ///      Test hooks (`setMarkPrice`, `depositMargin`, `accrueFunding`,
-///      `creditFunding`, `addPendingFee`, `deductPendingFee`) are
-///      permissionless, like `MockPerpAdapter.setPendingFunding`; only the
-///      vault can call `resizeShort`/`closeAll`. No mainnet, no real money.
+///      `creditFunding`, `addPendingFee`, `deductPendingFee`, fill/slippage
+///      knobs, bucket skew, unknown-order injection) are operator-only:
+///      the deployer (`operator`) is the emulated venue, and a third
+///      party moving funding/margin/prices would drain holders (AI
+///      re-verification finding A4, 2026-12-15). Only the vault can call
+///      `resizeShort`/`closeAll`; `advanceExecution` stays a
+///      permissionless crank because it can only follow the resting
+///      order's own ladder rules. No mainnet, no real money.
 /// @dev The emulated counterparty settles in the mock token itself:
 ///      realized profit/funding is minted to the adapter (the long side
 ///      pays), realized losses/fees are paid out to the counterparty
@@ -71,6 +76,10 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     /// @notice Stablecoin mark q (8 dec) for margin marking; see above.
     IOracle public collateralOracle;
     address public immutable vault;
+    /// @notice Deployer = the emulated venue operator; sole caller of the
+    ///         test hooks below (finding A4). Immutable: no handover path
+    ///         to abuse, redeploy to change operator.
+    address public immutable operator;
     /// @notice Deltas within this band (USD, 18 dec) are a no-op (spec §3).
     ///         A parameter fixed at construction, never silently defaulted
     ///         in the real adapter (spec §7).
@@ -125,6 +134,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     address public constant COUNTERPARTY = address(0xdead);
 
     error OnlyVault();
+    error OnlyOperator();
     error CollateralNotSet();
     error WithdrawAboveAvailable();
     error ZeroAddress();
@@ -170,12 +180,18 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     constructor(address vault_, uint256 dustThresholdUsd_, uint256 maintenanceBps_) {
         if (vault_ == address(0)) revert ZeroAddress();
         vault = vault_;
+        operator = msg.sender;
         dustThresholdUsd = dustThresholdUsd_;
         maintenanceBps = maintenanceBps_;
     }
 
     modifier onlyVault() {
         if (msg.sender != vault) revert OnlyVault();
+        _;
+    }
+
+    modifier onlyOperator() {
+        if (msg.sender != operator) revert OnlyOperator();
         _;
     }
 
@@ -401,14 +417,14 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         collateral.safeTransfer(vault, units);
     }
 
-    // --- Test hooks (permissionless, mock only) ---
+    // --- Test hooks (operator-only, mock only; finding A4) ---
 
-    function setCollateral(address collateral_) external {
+    function setCollateral(address collateral_) external onlyOperator {
         collateral = IERC20(collateral_);
     }
 
     /// @notice Test hook: stablecoin q oracle used to mark margin units.
-    function setCollateralOracle(address collateralOracle_) external {
+    function setCollateralOracle(address collateralOracle_) external onlyOperator {
         collateralOracle = IOracle(collateralOracle_);
     }
 
@@ -416,28 +432,28 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     /// @notice Test hook: fraction (bps) of each resize delta that fills.
     ///         10,000 = full fill (default); 5,000 reproduces the
     ///         half-filled resize of RECONCILIATION_GATE §3.
-    function setResizeFillBps(uint256 bps) external {
+    function setResizeFillBps(uint256 bps) external onlyOperator {
         resizeFillBps = bps > 10_000 ? 10_000 : bps;
     }
 
     /// @notice Test hook: fraction (bps) of the remaining ladder delta the
     ///         simulated venue fills at the limit on each crank.
-    function setMakerFillBpsOnAdvance(uint256 bps) external {
+    function setMakerFillBpsOnAdvance(uint256 bps) external onlyOperator {
         makerFillBpsOnAdvance = bps > 10_000 ? 10_000 : bps;
     }
 
     /// @notice Test hook: slippage (bps from the mark) of the escalation
     ///         taker fill; above the cap the escalation must not fill.
-    function setTakerSlippageBps(uint256 bps) external {
+    function setTakerSlippageBps(uint256 bps) external onlyOperator {
         takerSlippageBps = bps;
     }
 
-    function setMarkPrice(uint256 price) external {
+    function setMarkPrice(uint256 price) external onlyOperator {
         _markPrice = price;
         _markUpdatedAt = block.timestamp;
     }
 
-    function depositMargin(uint256 amountUsd) external {
+    function depositMargin(uint256 amountUsd) external onlyOperator {
         uint256 units = _usdToUnits(amountUsd);
         _marginUnits += units;
         _collateralBucketUnits += units;
@@ -450,7 +466,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     ///         collateral-balance read moves without the margin bucket
     ///         moving (manual withdrawal, venue adjustment, escrow leak).
     ///         The vault's bucket-sum gate must pause pricing on it.
-    function skewCollateralBucket(int256 deltaUsd) external {
+    function skewCollateralBucket(int256 deltaUsd) external onlyOperator {
         int256 deltaUnits = deltaUsd >= 0
             ? int256(_usdToUnits(uint256(deltaUsd)))
             : -int256(_usdToUnits(uint256(-deltaUsd)));
@@ -463,7 +479,7 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
     ///         venue (manual trade / venue-side action). The vault's
     ///         known-orders gate must treat it as a mismatch, distinct
     ///         from its own resting resize.
-    function injectUnknownOrder() external returns (uint256 orderId) {
+    function injectUnknownOrder() external onlyOperator returns (uint256 orderId) {
         if (makerOrder.orderId != 0) revert PendingOrderExists();
         orderId = _nextOrderId++;
         makerOrder = MakerOrder(
@@ -474,30 +490,30 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
 
     /// @notice Test hook: the venue cancels whatever order rests (the
     ///         recovery path after an unknown order is investigated).
-    function dropPendingOrder() external {
+    function dropPendingOrder() external onlyOperator {
         delete makerOrder;
     }
 
     /// @notice Accrues funding since the watermark (enters the NAV now,
     ///         not again when credited — spec §1).
-    function accrueFunding(int256 amountUsd) external {
+    function accrueFunding(int256 amountUsd) external onlyOperator {
         _accruedFundingUsd += amountUsd;
     }
 
     /// @notice Venue credits accrued funding to margin: bucket move only.
-    function creditFunding() external {
+    function creditFunding() external onlyOperator {
         int256 amount = _accruedFundingUsd;
         _applyToMargin(amount);
         _accruedFundingUsd = 0;
         emit FundingCredited(amount, marginUsd());
     }
 
-    function addPendingFee(uint256 amountUsd) external {
+    function addPendingFee(uint256 amountUsd) external onlyOperator {
         _pendingFeesUsd += amountUsd;
     }
 
     /// @notice Venue deducts pending fees from margin: bucket move only.
-    function deductPendingFee() external {
+    function deductPendingFee() external onlyOperator {
         uint256 amount = _pendingFeesUsd;
         _applyToMargin(-int256(amount));
         _pendingFeesUsd = 0;

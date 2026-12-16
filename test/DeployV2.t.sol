@@ -18,7 +18,7 @@ import "../script/DeployV2.s.sol";
 ///         depeg pause q<0.98, 25% insurance split, stablecoin payout,
 ///         stop-only intelligence thresholds enable over the hedge), (c) a first weekly
 ///         epoch end to end through the deployed contracts, and (d) the
-///         mainnet guard. Env vars are V2_-prefixed so this file cannot
+///         local-chain allowlist guard. Env vars are V2_-prefixed so this file cannot
 ///         race test/Deploy.t.sol, and all scenarios run sequentially in
 ///         one function because the script reads process env.
 ///         Run with: forge test --match-contract DeployV2Test
@@ -104,8 +104,13 @@ contract DeployV2Test is Test {
         assertEq(vault.navUsd(), 0, "queued escrow is not NAV");
 
         vm.warp(vault.epochEnd(0));
+        // Price/mark hooks are operator-only (finding A4): the deployer
+        // under broadcast operates the emulated venue, nobody else.
+        vm.prank(MockOracle(d.btcOracle).owner());
         MockOracle(d.btcOracle).setPrice(90_000 * PRICE);
+        vm.prank(MockOracle(d.collateralOracle).owner());
         MockOracle(d.collateralOracle).setPrice(PRICE);
+        vm.prank(adapter.operator());
         adapter.setMarkPrice(90_000 * PRICE);
         vault.settleEpoch(0);
 
@@ -151,16 +156,22 @@ contract DeployV2Test is Test {
     }
 
     /// @notice The emulated adapter must never custody real money: the
-    ///         script reverts on Ethereum mainnet and Arbitrum One.
+    ///         script deploys only on local chains (allowlist, finding
+    ///         A4) — mainnets and public testnets alike revert.
     function _cenarioMainnetProibida() internal {
         _setEnv(address(0), address(0), address(0), "500");
         DeployV2 deploy = new DeployV2();
-        vm.chainId(1);
-        vm.expectRevert(abi.encodeWithSelector(DeployV2.MainnetForbidden.selector, 1));
-        deploy.run();
-        vm.chainId(42161);
-        vm.expectRevert(abi.encodeWithSelector(DeployV2.MainnetForbidden.selector, 42161));
-        deploy.run();
+        uint256[4] memory publicChains = [uint256(1), 42161, 11155111, 8453];
+        for (uint256 i = 0; i < publicChains.length; i++) {
+            vm.chainId(publicChains[i]);
+            vm.expectRevert(
+                abi.encodeWithSelector(DeployV2.LocalChainOnly.selector, publicChains[i])
+            );
+            deploy.run();
+        }
+        assertTrue(deploy.isLocalChain(31337), "anvil allowed");
+        assertTrue(deploy.isLocalChain(1337), "hardhat/ganache allowed");
+        assertFalse(deploy.isLocalChain(11155111), "public testnet refused");
         vm.chainId(31337);
     }
 }

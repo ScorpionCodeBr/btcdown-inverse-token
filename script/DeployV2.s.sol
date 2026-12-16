@@ -13,9 +13,13 @@ import "../contracts/mocks/MockUSDC.sol";
 /// @notice USDC collateral (6 decimals), 1x short target, weekly batching.
 ///         This is the operational package for the emulated venue only:
 ///         the perp adapter deployed here is MockLazyPerpAdapter, so the
-///         result must never custody real money. It reverts on Ethereum
-///         mainnet (1) and Arbitrum One (42161); a real venue adapter,
-///         audit, testnet and mainnet remain post-v1.0 work.
+///         result must never custody real money. It deploys ONLY on
+///         local chains (anvil 31337, hardhat/ganache 1337) — an
+///         allowlist, not a mainnet denylist: on any public chain,
+///         testnet included, the emulated adapter/oracles would custody
+///         third-party value behind operator hooks (AI re-verification
+///         finding A4, 2026-12-15). A real venue adapter, audit, public
+///         testnet and mainnet remain post-v1.0 work.
 ///
 ///         Zero-config local run deploys MockUSDC and two MockOracles.
 ///         Existing contracts can be supplied instead:
@@ -58,7 +62,14 @@ import "../contracts/mocks/MockUSDC.sol";
 ///         Run locally with:
 ///           forge script script/DeployV2.s.sol --rpc-url <local-url> --broadcast
 contract DeployV2 is Script {
-    error MainnetForbidden(uint256 chainId);
+    error LocalChainOnly(uint256 chainId);
+
+    /// @notice Local development chain ids the emulated package may
+    ///         deploy to (anvil, hardhat/ganache). Everything else —
+    ///         mainnets and public testnets alike — reverts.
+    function isLocalChain(uint256 chainId) public pure returns (bool) {
+        return chainId == 31337 || chainId == 1337;
+    }
 
     struct Deployed {
         address collateral;
@@ -70,8 +81,8 @@ contract DeployV2 is Script {
     }
 
     function run() external returns (Deployed memory deployed) {
-        if (block.chainid == 1 || block.chainid == 42161) {
-            revert MainnetForbidden(block.chainid);
+        if (!isLocalChain(block.chainid)) {
+            revert LocalChainOnly(block.chainid);
         }
 
         uint256 initialBtcPriceUsd = vm.envOr("V2_INITIAL_BTC_PRICE_USD", uint256(90_000));

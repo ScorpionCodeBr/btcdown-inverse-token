@@ -88,11 +88,19 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       cash and margin to NAV US$ 78,300 (scenario 25). Suite 238
       passed / 0 failed / 1 skipped
 
-Still open from the AI passes (2026-12-15) before 100%: A4
-permissionless mock hooks (chain
-allowlist / owner-gated hooks), an executable end-to-end runbook
-flow, and repeating both AI passes until they pass. v1.0 is NOT
-closed yet.
+- [x] Permissionless mock hooks closed (2026-12-16, AI
+      re-verification finding A4): every NAV-moving hook on
+      MockLazyPerpAdapter is operator-only (deployer, immutable) and
+      MockOracle.setPrice is deployer-only, so a third party cannot
+      inflate NAV through funding/margin/prices and redeem against
+      holders; DeployV2 deploys only on local chains (anvil 31337,
+      hardhat/ganache 1337) — public testnets revert too, not just
+      mainnets. Suite 241 passed / 0 failed / 1 skipped
+      (test/PermissionlessHooksV2.t.sol replays the A4 exploit).
+
+Still open from the AI passes (2026-12-15) before 100%: an
+executable end-to-end runbook flow, and repeating both AI passes
+until they pass. v1.0 is NOT closed yet.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,
