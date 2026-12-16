@@ -121,4 +121,34 @@ contract PreviewViewsV2Test is Test {
         vault.claim(1);
         assertEq(usdc.balanceOf(alice) - before, payout, "claim pays the preview");
     }
+
+    /// queueEpoch() is the runbook view a user reads before signing:
+    /// it must announce the epoch the request actually lands in, with
+    /// the rollover exactly at the cutoff second (anti-gaming: a
+    /// request inside the cutoff hour is never priced in the closing
+    /// epoch), and rejoin currentEpoch() once that epoch opens.
+    function testQueueEpochAnunciaEpocaDoPedidoNaFronteiraDoCutoff() public {
+        assertEq(vault.currentEpoch(), 0, "epoch 0 open");
+        assertEq(vault.queueEpoch(), 0, "queue lands in epoch 0");
+
+        uint256 cutoffAt = vault.epochEnd(0) - vault.cutoffSeconds();
+        vm.warp(cutoffAt - 1);
+        assertEq(vault.queueEpoch(), 0, "one second before cutoff still epoch 0");
+
+        vm.warp(cutoffAt);
+        assertEq(vault.currentEpoch(), 0, "epoch 0 still closing");
+        assertEq(vault.queueEpoch(), 1, "at the cutoff second the queue rolls to epoch 1");
+
+        vm.startPrank(alice);
+        usdc.approve(address(vault), 1_000 * USDC6);
+        uint256 landed = vault.queueDeposit(1_000 * USDC6);
+        vm.stopPrank();
+        assertEq(landed, 1, "deposit lands in the announced epoch");
+        assertEq(vault.queuedDeposit(1, alice), 1_000 * USDC6, "escrow booked in epoch 1");
+        assertEq(vault.queuedDeposit(0, alice), 0, "nothing priced in the closing epoch");
+
+        vm.warp(vault.epochEnd(0));
+        assertEq(vault.currentEpoch(), 1, "epoch 1 open");
+        assertEq(vault.queueEpoch(), 1, "queue rejoins the open epoch");
+    }
 }
