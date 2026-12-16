@@ -3,6 +3,7 @@ pragma solidity ^0.8.20;
 
 import "forge-std/Test.sol";
 import "../contracts/adapters/MockLazyPerpAdapter.sol";
+import "../contracts/mocks/MockUSDC.sol";
 
 /// @title MockLazyPerpAdapter tests (Foundry)
 /// @notice Pins the lazy-settlement semantics of `docs/LAZY_SETTLEMENT.md`
@@ -229,5 +230,41 @@ contract MockLazyPerpAdapterTest is Test {
     function testConstrutorComEnderecoZeroReverte() public {
         vm.expectRevert(MockLazyPerpAdapter.ZeroAddress.selector);
         new MockLazyPerpAdapter(address(0), 10 * USD, 500);
+    }
+
+    /// Margin cash guards (post-v1.0 hardening): before the collateral
+    /// token is wired, deposit/withdraw of margin revert
+    /// `CollateralNotSet` instead of moving phantom units; once wired,
+    /// withdrawing above `availableMarginUsd` reverts
+    /// `WithdrawAboveAvailable` and moves nothing, while withdrawing
+    /// exactly the available amount returns every unit to the vault.
+    function testSaqueMargemAcimaDoDisponivelReverte() public {
+        MockLazyPerpAdapter fresh = new MockLazyPerpAdapter(vaultAddr, 10 * USD, 500);
+        vm.startPrank(vaultAddr);
+        vm.expectRevert(MockLazyPerpAdapter.CollateralNotSet.selector);
+        fresh.depositMarginUsd(90_000 * USD);
+        vm.expectRevert(MockLazyPerpAdapter.CollateralNotSet.selector);
+        fresh.withdrawMarginUsd(90_000 * USD);
+        vm.stopPrank();
+
+        MockUSDC usdc = new MockUSDC();
+        fresh.setCollateral(address(usdc));
+        usdc.mint(vaultAddr, 90_000 * 1e6);
+        vm.startPrank(vaultAddr);
+        usdc.approve(address(fresh), 90_000 * 1e6);
+        fresh.depositMarginUsd(90_000 * USD);
+        assertEq(fresh.marginUsd(), 90_000 * USD);
+        assertEq(fresh.availableMarginUsd(), 90_000 * USD); // no short, no maintenance
+        assertEq(usdc.balanceOf(vaultAddr), 0);
+
+        vm.expectRevert(MockLazyPerpAdapter.WithdrawAboveAvailable.selector);
+        fresh.withdrawMarginUsd(90_001 * USD);
+        assertEq(fresh.marginUsd(), 90_000 * USD); // nothing moved
+        assertEq(usdc.balanceOf(vaultAddr), 0);
+
+        fresh.withdrawMarginUsd(90_000 * USD);
+        vm.stopPrank();
+        assertEq(fresh.marginUsd(), 0);
+        assertEq(usdc.balanceOf(vaultAddr), 90_000 * 1e6);
     }
 }
