@@ -16,6 +16,23 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.foundry/bin:$PATH"
 
+# Preflight with plain-language errors: a first-time runner who skipped
+# a quickstart step should be told exactly what is missing, not handed
+# a raw forge/cast failure halfway through.
+for tool in forge cast anvil; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "FAIL: '$tool' not found. Install Foundry first:" >&2
+    echo '  curl -L https://foundry.paradigm.xyz | bash && foundryup' >&2
+    echo '  export PATH="$HOME/.foundry/bin:$PATH"' >&2
+    exit 1
+  }
+done
+if [ ! -d lib/openzeppelin-contracts ] || [ ! -d lib/forge-std ]; then
+  echo "FAIL: dependencies missing in lib/. Install them first:" >&2
+  echo "  forge install --no-git --shallow OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4" >&2
+  exit 1
+fi
+
 PORT="${RUNBOOK_PORT:-18545}"
 RPC="http://127.0.0.1:${PORT}"
 # Anvil's well-known public dev account 0 (never a real key).
@@ -29,6 +46,11 @@ for _ in $(seq 1 50); do
   cast block-number --rpc-url "$RPC" >/dev/null 2>&1 && break
   sleep 0.2
 done
+cast block-number --rpc-url "$RPC" >/dev/null 2>&1 || {
+  echo "FAIL: anvil did not start on port $PORT (already in use?)." >&2
+  echo "Retry with a free port: RUNBOOK_PORT=18546 bash script/runbook_e2e.sh" >&2
+  exit 1
+}
 
 DEPLOY_OUT="$(forge script script/DeployV2.s.sol --rpc-url "$RPC" \
   --broadcast --non-interactive --private-key "$KEY" 2>&1)"

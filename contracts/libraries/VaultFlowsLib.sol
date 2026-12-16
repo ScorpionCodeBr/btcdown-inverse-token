@@ -184,6 +184,62 @@ library VaultFlowsLib {
         emit Claimed(epoch, msg.sender, downAmount, payoutAmount);
     }
 
+    /// @notice What `claim(epoch)` would pay `user` right now:
+    ///         (DOWN minted by a settled deposit, stablecoin payout of
+    ///         a settled redemption or terminal refund). (0, 0) when
+    ///         the epoch is unsettled, already claimed, or the user
+    ///         queued nothing — a wallet can show the exact amounts
+    ///         before the user signs, instead of making them recompute
+    ///         the batch price, fee and collateral mark by hand.
+    function claimPreview(
+        BTCDownVaultV2.State storage s,
+        mapping(uint256 => BTCDownVaultV2.Epoch) storage epochs,
+        mapping(uint256 => mapping(address => uint256)) storage queuedDeposit,
+        mapping(uint256 => mapping(address => uint256)) storage queuedRedemption,
+        mapping(uint256 => mapping(address => bool)) storage claimed,
+        uint256 epoch,
+        address user
+    ) external view returns (uint256 downAmount, uint256 payoutAmount) {
+        return claimAmountsInternal(s, epochs, queuedDeposit, queuedRedemption, claimed, epoch, user);
+    }
+
+    /// @notice Estimated DOWN a deposit of `amount` collateral units
+    ///         would mint if the batch priced right now (current NAV
+    ///         price, current collateral mark q, mint fee applied).
+    ///         Estimate only: the epoch settles later at its own
+    ///         snapshot price, so the claimed amount will differ if
+    ///         BTC or q moves before settlement. 0 when the DOWN price
+    ///         is zero (terminal NAV: deposits refund, nothing mints).
+    function previewDeposit(BTCDownVaultV2.State storage s, uint256 amount)
+        external
+        view
+        returns (uint256)
+    {
+        uint256 price = VaultAccountingLib.downPriceUsd(s);
+        if (price == 0 || amount == 0) return 0;
+        uint256 q = VaultAccountingLib.collateralPriceInternal(s);
+        uint256 depUsd = VaultAccountingLib.collateralToUsdInternal(amount, q);
+        return (depUsd * (BPS - s.feeBps) / BPS * 1e18) / price;
+    }
+
+    /// @notice Estimated stablecoin units a redemption of `amount`
+    ///         DOWN would pay if the batch priced right now (current
+    ///         NAV price, current collateral mark q, redemption fee
+    ///         applied). Estimate only, exactly like previewDeposit:
+    ///         settlement strikes its own snapshot price. 0 when the
+    ///         DOWN price is zero.
+    function previewRedemption(BTCDownVaultV2.State storage s, uint256 amount)
+        external
+        view
+        returns (uint256)
+    {
+        uint256 price = VaultAccountingLib.downPriceUsd(s);
+        if (price == 0 || amount == 0) return 0;
+        uint256 q = VaultAccountingLib.collateralPriceInternal(s);
+        uint256 payoutUsd = (amount * price / 1e18) * (BPS - s.feeBps) / BPS;
+        return VaultAccountingLib.usdToCollateralInternal(payoutUsd, q);
+    }
+
     /// @notice BTC the exit swap would pay for this user's settled
     ///         payout right now (0 when unset, unclaimable, or the
     ///         router cannot price). Reporting read: never reverts.

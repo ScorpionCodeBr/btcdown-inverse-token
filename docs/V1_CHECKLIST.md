@@ -204,6 +204,16 @@ synchronous settle nor the async begin prices a future epoch
 (`EpochOutOfOrder`) or the current epoch before it ends
 (`EpochNotEnded`), state untouched, and the same epoch settles
 normally at its end. Suite 251 passed / 0 failed / 1 skipped.
+Hidden-client UX pass (2026-12-16, three personas on a clean clone):
+no new value-loss flaw (donation-inflation re-checked by calculation:
+18-decimal DOWN plus weekly batch pricing bounds rounding theft to
+dust); medium UX findings fixed — `simulate.py --summary/--help`
+(unknown flags error instead of silently running all 169 scenarios),
+on-chain `previewDeposit`/`previewRedemption`/`claimPreview` views so
+a user sees amounts before signing, plain-language runbook preflight
+errors, and `forge install --no-git --shallow` so the quickstart no
+longer stages submodules into the user's git tree. Suite 253 passed /
+0 failed / 1 skipped.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,

@@ -123,7 +123,7 @@ notional and oracle reads before and after.
 ## 5. Verification
 
 Prerequisite on a fresh clone: install the pinned dependencies first
-(`forge install --no-commit OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4`),
+(`forge install --no-git --shallow OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4`),
 and make sure `forge` is on your PATH (`export PATH="$HOME/.foundry/bin:$PATH"`).
 
 ```bash

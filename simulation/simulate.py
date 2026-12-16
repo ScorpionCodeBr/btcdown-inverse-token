@@ -10142,6 +10142,59 @@ def print_t156_comparison():
             f"{float(r[c]):>22,.4f}" for c in cols))
 
 
+
+USAGE = """Usage: python3 simulation/simulate.py [--summary]
+
+  (no flag)   Run all 169 scenarios, print every table and save
+              simulation/results.csv. This is the full evidence run.
+  --summary   Print only the five core outcomes in plain language
+              (about 20 lines, no file written). Start here.
+  --help      Show this text.
+
+Unknown flags are an error: they never silently start the full run.
+"""
+
+
+def print_summary():
+    """Five core outcomes for a first-time or hurried reader.
+
+    Computed with the same run_series model as the full run, so the
+    numbers cannot drift from scenarios 1-4 and 6. The adopted design
+    (USDC collateral, 1x short, weekly batch) has the same NAV path per
+    epoch; these paths use daily steps to show the shape quickly.
+    """
+    sideways = [90_000.0]
+    for _ in range(5):
+        sideways.append(sideways[-1] * 1.10)
+        sideways.append(sideways[-1] / 1.10)
+    fall10 = [90_000.0]
+    for _ in range(10):
+        fall10.append(fall10[-1] * 0.90)
+    cases = [
+        ("BTC halves (90,000 -> 45,000)", [90_000.0, 45_000.0]),
+        ("BTC rises 50% (90,000 -> 135,000)", [90_000.0, 135_000.0]),
+        ("BTC doubles (90,000 -> 180,000)", [90_000.0, 180_000.0]),
+        ("BTC sideways but volatile, 10 days, ends where it started", sideways),
+        ("BTC falls 10% a day for 10 days", fall10),
+    ]
+    print("BTCDOWN in one screen (starting point: NAV US$ 90,000, DOWN US$ 100)")
+    print("DOWN targets the opposite of BTC's move each epoch, before fees/funding.")
+    print()
+    for label, prices in cases:
+        _, rows, *_ = run_series(label, prices)
+        last = rows[-1]
+        print(f"- {label}:")
+        print(f"    DOWN US$ 100 -> US$ {last[3]:,.2f} "
+              f"({(last[3] / 100.0 - 1) * 100:+.2f}%), NAV US$ {last[2]:,.2f}")
+    print()
+    print("Read it plainly: DOWN gains when BTC falls, loses when BTC rises,")
+    print("decays in a volatile sideways market, and can go to zero on a")
+    print("large rise inside one epoch. It is not savings and not audited;")
+    print("no mainnet, no real money. Full evidence: run without --summary")
+    print("(169 scenarios).")
+
+
+
 def main():
     scenarios = []
 
@@ -11424,4 +11477,16 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    args = sys.argv[1:]
+    if not args:
+        main()
+    elif args == ["--summary"]:
+        print_summary()
+    elif args in (["--help"], ["-h"]):
+        print(USAGE)
+    else:
+        print(f"error: unknown argument(s): {' '.join(args)}\n", file=sys.stderr)
+        print(USAGE, file=sys.stderr)
+        raise SystemExit(2)

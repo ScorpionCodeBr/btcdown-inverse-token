@@ -953,6 +953,30 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         VaultFlowsLib.claim(_s, epochs, queuedDeposit, queuedRedemption, claimed, epoch, false, 0);
     }
 
+    /// @notice Exact amounts `claim(epoch)` would pay `user` now:
+    ///         (DOWN from a settled deposit, stablecoin payout).
+    ///         (0, 0) if unsettled, already claimed, or nothing queued.
+    function claimPreview(uint256 epoch, address user)
+        external
+        view
+        returns (uint256 downAmount, uint256 payoutAmount)
+    {
+        return VaultFlowsLib.claimPreview(_s, epochs, queuedDeposit, queuedRedemption, claimed, epoch, user);
+    }
+
+    /// @notice Estimated DOWN for a deposit priced right now (fee and
+    ///         collateral mark applied). Estimate only: the weekly
+    ///         batch settles at its own later snapshot price.
+    function previewDeposit(uint256 amount) external view returns (uint256) {
+        return VaultFlowsLib.previewDeposit(_s, amount);
+    }
+
+    /// @notice Estimated stablecoin payout for redeeming `amount` DOWN
+    ///         priced right now. Estimate only, like previewDeposit.
+    function previewRedemption(uint256 amount) external view returns (uint256) {
+        return VaultFlowsLib.previewRedemption(_s, amount);
+    }
+
     /// @notice Opt-in BTC payout (REDESIGN §5): same claim as `claim`,
     ///         but the stablecoin payout is swapped into BTC through
     ///         the wired router at the redeemer's cost, reverting
