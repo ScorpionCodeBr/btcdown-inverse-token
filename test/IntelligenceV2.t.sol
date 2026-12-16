@@ -389,4 +389,76 @@ contract IntelligenceV2Test is Test {
         vm.expectRevert(BTCDownVaultV2.NoIntelligenceAdjustmentPending.selector);
         vault.finalizeIntelligenceAdjustment();
     }
+
+    /// The two parameter views are what an operator reads to audit the
+    /// thresholds in force, yet no test ever read them: a transposed
+    /// field in either tuple would silently misreport the stop
+    /// ladder. Enable with every field distinct and read both views
+    /// back field by field; before enabling they read zero (nothing
+    /// in force), and re-enabling with new values replaces them.
+    function testViewsDeParametrosReportamLimiaresVigentes() public {
+        assertEq(_cutSum(), 0);
+        assertEq(_reversalSum(), 0);
+
+        _refreshPrices(90_000 * PRICE);
+        vault.enableIntelligence(BTCDownVaultV2.IntelligenceParams({
+            tp1FallBps: 111, tp1ExposureBps: 9001,
+            tp2FallBps: 222, tp2ExposureBps: 8002,
+            tp3FallBps: 333, tp3ExposureBps: 7003,
+            adverse1RiseBps: 444, adverse1ExposureBps: 6004,
+            adverse2RiseBps: 555, adverse2ExposureBps: 5005,
+            reversalMinFallBps: 666,
+            reversal1ReboundBps: 777, reversal1ExposureBps: 4006,
+            reversal2ReboundBps: 888, reversal2ExposureBps: 3007,
+            reentryDropBps: 999, reentryWeeks: 5
+        }));
+        _assertCutView();
+        _assertReversalView();
+
+        // Re-enabling replaces the reported thresholds wholesale.
+        vault.disableIntelligence();
+        _enable();
+        (uint256 tp1,,,,,,,,,) = vault.intelligenceCutParams();
+        assertEq(tp1, 1000); // _params() tp1FallBps, not the stale 111
+        uint256 reentryWks;
+        (,,,,,, reentryWks) = vault.intelligenceReversalParams();
+        assertEq(reentryWks, _params().reentryWeeks);
+    }
+
+    function _cutSum() internal view returns (uint256 total) {
+        uint256 x; uint256 y;
+        (x, y,,,,,,,,) = vault.intelligenceCutParams(); total += x + y;
+        (,, x, y,,,,,,) = vault.intelligenceCutParams(); total += x + y;
+        (,,,, x, y,,,,) = vault.intelligenceCutParams(); total += x + y;
+        (,,,,,, x, y,,) = vault.intelligenceCutParams(); total += x + y;
+        (,,,,,,,, x, y) = vault.intelligenceCutParams(); total += x + y;
+    }
+
+    function _reversalSum() internal view returns (uint256) {
+        (uint256 a, uint256 b, uint256 c, uint256 d, uint256 e,
+         uint256 f, uint256 g) = vault.intelligenceReversalParams();
+        return a + b + c + d + e + f + g;
+    }
+
+    function _assertCutView() internal view {
+        uint256 x; uint256 y;
+        (x, y,,,,,,,,) = vault.intelligenceCutParams();
+        assertEq(x, 111); assertEq(y, 9001);
+        (,, x, y,,,,,,) = vault.intelligenceCutParams();
+        assertEq(x, 222); assertEq(y, 8002);
+        (,,,, x, y,,,,) = vault.intelligenceCutParams();
+        assertEq(x, 333); assertEq(y, 7003);
+        (,,,,,, x, y,,) = vault.intelligenceCutParams();
+        assertEq(x, 444); assertEq(y, 6004);
+        (,,,,,,,, x, y) = vault.intelligenceCutParams();
+        assertEq(x, 555); assertEq(y, 5005);
+    }
+
+    function _assertReversalView() internal view {
+        (uint256 a, uint256 b, uint256 c, uint256 d, uint256 e,
+         uint256 f, uint256 g) = vault.intelligenceReversalParams();
+        assertEq(a, 666); assertEq(b, 777); assertEq(c, 4006);
+        assertEq(d, 888); assertEq(e, 3007);
+        assertEq(f, 999); assertEq(g, 5);
+    }
 }
