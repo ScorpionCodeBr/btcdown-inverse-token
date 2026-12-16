@@ -3,6 +3,7 @@ pragma solidity ^0.8.20;
 
 import "forge-std/Test.sol";
 import "../contracts/adapters/MockLazyPerpAdapter.sol";
+import "../contracts/interfaces/ILazyPerpAdapter.sol";
 import "../contracts/mocks/MockUSDC.sol";
 
 /// @title MockLazyPerpAdapter tests (Foundry)
@@ -266,5 +267,34 @@ contract MockLazyPerpAdapterTest is Test {
         vm.stopPrank();
         assertEq(fresh.marginUsd(), 0);
         assertEq(usdc.balanceOf(vaultAddr), 90_000 * 1e6);
+    }
+
+    /// Zero-mark guards (post-v1.0 hardening): with a maker order open, a
+    /// venue outage reporting mark 0 must not panic `pendingOrder()` —
+    /// the vault gate/crank read it every pass — and both write paths
+    /// refuse to trade at a zero mark (`ZeroMarkPrice`), moving nothing.
+    /// Once a real mark returns, the pending size is reported again.
+    function testMarkZeroNaoTravaPendingOrderNemNegocia() public {
+        vm.prank(vaultAddr);
+        uint256 id = adapter.placeMakerResize(180_000 * USD, true);
+        assertGt(id, 0);
+        assertGt(adapter.pendingOrder().sizeBtc, 0);
+
+        adapter.setMarkPrice(0);
+        ILazyPerpAdapter.PendingOrder memory pending = adapter.pendingOrder();
+        assertEq(pending.orderId, id); // still readable, no div-by-zero panic
+        assertEq(pending.sizeBtc, 0);
+
+        vm.startPrank(vaultAddr);
+        vm.expectRevert(MockLazyPerpAdapter.ZeroMarkPrice.selector);
+        adapter.resizeShort(45_000 * USD);
+        vm.expectRevert(MockLazyPerpAdapter.ZeroMarkPrice.selector);
+        adapter.placeMakerResize(45_000 * USD, false);
+        vm.stopPrank();
+        assertEq(adapter.shortSizeBtc(), 1 * USD); // nothing traded
+        assertEq(adapter.marginUsd(), 90_000 * USD);
+
+        adapter.setMarkPrice(90_000 * PRICE);
+        assertGt(adapter.pendingOrder().sizeBtc, 0); // size reported again
     }
 }

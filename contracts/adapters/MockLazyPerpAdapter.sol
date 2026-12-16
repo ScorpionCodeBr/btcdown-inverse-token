@@ -259,7 +259,14 @@ contract MockLazyPerpAdapter is ILazyPerpAdapter {
         MakerOrder memory o = makerOrder;
         if (o.orderId == 0) return PendingOrder(0, 0, false, 0, 0, 0);
         int256 remaining = int256(o.targetNotionalUsd) - int256(shortNotionalUsd());
-        uint256 sizeBtc = remaining == 0 ? 0 : (uint256(remaining > 0 ? remaining : -remaining) * 1e8) / _markPrice;
+        // A zero mark (venue outage) must not panic this view: the vault's
+        // gate/crank read `pendingOrder().orderId` on every pass, so a
+        // division by zero here would block them exactly when the venue
+        // is misbehaving. Report size 0 until a real mark returns; the
+        // writes already refuse to trade at a zero mark (ZeroMarkPrice).
+        uint256 sizeBtc = remaining == 0 || _markPrice == 0
+            ? 0
+            : (uint256(remaining > 0 ? remaining : -remaining) * 1e8) / _markPrice;
         return PendingOrder(o.orderId, o.targetNotionalUsd, o.isIncrease, sizeBtc, o.placedAt, o.stepExpiry);
     }
 
