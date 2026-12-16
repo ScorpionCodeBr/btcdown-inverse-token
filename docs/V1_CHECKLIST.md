@@ -198,7 +198,12 @@ back in vault cash and withdrawable in full. Suite 249 passed /
 user exactly once — the second claim reverts `AlreadyClaimed` on
 both legs without moving any balance, and a user who queued
 nothing reverts `NothingQueued`. Suite 250 passed / 0 failed /
-1 skipped.
+1 skipped. Epoch order/timing guards are pinned too
+(`testSettleForaDeOrdemOuAntesDoFimReverte`): neither the
+synchronous settle nor the async begin prices a future epoch
+(`EpochOutOfOrder`) or the current epoch before it ends
+(`EpochNotEnded`), state untouched, and the same epoch settles
+normally at its end. Suite 251 passed / 0 failed / 1 skipped.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,

@@ -367,6 +367,37 @@ contract BTCDownVaultV2Test is Test {
         assertEq(down.totalSupply(), 810 * USD);
     }
 
+    /// Epoch order/timing guards: neither the synchronous settle nor
+    /// the async begin may price a future epoch or the current epoch
+    /// before it ends — a permissionless crank cannot merge epochs or
+    /// strike an early batch price. State is untouched by the reverts
+    /// and the same epoch settles normally once it has ended.
+    function testSettleForaDeOrdemOuAntesDoFimReverte() public {
+        _bootstrap(); // epoch 0 settled; nextEpochToSettle == 1
+        assertEq(vault.nextEpochToSettle(), 1);
+        // Future epoch, even though epoch 1 has not ended either:
+        // order is checked before timing.
+        vm.expectRevert(BTCDownVaultV2.EpochOutOfOrder.selector);
+        vault.settleEpoch(2);
+        vm.expectRevert(BTCDownVaultV2.EpochOutOfOrder.selector);
+        vault.beginEpochSettlement(2);
+        // Current epoch before its end.
+        vm.expectRevert(BTCDownVaultV2.EpochNotEnded.selector);
+        vault.settleEpoch(1);
+        vm.expectRevert(BTCDownVaultV2.EpochNotEnded.selector);
+        vault.beginEpochSettlement(1);
+        // Nothing moved: no epoch priced, NAV/supply/short intact.
+        assertEq(vault.nextEpochToSettle(), 1);
+        assertEq(vault.navUsd(), int256(90_000 * USD));
+        assertEq(down.totalSupply(), 900 * USD);
+        assertEq(adapter.shortNotionalUsd(), 90_000 * USD);
+        // At the epoch end the same crank succeeds.
+        vm.warp(vault.epochEnd(1));
+        _refreshPrices(90_000 * PRICE);
+        vault.settleEpoch(1);
+        assertEq(vault.nextEpochToSettle(), 2);
+    }
+
     /// Stale oracle at epoch end: settlement aborts, escrow stays, retry
     /// with fresh prices prices at the actual snapshot.
     function testOraculoObsoletoAbortaERetenta() public {
