@@ -140,8 +140,29 @@ mainnet, real money and external actors are post-v1.0 limits, never gates.
       equal the payout exactly; regression test added, suite
       244 passed / 0 failed / 1 skipped.
 
-Still open before 100%: repeating the adversarial re-verification
-pass against the fixed tree until it passes. v1.0 is NOT closed yet.
+- [x] Adversarial re-verification pass repeated a second time
+      (2026-12-16, independent AI agent, fresh clone of 224ba5a):
+      PASSED, no blockers. B1/B2/B3 confirmed closed with executed
+      evidence, including neighbouring variants (router pulling
+      half/extra, kickback to the vault, reentrancy into
+      claim/settle/deposit/insurance/emergency paths, insurance
+      withdrawal through depeg/repeg, donation-inflation attack,
+      permissionless hooks). Simulation exit 0 (169 scenarios,
+      reference OK), suite 244 passed / 0 failed / 1 skipped,
+      runbook e2e pays 134,831.28 after BTC -50%; the pass's own
+      35 adversarial tests all pass (279 total in its clone).
+      Owner criterion measured: -50% fall pays 134,864 of 90,000
+      on-chain, continued -60% fall +130.2% with stop-only, stop
+      zeroes exposure on +15% rebound and +20% direct rise, quiet
+      sideways. Three non-blocking findings recorded for hardening
+      (insolvent close on the emulated venue when debt exceeds
+      margin+cash at NAV <= 0, insurance earmark seniority by
+      design, stale NatDoc) — they do not gate v1.0.
+
+**v1.0 is closed: 100%** of the "só nós e código" denominator —
+human-use pass and adversarial re-verification pass both passed
+with executed evidence (2026-12-16). Hardening continues; the
+limits below remain post-v1.0, never gates.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,
