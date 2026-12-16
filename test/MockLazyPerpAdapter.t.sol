@@ -297,4 +297,56 @@ contract MockLazyPerpAdapterTest is Test {
         adapter.setMarkPrice(90_000 * PRICE);
         assertGt(adapter.pendingOrder().sizeBtc, 0); // size reported again
     }
+
+    /// Partial bucket moves past the margin fail closed (post-v1.0
+    /// hardening): only the full insolvent close caps at the posted
+    /// margin with a write-down; a funding credit, a fee deduction or a
+    /// bucket skew that would take margin/bucket below zero reverts
+    /// `InsufficientMargin` and moves nothing — the accrued/pending
+    /// amounts survive for a later, covered settlement. The exact-
+    /// margin boundary settles to zero.
+    function testMovimentoParcialAlemDaMargemReverteSemMover() public {
+        // Funding owed past the margin: credit reverts, accrual survives;
+        // once covered to exactly the margin, the credit zeroes it.
+        adapter.accrueFunding(-int256(100_000 * USD));
+        vm.expectRevert(MockLazyPerpAdapter.InsufficientMargin.selector);
+        adapter.creditFunding();
+        assertEq(adapter.marginUsd(), 90_000 * USD);
+        assertEq(adapter.collateralBucketUsd(), 90_000 * USD);
+        assertEq(adapter.accruedFundingUsd(), -int256(100_000 * USD));
+        adapter.accrueFunding(int256(10_000 * USD));
+        adapter.creditFunding();
+        assertEq(adapter.marginUsd(), 0);
+        assertEq(adapter.collateralBucketUsd(), 0);
+        assertEq(adapter.accruedFundingUsd(), 0);
+    }
+
+    function testTaxaAlemDaMargemReverteSemMover() public {
+        adapter.addPendingFee(90_001 * USD);
+        vm.expectRevert(MockLazyPerpAdapter.InsufficientMargin.selector);
+        adapter.deductPendingFee();
+        assertEq(adapter.marginUsd(), 90_000 * USD);
+        assertEq(adapter.pendingFeesUsd(), 90_001 * USD); // survives
+    }
+
+    function testBucketAbaixoDaMargemBloqueiaDeducaoERecupera() public {
+        // Skew below zero reverts; a bucket read below the margin makes
+        // even a margin-covered fee deduction revert whole (margin
+        // untouched), and restoring the bucket lets it settle.
+        vm.expectRevert(MockLazyPerpAdapter.InsufficientMargin.selector);
+        adapter.skewCollateralBucket(-int256(90_001 * USD));
+        assertEq(adapter.collateralBucketUsd(), 90_000 * USD);
+        adapter.skewCollateralBucket(-int256(80_000 * USD));
+        assertEq(adapter.collateralBucketUsd(), 10_000 * USD);
+        adapter.addPendingFee(20_000 * USD);
+        vm.expectRevert(MockLazyPerpAdapter.InsufficientMargin.selector);
+        adapter.deductPendingFee();
+        assertEq(adapter.marginUsd(), 90_000 * USD); // rolled back
+        assertEq(adapter.pendingFeesUsd(), 20_000 * USD);
+        adapter.skewCollateralBucket(int256(80_000 * USD));
+        adapter.deductPendingFee();
+        assertEq(adapter.marginUsd(), 70_000 * USD);
+        assertEq(adapter.collateralBucketUsd(), 70_000 * USD);
+        assertEq(adapter.pendingFeesUsd(), 0);
+    }
 }

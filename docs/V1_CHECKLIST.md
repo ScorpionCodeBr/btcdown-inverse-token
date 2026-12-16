@@ -212,7 +212,7 @@ dust); medium UX findings fixed — `simulate.py --summary/--help`
 on-chain `previewDeposit`/`previewRedemption`/`claimPreview` views so
 a user sees amounts before signing, plain-language runbook preflight
 errors, and `forge install --no-git --shallow` so the quickstart no
-longer stages submodules into the user's git tree. Suite 261 passed /
+longer stages submodules into the user's git tree. Suite 264 passed /
 0 failed / 1 skipped.
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
