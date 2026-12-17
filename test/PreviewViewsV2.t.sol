@@ -173,4 +173,35 @@ contract PreviewViewsV2Test is Test {
         vm.warp(anchor + vault.EPOCH_LENGTH());
         assertEq(vault.currentEpoch(), 1, "epoch 1 opens exactly at anchor + EPOCH_LENGTH");
     }
+
+    /// The adopted stop-only thresholds (docs/OWNER_DECISIONS.md #1) are
+    /// the product's earn-in-the-fall / stop-in-the-rise rule. Only four
+    /// of the seventeen fields were ever asserted, so a silent edit to
+    /// the reversal exit, the minimum fall, the re-entry drop or the
+    /// 4-week clock would ship unnoticed. Pin every field to the
+    /// recorded decision.
+    function testParametrosAdotadosTravadosCampoACampo() public view {
+        BTCDownVaultV2.IntelligenceParams memory p = vault.adoptedIntelligenceParams();
+        // No take-profit cut: falls of 10/20/30% keep full 1x exposure.
+        assertEq(p.tp1FallBps, 1000, "tp1 fall 10%");
+        assertEq(p.tp1ExposureBps, 10_000, "tp1 cuts nothing");
+        assertEq(p.tp2FallBps, 2000, "tp2 fall 20%");
+        assertEq(p.tp2ExposureBps, 10_000, "tp2 cuts nothing");
+        assertEq(p.tp3FallBps, 3000, "tp3 fall 30%");
+        assertEq(p.tp3ExposureBps, 10_000, "tp3 cuts nothing");
+        // Adverse rise from entry: +10% halves, +20% exits.
+        assertEq(p.adverse1RiseBps, 1000, "adverse1 +10%");
+        assertEq(p.adverse1ExposureBps, 5000, "adverse1 to 50%");
+        assertEq(p.adverse2RiseBps, 2000, "adverse2 +20%");
+        assertEq(p.adverse2ExposureBps, 0, "adverse2 exits");
+        // Rebound from the trough, only after a fall of at least 10%.
+        assertEq(p.reversalMinFallBps, 1000, "reversal needs >=10% fall first");
+        assertEq(p.reversal1ReboundBps, 750, "rebound1 +7.5%");
+        assertEq(p.reversal1ExposureBps, 5000, "rebound1 to 50%");
+        assertEq(p.reversal2ReboundBps, 1500, "rebound2 +15%");
+        assertEq(p.reversal2ExposureBps, 0, "rebound2 exits");
+        // Re-entry: 2% below the reversal-cut trough, or 4 weeks.
+        assertEq(p.reentryDropBps, 200, "trend resumption 2% below trough");
+        assertEq(p.reentryWeeks, 4, "4-week time re-entry");
+    }
 }
