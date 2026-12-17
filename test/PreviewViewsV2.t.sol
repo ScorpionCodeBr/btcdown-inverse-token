@@ -151,4 +151,26 @@ contract PreviewViewsV2Test is Test {
         assertEq(vault.currentEpoch(), 1, "epoch 1 open");
         assertEq(vault.queueEpoch(), 1, "queue rejoins the open epoch");
     }
+
+    /// Published constants and the epoch anchor are what integrators and
+    /// the runbook read to schedule around the weekly batch; pin them so a
+    /// silent edit cannot move the epoch length, the 1% oracle pause, the
+    /// 0.1% fee cap or the anchor the epochs count from.
+    function testConstantesPublicadasEAnchorDaEpoca() public {
+        assertEq(vault.EPOCH_LENGTH(), 7 days, "weekly batch epoch");
+        assertEq(vault.MAX_DIVERGENCE_BPS(), 100, "oracle pause above 1% divergence");
+        assertEq(vault.MAX_FEE_BPS(), 10, "fee cap 0.1%, top of the 0.05%-0.1% band");
+        assertEq(vault.MAX_PRICE_AGE(), 1 hours, "oracle price max age");
+        assertEq(vault.RESTATEMENT_GRACE(), 24 hours, "restatement grace");
+
+        uint256 anchor = vault.anchor();
+        assertEq(anchor, block.timestamp, "anchor is the deploy second");
+        assertEq(vault.epochEnd(0), anchor + vault.EPOCH_LENGTH(), "epoch 0 ends one week after anchor");
+        assertEq(vault.currentEpoch(), 0, "epoch 0 at anchor");
+
+        vm.warp(anchor + vault.EPOCH_LENGTH() - 1);
+        assertEq(vault.currentEpoch(), 0, "last second of epoch 0");
+        vm.warp(anchor + vault.EPOCH_LENGTH());
+        assertEq(vault.currentEpoch(), 1, "epoch 1 opens exactly at anchor + EPOCH_LENGTH");
+    }
 }
