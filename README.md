@@ -11,6 +11,8 @@ DOWN is an ERC-20 token that targets -1x the weekly return of BTC. You buy it, h
 
 > **Status: educational MVP, not audited. Do not deploy on mainnet and do not use real money.**
 >
+> **Measured on real history (2020-2026, settled funding, all NAV-scaling costs — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** in every 26-week window where BTC fell at least 20%, the pure design finished net positive (median +44.7%, worst +2.7%; 2022: +100.6% with BTC -64.7%). Sideways it bleeds (median -11.5% per 26 weeks), in rises it loses heavily (median -41.6%), and buy-and-hold over the full history is -97.8%. It is a tactical fall instrument, never a savings asset. The optional stop-only intelligence saves in rises but can miss a fall — off by default, on purpose.
+>
 ## Approved direction (2026-12-15) — read this first
 
 The project owner approved the credible package on 2026-12-15. This is the

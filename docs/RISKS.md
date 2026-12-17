@@ -11,8 +11,10 @@ The current design is USDC collateral, a 1x short and weekly batching
 - **A rise still zeroes it, on the epoch clock.** Per weekly epoch
   `NAV(P) = NAV0 * (2 - P/P0)`: a +100% BTC rise inside one epoch
   takes the NAV to zero, and a real perp would liquidate the 1x
-  short near that boundary (exact point depends on the venue's
-  margin rules — unmeasured, post-v1.0). Weekly batching also means
+  short well before that boundary: with the shipped 10% cash buffer
+  and no intra-epoch top-up the emulated liquidation point is about
+  +81% (docs/CALIBRATION.md); the real venue's exact margin rules are
+  post-v1.0. The 10% deviation crank is the defence, if someone cranks. Weekly batching also means
   deposits/redemptions price at the epoch settlement, not on demand:
   a holder cannot exit intra-epoch at a live price.
 - **Depeg hits the collateral itself.** NAV marks cash and margin at
@@ -27,7 +29,10 @@ The current design is USDC collateral, a 1x short and weekly batching
   zero/negative funding (-13.0%/-17.3%); the adopted stop-only
   intelligence bled -4.7% sideways — better than pure, worse than
   the rejected take-profit variant (-0.9%), the accepted cost of
-  keeping the full fall gain. Emulation, not market evidence.
+  keeping the full fall gain. Emulation, not market evidence — the market evidence is
+  docs/REAL_HISTORY.md (2020-2026, real settled funding): sideways
+  26-week median -11.5% pure / -8.7% stop-only, and stop-only's worst
+  fall window loses 18.8% while BTC falls.
 - **Intelligence is path insurance, not -1x.** With the stop-only
   rules on, exposure cuts on a rising reversal and re-enters only
   on trend resumption or after 4 weeks; whipsaw around the

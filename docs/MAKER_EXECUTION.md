@@ -63,7 +63,7 @@ delta from the venue's actual notional (`docs/LAZY_SETTLEMENT.md`
    order has a user-visible deadline and the shortest leash (§3).
 2. **Deviation adjustment** — intra-epoch, when BTC moves strictly
    more than the stated band from the last resize reference
-   (`deviationBandBps`, starting value 500 bps = 5%,
+   (`deviationBandBps`, adopted 1000 bps = 10% (OWNER_DECISIONS #2),
    `docs/WEEKLY_BATCH.md` §3). The permissionless crank
    (`beginDeviationAdjustment()` / `finalizeDeviationAdjustment()`,
    implemented 2026-12-15 against the mock ladder, with

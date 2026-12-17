@@ -1,0 +1,38 @@
+# CI: run the Foundry test suite and the Python simulation on every push and PR.
+# No deploys, no secrets, no mainnet, no RPC URLs — the tests run against mocks
+# and the simulation is standard-library-only.
+
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: "1.10.1"
+
+      # lib/ is gitignored, so install the exact dependency versions the
+      # project was built and tested against (see README.md).
+      - name: Install dependencies
+        run: |
+          forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4 --no-git
+
+      - name: Run Foundry tests
+        run: forge test
+
+      - name: Run simulation
+        run: python3 simulation/simulate.py

@@ -44,8 +44,8 @@ margin tail (below) unmanaged intra-week.
 crank permissionless. Keeping 5% is defensible if capping leverage
 near 1.1× matters more than ~8 bps/yr of fees plus decay; removing
 the crank is not proposed — it is part of the approved package and
-the only intra-week margin defence. The contract default stays
-500 bps until decided.
+the only intra-week margin defence. DECIDED 2026-12-15 (docs/OWNER_DECISIONS.md #2):
+1000 bps is the deploy default; the paragraph above is the proposal record.
 
 ## Cash buffer (shipped 10%)
 
