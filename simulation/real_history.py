@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""BTCDOWN adopted design on REAL BTC price and settled funding history.
+
+Why this exists: until 2026-12-17 the win-in-the-fall / stop-in-the-rise
+intelligence had only ever been measured on seeded synthetic GBM
+(simulation/intelligence_triggers.py, docs/INTELLIGENCE.md), and that
+model also omitted the vault's 10% deviation crank, so its "pure
+weekly" baseline was not the shipped vault. GBM has no momentum, gaps
+or funding regime shifts -- exactly what stop rules live or die on.
+
+This script replays the shipped rules on real history:
+
+- Prices: BTCUSDT spot 4h closes (public market-data API), crank every
+  4h, the cadence docs/RUNBOOK_V2.md assumes for the permissionless
+  cranks. Intra-4h gaps are therefore NOT seen: a gap that jumps past
+  a stop inside 4h is only caught at the next close, and liquidation
+  inside the bar is invisible here. Stated, not hidden.
+- Funding: real settled perpetual funding (8h, public archive of a
+  major venue; a PROXY for the design venue's funding, which has no
+  multi-year public archive). Positive funding is received by the
+  short. Never a parameter, never invented.
+- Rules, faithful to the contract: weekly batch resize to the current
+  target exposure; deviation crank when BTC moved strictly more than
+  10% from the last resize price (adopted band, OWNER_DECISIONS #2);
+  optional stop-only persistent intelligence with the exact
+  `adoptedIntelligenceParams()` thresholds (adverse +10% -> 50%,
+  +20% -> 0; rebound +7.5%/+15% from trough after a >=10% fall ->
+  50%/0; trend re-entry 2% below the cut trough; completed-V reset;
+  4-week time re-entry at a weekly batch).
+- Costs, all of them that scale with NAV: mint and redemption fee
+  10 bps each (deploy default, the contract cap), maker 1.5 bps on
+  every traded delta, plus a stress column at 9.5 bps (taker 4.5 +
+  5 bps slippage). Fixed costs are excluded and named: gas and the
+  unpaid permissionless cranks (they depend on AUM and chain, and if
+  nobody cranks the stops do not fire -- the `no_crank` column shows
+  weekly-only, the honest floor of liveness).
+
+Historical, not a forecast and not a promise. Past regimes will not
+repeat on schedule. No real money, no deploy: this reads public data.
+
+Usage:
+  python3 simulation/real_history.py --fetch   # refresh simulation/data/
+  python3 simulation/real_history.py           # replay the committed snapshot
+"""
+import csv
+import io
+import json
+import statistics
+import sys
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent / "data"
+PRICES_CSV = DATA / "btcusdt_spot_4h_close.csv"
+FUNDING_CSV = DATA / "btcusdt_perp_funding_settled.csv"
+START_MS = int(datetime(2020, 1, 1, tzinfo=timezone.utc).timestamp() * 1000)
+STEP_MS = 4 * 3600 * 1000
+STEPS_PER_WEEK = 42
+MINT_REDEEM_BPS = 10.0
+MAKER_BPS = 1.5
+STRESS_BPS = 9.5
+BAND = 0.10
+
+
+def _get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "btcdown-research/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def fetch():
+    DATA.mkdir(exist_ok=True)
+    # Spot 4h klines, paginated, complete bars only.
+    rows, t = [], START_MS
+    now = int(datetime.now(timezone.utc).timestamp() * 1000)
+    while t < now:
+        url = ("https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT"
+               f"&interval=4h&limit=1000&startTime={t}")
+        batch = json.loads(_get(url))
+        if not batch:
+            break
+        rows += [(int(k[0]), float(k[4])) for k in batch if int(k[6]) < now]
+        t = int(batch[-1][0]) + STEP_MS
+        if len(batch) < 1000:
+            break
+    rows = sorted(dict(rows).items())
+    with PRICES_CSV.open("w", newline="") as f:
+        w = csv.writer(f); w.writerow(["open_time_ms", "close_usdt"]); w.writerows(rows)
+    # Settled funding, monthly public archive (complete months only).
+    fund, y, m = [], 2020, 1
+    today = datetime.now(timezone.utc)
+    while (y, m) < (today.year, today.month):
+        url = (f"https://data.binance.vision/data/futures/um/monthly/fundingRate/"
+               f"BTCUSDT/BTCUSDT-fundingRate-{y:04d}-{m:02d}.zip")
+        try:
+            z = zipfile.ZipFile(io.BytesIO(_get(url)))
+            text = z.read(z.namelist()[0]).decode()
+            for row in csv.DictReader(io.StringIO(text)):
+                fund.append((int(row["calc_time"]), float(row["last_funding_rate"])))
+        except Exception as e:  # a missing month is reported, never filled in
+            print(f"WARNING funding {y}-{m:02d} unavailable: {e}", file=sys.stderr)
+        m += 1
+        if m == 13:
+            y, m = y + 1, 1
+    fund = sorted(dict(fund).items())
+    with FUNDING_CSV.open("w", newline="") as f:
+        w = csv.writer(f); w.writerow(["calc_time_ms", "settled_rate"]); w.writerows(fund)
+    print(f"prices {len(rows)} bars, funding {len(fund)} settlements -> {DATA}")
+
+
+def load():
+    with PRICES_CSV.open() as f:
+        prices = [(int(r["open_time_ms"]), float(r["close_usdt"]))
+                  for r in csv.DictReader(f)]
+    with FUNDING_CSV.open() as f:
+        funding = [(int(r["calc_time_ms"]), float(r["settled_rate"]))
+                   for r in csv.DictReader(f)]
+    # Only the overlap: a price bar with no funding coverage is not evidence.
+    lo, hi = funding[0][0], funding[-1][0]
+    prices = [(t, p) for t, p in prices if lo - STEP_MS <= t <= hi]
+    return prices, funding
+
+
+def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
+    """One holder, NAV0 = 1 after the mint fee. Returns dict of outcomes.
+
+    prices: [(open_ms, close)] 4h bars; the close of bar i is the price
+    at open_ms + 4h. Funding settlements inside (prev_close, close]
+    are applied on the notional in force at the bar close (settlement
+    times fall on bar boundaries in this archive).
+    """
+    nav = 1.0 - MINT_REDEEM_BPS / 10_000
+    p0 = prices[0][1]
+    exposure, qty = 1.0, nav / p0
+    nav_ref, p_trade, last_resize = nav, p0, p0
+    entry = peak = trough = p0
+    cut_trough = cut_at = None
+    fees = fund_total = 0.0
+    trades = 0
+    peak_nav, max_dd, min_nav = nav, 0.0, nav
+    fi = 0
+    fund = sorted(funding)
+    while fi < len(fund) and fund[fi][0] <= prices[0][0] + STEP_MS:
+        fi += 1
+    for i, (t_open, p) in enumerate(prices[1:], start=1):
+        nav = nav_ref + qty * (p_trade - p)
+        t_close = t_open + STEP_MS
+        while fi < len(fund) and fund[fi][0] <= t_close:
+            got = qty * p * fund[fi][1]  # short receives positive funding
+            nav += got; fund_total += got; fi += 1
+        nav_ref, p_trade = nav, p
+        if nav <= 0:
+            return dict(ret=-1.0, max_dd=1.0, trades=trades, fees=fees,
+                        funding=fund_total, dead_at=t_close, min_nav=0.0)
+        peak_nav = max(peak_nav, nav)
+        max_dd = max(max_dd, 1.0 - nav / peak_nav)
+        min_nav = min(min_nav, nav)
+        weekly = i % STEPS_PER_WEEK == 0
+        target = exposure
+        if intelligence and cranks:
+            peak, trough = max(peak, p), min(trough, p)
+            fall = 1.0 - trough / peak
+            for rise, exp in ((0.10, 0.50), (0.20, 0.0)):
+                if p >= entry * (1 + rise):
+                    target = min(target, exp)
+            if fall >= 0.10:
+                for rebound, exp in ((0.075, 0.50), (0.15, 0.0)):
+                    if p >= trough * (1 + rebound) and exp < target:
+                        target, cut_trough = exp, trough
+            if cut_trough is not None and p <= cut_trough * 0.98:
+                target, cut_trough = max(target, 1.0), None
+            fresh = (weekly and exposure < 1.0 and cut_at is not None
+                     and i - cut_at >= 4 * STEPS_PER_WEEK) or \
+                    (cut_trough is not None and fall >= 0.10 and p >= peak)
+            if fresh:
+                entry = peak = trough = p
+                cut_trough = cut_at = None
+                target = 1.0
+            if target < exposure:
+                cut_at = i
+        deviation = cranks and abs(p - last_resize) / last_resize > BAND
+        if target != exposure or weekly or deviation:
+            delta = target * nav - qty * p
+            if abs(delta) > 1e-12:
+                fee = abs(delta) * trade_bps / 10_000
+                fees += fee; nav -= fee; trades += 1
+            qty, exposure = target * nav / p, target
+            nav_ref, p_trade, last_resize = nav, p, p
+    nav *= 1.0 - MINT_REDEEM_BPS / 10_000  # redemption fee
+    return dict(ret=nav - 1.0, max_dd=max_dd, trades=trades, fees=fees,
+                funding=fund_total, dead_at=None, min_nav=min_nav)
+
+
+VARIANTS = {
+    "pure (weekly+band)": dict(),
+    "stop-only adopted": dict(intelligence=True),
+    "no_crank weekly only": dict(cranks=False),
+    "stop-only stress cost": dict(intelligence=True, trade_bps=STRESS_BPS),
+}
+
+
+def _fmt(t_ms):
+    return datetime.fromtimestamp(t_ms / 1000, timezone.utc).strftime("%Y-%m-%d")
+
+
+def report(prices, funding):
+    print(f"REAL history {_fmt(prices[0][0])} .. {_fmt(prices[-1][0])} "
+          f"({len(prices)} 4h bars, {len(funding)} settled funding payments)")
+    print(f"BTC {prices[0][1]:,.0f} -> {prices[-1][1]:,.0f} "
+          f"({prices[-1][1] / prices[0][1] - 1:+.1%}); mint/redeem 10bps each, "
+          f"maker {MAKER_BPS}bps/delta (stress {STRESS_BPS}), band 10%, crank 4h\n")
+
+    def window(label, sl):
+        if len(sl) < STEPS_PER_WEEK:
+            return
+        btc = sl[-1][1] / sl[0][1] - 1
+        cells = []
+        for name, kw in VARIANTS.items():
+            r = run(sl, funding, **kw)
+            cells.append(f"{name} {r['ret']:+.1%}"
+                         + (" DEAD" if r["dead_at"] else ""))
+        print(f"{label:28} BTC {btc:+7.1%} | " + " | ".join(cells))
+
+    print("== Calendar years (holder in on Jan 1, out on Dec 31) ==")
+    years = sorted({datetime.fromtimestamp(t / 1000, timezone.utc).year
+                    for t, _ in prices})
+    for y in years:
+        sl = [(t, p) for t, p in prices
+              if datetime.fromtimestamp(t / 1000, timezone.utc).year == y]
+        window(str(y), sl)
+
+    print("\n== Named episodes ==")
+    def between(a, b):
+        lo = datetime.fromisoformat(a).replace(tzinfo=timezone.utc).timestamp() * 1000
+        hi = datetime.fromisoformat(b).replace(tzinfo=timezone.utc).timestamp() * 1000
+        return [(t, p) for t, p in prices if lo <= t < hi]
+    for label, a, b in [
+            ("2020-03 crash+rebound", "2020-03-01", "2020-05-01"),
+            ("2021-05..07 crash", "2021-05-01", "2021-07-21"),
+            ("2021-11..2022-11 bear", "2021-11-08", "2022-11-22"),
+            ("2022-11..2024-03 bull", "2022-11-22", "2024-03-14"),
+            ("2024-03..2024-10 sideways", "2024-03-14", "2024-10-15"),
+            ("full history, buy&hold", "2020-01-01", "2100-01-01")]:
+        window(label, between(a, b))
+
+    print("\n== Rolling 26-week windows (weekly step), by what BTC did ==")
+    n = 26 * STEPS_PER_WEEK
+    buckets = {"fall (BTC <= -20%)": [], "sideways (-20%..+20%)": [],
+               "rise (BTC >= +20%)": []}
+    for s in range(0, len(prices) - n, STEPS_PER_WEEK):
+        sl = prices[s:s + n + 1]
+        btc = sl[-1][1] / sl[0][1] - 1
+        key = ("fall (BTC <= -20%)" if btc <= -0.20 else
+               "rise (BTC >= +20%)" if btc >= 0.20 else "sideways (-20%..+20%)")
+        buckets[key].append((btc, {k: run(sl, funding, **kw)
+                                   for k, kw in VARIANTS.items()}))
+    for key, items in buckets.items():
+        if not items:
+            print(f"{key}: no windows"); continue
+        print(f"\n{key}: {len(items)} windows, BTC median "
+              f"{statistics.median(b for b, _ in items):+.1%}")
+        for name in VARIANTS:
+            rets = sorted(r[name]["ret"] for _, r in items)
+            dead = sum(1 for _, r in items if r[name]["dead_at"])
+            pos = sum(1 for x in rets if x > 0) / len(rets)
+            print(f"  {name:22} median {statistics.median(rets):+7.1%}  "
+                  f"worst {rets[0]:+7.1%}  best {rets[-1]:+7.1%}  "
+                  f"positive {pos:.0%}  dead {dead}")
+    print("\nWindows overlap (weekly step over 26 weeks): counts are not "
+          "independent samples. Historical, not a forecast.")
+
+
+if __name__ == "__main__":
+    if "--fetch" in sys.argv:
+        fetch()
+    report(*load())

@@ -89,8 +89,8 @@ flows and price move, instead of a full close/reopen per operation.
 - The batch settles flows; it is not the only moment the hedge may
   move. If intra-epoch BTC moves strictly more than the stated band
   from the last resize reference (constructor parameter
-  `deviationBandBps`; starting value 500 bps = 5%, the legacy
-  deviation trigger, to calibrate with venue measurements), anyone
+  `deviationBandBps`; adopted value 1000 bps = 10% deploy
+  default, docs/OWNER_DECISIONS.md #2; 500 bps was the legacy starting value), anyone
   may crank `adjustForDeviation()` and pull the resize forward. It
   trades only the delta back to the 1x NAV target, under the same
   accounting and post-resize drift gates as batch settlement, and

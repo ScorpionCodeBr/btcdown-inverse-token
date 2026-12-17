@@ -18,6 +18,8 @@ com swap de saída opt-in para BTC.
 **Status: MVP educacional, não auditado. Não faça deploy em mainnet e não
 use dinheiro real.**
 
+**Medido em histórico real (2020–2026, funding liquidado, todos os custos que escalam com o NAV — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** em todas as janelas de 26 semanas em que o BTC caiu pelo menos 20%, o desenho puro terminou positivo líquido (mediana +44,7%, pior +2,7%; 2022: +100,6% com BTC −64,7%). Lateralizado, ele sangra (mediana −11,5% por 26 semanas); na alta perde forte (mediana −41,6%); comprar e segurar pelo histórico inteiro é −97,8%. É instrumento tático de queda, nunca poupança. A inteligência stop-only opcional salva na alta, mas pode perder a queda — desligada por padrão, de propósito.
+
 ## Direção aprovada (2026-12-15) — leia isto primeiro
 
 O responsável pelo projeto aprovou o pacote crível em 2026-12-15. É esta a

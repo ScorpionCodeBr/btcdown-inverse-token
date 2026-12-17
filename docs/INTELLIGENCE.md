@@ -38,6 +38,13 @@ seven weekly epochs with user flows, funding of both signs and the
 time re-entry in `test/AcceptanceIntelligenceV2.t.sol` (see
 `docs/ACCEPTANCE.md`).
 
+> **Real-history verdict (2026-12-17, docs/REAL_HISTORY.md):** replayed
+> on 2020-2026 prices and settled funding, faithful to the shipped
+> vault (this emulation omitted the 10% deviation crank), stop-only
+> saves a median 8 points in rises but can ruin a fall (+6.5% vs
+> +56.7% pure in the 2021-05 crash; worst fall window -18.8%). Pure
+> was positive in 100% of fall windows. Opt-in, off by default, stays.
+
 ## Emulation, not evidence
 
 Seeded synthetic GBM (vol 60%/yr, 60 paths x 26 weeks, trigger crank
