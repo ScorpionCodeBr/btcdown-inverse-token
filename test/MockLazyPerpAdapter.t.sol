@@ -349,4 +349,37 @@ contract MockLazyPerpAdapterTest is Test {
         assertEq(adapter.collateralBucketUsd(), 70_000 * USD);
         assertEq(adapter.pendingFeesUsd(), 0);
     }
+
+    /// @notice The fill-fraction hooks clamp at 10,000 bps: a venue can
+    ///         fill less than the delta, never more. Unclamped, a 250%
+    ///         resize hook would trade 2.5x the delta and overshoot the
+    ///         1x target notional the vault priced, and a 250% maker
+    ///         crank would blow past the resting order's target. The
+    ///         taker-slippage hook is deliberately NOT clamped: values
+    ///         above the 10 bps cap must stay representable so the
+    ///         escalation path can refuse them (covered in
+    ///         MakerExecution.t.sol); this test pins that asymmetry too.
+    function testHooksDeFillClampamEmCemPorCento() public {
+        adapter.setResizeFillBps(25_000);
+        assertEq(adapter.resizeFillBps(), 10_000);
+        vm.prank(vaultAddr);
+        adapter.resizeShort(180_000 * USD);
+        // Exactly the target: unclamped 250% of the +US$ 90,000 delta
+        // would have landed at US$ 315,000.
+        assertEq(adapter.shortNotionalUsd(), 180_000 * USD);
+
+        adapter.setMakerFillBpsOnAdvance(25_000);
+        assertEq(adapter.makerFillBpsOnAdvance(), 10_000);
+        vm.prank(vaultAddr);
+        adapter.placeMakerResize(171_000 * USD, true);
+        adapter.advanceExecution();
+        // One crank fills the whole -US$ 9,000 remainder at the resting
+        // limit (2 bps off the mark, so within the US$ 10 dust band of
+        // the target) and completes the order; it never overshoots.
+        assertEq(adapter.pendingOrder().orderId, 0);
+        assertApproxEqAbs(adapter.shortNotionalUsd(), 171_000 * USD, 10 * USD);
+
+        adapter.setTakerSlippageBps(500);
+        assertEq(adapter.takerSlippageBps(), 500); // not clamped, by design
+    }
 }
