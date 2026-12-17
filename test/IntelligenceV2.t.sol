@@ -5,8 +5,10 @@ import "forge-std/Test.sol";
 import "../contracts/BTCDown.sol";
 import "../contracts/BTCDownVaultV2.sol";
 import "../contracts/adapters/MockLazyPerpAdapter.sol";
+import "../contracts/mocks/MockExitSwap.sol";
 import "../contracts/mocks/MockOracle.sol";
 import "../contracts/mocks/MockUSDC.sol";
+import "../contracts/mocks/MockWBTC.sol";
 
 /// @title Intelligence state machine tests (Foundry)
 /// @notice Pins the opt-in win-in-the-fall / stop-in-the-rise machine
@@ -270,6 +272,50 @@ contract IntelligenceV2Test is Test {
         vault.adjustForDeviation();
         assertFalse(vault.exposureRestorePending());
         assertApproxEqAbs(adapter.shortNotionalUsd(), uint256(vault.navUsd()), 1e12);
+    }
+
+    /// Operator timestamps and the payout token view, never read by a
+    /// test before: lastResizeAt stamps the bootstrap settlement (and
+    /// moves on a resize), lastExposureCutAt is 0 until the first cut,
+    /// stamps that cut, survives a quiet crank and resets on disable
+    /// (the time re-entry clock reads it), and payoutBtc is unset
+    /// until setExitSwap wires the router.
+    function testCarimbosDeResizeECorteEPayoutBtc() public {
+        assertEq(vault.lastResizeAt(), block.timestamp, "bootstrap settle stamps lastResizeAt");
+        assertEq(vault.lastExposureCutAt(), 0, "no cut yet");
+        assertEq(address(vault.payoutBtc()), address(0), "no payout BTC wired");
+
+        _enable();
+        assertEq(vault.lastExposureCutAt(), 0, "enabling is not a cut");
+
+        vm.warp(block.timestamp + 1 days);
+        _refreshPrices(85_500 * PRICE); // -5%: quiet band, no cut
+        vault.crankIntelligence();
+        assertEq(vault.exposureBps(), 10_000);
+        assertEq(vault.lastExposureCutAt(), 0, "quiet crank stamps no cut");
+
+        vm.warp(block.timestamp + 1 days);
+        _refreshPrices(81_000 * PRICE); // -10%: take-profit cut to 0.75
+        vault.crankIntelligence();
+        assertEq(vault.exposureBps(), 7500);
+        assertEq(vault.lastExposureCutAt(), block.timestamp, "cut stamps its second");
+        assertEq(vault.lastResizeAt(), block.timestamp, "cut resize stamps lastResizeAt");
+
+        uint256 cutAt = vault.lastExposureCutAt();
+        vm.warp(block.timestamp + 1 days);
+        _refreshPrices(81_000 * PRICE); // flat: no deeper cut
+        vault.crankIntelligence();
+        assertEq(vault.lastExposureCutAt(), cutAt, "no new cut, stamp holds");
+
+        vault.disableIntelligence();
+        assertEq(vault.lastExposureCutAt(), 0, "disable clears the cut stamp");
+
+        MockWBTC wbtc = new MockWBTC();
+        MockExitSwap swap =
+            new MockExitSwap(address(usdc), address(wbtc), address(btcOracle), address(usdcOracle));
+        vault.setExitSwap(address(swap), address(wbtc));
+        assertEq(address(vault.payoutBtc()), address(wbtc), "payout BTC wired with the router");
+        assertEq(address(vault.exitSwap()), address(swap), "router view agrees");
     }
 
     /// Emergency close ends the cycle; nothing stale survives.
