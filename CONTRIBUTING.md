@@ -1,6 +1,6 @@
 # Contributing to BTCDOWN Inverse
 
-Thanks for helping build the first self-custodied inverse bitcoin token. This is an educational MVP: contributions that make the math clearer, the tests stronger, and the risks more honest are the most valuable ones.
+Thanks for helping build a self-custodied inverse bitcoin token. This is an educational MVP — a design, an emulated venue and simulations, not a deployed product — and it claims no priority over other inverse-token work: contributions that make the math clearer, the tests stronger, and the risks more honest are the most valuable ones.
 
 ## Ground rules
 
