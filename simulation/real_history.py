@@ -29,7 +29,11 @@ This script replays the shipped rules on real history:
   4-week time re-entry at a weekly batch).
 - Costs, all of them that scale with NAV: mint and redemption fee
   10 bps each (deploy default, the contract cap), maker 1.5 bps on
-  every traded delta, plus a stress column at 9.5 bps (taker 4.5 +
+  every traded delta -- including the opening 1x short and the final
+  close of whatever notional is still open at redemption (both were
+  missing until 2026-12-17, before any forward reading; the adapter
+  charges every filled delta, so the engine now does too) -- plus a
+  stress column at 9.5 bps (taker 4.5 +
   5 bps slippage). Fixed costs are excluded and named: gas and the
   unpaid permissionless cranks (they depend on AUM and chain, and if
   nobody cranks the stops do not fire -- the `no_crank` column shows
@@ -133,12 +137,19 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
     """
     nav = 1.0 - MINT_REDEEM_BPS / 10_000
     p0 = prices[0][1]
+    # Opening the 1x short is a traded delta like any other: the
+    # adapter charges it (_chargeFee on every fill), so does this.
+    fees = nav * trade_bps / 10_000
+    nav -= fees
+    trades = 1
     exposure, qty = 1.0, nav / p0
     nav_ref, p_trade, last_resize = nav, p0, p0
     entry = peak = trough = p0
     cut_trough = cut_at = None
-    fees = fund_total = 0.0
-    trades = 0
+    fund_total = 0.0
+    weekly_settles = deviation_cranks = intelligence_cranks = 0
+    intelligence_state_cranks = 0
+    max_leverage = max_adverse = 0.0
     peak_nav, max_dd, min_nav = nav, 0.0, nav
     fi = 0
     fund = sorted(funding)
@@ -153,13 +164,27 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
         nav_ref, p_trade = nav, p
         if nav <= 0:
             return dict(ret=-1.0, max_dd=1.0, trades=trades, fees=fees,
-                        funding=fund_total, dead_at=t_close, min_nav=0.0)
+                        funding=fund_total, dead_at=t_close, min_nav=0.0,
+                        weekly_settles=weekly_settles,
+                        deviation_cranks=deviation_cranks,
+                        intelligence_cranks=intelligence_cranks,
+                        intelligence_state_cranks=intelligence_state_cranks,
+                        max_leverage=max_leverage, max_adverse=max_adverse)
+        # Liquidation distance at this close, before any crank resizes:
+        # effective leverage and the rise since the last resize (the
+        # emulated liquidation boundary is about +81% with no top-up,
+        # docs/CALIBRATION.md). Intra-4h extremes stay invisible.
+        if qty > 0:
+            max_leverage = max(max_leverage, qty * p / nav)
+            max_adverse = max(max_adverse, p / last_resize - 1.0)
         peak_nav = max(peak_nav, nav)
         max_dd = max(max_dd, 1.0 - nav / peak_nav)
         min_nav = min(min_nav, nav)
         weekly = i % STEPS_PER_WEEK == 0
         target = exposure
+        fresh = state_changed = False
         if intelligence and cranks:
+            state_changed = p > peak or p < trough
             peak, trough = max(peak, p), min(trough, p)
             fall = 1.0 - trough / peak
             for rise, exp in ((0.10, 0.50), (0.20, 0.0)):
@@ -181,16 +206,41 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
             if target < exposure:
                 cut_at = i
         deviation = cranks and abs(p - last_resize) / last_resize > BAND
-        if target != exposure or weekly or deviation:
+        # On-chain calls under the simulated cadence (a maker ladder
+        # can add finalize/retry per resize). Intelligence cranks
+        # every 4h here; state_cranks is the subset that moved an
+        # anchor, changed exposure or reset the cycle -- a keeper
+        # who skips exactly the other bars replicates this path, and
+        # one who skips a state bar changes the anchors. The pure
+        # design only transacts when a trigger actually fires.
+        if intelligence and cranks:
+            intelligence_cranks += 1
+            if state_changed or fresh or target != exposure:
+                intelligence_state_cranks += 1
+        if weekly:
+            weekly_settles += 1
+        elif deviation and target == exposure:
+            deviation_cranks += 1
+        # The last bar is the redemption batch: the short closes
+        # directly below, it is not first resized and then closed.
+        if i < len(prices) - 1 and (target != exposure or weekly or deviation):
             delta = target * nav - qty * p
             if abs(delta) > 1e-12:
                 fee = abs(delta) * trade_bps / 10_000
                 fees += fee; nav -= fee; trades += 1
             qty, exposure = target * nav / p, target
             nav_ref, p_trade, last_resize = nav, p, p
+    if qty > 0:  # redemption closes the holder's share of the short
+        fee = qty * prices[-1][1] * trade_bps / 10_000
+        fees += fee; nav -= fee; trades += 1
     nav *= 1.0 - MINT_REDEEM_BPS / 10_000  # redemption fee
     return dict(ret=nav - 1.0, max_dd=max_dd, trades=trades, fees=fees,
-                funding=fund_total, dead_at=None, min_nav=min_nav)
+                funding=fund_total, dead_at=None, min_nav=min_nav,
+                weekly_settles=weekly_settles,
+                deviation_cranks=deviation_cranks,
+                intelligence_cranks=intelligence_cranks,
+                        intelligence_state_cranks=intelligence_state_cranks,
+                max_leverage=max_leverage, max_adverse=max_adverse)
 
 
 VARIANTS = {
@@ -268,6 +318,26 @@ def report(prices, funding):
             print(f"  {name:22} median {statistics.median(rets):+7.1%}  "
                   f"worst {rets[0]:+7.1%}  best {rets[-1]:+7.1%}  "
                   f"positive {pos:.0%}  dead {dead}")
+    print("\n== Liveness and liquidation distance (4h closes only) ==")
+    print("Calls are the simulated cadence (maker ladders can add finalize/retry per "
+          "resize); cranks are unpaid, so this is the incentive gap "
+          "counted. Leverage/adverse are the worst close in any 26-week "
+          "window, before that bar's crank; intra-4h extremes and the "
+          "~+81% emulated liquidation boundary stay as named in "
+          "docs/REAL_HISTORY.md.")
+    every = [r for items in buckets.values() for _, r in items]
+    for name in VARIANTS:
+        calls = [r[name]["weekly_settles"] + r[name]["deviation_cranks"]
+                 + r[name]["intelligence_cranks"] for r in every]
+        print(f"  {name:22} calls/26w median {statistics.median(calls):.0f} "
+              f"(max {max(calls)})  trades median "
+              f"{statistics.median(r[name]['trades'] for r in every):.0f}  "
+              f"worst leverage at a close "
+              f"{max(r[name]['max_leverage'] for r in every):.2f}x  "
+              f"worst rise since resize "
+              f"{max(r[name]['max_adverse'] for r in every):+.1%}  "
+              f"intelligence state cranks median "
+              f"{statistics.median(r[name]['intelligence_state_cranks'] for r in every):.0f}")
     print("\nWindows overlap (weekly step over 26 weeks): counts are not "
           "independent samples. Historical, not a forecast.")
 

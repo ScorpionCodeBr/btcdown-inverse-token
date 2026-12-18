@@ -15,17 +15,21 @@ def bars(prices):
 
 
 def main():
-    # Flat, no funding: only mint+redeem fees (10bps each), no trades pay
-    # (weekly resize delta is zero).
+    # Flat, no funding: mint+redeem (10bps each) plus the opening and
+    # closing traded deltas (1.5bps each) -- both were missing until
+    # 2026-12-17; weekly resize delta is zero, so exactly 2 trades.
     r = run(bars([100] * 100), [])
-    assert abs(r["ret"] - ((1 - 0.001) ** 2 - 1)) < 1e-9, r
+    assert abs(r["ret"] - ((1 - 0.001) ** 2 * (1 - 0.00015) ** 2 - 1)) < 1e-9, r
+    assert r["trades"] == 2 and r["fees"] > 0, r
     # Flat with positive funding: the short RECEIVES it.
     fund = [(2 * STEP_MS, 0.01)]
     r = run(bars([100] * 100), fund)
     assert r["funding"] > 0.009 and r["ret"] > 0.007, r
-    # Steady fall inside one band step: NAV = 2 - P/P0 before fees.
+    # Steady fall inside one band step: NAV = 2 - P/P0 before fees;
+    # the close pays 1.5bps on the shrunken notional, not on NAV.
     r = run(bars([100, 95, 95]), [])
-    assert abs(r["ret"] - ((0.999 * 1.05) * 0.999 - 1)) < 1e-9, r
+    nav0 = 0.999 * (1 - 0.00015)
+    assert abs(r["ret"] - ((nav0 * 1.05 - nav0 * 0.95 * 0.00015) * 0.999 - 1)) < 1e-9, r
     # +100% gap with no crank in between: dead, honestly.
     r = run(bars([100, 200, 200]), [])
     assert r["ret"] == -1.0 and r["dead_at"], r
@@ -39,11 +43,26 @@ def main():
     assert run(v, [], intelligence=True)["ret"] < run(v, [])["ret"]
     # Deviation crank trades intra-week; no-crank does not.
     jump = bars([100, 112] + [112] * 20)
-    assert run(jump, [])["trades"] >= 1 and run(jump, [], cranks=False)["trades"] == 0
+    assert run(jump, [])["trades"] == 3  # open, deviation resize, close
+    assert run(jump, [], cranks=False)["trades"] == 2  # open and close only
     # Stress cost is never better than maker on the same path.
     w = bars([100 + (12 if i % 2 else 0) for i in range(200)])
     assert run(w, [], trade_bps=9.5)["ret"] <= run(w, [])["ret"]
-    print("test_real_history: 8 checks OK (synthetic paths, arithmetic only)")
+    # Liveness counters: the intelligence crank transacts every 4h bar
+    # (anchors move even in the quiet band), the pure design only on
+    # triggers; no-crank never deviation-cranks.
+    flat = bars([100] * 200)
+    r = run(flat, [], intelligence=True)
+    assert r["intelligence_cranks"] == 199 and r["intelligence_state_cranks"] == 0
+    r = run(flat, [])
+    assert r["intelligence_cranks"] == 0 and r["deviation_cranks"] == 0
+    assert r["weekly_settles"] == 4, r
+    assert run(jump, [], cranks=False)["deviation_cranks"] == 0
+    # Liquidation distance is measured before the crank resizes: a
+    # +12% bar shows leverage 1.12/0.88 and adverse +12%, not 1x.
+    r = run(jump, [])
+    assert abs(r["max_adverse"] - 0.12) < 1e-9 and r["max_leverage"] > 1.27, r
+    print("test_real_history: 11 checks OK (synthetic paths, arithmetic only)")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ remains a post-v1.0 limit.
 
 | # | Sub-decision | Adopted |
 |---|---|---|
-| 1 | Intelligence thresholds | stop-only persistent, enabled over the live hedge (`adoptedIntelligenceParams()`) |
+| 1 | Intelligence thresholds | stop-only persistent (`adoptedIntelligenceParams()`); adopted 2026-12-15, but NOT routinely enabled since the 2026-12-17 real-history evidence — see note below |
 | 2 | Deviation band | 10% (1000 bps), deploy default |
 | 3 | Depeg deposit-pause | pause new deposits while q < 0.98, set at deploy |
 | 4 | Default payout asset | stablecoin; BTC via opt-in swap, router unset until a real venue |
@@ -54,6 +54,13 @@ hedge, so it is the runbook step right after the first settlement;
 `disableIntelligence()` restores the pure weekly -1x. Labelled
 honestly: with intelligence on, DOWN is path insurance on a -1x
 core, not a faithful -1x in a rise.
+
+> **2026-12-17 evidence note (does not rewrite the decision above):**
+> replayed on real 2020-2026 history, stop-only can miss the fall
+> (docs/REAL_HISTORY.md). The thresholds stay adopted and shipped,
+> the runbook no longer enables them routinely, and whether to keep
+> them opt-in or redesign the stops is the owner's open, non-blocking
+> call. Thresholds were not re-tuned on the data that judges them.
 
 ## 2. Deviation band — 10%
 

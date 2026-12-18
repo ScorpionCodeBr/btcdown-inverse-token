@@ -45,9 +45,13 @@ Council-adopted parameters set by the script
 (`docs/OWNER_DECISIONS.md`): deviation band 10%, depeg deposit pause
 at q < 0.98, insurance split 25% of fees, stablecoin payout by
 default (opt-in BTC exit swap unset until a real venue exists).
-After the first settlement makes the hedge live, the owner enables
-the adopted intelligence: `enableIntelligence(adoptedIntelligenceParams())`
-(stop-only thresholds; `disableIntelligence()` restores pure -1x).
+The intelligence is NOT enabled as a deploy step. Real-history
+evidence (docs/REAL_HISTORY.md, 2026-12-17) shows the stop-only rules
+can miss the fall the product is judged on, so it ships off and stays
+off unless the owner explicitly decides otherwise on that evidence:
+only then, after the first settlement makes the hedge live,
+`enableIntelligence(adoptedIntelligenceParams())`
+(`disableIntelligence()` restores pure -1x).
 
 ## 2. Weekly cadence (permissionless cranks)
 

@@ -18,7 +18,7 @@ com swap de saída opt-in para BTC.
 **Status: MVP educacional, não auditado. Não faça deploy em mainnet e não
 use dinheiro real.**
 
-**Medido em histórico real (2020–2026, funding liquidado, todos os custos que escalam com o NAV — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** em todas as janelas de 26 semanas em que o BTC caiu pelo menos 20%, o desenho puro terminou positivo líquido (mediana +44,7%, pior +2,7%; 2022: +100,6% com BTC −64,7%). Lateralizado, ele sangra (mediana −11,5% por 26 semanas); na alta perde forte (mediana −41,6%); comprar e segurar pelo histórico inteiro é −97,8%. É instrumento tático de queda, nunca poupança. A inteligência stop-only opcional salva na alta, mas pode perder a queda — desligada por padrão, de propósito.
+**Medido em histórico real (2020–2026, funding liquidado, todos os custos que escalam com o NAV — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** em todas as janelas de 26 semanas em que o BTC caiu pelo menos 20%, o desenho puro terminou positivo líquido (mediana +44,6%, pior +2,6%; 2022: +100,6% com BTC −64,7%). Lateralizado, ele sangra (mediana −11,5% por 26 semanas); na alta perde forte (mediana −41,6%); comprar e segurar pelo histórico inteiro é −97,8%. É instrumento tático de queda, nunca poupança. A inteligência stop-only opcional salva na alta, mas pode perder a queda — desligada por padrão, de propósito.
 
 ## Direção aprovada (2026-12-15) — leia isto primeiro
 
@@ -147,7 +147,7 @@ realizado do short de 1x e o funding acumulado (liquidação preguiçosa), e
 só o delta é negociado, maker primeiro quando o preço sai da banda de
 desvio. O preço do DOWN é o NAV do vault dividido pelo supply. Uma camada
 de inteligência com limiares stop-only adotados por conselho
-(`adoptedIntelligenceParams()`, ativada sobre o hedge vivo) mantém 1x
+(`adoptedIntelligenceParams()`; entregue desativada e desligada por padrão depois da evidência de histórico real acima — ativá-la é ato expresso do dono, nunca passo rotineiro de deploy) manteria 1x
 cheio na queda e estopa na reversão de subida entre lotes — medida em
 `docs/INTELLIGENCE.md`. O vault legado (colateral BTC, 2x, diário) segue
 como esqueleto educacional testado.

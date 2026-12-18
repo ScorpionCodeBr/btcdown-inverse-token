@@ -83,7 +83,8 @@ epochs with user flows between batches, against the same emulated
 venue. The fixture enables it with the simulation's
 `combined_persistent` candidate thresholds supplied explicitly;
 enabling them in a test adopts nothing — the vault ships disabled
-with no default thresholds and pure weekly -1x stays the default
+(council thresholds only as the `adoptedIntelligenceParams()` view,
+nothing enabled) and pure weekly -1x stays the default
 promise. The walk pins composition, not single mechanisms: bootstrap
 pure, enable at US$ 90k, BTC -10% take-profit cut to 0.75 resting on
 the maker ladder while a deposit and a partial redemption queue, the

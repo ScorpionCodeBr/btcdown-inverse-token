@@ -16,8 +16,9 @@ The persistent state machine is implemented in `BTCDownVaultV2`,
 **disabled by default** — while disabled the target is exactly the
 adopted pure weekly -1x and `crankIntelligence` reverts. Enabling is
 owner-only and requires supplying every threshold explicitly
-(`enableIntelligence(IntelligenceParams)`); the vault ships no
-default values, so shipping the mechanism adopts nothing. While
+(`enableIntelligence(IntelligenceParams)`); the council thresholds
+ship as the `adoptedIntelligenceParams()` view, but nothing enables
+them: disabled is the shipped state. While
 enabled: cycle state (entry, peak, trough, reversal-cut trough, last
 cut time) persists across weekly batches, which resize to the
 current target exposure instead of restoring 1x; the permissionless
@@ -41,8 +42,8 @@ time re-entry in `test/AcceptanceIntelligenceV2.t.sol` (see
 > **Real-history verdict (2026-12-17, docs/REAL_HISTORY.md):** replayed
 > on 2020-2026 prices and settled funding, faithful to the shipped
 > vault (this emulation omitted the 10% deviation crank), stop-only
-> saves a median 8 points in rises but can ruin a fall (+6.5% vs
-> +56.7% pure in the 2021-05 crash; worst fall window -18.8%). Pure
+> saves a median 8 points in rises but can ruin a fall (+6.4% vs
+> +56.6% pure in the 2021-05 crash; worst fall window -18.8%). Pure
 > was positive in 100% of fall windows. Opt-in, off by default, stays.
 
 ## Emulation, not evidence
@@ -103,7 +104,7 @@ pure -17.3%/-13.0%/-8.5%, epoch-combined -14.8%/-10.7%/-6.4%).
 
 `BTCDownVaultV2` implements the persistent rules behind
 `enableIntelligence(params)` (owner-only; every threshold explicit,
-none shipped) / `disableIntelligence()` (restores the pure 1x target
+the council set available as `adoptedIntelligenceParams()`) / `disableIntelligence()` (restores the pure 1x target
 and makes the deviation crank due). While disabled the vault is the
 pure weekly -1x and the crank reverts. Two crank paths step the same
 state machine: `crankIntelligence()` resizes synchronously;

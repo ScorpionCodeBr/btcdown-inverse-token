@@ -11,7 +11,7 @@ DOWN is an ERC-20 token that targets -1x the weekly return of BTC. You buy it, h
 
 > **Status: educational MVP, not audited. Do not deploy on mainnet and do not use real money.**
 >
-> **Measured on real history (2020-2026, settled funding, all NAV-scaling costs — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** in every 26-week window where BTC fell at least 20%, the pure design finished net positive (median +44.7%, worst +2.7%; 2022: +100.6% with BTC -64.7%). Sideways it bleeds (median -11.5% per 26 weeks), in rises it loses heavily (median -41.6%), and buy-and-hold over the full history is -97.8%. It is a tactical fall instrument, never a savings asset. The optional stop-only intelligence saves in rises but can miss a fall — off by default, on purpose.
+> **Measured on real history (2020-2026, settled funding, all NAV-scaling costs — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** in every 26-week window where BTC fell at least 20%, the pure design finished net positive (median +44.6%, worst +2.6%; 2022: +100.6% with BTC -64.7%). Sideways it bleeds (median -11.5% per 26 weeks), in rises it loses heavily (median -41.6%), and buy-and-hold over the full history is -97.8%. It is a tactical fall instrument, never a savings asset. The optional stop-only intelligence saves in rises but can miss a fall — off by default, on purpose.
 >
 ## Approved direction (2026-12-15) — read this first
 
@@ -110,7 +110,7 @@ You don't need to know how to trade perps to hold a bearish thesis. And you can 
 
 ## How it works in 1 paragraph
 
-You queue a USDC deposit (or a DOWN redemption) and it settles in the weekly batch at the epoch price; between batches the NAV carries the 1x short's unrealized PnL and accrued funding (lazy settlement), and only the delta is traded, maker-first when the price deviates past the band. The price of DOWN is the vault's NAV divided by the supply. An intelligence layer with council-adopted stop-only thresholds (`adoptedIntelligenceParams()`, enabled over the live hedge) keeps full 1x exposure through a fall and stops out on a rising reversal between batches — measured in docs/INTELLIGENCE.md. The legacy BTC-collateral/2x/daily vault below remains as a tested educational skeleton.
+You queue a USDC deposit (or a DOWN redemption) and it settles in the weekly batch at the epoch price; between batches the NAV carries the 1x short's unrealized PnL and accrued funding (lazy settlement), and only the delta is traded, maker-first when the price deviates past the band. The price of DOWN is the vault's NAV divided by the supply. An intelligence layer with council-adopted stop-only thresholds (`adoptedIntelligenceParams()`; shipped disabled and off by default after the real-history evidence above — enabling it is an explicit owner act, never a routine deploy step) would keep full 1x exposure through a fall and stops out on a rising reversal between batches — measured in docs/INTELLIGENCE.md. The legacy BTC-collateral/2x/daily vault below remains as a tested educational skeleton.
 
 ## Numerical example (legacy model arithmetic)
 

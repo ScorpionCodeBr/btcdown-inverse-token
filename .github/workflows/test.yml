@@ -36,3 +36,6 @@ jobs:
 
       - name: Run simulation
         run: python3 simulation/simulate.py
+
+      - name: Run real-history engine tests
+        run: python3 simulation/test_real_history.py

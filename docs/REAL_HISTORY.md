@@ -31,17 +31,17 @@ forecast. Overlapping windows are not independent samples.
 
 **Does it gain net when BTC falls? The pure design: yes, in every
 window measured.** Rolling 26-week windows where BTC fell ≥20%
-(66 windows, BTC median −40.0%): pure median **+44.7%**, worst
-**+2.7%**, positive **100%**, never dead. Calendar 2022 (BTC −64.7%):
-**+100.6%**. The 2021-11..2022-11 bear (BTC −75.8%): **+167.3%**.
+(66 windows, BTC median −40.0%): pure median **+44.6%**, worst
+**+2.6%**, positive **100%**, never dead. Calendar 2022 (BTC −64.7%):
+**+100.6%**. The 2021-11..2022-11 bear (BTC −75.8%): **+167.2%**.
 2026 to Nov 30 (BTC −33.9%): **+28.7%**.
 
 **Does the stop-only intelligence improve that? In the median fall
 slightly (+47.9%), in the tail it can ruin the trade.** Its worst
 fall window **loses 18.8% while BTC falls ≥20%**; the 2021-05..07
-crash pays **+6.5% instead of +56.7%** pure (rebound stops exit,
+crash pays **+6.4% instead of +56.6%** pure (rebound stops exit,
 re-entry lags the renewed fall); the full bear pays +117.9% instead
-of +167.3%; 2026 pays +13.5% instead of +28.7%. What it buys is real
+of +167.2%; 2026 pays +13.4% instead of +28.7%. What it buys is real
 too: rise windows (164, BTC median +53.3%) lose a median **−33.5%
 instead of −41.6%**, worst −77.0% instead of −84.6%, and the
 2020-03 crash-and-rebound finishes **+4.0% instead of −22.4%**. It
@@ -66,7 +66,7 @@ imply otherwise.
 
 **Crank liveness matters less than feared, except for safety.**
 Weekly-only (`no_crank`) often matches or beats weekly+band on
-return (bear +187.7% vs +167.3% — fewer whipsaw resizes), but it
+return (bear +187.6% vs +167.2% — fewer whipsaw resizes), but it
 carries the full intra-week leverage drift toward the ~+81%
 liquidation boundary and its worst fall window is negative (−1.1%).
 The band is margin defence, not alpha; the stops simply do not fire
@@ -75,6 +75,34 @@ a solved one.
 
 Costs are not the story: the stress column (9.5 bps/delta) moves
 results by roughly 1–3 points. Funding and path shape are the story.
+Correction, 2026-12-17, before any forward reading: the engine was
+not charging the opening 1x delta or the closing delta at redemption,
+although the adapter charges every fill. Both are charged now (and
+the redemption bar no longer resizes before closing); the numbers
+above are the corrected run — they moved by at most a few tenths of
+a point and no verdict changed. The forward engine is this same
+`run`, so the pre-fixed criterion is judged with all NAV-scaling
+costs, as written.
+
+**The unpaid-crank gap, counted.** Per 26 weeks on this history the
+pure design transacts a median 34 times (max 55; weekly settles plus
+deviation cranks that actually fire), weekly-only 26. The intelligence
+as simulated cranks every 4h: median 1,122 calls, of which a median
+114 actually move an anchor, change exposure or reset the cycle — a
+keeper skipping exactly the inert bars replicates the path, one who
+skips a state bar changes the anchors, and nobody is paid either way.
+Maker ladders can add finalize/retry calls per resize. Gas itself is
+a chain price, not evidence here; as labelled sensitivity only, at
+US$ 1 per transaction the naive intelligence cadence costs about
+US$ 1,122 per 26 weeks (112 bps of a US$ 100k vault, 11 bps of US$ 1M)
+against about US$ 34 pure, and at US$ 0.10 a tenth of that. Small
+vaults cannot carry a 4h keeper on an expensive chain; the pure
+design barely notices. **Liquidation distance at closes:** the worst
+4h close in any window, before that bar's crank, was 1.40x effective
+leverage / +16.6% since the last resize with the band cranked, and
+1.90x / +31.0% weekly-only — both far from the ~+81% emulated
+liquidation boundary, at closes. Intra-4h extremes, gaps and a real
+venue's margin rules remain invisible here and are not claimed.
 
 ## Forward measurement (calendar time, not backtest)
 
