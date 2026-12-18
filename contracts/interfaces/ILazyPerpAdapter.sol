@@ -7,7 +7,8 @@ pragma solidity ^0.8.20;
 ///         short target, weekly batching, lazy settlement, maker execution
 ///         by deviation, notional reconciliation). The NAV identity is
 ///         `navUsd = collateralUsd + unrealizedPnlUsd + accruedFundingUsd
-///         - pendingFeesUsd`, the four terms are disjoint buckets, and every
+///         - pendingFeesUsd - insuranceFundUsd` (the insurance earmark is
+///         the vault's, not a venue bucket), the terms are disjoint, and every
 ///         venue event moves value between buckets exactly once — a bucket
 ///         move never changes the NAV. There is no settlePnl/settleFunding
 ///         on the pricing path: pricing reads the buckets, it never forces
@@ -15,7 +16,8 @@ pragma solidity ^0.8.20;
 /// @dev USD values with 18 decimals; prices with 8 decimals (Chainlink
 ///      standard); BTC size with 18 decimals. The legacy `IPerpAdapter`
 ///      (settle everything in wBTC on every operation, 2x target) stays as
-///      the Phase 1 skeleton until the redesigned vault replaces it; where
+///      the Phase 1 skeleton, kept as tested history now that BTCDownVaultV2
+///      implements this interface; where
 ///      the two conflict, this interface wins for Phase 2 work. No mainnet,
 ///      no real money.
 interface ILazyPerpAdapter {

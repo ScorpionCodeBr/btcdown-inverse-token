@@ -3,7 +3,7 @@ pragma solidity ^0.8.20;
 
 /// @title IExitSwap — opt-in stablecoin -> BTC exit swap (REDESIGN §5)
 /// @notice The vault's default payout stays the dollar collateral; the
-///         default payout asset is still the owner's open sub-decision.
+///         that default is the adopted decision (docs/OWNER_DECISIONS.md).
 ///         A redeemer who wants BTC opts in per claim and bears the
 ///         swap cost: the router pulls exactly `collateralIn` (6-decimal
 ///         stablecoin units) from the caller and sends BTC (8-decimal

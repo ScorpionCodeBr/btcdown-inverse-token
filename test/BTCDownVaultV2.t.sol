@@ -5,6 +5,7 @@ import "forge-std/Test.sol";
 import "../contracts/BTCDown.sol";
 import "../contracts/BTCDownVaultV2.sol";
 import "../contracts/adapters/MockLazyPerpAdapter.sol";
+import "../contracts/interfaces/IOracle.sol";
 import "../contracts/mocks/MockOracle.sol";
 import "../contracts/mocks/MockUSDC.sol";
 
@@ -464,6 +465,14 @@ contract BTCDownVaultV2Test is Test {
         new BTCDownVaultV2(address(usdc), address(down), address(o), address(o), 1 hours, 11, 100 * USD, 1000, 100, 10 * USD, 500);
         vm.expectRevert(BTCDownVaultV2.AdapterAlreadySet.selector);
         vault.setAdapter(address(adapter));
+        // Either oracle answering in other than 8 decimals reverts:
+        // prices are read as 1e8-scaled, so a miswired feed must fail
+        // at deployment, not misprice by orders of magnitude.
+        OraculoV2DecimaisErrados wrong = new OraculoV2DecimaisErrados();
+        vm.expectRevert(BTCDownVaultV2.WrongDecimals.selector);
+        new BTCDownVaultV2(address(usdc), address(down), address(wrong), address(o), 1 hours, 0, 100 * USD, 1000, 100, 10 * USD, 500);
+        vm.expectRevert(BTCDownVaultV2.WrongDecimals.selector);
+        new BTCDownVaultV2(address(usdc), address(down), address(o), address(wrong), 1 hours, 0, 100 * USD, 1000, 100, 10 * USD, 500);
     }
 
     /// Fee path: 0.1% mint fee stays in the vault, so 90,000 mints
@@ -677,5 +686,21 @@ contract BTCDownVaultV2Test is Test {
         assertEq(down2.balanceOf(alice), 900 * USD);
         assertEq(bare.navUsd(), int256(90_000 * USD));
         assertEq(adapter2.shortNotionalUsd(), 90_000 * USD);
+    }
+}
+
+/// @notice Oracle answering with 18 decimals: the V2 vault must reject
+///         it in either oracle slot, not read its price as 1e8-scaled.
+contract OraculoV2DecimaisErrados is IOracle {
+    function getPrice() external view returns (uint256 price, uint256 updatedAt) {
+        return (90_000 * 1e18, block.timestamp);
+    }
+
+    function decimals() external pure returns (uint8) {
+        return 18;
+    }
+
+    function isFresh(uint256) external pure returns (bool) {
+        return true;
     }
 }

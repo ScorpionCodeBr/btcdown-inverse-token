@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+// =====================================================================
+// LEGACY / SUPERSEDED — interface of the Phase 1 design, not the
+// current product. On 2026-12-15 the author adopted USDC
+// collateral, a 1x short, weekly batched rebalancing and lazy
+// settlement: contracts/BTCDownVaultV2.sol speaking to
+// contracts/interfaces/ILazyPerpAdapter.sol. This interface instead
+// promises settlement in wBTC on every operation for the legacy
+// wBTC / 2x / daily vault (contracts/BTCDownVault.sol). It stays as
+// history and because the legacy vault, its mock and their tests
+// still compile and run against it. Do not implement a new adapter
+// against this interface as product work: a real adapter for V2 is
+// different work, against ILazyPerpAdapter, and a post-v1.0 limit
+// that needs an express decision by the author — no mainnet, no
+// real money. Where the two interfaces conflict, ILazyPerpAdapter
+// wins.
+// =====================================================================
+
 /// @title IPerpAdapter — pluggable interface for the perpetual short position
 /// @notice The vault does NOT depend on any specific perp. Any adapter that
 ///         implements this interface can be plugged in (GMX v2, Hyperliquid,

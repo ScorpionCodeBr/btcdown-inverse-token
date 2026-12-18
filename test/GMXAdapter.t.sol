@@ -5,7 +5,8 @@ import "forge-std/Test.sol";
 import "../contracts/adapters/GMXAdapter.sol";
 
 /// @title GMXAdapter stub tests (Foundry)
-/// @notice The GMXAdapter is a stub (Phase 2): every function reverts
+/// @notice The GMXAdapter is a legacy Phase 1 stub (superseded;
+///         the adopted V2 design uses ILazyPerpAdapter): every function reverts
 ///         `NotImplemented`, so a vault wired to it by mistake fails loudly
 ///         instead of silently misbehaving. These tests pin that fail-closed
 ///         behaviour — if a future edit makes any stub function return a

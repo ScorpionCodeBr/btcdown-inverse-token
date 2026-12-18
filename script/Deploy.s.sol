@@ -7,7 +7,15 @@ import "../contracts/BTCDown.sol";
 import "../contracts/BTCDownVault.sol";
 import "../contracts/adapters/MockPerpAdapter.sol";
 
-/// @title Deploy of BTCDOWN Inverse (MVP / testnet)
+// LEGACY / SUPERSEDED -- this deploys the Phase 1 design, NOT the product.
+// The design adopted on 2026-12-15 is USDC collateral, a 1x short and
+// weekly batching (BTCDownVaultV2); its deploy script is DeployV2.s.sol
+// and its runbook is docs/RUNBOOK_V2.md. This script stays only because
+// test/Deploy.t.sol exercises the legacy skeleton end to end. Do not run
+// it to try the current design, and never with real money or on mainnet
+// without a separate express decision by the author.
+
+/// @title Deploy of BTCDOWN Inverse (LEGACY Phase 1 MVP / testnet)
 /// @notice DO NOT RUN ON MAINNET. This script is for testnet/local.
 ///         Parameters via environment variables:
 ///           WBTC          address of wBTC/tBTC on the network (required)

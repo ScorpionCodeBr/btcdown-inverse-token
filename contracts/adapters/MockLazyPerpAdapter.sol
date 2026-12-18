@@ -34,8 +34,8 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 ///      `setTakerSlippageBps`. Maker/taker fees (starting parameters
 ///      1.5/4.5 bps, the simulation cost model — not a venue quote) enter
 ///      the pending-fees bucket, so the NAV falls by exactly the fee.
-///      The vault does not call the ladder yet: wiring it in needs the
-///      async two-phase batch release, which remains. No fee is charged
+///      The vault calls this ladder from the async two-phase batch
+///      release and the deviation crank. No fee is charged
 ///      on the synchronous resize; tests inject fees through
 ///      `addPendingFee`. Maintenance margin is a flat bps of the actual
 ///      notional, only to give `availableMarginUsd` a stated meaning.

@@ -5,6 +5,21 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "../interfaces/IPerpAdapter.sol";
 
+// =====================================================================
+// LEGACY / SUPERSEDED — test mock of the Phase 1 design, not of the
+// current product. On 2026-12-15 the author adopted USDC
+// collateral, a 1x short, weekly batched rebalancing and lazy
+// settlement: contracts/BTCDownVaultV2.sol, whose tests use
+// contracts/adapters/MockLazyPerpAdapter.sol. This mock implements
+// the legacy IPerpAdapter (wBTC settlement, 2x target, daily vault)
+// and stays because the legacy vault's tests still run against it
+// (test/BTCDownVault.t.sol, test/Deploy.t.sol; the fork test is
+// skipped without an RPC URL). Do not wire it into V2 work or read
+// its synchronous, settle-everything behavior as the adopted
+// design. No mainnet and no real money without a separate, express
+// decision by the author.
+// =====================================================================
+
 /// @title MockPerpAdapter — simulated perp for vault tests
 /// @notice Keeps a virtual short: `adjustShort` sets the notional and zeroes
 ///         the PnL (the entry becomes the current price), as happens when

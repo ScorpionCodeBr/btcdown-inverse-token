@@ -22,7 +22,7 @@ import "./libraries/VaultFlowsLib.sol";
 ///         on 2026-12-15. One NAV identity, computed one way, for pricing,
 ///         the short target and reporting:
 ///         `navUsd = cashUsd + marginUsd + unrealizedPnlUsd
-///                  + accruedFundingUsd - pendingFeesUsd`
+///                  + accruedFundingUsd - pendingFeesUsd - insuranceFundUsd`
 ///         where cash is the vault's stablecoin balance marked at the
 ///         depeg price q, excluding queued escrow and reserved payouts
 ///         (queued collateral is not NAV; queued DOWN stays in supply until
@@ -490,6 +490,14 @@ contract BTCDownVaultV2 is Ownable, ReentrancyGuard {
         // Exactly 6 decimals, so a wrong token cannot be wired in by
         // mistake (REDESIGN §1); the legacy 8-decimal check does not carry.
         if (IERC20Metadata(collateral_).decimals() != 6) revert WrongDecimals();
+        // Both oracles must answer in 8 decimals: every price below is
+        // read as 1e8-scaled, so an 18- or 6-decimal feed wired in by
+        // mistake would misprice by orders of magnitude instead of
+        // failing. ChainlinkOracle already enforces this on its feed;
+        // the vault does not trust the implementation to have done so.
+        if (IOracle(btcOracle_).decimals() != 8 || IOracle(collateralOracle_).decimals() != 8) {
+            revert WrongDecimals();
+        }
         if (feeBps_ > MAX_FEE_BPS) revert FeeTooHigh();
         if (deviationBandBps_ == 0 || deviationBandBps_ >= BPS) revert InvalidDeviationBand();
         collateral = IERC20(collateral_);

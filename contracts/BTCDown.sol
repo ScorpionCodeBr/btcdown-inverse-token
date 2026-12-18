@@ -7,7 +7,8 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 /// @title BTCDown (DOWN) — ERC-20 token inverse to bitcoin
 /// @notice Elastic supply: only the vault can mint and burn.
 ///         1 DOWN is worth, as an initial reference, US$ 100 when BTC is at
-///         US$ 90,000. The real price is vault NAV / supply (see BTCDownVault).
+///         US$ 90,000. The real price is vault NAV / supply (see BTCDownVaultV2, the adopted
+///         USDC/1x/weekly design; BTCDownVault is the legacy Phase 1).
 ///         This token is NOT a stablecoin and does NOT promise returns: it rises
 ///         when BTC falls and falls (possibly to zero) when BTC rises.
 ///         Educational MVP, not audited. Do not use with real money.

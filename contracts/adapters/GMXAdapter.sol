@@ -3,6 +3,27 @@ pragma solidity ^0.8.20;
 
 import "../interfaces/IPerpAdapter.sol";
 
+// =====================================================================
+// LEGACY / SUPERSEDED STUB — do not pick up these TODOs as the
+// current queue. TODOs 1-11 below were written for the legacy
+// Phase 1 interface (IPerpAdapter: wBTC collateral, 2x short, daily
+// rebalancing, PnL and funding settled in wBTC on every operation —
+// hence, e.g., TODO 11's USDC-to-wBTC swap). On 2026-12-15 the
+// author adopted a different design: USDC collateral, a 1x short,
+// weekly batched rebalancing and lazy settlement, implemented in
+// contracts/BTCDownVaultV2.sol against
+// contracts/interfaces/ILazyPerpAdapter.sol. The TODOs below do NOT
+// transfer automatically to ILazyPerpAdapter: some underlying venue
+// problems recur in another shape (async execution, reconciliation,
+// funding), others disappear with USDC collateral and lazy
+// settlement, and each would have to be re-derived against the V2
+// interface. A real venue adapter for V2 is separate, post-v1.0
+// work that needs an express decision by the author — no mainnet,
+// no real money. This stub stays as history and a record of the
+// venue problems found; test/GMXAdapter.t.sol still pins that every
+// function reverts (fail-closed).
+// =====================================================================
+
 /// @title GMXAdapter — STUB (not implemented)
 /// @notice TODO: implement the real GMX v2 integration before any
 ///         use outside tests. This contract exists only to pin down the

@@ -11,6 +11,24 @@ import "./BTCDown.sol";
 import "./interfaces/IOracle.sol";
 import "./interfaces/IPerpAdapter.sol";
 
+// =====================================================================
+// LEGACY / SUPERSEDED — this is NOT the current product.
+// On 2026-12-15 the author adopted the credible package: USDC
+// collateral, a 1x short, weekly batched rebalancing and lazy
+// settlement. That design lives in contracts/BTCDownVaultV2.sol
+// (with contracts/interfaces/ILazyPerpAdapter.sol); start there.
+// This file is the Phase 1 design it replaced — wBTC collateral, a
+// 2x short, daily rebalancing, redemption always in BTC — kept as
+// history and as a tested reference skeleton. Its tests still run
+// in the suite (test/BTCDownVault.t.sol and test/Deploy.t.sol; the
+// fork test is skipped without an RPC URL), so do not delete or
+// silently break it, but do not build new product work on it and do
+// not treat its gaps or TODOs as the current queue. The technical
+// description below documents the legacy design as built, not the
+// adopted one. No mainnet and no real money without a separate,
+// express decision by the author.
+// =====================================================================
+
 /// @title BTCDownVault — vault of the bitcoin inverse token (-1x daily)
 /// @notice HOW IT WORKS (summary; the detail is in WHITEPAPER.md):
 ///         The user deposits wBTC and receives DOWN. Only 8-decimal

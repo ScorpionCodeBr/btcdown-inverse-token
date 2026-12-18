@@ -1,16 +1,252 @@
 # Architecture — BTCDOWN Inverse
 
-> **Approved direction (2026-12-15):** USDC collateral, 1x short target,
-> weekly batching, lazy settlement, maker execution by deviation and
-> notional reconciliation. This document describes the legacy MVP
-> (BTC collateral, 2x short, full settlement on every operation), which is
-> superseded as a product design. The adopted design is implemented
-> (`BTCDownVaultV2` plus `contracts/libraries/`, emulated venue;
-> docs/REDESIGN_USDC_1X.md, docs/RUNBOOK_V2.md, evidence in
-> docs/REAL_HISTORY.md) — this file is not its architecture doc, and
-> that gap is stated rather than papered over.
+> **Adopted design (2026-12-15), described first below:** dollar-stablecoin
+> (USDC) collateral, a 1x short target, weekly batched mint/redemption,
+> lazy settlement, maker execution by deviation and a notional
+> reconciliation gate. It is implemented as `BTCDownVaultV2` plus
+> `contracts/libraries/`, against an **emulated** venue only. The legacy
+> Phase 1 MVP (wBTC collateral, 2x short, full settlement on every
+> operation) is superseded as a product design and kept, clearly labelled,
+> at the end of this file. Companion docs: `docs/REDESIGN_USDC_1X.md`,
+> `docs/WEEKLY_BATCH.md`, `docs/LAZY_SETTLEMENT.md`,
+> `docs/MAKER_EXECUTION.md`, `docs/RECONCILIATION_GATE.md`,
+> `docs/RUNBOOK_V2.md`; evidence in `docs/REAL_HISTORY.md`. Where a doc
+> and the code disagree, the code is what this file describes.
 
-## Overview
+## Phase 2 (adopted): USDC collateral, 1x short, weekly batch
+
+DOWN is an elastic-supply ERC-20 whose price is vault NAV divided by
+supply. The vault holds 6-decimal dollar-stablecoin collateral and targets
+a perpetual short whose notional equals the NAV (1x), so between resets
+the model NAV is `nav0 * (2 - P/P0)` before funding, fees and depeg
+marking. A pure `1/P` price cannot be backed with finite collateral and
+is not promised; no return is promised either. The volatility decay of a
+reset -1x product remains — the package removes execution bleed, not
+decay. There is no mainnet deployment, no real money, no real venue
+adapter and no independent audit.
+
+```
+                 BTC/USD oracle (8 dec) ----+
+                 stablecoin mark q (8 dec) --+--> gates / pricing
+                                             |
+User --queueDeposit (stablecoin escrow)-->  v
+User --queueRedemption (DOWN escrow)----> BTCDownVaultV2 ---- mint/burn ----> DOWN (ERC-20)
+                                             |   ^
+        claim: stablecoin (default) <--------+   |
+        claimInBtc: opt-in exit swap <--- IExitSwap (unset until wired)
+                                             |
+                          delta resize only  v
+                                     ILazyPerpAdapter
+                                     (emulated venue today:
+                                      MockLazyPerpAdapter)
+                                     buckets: margin, unrealized PnL,
+                                     accrued funding, pending fees
+```
+
+Anyone may crank settlement and adjustments; the owner only wires the
+adapter/exit swap once, sets the insurance split and depeg threshold,
+enables/disables the opt-in intelligence, and closes/resumes the hedge in
+an emergency.
+
+### Contracts (Phase 2)
+
+| Contract | Role |
+|---|---|
+| `contracts/BTCDown.sol` | ERC-20 DOWN. Only the vault set once by `setVault` (then locked) can mint and burn. |
+| `contracts/BTCDownVaultV2.sol` | The vault: types, state, events/errors, owner and reentrancy gates, and the external ABI. Subsystems live in external libraries, delegatecalled over one `State` storage struct, so the runtime fits EIP-170. |
+| `contracts/libraries/VaultAccountingLib.sol` | Epoch clock, cash, the single NAV identity, DOWN price, target notional, drift/leverage reads, insurance, depeg pause, cash/margin rebalancing. |
+| `contracts/libraries/VaultGateLib.sol` | Reconciliation-gate measurement (`gateState()`), the pricing snapshot, drift, bucket-sum and PnL cross-checks. |
+| `contracts/libraries/VaultSettlementLib.sol` | Weekly batch settlement: synchronous `settleEpoch`, async maker-ladder begin/finalize/retry, restatement, terminal epochs, applying flows. |
+| `contracts/libraries/VaultCrankLib.sol` | Intra-epoch deviation crank and intelligence resize cranks (sync and async), emergency close. One owner of the resize at a time. |
+| `contracts/libraries/VaultIntelligenceLib.sol` | Opt-in exposure state machine (off by default; see below) and its adopted stop-only parameters. |
+| `contracts/libraries/VaultFlowsLib.sol` | Queue, cancel, claim (stablecoin or opt-in BTC), previews and exit-swap quote. |
+| `contracts/interfaces/ILazyPerpAdapter.sol` | Lazy-settlement venue interface: bucket reads, actual notional/size/entry, delta-only `resizeShort`, `placeMakerResize`/`advanceExecution`, margin deposit/withdraw, `closeAll`. |
+| `contracts/interfaces/IExitSwap.sol` | Opt-in stablecoin-to-BTC exit swap: `quoteBtcOut`, `swapExactIn` under the redeemer's `minBtcOut`. No venue is chosen by the interface. |
+| `contracts/interfaces/IOracle.sol` | 8-decimal price with update time and freshness. The vault takes two instances: BTC/USD and the collateral mark q. |
+| `contracts/ChainlinkOracle.sol` | `IOracle` adapter over an 8-decimal feed, rejecting non-positive/incomplete rounds and, on an L2, a down or recently recovered sequencer (3,600-second grace). Available to wire; the deploy script takes oracle addresses from the environment and otherwise uses mocks. |
+| `contracts/adapters/MockLazyPerpAdapter.sol` | The emulated venue: disjoint buckets, delta-only resizes, the maker ladder, operator-only test hooks. Emulation, not a venue quote. |
+| `contracts/mocks/MockUSDC.sol`, `MockExitSwap.sol`, `MockOracle.sol` | 6-decimal fake stablecoin; emulated exit swap with a flat, test-set impact haircut; controllable oracle. Tests only. |
+
+### Parameters, as the code has them
+
+Hard constants in `BTCDownVaultV2`: `EPOCH_LENGTH = 7 days`,
+`MAX_PRICE_AGE = 1 hours`, `MAX_DIVERGENCE_BPS = 100` (1%),
+`MAX_FEE_BPS = 10` (0.10%; the constructor enforces only this ceiling, no
+floor), `RESTATEMENT_GRACE = 24 hours`. Collateral must have exactly 6
+decimals; the deviation band must be non-zero and below 10,000 bps.
+Cutoff, fee, initial DOWN price, cash buffer, drift band, dust and
+deviation band are immutable constructor parameters. The deploy-script
+defaults (`script/DeployV2.s.sol`, all overridable by environment) are:
+cutoff 1 hour before epoch end, fee 10 bps each way, initial DOWN price
+US$ 100, cash buffer 1,000 bps (10% of NAV), drift band 100 bps, dust
+US$ 10, deviation band 1,000 bps (10%), depeg deposit-pause at
+q < 0.98, insurance split 2,500 bps (25% of fees), emulated maintenance
+500 bps. The depeg threshold and insurance split are set by the deploy
+script after construction; a bare constructor leaves both at 0
+(disabled/unwired), which is a wiring state, not a design choice.
+Sub-decision record: `docs/OWNER_DECISIONS.md`.
+
+### Weekly epochs, escrow and cutoff
+
+Epochs run back to back from the deployment anchor, 7 days each, and
+settle strictly in order. `queueDeposit` escrows stablecoin;
+`queueRedemption` escrows DOWN, which stays in total supply — its owner
+keeps the price exposure — until burned at settlement. Queued collateral
+is never NAV. A request submitted at or after the cutoff
+(`epochEnd - cutoffSeconds`) automatically belongs to the next epoch and
+is never priced in the closing one; cancellation is possible only before
+the cutoff, after which a request is firm. New deposit queueing pauses
+while a wired depeg threshold is breached or q cannot be verified fresh,
+and after a restated (off-target) batch until an in-band resize;
+redemption queueing never pauses on either.
+
+### NAV and lazy buckets
+
+One identity, computed one way, for pricing, the short target and
+reporting (`VaultAccountingLib.navUsdInternal`):
+
+```
+navUsd = cashUsd + marginUsd + unrealizedPnlUsd + accruedFundingUsd
+         - pendingFeesUsd - insuranceFundUsd
+```
+
+Cash is the vault's stablecoin balance marked at q, excluding queued
+escrow and reserved claim payouts (signed: a reserve can temporarily
+exceed the balance, and clamping would overstate NAV). The venue buckets
+are disjoint: margin, unrealized PnL at the venue mark, funding accrued
+since the credit watermark, and fees owed but not yet deducted. A venue
+event moves value between buckets exactly once, so a bucket move never
+changes NAV. Pricing reads the buckets; it never forces a realization,
+swap or transfer just to know the price — there is no
+`settlePnl`/`settleFunding` on the Phase 2 pricing path. Resizes trade
+only the delta from the venue's *actual* notional, never close/reopen: an
+increase re-weights the entry and realizes nothing, a decrease realizes
+the closed fraction pro-rata into margin. A dust delta is
+success-with-no-order. `navUsd()` is a reporting read without freshness
+checks; settlement enforces them before pricing anything. After flows,
+cash is rebalanced toward reserved payouts plus the cash buffer plus the
+insurance earmark, drawing only on available (withdrawable) margin and
+reverting rather than under-reserving claims.
+
+### Pricing snapshot and reconciliation gate
+
+Nothing prices through a bad read (`VaultGateLib`). The snapshot requires:
+fresh (at most 1 hour old, not future-dated) BTC oracle, collateral q and
+venue mark; venue mark within 1% (`MAX_DIVERGENCE_BPS`) of the BTC oracle
+— beyond that, pricing reverts with `PriceDivergence`; note this is
+mark-versus-oracle, as Phase 2 wires one BTC oracle, not the legacy dual
+oracle; no pending resize order (pending is not filled), and an order the
+vault never placed is a mismatch (`UnknownOrder`); the venue margin
+bucket agreeing with its independent collateral-balance read; and
+reported unrealized PnL agreeing with `size * (entry - mark)`. Both
+agreement tolerances are the larger of US$ 1 and 1 bp of NAV — rounding
+room, not disagreement room. Release additionally requires the actual
+notional within `max(driftBandBps * target / 10,000, dustUsd)` of target.
+`gateState()` exposes every measured value without reverting, so any
+holder can reproduce the verdict. If drift stays outside the band,
+`restateEpoch` releases the batch at its struck price only after the
+24-hour grace, pauses new deposit queueing until an in-band resize, and
+never passes an accounting mismatch.
+
+### Settlement, maker/taker execution and claims
+
+Two paths share one pricing core. `settleEpoch` is synchronous (the
+mock's immediate fill). The async path prices and applies flows in
+`beginEpochSettlement`, places the delta on the maker ladder, and keeps
+claims locked until `finalizeEpochSettlement` reconciles the venue's
+actual notional in band; a ladder that ends unfilled is retried
+permissionlessly (`retryEpochResize`), re-targeted at the then-current
+NAV, and later epochs cannot price ahead of an unreleased batch. On the
+emulated venue the ladder rests post-only on the non-crossing side,
+reprices toward the mark (offset halving, never crossing) via the
+permissionless `advanceExecution` crank, escalates to taker under a
+slippage cap at the trigger deadline, and cancels on a stale mark; its
+starting parameters in `MockLazyPerpAdapter` (2 bps offset, 15/30-minute
+batch/deviation rests, 1/2-hour escalations, 10 bps slippage cap,
+1.5/4.5 bps maker/taker fees into the pending-fees bucket) are simulation
+parameters, not venue quotes, and the synchronous mock resize charges no
+fee. The batch price is NAV/supply (the initial price for an empty vault),
+with the mint/redemption fee applied per flow; price and q are struck
+once, so claims are never repriced at claim time. A terminal epoch
+(NAV at or below zero with holders, or negative) mints nothing, refunds
+deposits in full and closes the short best-effort.
+
+`claim(epoch)` pays minted DOWN and/or the stablecoin payout — the
+default payout asset — and unclaimed amounts do not expire into the
+vault. `claimInBtc(epoch, minBtcOut)` is a per-claim opt-in through a
+router wired once by the owner (unset until a real venue exists, so
+payouts are stablecoin-only today): the redeemer bears the swap cost, and
+the vault measures the recipient's actual BTC balance delta and the exact
+collateral pulled, clearing the allowance, so a lying or under-delivering
+router cannot consume a claim.
+
+### Deviation crank, intelligence, insurance, emergency
+
+Between batches, if BTC has moved strictly more than the deviation band
+from the last resize reference, anyone may resize only the delta back to
+target (`adjustForDeviation`, or the async ladder pair). Queued flows are
+not settled and the epoch clock does not move: this bounds leverage drift
+without creating a faster exit lane. A priced-but-unreleased batch, a
+pending deviation ladder and a pending intelligence ladder each block the
+others — one owner of the resize at a time.
+
+The win-in-the-fall / stop-in-the-rise intelligence is an **opt-in
+exposure state machine, disabled by default**; while disabled the target
+is exactly the pure weekly -1x, and it is not enabled routinely (the
+2026-12-17 real-history evidence shows the stops can miss the fall;
+`docs/REAL_HISTORY.md`, `docs/OWNER_DECISIONS.md` #1). Enabling is
+owner-only, over a live hedge, with every threshold passed explicitly.
+The shipped stop-only parameters (`adoptedIntelligenceParams()`) cut
+nothing on take-profit falls, cut exposure to 50%/0 on adverse rises of
+10%/20% from cycle entry and on rebounds of 7.5%/15% from the trough
+after a fall of at least 10%, restore the take-profit level on a trough 2% below the reversal-cut trough, and re-enter by
+time after 4 weeks at a weekly batch. Cycle state exists only at cranked
+prices and persists across batches, which then resize to the current
+exposure instead of restoring 1x. With it on, DOWN is path insurance on a
+-1x core, not a faithful -1x in a rise.
+
+The insurance fund is an earmark in collateral units, held as vault cash,
+marked at q and excluded from NAV: funded by the wired share of fees and
+by anyone's `depositInsurance`, withdrawable by the owner only up to the
+earmark and free cash, so holder money cannot leave through that path.
+`emergencyClose` (owner) closes the short without reconciliation gates;
+settlement then prices at the unhedged NAV and targets a zero short until
+`resumeHedge`, and nothing reopens by itself.
+
+### Cranks are unpaid, and other honest limits
+
+- **Liveness is an assumption, not a mechanism.** Settlement, deviation,
+  ladder advance/finalize/retry and intelligence calls are all
+  permissionless and none is paid. If nobody calls, the pure design
+  degrades to weekly-only and the intelligence never fires. Options are
+  measured, none adopted, in `docs/CRANK_INCENTIVES.md`.
+- The venue is emulated. No real adapter, venue choice, margin-custody or
+  bridge path, liquidation engine, testnet or mainnet deployment, real
+  money, launch caps, or independent audit exists; each needs its own
+  express decision by the author. Mock fills, fees, maintenance and exit
+  impact are labelled starting parameters.
+- Phase 2 reads one BTC oracle plus the venue mark (1% divergence gate)
+  and q; the vault constructor reverts `WrongDecimals` unless both
+  oracles answer in 8 decimals. No TWAP, no second BTC source.
+- Weekly batching means entry and exit wait for the batch; the deviation
+  crank defends margin intra-week only if somebody cranks it.
+- Forward readings are calendar time and are never anticipated;
+  thresholds are not re-tuned on the data that judges them.
+
+---
+
+## Phase 1 legacy (superseded, kept for history)
+
+Everything below describes the original MVP — wBTC collateral, 2x short,
+full settlement on every operation, redemption always in BTC. It is not
+the adopted design, its contracts (`BTCDownVault`, `IPerpAdapter` and
+their mocks/stubs) are not the Phase 2 path, and its numbers and
+deferred-decision notes are historical. It is preserved because the
+failure modes it documents (unsettled PnL, funding leakage between
+holders, breaker anchoring) are what the lazy buckets, batching and gate
+above were designed against.
+
+### Overview
 
 The system has 4 parts: the DOWN token, the vault, the oracle and the perp adapter.
 The vault is the only one that can mint and burn DOWN. The adapter is pluggable: the
@@ -26,7 +262,7 @@ User --deposits wBTC--> Vault --minting--> DOWN (ERC-20)
    Chainlink/Pyth BTC/USD oracle --> Vault (price, rebalancing)
 ```
 
-## Contracts
+### Contracts
 
 | Contract | Role |
 |---|---|
@@ -40,7 +276,7 @@ User --deposits wBTC--> Vault --minting--> DOWN (ERC-20)
 | `contracts/mocks/MockOracle.sol` | Controllable oracle for tests. |
 | `contracts/mocks/MockWBTC.sol` | Fake wBTC, 8 decimals, for tests. |
 
-## Flows
+### Flows
 
 **Mint (deposit).** The user approves wBTC and calls `deposit(amount)`. The vault
 (1) settles the PnL and funding up to the current price (`_settle`: records the live NAV
@@ -76,7 +312,7 @@ and the next rebalance or close sends it to the fund — without
 that, the next depositor would capture that value for free by minting at a
 fixed US$ 100.
 
-## Why settle on every deposit/redeem
+### Why settle on every deposit/redeem
 
 Without settlement, a deposit made after the price moved would be added
 to the old NAV on the wrong basis and the NAV would be distorted. After settlement
@@ -84,7 +320,7 @@ the factor (2 - P/P0) is 1, so adding or subtracting the USD value is exact.
 The same applies to total redemption: the live NAV is captured before the burn,
 because after burning everything the supply is zero.
 
-## Why settle the PnL in wBTC (`settlePnl`)
+### Why settle the PnL in wBTC (`settlePnl`)
 
 The NAV from the formula already includes the short's profit or loss, but the
 vault's wBTC balance only tracks the NAV if the PnL is actually settled in wBTC.
@@ -102,7 +338,7 @@ close) also settles the PnL before zeroing the position, at the current price.
 The vault approves the adapter in the constructor for the loss withdrawal; the
 adapter is immutable and chosen at deploy.
 
-## Why settle funding on every deposit/redeem
+### Why settle funding on every deposit/redeem
 
 Perp funding accrues continuously between operations, but only enters the
 NAV when it is settled in wBTC (`settleFunding`). If deposit and redeem
@@ -131,14 +367,14 @@ Between operations, the NAV read (`currentNavUsd`) still doesn't include the fun
 accrued since the last operation — it only enters when the next operation
 settles it.
 
-## Scale and precision
+### Scale and precision
 
 Oracle price: 8 decimals. Internal USD and DOWN price: 18 decimals.
 wBTC: 8 decimals — enforced by the vault constructor (`WrongDecimals`),
 which rejects a collateral token or either oracle with other decimals.
 Initial DOWN reference price: US$ 100.
 
-## Security (MVP)
+### Security (MVP)
 
 Pausable (deposits, redemptions and rebalancing lock on pause),
 ReentrancyGuard, Ownable, SafeERC20, checks-effects-interactions on redemption
@@ -223,7 +459,7 @@ and reopens the short. Before the first deposit there is no NAV to zero, so a fi
 at a moved price is still allowed — and the owner can rebalance an empty
 vault to reset the deploy reference.
 
-### Triage of `forge lint` warnings (2026-12-07)
+#### Triage of `forge lint` warnings (2026-12-07)
 
 `forge build` emits linter warnings (43 before this triage). The
 counts below were re-checked on 2026-12-08: 54 `forge lint` warnings in
@@ -292,7 +528,7 @@ false positives, triaged one by one:
   2026-12-15 — an "up" answer from an incomplete round may hide a
   pending status change; only `startedAt` is ignored on the price path.
 
-## Deferred decisions (not invented here)
+### Deferred decisions (not invented here)
 
 Decided 2026-12-15 (no longer deferred): USDC collateral, 1x target,
 weekly batching, lazy settlement, maker execution by deviation and
