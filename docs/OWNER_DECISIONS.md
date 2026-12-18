@@ -8,8 +8,12 @@ rise, measured by net profit when BTC falls. The credible package
 execution) was already adopted and is not reopened. No mainnet, no
 real money; every number below is labelled emulation (seeded GBM,
 `simulation/intelligence_triggers.py`, `docs/CALIBRATION.md`), not
-market evidence. Re-running on real data before any real-money use
-remains a post-v1.0 limit.
+market evidence. That re-run on real data was done on 2026-12-17
+(docs/REAL_HISTORY.md: 2020-2026 prices and settled funding, proxy
+funding venue); what remains post-v1.0 is the pre-fixed forward
+readings (calendar time), a real venue/adapter, audit and any
+real-money decision. Where emulation below and that evidence
+disagree, the evidence wins.
 
 | # | Sub-decision | Adopted |
 |---|---|---|
@@ -76,6 +80,20 @@ but leaves 1.5x on a +20% week with no intra-week margin defence.
 the intelligence stops now cutting exposure on a +10% rise, the
 deviation crank no longer carries the whole adverse-move defence.
 Deploy default `V2_DEVIATION_BAND_BPS=1000`; immutable per vault.
+
+> **2026-12-17 evidence note (does not rewrite the decision above):**
+> the second half of that justification no longer holds by default.
+> With the intelligence opt-in and off (note in #1), the deviation
+> crank is again the whole intra-week margin defence, and cranks are
+> unpaid — if nobody cranks, only the weekly batch resizes. Real
+> history (docs/REAL_HISTORY.md) still supports 10% as insurance,
+> not alpha: worst 4h close before that bar's crank was 1.40x
+> effective leverage / +16.6% since the last resize with the band
+> cranked, versus 1.90x / +31.0% weekly-only, both far from the
+> ~+81% emulated liquidation boundary (10% cash buffer, no top-up;
+> docs/CALIBRATION.md) — at closes only; intra-4h gaps and a real
+> venue's margin rules remain invisible. Weekly-only often returned
+> more, so nobody may sell the band as return.
 
 ## 3. Depeg deposit-pause — q < 0.98
 

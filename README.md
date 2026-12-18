@@ -11,7 +11,7 @@ DOWN is an ERC-20 token that targets -1x the weekly return of BTC. You buy it, h
 
 > **Status: educational MVP, not audited. Do not deploy on mainnet and do not use real money.**
 >
-> **Measured on real history (2020-2026, settled funding, all NAV-scaling costs — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** in every 26-week window where BTC fell at least 20%, the pure design finished net positive (median +44.6%, worst +2.6%; 2022: +100.6% with BTC -64.7%). Sideways it bleeds (median -11.5% per 26 weeks), in rises it loses heavily (median -41.6%), and buy-and-hold over the full history is -97.8%. It is a tactical fall instrument, never a savings asset. The optional stop-only intelligence saves in rises but can miss a fall — off by default, on purpose.
+> **Measured on real history (2020-2026, settled funding, all NAV-scaling costs — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** in every 26-week window where BTC fell at least 20%, the pure design finished net positive (median +44.7%, worst +2.6%; 2022: +100.7% with BTC -64.7%). Sideways it bleeds (median -11.5% per 26 weeks), in rises it loses heavily (median -41.5%), and buy-and-hold over the full history is -97.7%. It is a tactical fall instrument, never a savings asset. The optional stop-only intelligence saves in rises but can miss a fall — off by default, on purpose.
 >
 ## Approved direction (2026-12-15) — read this first
 
@@ -27,8 +27,9 @@ educational skeleton and **superseded** as a product design:
   and redemption needs an exit swap back to BTC (scenario 26).
 - **1x short target** — an unleveraged -1x exposure: with dollar collateral
   there is no long leg to cancel, so the short is 1x the NAV, not 2x. The
-  liquidation boundary moves from about +50% per period (legacy 2x) to about
-  +100% per period, the model's own zero.
+  model's NAV zero moves from about +50% per period (legacy 2x) to +100%;
+  a real perp liquidates sooner — about +81% emulated with the 10% cash
+  buffer and no top-up (docs/CALIBRATION.md).
 - **Weekly batching** of flows and settlement instead of settling on every
   operation.
 - **Lazy settlement**: deposits, redemptions and rebalances do not fully
@@ -91,7 +92,7 @@ Expected output: the simulation summary prints the five core outcomes (BTC halve
 ## What it is not
 
 - **Not a savings product.** In a sideways, volatile market DOWN decays: −8.77% over 10 days in the simulated scenario, even with BTC ending at the same price.
-- **Not safe from going to zero.** If BTC rises a lot, DOWN can go to zero. In the adopted 1x design the liquidation boundary is about a +100% rise within one weekly epoch — the model's own zero — and the weekly batch only resets that window each week, it does not eliminate it. (The legacy 2x design liquidated at about +50%; that is history, not the current design.)
+- **Not safe from going to zero.** If BTC rises a lot, DOWN can go to zero. In the adopted 1x design the model's NAV zero is a +100% rise within one weekly epoch, and a real perp would liquidate sooner (about +81% emulated with the 10% cash buffer and no top-up, docs/CALIBRATION.md); the weekly batch and the unpaid 10% deviation crank — if someone cranks — only reset that window, they do not eliminate it. (The legacy 2x design liquidated at about +50%; that is history, not the current design.)
 - **Deployable size, emulated venue only.** `BTCDownVaultV2` runtime bytecode measures 10,176 bytes (largest library 16,763), under the EIP-170 limit of 24,576 after the external-library split in `contracts/libraries/` (docs/V1_CHECKLIST.md); local anvil deploys need no size-limit flags (docs/RUNBOOK_V2.md). That is a size statement, not a mainnet readiness claim — see the next bullet.
 - **Not audited, not production-ready.** The real perp adapter (GMX/Hyperliquid) is still a stub, the owner is centralized in the MVP, and there is no TWAP: the vault uses the primary oracle's spot price, with 1-hour freshness and a maximum 1% divergence between the two price sources.
 - **Not financial advice, and not a bet against bitcoin.** See the disclaimer above.
@@ -134,11 +135,11 @@ GOOD_FIRST_ISSUES.md       starter tasks for new contributors (all 7 done — se
 CONTRIBUTING.md            how to contribute
 CODE_OF_CONDUCT.md         community rules
 SECURITY.md                how to report a vulnerability
-docs/                      15 docs: ARCHITECTURE, ECONOMICS, RISKS, ROADMAP,
+docs/                      17 docs: ARCHITECTURE, ECONOMICS, RISKS, ROADMAP, REAL_HISTORY,
                            REDESIGN_USDC_1X, WEEKLY_BATCH, LAZY_SETTLEMENT,
                            MAKER_EXECUTION, RECONCILIATION_GATE, CALIBRATION,
                            INTELLIGENCE, ACCEPTANCE, RUNBOOK_V2,
-                           OWNER_DECISIONS, V1_CHECKLIST
+                           OWNER_DECISIONS, V1_CHECKLIST, CRANK_INCENTIVES
 contracts/
   BTCDown.sol              ERC-20 DOWN (mint/burn only by the vault)
   BTCDownVaultV2.sol       adopted design: USDC collateral, 1x short, weekly batch
@@ -221,7 +222,7 @@ What's most missing, and where your help changes the game:
 
 - **The real adapter (the biggest gap):** today GMX is just a stub. Implementing the GMX v2 or Hyperliquid adapter is the step that takes the project off paper. This is a large task — see `docs/ROADMAP.md` Phase 2 and the TODOs in `contracts/adapters/GMXAdapter.sol`.
 - **Run and harden the tests:** the Foundry tests pass, but they still need expanding, including on an Arbitrum fork.
-- **Rebalancing keeper:** done on 2026-12-08 — a decentralized keeper (Chainlink Automation or Gelato) via `setKeeper`, with a 1-day trigger or a price deviation above 5%. The second price source (Pyth) already exists: the vault reverts if the sources diverge by more than 1%.
+- **Crank incentives (open gap):** in the adopted design the weekly batch and the 10% deviation crank are permissionless and unpaid — if nobody cranks, only the weekly batch resizes, and the stops never fire (counted in docs/REAL_HISTORY.md). The 1-day / 5% `setKeeper` trigger from 2026-12-08 is legacy-vault only, not the current design. The second price source already exists: pricing reverts if the sources diverge by more than 1%.
 - **Security review:** read the vault with a critical eye, find a flaw, propose a fix. No external audit exists yet — your review counts. Please report vulnerabilities privately first; see [`SECURITY.md`](SECURITY.md).
 
 You don't need to be an expert in everything. Know Solidity, DeFi, oracles, testing or simulation? There's a task for you. Technical discussion is welcome, and criticism of the model too — if the math is wrong, it's better to discover it now, in public, than later.
@@ -237,4 +238,6 @@ You don't need to be an expert in everything. Know Solidity, DeFi, oracles, test
 - [Runbook V2](docs/RUNBOOK_V2.md) — run the adopted design locally end to end
 - [Acceptance](docs/ACCEPTANCE.md) — multi-week emulated-venue acceptance run
 - [v1.0 checklist](docs/V1_CHECKLIST.md) — what is done, what remains, honest limits
+- [Real history](docs/REAL_HISTORY.md) — 2020-2026 replay, corrected costs, pre-fixed forward readings
+- [Crank incentives](docs/CRANK_INCENTIVES.md) — options measured for paying the permissionless cranks, none adopted
 - [Simulation](simulation/README.md) — how to run and extend the model

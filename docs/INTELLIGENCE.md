@@ -43,7 +43,7 @@ time re-entry in `test/AcceptanceIntelligenceV2.t.sol` (see
 > on 2020-2026 prices and settled funding, faithful to the shipped
 > vault (this emulation omitted the 10% deviation crank), stop-only
 > saves a median 8 points in rises but can ruin a fall (+6.4% vs
-> +56.6% pure in the 2021-05 crash; worst fall window -18.8%). Pure
+> +56.7% pure in the 2021-05 crash; worst fall window -18.9%). Pure
 > was positive in 100% of fall windows. Opt-in, off by default, stays.
 
 ## Emulation, not evidence
@@ -146,4 +146,7 @@ docs/OWNER_DECISIONS.md #1.
    sine test.
 3. Before any real-money use (post-v1.0), re-run on real BTC/funding
    history; GBM has no momentum, gaps or funding regime shifts, and
-   those are exactly what stop rules live or die on.
+   those are exactly what stop rules live or die on. **Done
+   2026-12-17** (docs/REAL_HISTORY.md): the stops can miss the fall,
+   so the intelligence stays opt-in and off by default; the
+   pre-fixed forward readings, not another backtest, judge it next.

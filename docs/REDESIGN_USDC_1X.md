@@ -72,8 +72,9 @@ navUsd = collateralUsd            (stablecoin balance, marked per §4)
   - BTC halves to US$ 45,000: NAV US$ 135,000, DOWN US$ 150 (+50%).
   - BTC flat at US$ 90,000: NAV US$ 90,000, DOWN US$ 100.
   - BTC rises 50% to US$ 135,000: NAV US$ 45,000, DOWN US$ 50 (−50%).
-  - BTC doubles to US$ 180,000: NAV US$ 0. The liquidation boundary is
-    about +100% per period (less maintenance margin), versus about
+  - BTC doubles to US$ 180,000: NAV US$ 0. The model NAV zero is
+    +100% per period (emulated liquidation about +81%
+    with the 10% cash buffer and no top-up, docs/CALIBRATION.md), versus about
     +50% for the legacy 2x short. A pure 1/P price remains impossible
     to back with finite collateral and is not promised.
 - Volatility decay is unchanged in kind: the package removes the
@@ -97,13 +98,14 @@ navUsd = collateralUsd            (stablecoin balance, marked per §4)
   `amount / q` units, so posting margin is a bucket move at any `q`
   and no phantom NAV appears in a depeg bootstrap (AI re-verification
   finding A3, closed 2026-12-16; `test/DepegPhantomNav.t.sol`).
-- Open sub-decision for the project owner (does not block this spec):
+- Sub-decision, since adopted 2026-12-15 (docs/OWNER_DECISIONS.md #3: pause while q < 0.98, set at deploy):
   a depeg threshold at which new deposits pause (redemptions never
   pause), analogous to the legacy 15% circuit breaker on BTC moves.
   Proposed default to decide against: pause deposits while q < 0.98,
   resume once q ≥ 0.98 again. The mechanism is implemented in
   `BTCDownVaultV2` (`depegPauseThresholdQ` / `depegDepositPauseActive`,
-  2026-12-15) and ships disabled (threshold 0) until that decision:
+  2026-12-15); the contract default is 0 and the deploy script sets
+  the adopted 0.98:
   when enabled, new deposit queueing pauses while a fresh q is below
   the threshold or q cannot be verified fresh (stale/future/zero);
   redemption queueing, cancellation, settlement of already-queued
@@ -125,12 +127,11 @@ navUsd = collateralUsd            (stablecoin balance, marked per §4)
   size, and the largest redemptions happen in a crash (scenario 26:
   100 bps impact on a 7.4388 BTC redemption costs 0.0744 BTC; the
   100 bps is a stress assumption, not a venue quote).
-- Open sub-decision for the project owner: default payout asset
-  (stablecoin, with BTC as an opt-in swap at the redeemer's cost, is
-  the proposed default) — the whitepaper must label the product
+- Sub-decision, since adopted 2026-12-15 (docs/OWNER_DECISIONS.md
+  #4): default payout asset is the stablecoin, with BTC as an opt-in
+  swap at the redeemer's cost — the whitepaper must label the product
   accordingly and must not claim BTC backing for dollar collateral.
-  The opt-in mechanism is implemented 2026-12-15 without adopting
-  that default: `claimInBtc(epoch, minBtcOut)` in `BTCDownVaultV2`
+  The opt-in mechanism is implemented 2026-12-15: `claimInBtc(epoch, minBtcOut)` in `BTCDownVaultV2`
   swaps the stablecoin payout through a once-wired `IExitSwap`
   router (unset = stablecoin only), the vault re-checks the
   delivered amount against `minBtcOut`, and a failed swap leaves

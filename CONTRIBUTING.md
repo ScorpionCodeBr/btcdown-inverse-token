@@ -5,7 +5,7 @@ Thanks for helping build the first self-custodied inverse bitcoin token. This is
 ## Ground rules
 
 - **No real money, no mainnet.** Everything here is a simulation or a testnet/local deploy. Never propose a change that puts real funds at risk, and never deploy to mainnet.
-- **Real data only in tests that claim it.** The Foundry tests use mocks; the simulation uses fixed scenarios. Don't present mock results as market results.
+- **Real data only where claimed.** The Foundry tests use mocks; `simulate.py` uses fixed synthetic scenarios; only `real_history.py` / the forward register are market data. Don't present mock or synthetic results as market results.
 - **Don't inflate claims.** If a change improves a number, show the number. If it doesn't, say so. The bad numbers stay in the repo along with the good ones.
 - **Small PRs, one task each.** A PR that does one thing well gets reviewed faster than a PR that does five things.
 - **American English** in code, comments, docs, and PRs. Portuguese lives only in `README.pt-BR.md`.
@@ -44,14 +44,16 @@ Requires Python 3 (stdlib only) and [Foundry](https://getfoundry.sh) (forge 1.10
 
 ## Tests
 
-- Tests live in `test/` (Foundry, forge-std) — five files, not one:
-  `BTCDownVault.t.sol` (107 tests: vault, NAV, fees, funding, keeper,
-  limits, circuit breaker), `ChainlinkOracle.t.sol` (13 tests: sequencer
-  uptime feed), `BTCDownVaultFork.t.sol` (2 tests on an Arbitrum fork,
-  skipped without `ARBITRUM_RPC_URL`), `Deploy.t.sol` (1 test: deploy
-  script) and `GMXAdapter.t.sol` (10 tests: stub fail-closed). Total:
-  131 pass offline, 0 failures, 1 skipped; 133 with the RPC set
-  (last verified 2026-12-10).
+- Tests live in `test/` (Foundry, forge-std) — 25 suites: the adopted
+  V2 vault and its subsystems (batch, deviation ladder, intelligence,
+  depeg, insurance, exit swap, acceptance), the legacy vault, oracle,
+  deploy scripts, the fail-closed adapter stub, and
+  `BTCDownVaultFork.t.sol` (2 tests on an Arbitrum fork, skipped
+  without `ARBITRUM_RPC_URL`). Total: 274 passed offline, 0 failures,
+  1 skipped; 276 with the RPC set. Hosted CI
+  (`.github/workflows/test.yml`) runs forge, the simulation and
+  `simulation/test_real_history.py` on every push and PR — no secrets,
+  no RPC, so the fork contract skips there.
 - Test function names are in Portuguese — that is intentional; leave them as they are.
 - New tests should follow the existing style: one behavior per test, explicit numbers in assertions (`assertEq` with a message explaining the expected value), and mocks from `contracts/mocks/` rather than real mainnet addresses.
 - Fork tests (Arbitrum, real wBTC/Chainlink) are welcome but must be opt-in: guard them so `forge test` still passes with no RPC URL set (skip when the env var is absent), and never commit an RPC URL or API key.
@@ -60,7 +62,7 @@ Requires Python 3 (stdlib only) and [Foundry](https://getfoundry.sh) (forge 1.10
 
 - `simulation/simulate.py` uses only the Python standard library — keep it that way so anyone can run it with no install.
 - The script self-checks scenarios 1 and 2 against the reference example at the end. If you add a scenario, add its expected numbers to `simulation/README.md` and keep the self-check green.
-- The simulation does not model fees, funding, slippage, or execution failure. If you add one of those, say so explicitly in `simulation/README.md` under Limitations (and remove it from the list).
+- Keep evidence labelled: `simulate.py` scenarios are synthetic (some charge fees, funding and slippage, each saying so); `simulation/real_history.py` is the 2020-2026 real-history replay (docs/REAL_HISTORY.md — never re-tune thresholds on the data that judges them, and never touch the pre-fixed forward criterion to make a reading pass). State new limits explicitly in `simulation/README.md`.
 
 ## Style
 

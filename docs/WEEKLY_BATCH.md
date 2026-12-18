@@ -97,8 +97,10 @@ flows and price move, instead of a full close/reopen per operation.
   updates the reference only on success — a failed crank changes
   nothing and stays retryable. Implemented 2026-12-15 in
   `contracts/BTCDownVaultV2.sol` against the synchronous mock; the
-  maker ladder/non-fill policy itself (item 4) is not implemented
-  yet, so the crank currently assumes the mock's confirmed fill. An
+  maker ladder/non-fill policy (item 4) was routed through the crank
+  the same day (docs/MAKER_EXECUTION.md), still against the emulated
+  venue only. Cranks are unpaid: if nobody cranks, only the weekly
+  batch resizes (counted in docs/REAL_HISTORY.md). An
   emergency-closed or terminal hedge is never reopened by the crank.
 - A deviation adjustment does not settle queued flows early, does not
   strike a batch price, and does not reset the epoch clock. Holders

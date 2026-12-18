@@ -18,14 +18,15 @@ com swap de saída opt-in para BTC.
 **Status: MVP educacional, não auditado. Não faça deploy em mainnet e não
 use dinheiro real.**
 
-**Medido em histórico real (2020–2026, funding liquidado, todos os custos que escalam com o NAV — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** em todas as janelas de 26 semanas em que o BTC caiu pelo menos 20%, o desenho puro terminou positivo líquido (mediana +44,6%, pior +2,6%; 2022: +100,6% com BTC −64,7%). Lateralizado, ele sangra (mediana −11,5% por 26 semanas); na alta perde forte (mediana −41,6%); comprar e segurar pelo histórico inteiro é −97,8%. É instrumento tático de queda, nunca poupança. A inteligência stop-only opcional salva na alta, mas pode perder a queda — desligada por padrão, de propósito.
+**Medido em histórico real (2020–2026, funding liquidado, todos os custos que escalam com o NAV — [docs/REAL_HISTORY.md](docs/REAL_HISTORY.md)):** em todas as janelas de 26 semanas em que o BTC caiu pelo menos 20%, o desenho puro terminou positivo líquido (mediana +44,7%, pior +2,6%; 2022: +100,7% com BTC −64,7%). Lateralizado, ele sangra (mediana −11,5% por 26 semanas); na alta perde forte (mediana −41,5%); comprar e segurar pelo histórico inteiro é −97,7%. É instrumento tático de queda, nunca poupança. A inteligência stop-only opcional salva na alta, mas pode perder a queda — desligada por padrão, de propósito.
 
 ## Direção aprovada (2026-12-15) — leia isto primeiro
 
 O responsável pelo projeto aprovou o pacote crível em 2026-12-15. É esta a
-direção que a Fase 2 implementa; tudo abaixo que descreve o código atual
-descreve o **MVP legado**, mantido como esqueleto educacional testado e
-**substituído** como desenho de produto:
+direção implementada no vault V2 (lote semanal e runbook abaixo).
+Seções rotuladas "legado" descrevem o MVP antigo (colateral wBTC,
+short 2x, liquidação diária), mantido como esqueleto educacional
+testado e **substituído** como desenho de produto:
 
 - **Colateral em USDC** (stablecoin em dólar), não em BTC. O risco novo está
   declarado: um despeg atinge o próprio colateral (cenário 25 da simulação:
@@ -33,8 +34,9 @@ descreve o **MVP legado**, mantido como esqueleto educacional testado e
   um swap de saída de volta para BTC (cenário 26).
 - **Alvo de short de 1x** — exposição de -1x sem alavancagem: com colateral
   em dólar não há perna comprada para cancelar, então o short é 1x o NAV,
-  não 2x. O limite de liquidação sai de ~+50% por período (legado 2x) para
-  ~+100% por período, o zero do próprio modelo.
+  não 2x. O zero do NAV no modelo sai de ~+50% por período (legado 2x)
+  para +100%; um perp real liquida antes — cerca de +81% emulado com o
+  buffer de caixa de 10% e sem top-up (docs/CALIBRATION.md).
 - **Batching semanal** de fluxos e liquidação, em vez de liquidar a cada
   operação.
 - **Liquidação preguiçosa (lazy settlement)**: depósitos, resgates e
@@ -54,8 +56,10 @@ calendário/taker e toda tese ou recomendação que assuma isso (os cenários
 ficam como evidência medida, não como plano). A venue continua sendo
 escolhida por qualidade de execução — taxas maker, funding, comportamento
 da execução assíncrona e o caminho de custódia/ponte da margem — sem nome
-fechado aqui. Sem mainnet, sem dinheiro real: o redesenho é trabalho de
-testnet até existirem adapter real, auditoria e governança com timelock.
+fechado aqui. Sem mainnet, sem dinheiro real: o redesenho roda só
+localmente, contra venue emulada (o `DeployV2` recusa chains não
+locais), até existirem adapter real, auditoria e governança com
+timelock; testnet pública é limite pós-v1.0, não passo de agora.
 
 **Disclaimer: acreditamos no poder do bitcoin. A ideia do BTCDOWN não é
 torcer pela queda do bitcoin — é aproveitar a janela de queda para formar
@@ -172,30 +176,35 @@ de volatilidade: com o BTC lateral e oscilando 10% por 10 dias, o NAV cai
 ```
 README.md                  este arquivo
 WHITEPAPER.md              whitepaper completo
-docs/
-  ARCHITECTURE.md          arquitetura e fluxos
-  ECONOMICS.md             fórmulas, taxas, funding, decay
-  RISKS.md                 riscos, sem atalho
-  ROADMAP.md               fases 0 a 4
+docs/                      17 documentos (em inglês): ARCHITECTURE, ECONOMICS,
+                           RISKS, ROADMAP, REAL_HISTORY, REDESIGN_USDC_1X,
+                           WEEKLY_BATCH, LAZY_SETTLEMENT, MAKER_EXECUTION,
+                           RECONCILIATION_GATE, CALIBRATION, INTELLIGENCE,
+                           ACCEPTANCE, RUNBOOK_V2, OWNER_DECISIONS, V1_CHECKLIST,
+                           CRANK_INCENTIVES
 contracts/
   BTCDown.sol              ERC-20 DOWN (mint/burn só pelo vault)
-  BTCDownVault.sol         núcleo: deposit, redeem, NAV, rebalance, pausa
-  ChainlinkOracle.sol      adaptador IOracle sobre um feed Chainlink (+ checagem do sequenciador L2)
-  interfaces/              IOracle, IPerpAdapter
+  BTCDownVaultV2.sol       desenho adotado: colateral USDC, short 1x, lote semanal
+  libraries/               subsistemas V2 (contabilidade, gate, inteligência,
+                           cranks, liquidação, fluxos)
+  BTCDownVault.sol         vault legado (wBTC, 2x, diário) — substituído
+  ChainlinkOracle.sol      adaptador IOracle sobre um feed Chainlink (+ sequenciador L2)
+  interfaces/              IOracle, IPerpAdapter, ILazyPerpAdapter
   adapters/
-    MockPerpAdapter.sol    perp simulada, funcional, para testes
+    MockLazyPerpAdapter.sol venue emulada do V2 (só testes/local)
+    MockPerpAdapter.sol    perp simulada do vault legado
     GMXAdapter.sol         STUB — todas as funções revertem (TODO)
-  mocks/                   MockOracle, MockWBTC (só para testes)
-test/
-  BTCDownVault.t.sol       testes Foundry (107 testes)
-  ChainlinkOracle.t.sol    testes do feed de uptime do sequenciador (15 testes)
-  BTCDownVaultFork.t.sol   testes de fork no Arbitrum (2 testes, pulados sem ARBITRUM_RPC_URL)
-  Deploy.t.sol             teste do script de deploy (1 teste)
-  GMXAdapter.t.sol         testes de fail-closed do stub (10 testes)
+  mocks/                   MockOracle, MockWBTC, MockUSDC (só testes)
+test/                      25 suítes Foundry, 274 testes passam offline
+                           (fork pulado sem ARBITRUM_RPC_URL; com ele, 276)
 script/
-  Deploy.s.sol             deploy Foundry (testnet/local)
+  DeployV2.s.sol           deploy do desenho adotado (só chains locais)
+  runbook_e2e.sh           RUNBOOK_V2 de ponta a ponta em anvil novo
+  Deploy.s.sol             deploy legado (testnet/local)
 simulation/
-  simulate.py              simulação do NAV -1x (só stdlib)
+  simulate.py              cenários sintéticos do NAV -1x (só stdlib)
+  real_history.py          histórico real 2020-2026 (docs/REAL_HISTORY.md)
+  forward_measurement.py   registro forward, leituras pré-fixadas
   README.md                como rodar
   results.csv              saída da simulação (gerado)
 foundry.toml  .gitignore  LICENSE (MIT)
@@ -261,10 +270,13 @@ Sem `PERP_ADAPTER`, o deploy usa o MockPerpAdapter. Sem `KEEPER` / os limites, o
 
 ## Avisos de risco
 
-- O DOWN pode ir a zero se o BTC subir muito: no desenho adotado de 1x, o limite de liquidação é uma alta de ~100% numa época semanal — o zero do próprio modelo — e o lote semanal só reinicia essa janela a cada semana. (O limite de ~50% era do desenho legado 2x.)
+- O DOWN pode ir a zero se o BTC subir muito: no desenho adotado de 1x, o zero do NAV no modelo é uma alta de +100% numa época semanal, e um perp real liquidaria antes (cerca de +81% emulado com o buffer de 10% e sem top-up, docs/CALIBRATION.md); o lote semanal e o crank de desvio de 10% não pago — se alguém crankar — só reiniciam essa janela, não a eliminam. (O limite de ~50% era do desenho legado 2x.)
 - Decay de volatilidade em mercado lateral: -8,77% em 10 dias no cenário
   simulado.
 - Funding negativo do perp corrói o NAV.
 - Contratos não auditados, owner centralizado no MVP, adapter real (GMX /
   Hyperliquid) ainda é stub.
 - Leia `docs/RISKS.md` antes de qualquer uso.
+- Incentivos aos cranks: [`docs/CRANK_INCENTIVES.md`](docs/CRANK_INCENTIVES.md)
+  (em inglês) — opções medidas para pagar os cranks permissionless, nenhuma
+  adotada; decisão do autor.

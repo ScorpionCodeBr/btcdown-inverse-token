@@ -39,3 +39,6 @@ jobs:
 
       - name: Run real-history engine tests
         run: python3 simulation/test_real_history.py
+
+      - name: Check crank-bounty numbers
+        run: python3 simulation/crank_bounty.py --check

@@ -6,8 +6,9 @@
 > are the legacy MVP's (BTC collateral, 2x short, daily reset) and are
 > superseded as the product design: under the approved direction the
 > collateral leg is flat in dollars, so `NAV(P) = NAV0 * (2 - P/P0)` over
-> a weekly period, the zero/liquidation boundary is a +100% rise in the
-> period (not ~+50%), and the depeg/exit-swap stresses (scenarios 25-26)
+> a weekly period, the model zero is a +100% rise in the period (not
+> ~+50%; emulated liquidation is sooner, about +81% with the 10% cash
+> buffer, docs/CALIBRATION.md), and the depeg/exit-swap stresses (scenarios 25-26)
 > become first-class costs. The legacy numbers stay as measured evidence.
 
 ## Target

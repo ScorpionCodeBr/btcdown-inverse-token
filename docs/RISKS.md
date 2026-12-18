@@ -32,7 +32,7 @@ The current design is USDC collateral, a 1x short and weekly batching
   keeping the full fall gain. Emulation, not market evidence — the market evidence is
   docs/REAL_HISTORY.md (2020-2026, real settled funding): sideways
   26-week median -11.5% pure / -8.7% stop-only, and stop-only's worst
-  fall window loses 18.8% while BTC falls.
+  fall window loses 18.9% while BTC falls.
 - **Intelligence is path insurance, not -1x.** With the stop-only
   rules on, exposure cuts on a rising reversal and re-enters only
   on trend resumption or after 4 weeks; whipsaw around the

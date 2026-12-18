@@ -5,10 +5,16 @@ Status: emulated calibration done 2026-12-15
 evidence:** synthetic hourly geometric-Brownian BTC paths, fixed seeds,
 zero drift, 200 paths × 52 weeks, funding held at zero, maker fee
 1.5 bps on the resize delta (taker 4.5 bps = exactly 3× the fee
-column). No real price, funding, flow or venue data enters. Re-running
-on real data before any launch is a post-v1.0 limit, not a v1.0 gate.
-Nothing here changes a shipped default by itself: parameter values
-that are the owner's sub-decisions are proposed, not adopted.
+column). No real price, funding, flow or venue data enters *this
+calibration*. The re-run on real data was done on 2026-12-17
+(docs/REAL_HISTORY.md, 2020-2026); the forward readings, real flow
+and a real venue remain post-v1.0 limits. Nothing here changed a
+shipped default by itself: the five sub-decisions proposed here were
+adopted by the decision council on 2026-12-15
+(docs/OWNER_DECISIONS.md) — deviation band 10%, depeg pause
+q < 0.98, stablecoin payout, 25% insurance split. Labels below such
+as "shipped 5%" or "shipped 0" describe the state when this was
+measured, not the current defaults.
 
 ## Deviation band — the main finding
 
@@ -72,7 +78,7 @@ margin tail and halves payout cash; 20% costs 9.6 points of tail.
   leaving a usable final hour. Keep, revisit with real flow data
   (post-v1.0).
 
-## Insurance split (shipped 0)
+## Insurance split (0 when measured; 25% adopted 2026-12-15)
 
 Cannot be calibrated without a flow assumption, and none is invented
 here. Arithmetic for the decision: at fee 10 bps, a split `s` over
@@ -80,4 +86,5 @@ gross weekly flow `f` (fraction of NAV) accrues `s × f × 10 bps` of
 NAV per week to the fund. E.g. `s = 50%`, `f = 10%` ⇒ 0.5 bp/week ⇒
 ~26 bps/yr, reaching a 2%-of-NAV fund in ~7.7 years from fees alone —
 slow enough that seed capital (`depositInsurance`), not the split,
-decides early coverage. Default stays 0 until the owner sets it.
+decides early coverage. Default was 0 when this was written; the council adopted 25% of
+fees at deploy (docs/OWNER_DECISIONS.md #5) — slow either way.

@@ -15,11 +15,13 @@ def bars(prices):
 
 
 def main():
-    # Flat, no funding: mint+redeem (10bps each) plus the opening and
-    # closing traded deltas (1.5bps each) -- both were missing until
-    # 2026-12-17; weekly resize delta is zero, so exactly 2 trades.
-    r = run(bars([100] * 100), [])
-    assert abs(r["ret"] - ((1 - 0.001) ** 2 * (1 - 0.00015) ** 2 - 1)) < 1e-9, r
+    # Flat inside one week, no funding: mint+redeem (10bps each) plus
+    # the opening and closing traded deltas (1.5bps each) -- both were
+    # missing until 2026-12-17. The target is the pre-fee NAV, as
+    # frozen on-chain, so the close pays 1.5bps on the full 0.999
+    # notional, not on the post-fee NAV.
+    r = run(bars([100] * 10), [])
+    assert abs(r["ret"] - (0.999 ** 2 * (1 - 2 * 0.00015) - 1)) < 1e-9, r
     assert r["trades"] == 2 and r["fees"] > 0, r
     # Flat with positive funding: the short RECEIVES it.
     fund = [(2 * STEP_MS, 0.01)]
@@ -28,8 +30,8 @@ def main():
     # Steady fall inside one band step: NAV = 2 - P/P0 before fees;
     # the close pays 1.5bps on the shrunken notional, not on NAV.
     r = run(bars([100, 95, 95]), [])
-    nav0 = 0.999 * (1 - 0.00015)
-    assert abs(r["ret"] - ((nav0 * 1.05 - nav0 * 0.95 * 0.00015) * 0.999 - 1)) < 1e-9, r
+    assert abs(r["ret"] - ((0.999 * 1.05 - 0.999 * 0.00015
+                            - 0.999 * 0.95 * 0.00015) * 0.999 - 1)) < 1e-9, r
     # +100% gap with no crank in between: dead, honestly.
     r = run(bars([100, 200, 200]), [])
     assert r["ret"] == -1.0 and r["dead_at"], r
@@ -49,11 +51,17 @@ def main():
     w = bars([100 + (12 if i % 2 else 0) for i in range(200)])
     assert run(w, [], trade_bps=9.5)["ret"] <= run(w, [])["ret"]
     # Liveness counters: the intelligence crank transacts every 4h bar
-    # (anchors move even in the quiet band), the pure design only on
-    # triggers; no-crank never deviation-cranks.
+    # (anchors move even in the quiet band), except batch bars -- the
+    # settlement steps the state machine itself, so counting a crank
+    # there too would double-count one simulated update -- and the
+    # closing bar. The pure design only transacts on triggers;
+    # no-crank never deviation-cranks.
     flat = bars([100] * 200)
     r = run(flat, [], intelligence=True)
-    assert r["intelligence_cranks"] == 199 and r["intelligence_state_cranks"] == 0
+    assert r["intelligence_cranks"] == 199 - 4 - 1, r
+    assert r["intelligence_state_cranks"] == 0
+    r = run(bars([100] * (26 * 42 + 1)), [], intelligence=True)
+    assert (r["intelligence_cranks"], r["weekly_settles"]) == (1066, 26), r
     r = run(flat, [])
     assert r["intelligence_cranks"] == 0 and r["deviation_cranks"] == 0
     assert r["weekly_settles"] == 4, r
@@ -62,7 +70,64 @@ def main():
     # +12% bar shows leverage 1.12/0.88 and adverse +12%, not 1x.
     r = run(jump, [])
     assert abs(r["max_adverse"] - 0.12) < 1e-9 and r["max_leverage"] > 1.27, r
-    print("test_real_history: 11 checks OK (synthetic paths, arithmetic only)")
+    # Funding stamp jitter (audit 2026-12-18): venues stamp a
+    # settlement milliseconds past the hour. Jittered or exact, the
+    # settlement at a close belongs to that close, on the notional in
+    # force before its crank; the entry settlement is never received
+    # and the exit settlement never dropped.
+    flat10 = bars([100] * 10)
+    assert run(flat10, [(10 * STEP_MS + 2, 0.01)])["funding"] > 0.009
+    assert run(flat10, [(1 * STEP_MS + 2, 0.01)])["funding"] == 0.0
+    exact = run(jump, [(2 * STEP_MS, 0.003)])["funding"]
+    assert run(jump, [(2 * STEP_MS + 2, 0.003)])["funding"] == exact
+    assert abs(exact - 0.999 * 1.12 * 0.003) < 1e-12  # pre-resize notional
+    # The band is the contract's floored bps: +10.005% floors to 1000
+    # and does not trigger, +10.01% does.
+    assert run(bars([100, 110.005] + [110.005] * 20), [])["trades"] == 2
+    assert run(bars([100, 110.01] + [110.01] * 20), [])["trades"] == 3
+    # A fill fee larger than a near-dead NAV is death, never a
+    # negative-quantity zombie that a later moonshot revives, and a
+    # redemption can never return less than -100%.
+    r = run(bars([100, 199.99, 10000] + [10000] * 10), [])
+    assert r["ret"] == -1.0 and r["dead_at"], r
+    assert run(bars([100, 199.99]), [])["ret"] == -1.0
+    # Wall-clock epochs: one missing bar inside two weeks still
+    # settles both epochs (an index cadence settled one).
+    gapped = [b for i, b in enumerate(bars([100] * 85)) if i != 10]
+    assert run(gapped, [])["weekly_settles"] == 2
+    # Forward register hygiene (2026-12-18), synthetic and offline --
+    # no collection, no network, the real register is never touched.
+    import tempfile
+    import forward_measurement as f
+    # The pre-fixed dates are the pre-fixed dates.
+    assert [d for d, _, _ in f.READINGS] == ["2027-01-14", "2027-03-11",
+                                             "2027-06-17"]
+    # A late reading is sliced at its date: bars closing after it and
+    # later funding cannot leak in, while a settlement stamped
+    # milliseconds past the final close still belongs to that close.
+    end = 10 * STEP_MS
+    series = bars([100] * 10 + [50] * 10)  # a crash after the date
+    fund = [(end + 2, 0.01), (end + STEP_MS, 0.50)]
+    sp, sf = f.slice_to(series, fund, end)
+    assert len(sp) == 10 and sf == [(end + 2, 0.01)]
+    assert run(sp, sf)["ret"] == run(bars([100] * 10), [(end + 2, 0.01)])["ret"]
+    assert run(series, fund)["ret"] != run(sp, sf)["ret"]  # extra calendar differs
+    # Gaps are found in both series, jitter and all: a missing funding
+    # hour is named, never silently a zero rate.
+    assert f.missing_price_bars([0, STEP_MS, 3 * STEP_MS]) == [2 * STEP_MS]
+    assert f.missing_price_bars([STEP_MS], start_ms=0) == [0]
+    hours = [0, f.HOUR_MS + 3, 3 * f.HOUR_MS + 47]
+    assert f.missing_funding_hours(hours) == [2 * f.HOUR_MS]
+    assert f.missing_funding_hours([]) == [] and f.missing_price_bars([]) == []
+    # Writes are atomic: the new register replaces the old whole, and
+    # no temp file is left behind.
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "register.csv"
+        f._write(path, ["t", "v"], {1: 1.0})
+        f._write(path, ["t", "v"], {2: 2.0, 1: 1.0})
+        assert path.read_text().splitlines() == ["t,v", "1,1.0", "2,2.0"]
+        assert not list(Path(d).glob("*.tmp"))
+    print("test_real_history: 21 checks OK (synthetic paths, arithmetic only)")
 
 
 if __name__ == "__main__":

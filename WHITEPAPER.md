@@ -15,8 +15,10 @@ net-of-cost profit while BTC falls:
 - **USDC collateral** (not wBTC). A depeg therefore hits the collateral
   itself; new deposits pause while the stablecoin trades below
   q = 0.98 (council-adopted — docs/OWNER_DECISIONS.md).
-- **1x perpetual short** of the NAV (unleveraged -1x; liquidation boundary
-  about +100% within an epoch, the model's zero). Per epoch,
+- **1x perpetual short** of the NAV (unleveraged -1x; the model's NAV
+  zero is +100% within an epoch, but a real perp liquidates sooner:
+  about +81% emulated with the 10% cash buffer and no top-up,
+  docs/CALIBRATION.md). Per epoch,
   `NAV(P) = NAV0 * (2 - P/P0)`, `DOWN price = NAV / supply`; a pure `1/P`
   price is impossible to back with finite collateral and is not promised.
 - **Weekly batching** of deposits/redemptions at the epoch price, lazy
@@ -31,8 +33,18 @@ net-of-cost profit while BTC falls:
   through a fall (no take-profit cut), stop/reduction on a rising
   reversal, quiet in sideways markets, measured against pure weekly
   -1x including whipsaw and funding (docs/INTELLIGENCE.md,
-  docs/OWNER_DECISIONS.md). Enabled over the live hedge; disabling
-  restores pure weekly -1x.
+  docs/OWNER_DECISIONS.md). **Opt-in and off by default, never a
+  routine deploy step:** replayed on real 2020-2026 history
+  (2026-12-17, docs/REAL_HISTORY.md) the pure design finished net
+  positive in every 26-week window where BTC fell at least 20%
+  (median +44.7%, worst +2.6%), while stop-only's worst fall window
+  lost 18.9% and the 2021-05..07 crash paid +6.4% instead of +56.7%
+  pure. Sideways the pure design bled a median -11.5% per 26 weeks
+  and full-history buy-and-hold was -97.7%: a tactical fall
+  instrument, never savings. Enabling is an explicit owner act over
+  the live hedge; disabling restores pure weekly -1x. Cranks are
+  unpaid, so stops and the deviation defence fire only if someone
+  cranks.
 
 Everything in §§1–11 below describes the **legacy** BTC-collateral / 2x /
 daily design. It is superseded as a product design and kept only as
@@ -399,19 +411,23 @@ what the vault holds (see `docs/ARCHITECTURE.md`).
 - **Phase 1:** compile and test with Foundry, tests on an Arbitrum fork,
   second price source, rebalancing keeper (done 2026-12-08: keeper role
   with `setKeeper`, 1-day schedule and 5% deviation trigger via
-  `rebalanceNeeded()`, Chainlink Automation `checkUpkeep`/`performUpkeep`),
+  `rebalanceNeeded()`, Chainlink Automation `checkUpkeep`/`performUpkeep` —
+  legacy vault only; the adopted design batches weekly with a 10%
+  deviation crank, §0),
   exposure limits (done 2026-12-08:
   per-deposit cap and total NAV cap in the vault, enforced on deposit only —
   redemptions are never limited; circuit-breaker decided 2026-12-08 and
   implemented the same day: deposits revert `CircuitBreakerTripped` while
   the price moved more than 15% from the reference, redemptions are never
   blocked by it, and a rebalance resets the reference and clears it).
-- **Phase 2:** implement the approved direction (2026-12-15): USDC
-  collateral, a 1x short target (unleveraged -1x exposure, liquidation
-  boundary about +100% per period), weekly batching, lazy settlement,
-  maker execution triggered by deviation, and notional reconciliation
-  against the venue's actual position; then the real adapter for the
-  chosen venue, tested on a fork. The legacy design in §§1-11 (BTC
+- **Phase 2:** the approved direction (2026-12-15) is implemented in
+  software against an emulated venue and closed as v1.0 (USDC
+  collateral, a 1x short target — model zero +100% per epoch,
+  emulated liquidation about +81% — weekly batching, lazy settlement,
+  maker execution triggered by deviation, and notional reconciliation;
+  real-history evidence 2026-12-17, docs/REAL_HISTORY.md). The real
+  adapter for a chosen venue, tested on a fork, remains a post-v1.0
+  limit, not done. The legacy design in §§1-11 (BTC
   collateral, 2x short, daily full settlement) is superseded as a product
   design and kept as the tested educational skeleton. See
   `docs/ROADMAP.md`.

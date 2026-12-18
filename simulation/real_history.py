@@ -18,10 +18,22 @@ This script replays the shipped rules on real history:
 - Funding: real settled perpetual funding (8h, public archive of a
   major venue; a PROXY for the design venue's funding, which has no
   multi-year public archive). Positive funding is received by the
-  short. Never a parameter, never invented.
+  short. Never a parameter, never invented. Settlement stamps carry
+  millisecond jitter past the hour (3,403 of 7,578 here, up to 47 ms;
+  the forward hourly stamps too): a stamp within minutes after a bar
+  close is that close's settlement, applied on the notional in force
+  before any crank at that close -- until 2026-12-18 the jittered
+  half was applied a bar late, on the resized notional, and a jittered
+  entry/exit settlement was wrongly received or dropped. Fixed before
+  any forward reading; no threshold was touched.
 - Rules, faithful to the contract: weekly batch resize to the current
-  target exposure; deviation crank when BTC moved strictly more than
-  10% from the last resize price (adopted band, OWNER_DECISIONS #2);
+  target exposure, on wall-clock epochs (the snapshot has one missing
+  4h bar, 2020-02-19; an index cadence would shift every later epoch,
+  the contract's anchor does not move); deviation crank when the
+  contract's floored bps deviation from the last resize price exceeds
+  1000 (adopted band, OWNER_DECISIONS #2 -- 10.005% floors to 1000 bps
+  on-chain and does not trigger); resize targets are the pre-fee NAV
+  times exposure, as frozen on-chain, with the fill fee landing after;
   optional stop-only persistent intelligence with the exact
   `adoptedIntelligenceParams()` thresholds (adverse +10% -> 50%,
   +20% -> 0; rebound +7.5%/+15% from trough after a >=10% fall ->
@@ -38,6 +50,21 @@ This script replays the shipped rules on real history:
   unpaid permissionless cranks (they depend on AUM and chain, and if
   nobody cranks the stops do not fire -- the `no_crank` column shows
   weekly-only, the honest floor of liveness).
+
+What else this cannot see, named: a maker fill is assumed instant at
+the bar close (the shipped ladder rests, reprices and can escalate or
+cancel, so real fills lag the close and may differ in price); the
+oracle gates (stale or >1% divergent prices pausing a crank) never
+fire here; spot USDT closes stand in for the BTC oracle and the perp
+mark, so basis and USDT depeg are absent; funding inside a bar (the
+forward hourly register) is applied on the bar-close notional, not
+the hourly mark; mint/redemption fees are charged in full to this
+holder, although on-chain they accrue to NAV except the insurance
+split, and batch netting can shrink the traded delta -- both make
+this holder's costs conservative; dust deltas (an absolute US$ floor)
+depend on AUM and are not modelled; the cash buffer does not scale
+the short (target is NAV times exposure on-chain too), it only moves
+the liquidation boundary, which stays invisible at closes.
 
 Historical, not a forecast and not a promise. Past regimes will not
 repeat on schedule. No real money, no deploy: this reads public data.
@@ -62,10 +89,15 @@ FUNDING_CSV = DATA / "btcusdt_perp_funding_settled.csv"
 START_MS = int(datetime(2020, 1, 1, tzinfo=timezone.utc).timestamp() * 1000)
 STEP_MS = 4 * 3600 * 1000
 STEPS_PER_WEEK = 42
+WEEK_MS = 7 * 24 * 3600 * 1000
+# Settlements are at least hourly and stamped at the hour plus
+# milliseconds of venue jitter; five minutes absorbs the stamp
+# without ever reaching the next settlement.
+FUNDING_STAMP_TOLERANCE_MS = 5 * 60 * 1000
 MINT_REDEEM_BPS = 10.0
 MAKER_BPS = 1.5
 STRESS_BPS = 9.5
-BAND = 0.10
+BAND_BPS = 1000  # floored on-chain: deviationBpsInternal > 1000
 
 
 def _get(url):
@@ -131,18 +163,22 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
     """One holder, NAV0 = 1 after the mint fee. Returns dict of outcomes.
 
     prices: [(open_ms, close)] 4h bars; the close of bar i is the price
-    at open_ms + 4h. Funding settlements inside (prev_close, close]
-    are applied on the notional in force at the bar close (settlement
-    times fall on bar boundaries in this archive).
+    at open_ms + 4h. Funding settlements inside (prev_close, close],
+    allowing FUNDING_STAMP_TOLERANCE_MS of stamp jitter past the hour,
+    are applied on the notional in force at the bar close, before any
+    crank at that close resizes it. Weekly epochs are wall-clock from
+    the entry close, as on-chain, so a missing bar shifts nothing.
     """
     nav = 1.0 - MINT_REDEEM_BPS / 10_000
     p0 = prices[0][1]
     # Opening the 1x short is a traded delta like any other: the
     # adapter charges it (_chargeFee on every fill), so does this.
+    # The target is the pre-fee NAV, as frozen on-chain; the fee lands
+    # after the fill.
+    exposure, qty = 1.0, nav / p0
     fees = nav * trade_bps / 10_000
     nav -= fees
     trades = 1
-    exposure, qty = 1.0, nav / p0
     nav_ref, p_trade, last_resize = nav, p0, p0
     entry = peak = trough = p0
     cut_trough = cut_at = None
@@ -153,23 +189,29 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
     peak_nav, max_dd, min_nav = nav, 0.0, nav
     fi = 0
     fund = sorted(funding)
-    while fi < len(fund) and fund[fi][0] <= prices[0][0] + STEP_MS:
+    entry_close = prices[0][0] + STEP_MS
+    next_epoch = entry_close + WEEK_MS
+    while fi < len(fund) and fund[fi][0] <= entry_close + FUNDING_STAMP_TOLERANCE_MS:
         fi += 1
+
+    def dead(t_close):
+        return dict(ret=-1.0, max_dd=1.0, trades=trades, fees=fees,
+                    funding=fund_total, dead_at=t_close, min_nav=0.0,
+                    weekly_settles=weekly_settles,
+                    deviation_cranks=deviation_cranks,
+                    intelligence_cranks=intelligence_cranks,
+                    intelligence_state_cranks=intelligence_state_cranks,
+                    max_leverage=max_leverage, max_adverse=max_adverse)
+
     for i, (t_open, p) in enumerate(prices[1:], start=1):
         nav = nav_ref + qty * (p_trade - p)
         t_close = t_open + STEP_MS
-        while fi < len(fund) and fund[fi][0] <= t_close:
+        while fi < len(fund) and fund[fi][0] <= t_close + FUNDING_STAMP_TOLERANCE_MS:
             got = qty * p * fund[fi][1]  # short receives positive funding
             nav += got; fund_total += got; fi += 1
         nav_ref, p_trade = nav, p
         if nav <= 0:
-            return dict(ret=-1.0, max_dd=1.0, trades=trades, fees=fees,
-                        funding=fund_total, dead_at=t_close, min_nav=0.0,
-                        weekly_settles=weekly_settles,
-                        deviation_cranks=deviation_cranks,
-                        intelligence_cranks=intelligence_cranks,
-                        intelligence_state_cranks=intelligence_state_cranks,
-                        max_leverage=max_leverage, max_adverse=max_adverse)
+            return dead(t_close)
         # Liquidation distance at this close, before any crank resizes:
         # effective leverage and the rise since the last resize (the
         # emulated liquidation boundary is about +81% with no top-up,
@@ -180,10 +222,17 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
         peak_nav = max(peak_nav, nav)
         max_dd = max(max_dd, 1.0 - nav / peak_nav)
         min_nav = min(min_nav, nav)
-        weekly = i % STEPS_PER_WEEK == 0
+        epochs_due = 0
+        while t_close >= next_epoch:
+            epochs_due += 1
+            next_epoch += WEEK_MS
+        weekly = epochs_due > 0
         target = exposure
         fresh = state_changed = False
-        if intelligence and cranks:
+        # The batch steps the state machine too (updateInternal at
+        # settlement), so weekly-only intelligence still updates
+        # weekly; the 4h cranks are what liveness adds.
+        if intelligence and (cranks or weekly):
             state_changed = p > peak or p < trough
             peak, trough = max(peak, p), min(trough, p)
             fall = 1.0 - trough / peak
@@ -197,42 +246,54 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
             if cut_trough is not None and p <= cut_trough * 0.98:
                 target, cut_trough = max(target, 1.0), None
             fresh = (weekly and exposure < 1.0 and cut_at is not None
-                     and i - cut_at >= 4 * STEPS_PER_WEEK) or \
+                     and t_close - cut_at >= 4 * WEEK_MS) or \
                     (cut_trough is not None and fall >= 0.10 and p >= peak)
             if fresh:
                 entry = peak = trough = p
                 cut_trough = cut_at = None
                 target = 1.0
             if target < exposure:
-                cut_at = i
-        deviation = cranks and abs(p - last_resize) / last_resize > BAND
+                cut_at = t_close
+        deviation = cranks and int(abs(p - last_resize) * 10_000
+                                   / last_resize) > BAND_BPS
         # On-chain calls under the simulated cadence (a maker ladder
-        # can add finalize/retry per resize). Intelligence cranks
-        # every 4h here; state_cranks is the subset that moved an
-        # anchor, changed exposure or reset the cycle -- a keeper
-        # who skips exactly the other bars replicates this path, and
-        # one who skips a state bar changes the anchors. The pure
-        # design only transacts when a trigger actually fires.
-        if intelligence and cranks:
+        # can add finalize/retry per resize). One update per bar is
+        # simulated: on a batch bar the settlement itself steps the
+        # state machine, so no separate intelligence crank is counted
+        # there (until 2026-12-18 it was, inflating the count by the
+        # number of epochs). State cranks are the subset of the
+        # intelligence cranks that moved an anchor, changed exposure
+        # or reset the cycle -- a keeper who skips exactly the other
+        # bars replicates this path, and one who skips a state bar
+        # changes the anchors. The pure design only transacts when a
+        # trigger actually fires. The last bar closes the position:
+        # only its batch, if one is due, is a call.
+        last = i == len(prices) - 1
+        if intelligence and cranks and not weekly and not last:
             intelligence_cranks += 1
             if state_changed or fresh or target != exposure:
                 intelligence_state_cranks += 1
         if weekly:
-            weekly_settles += 1
-        elif deviation and target == exposure:
+            weekly_settles += epochs_due
+        elif deviation and target == exposure and not last:
             deviation_cranks += 1
         # The last bar is the redemption batch: the short closes
         # directly below, it is not first resized and then closed.
-        if i < len(prices) - 1 and (target != exposure or weekly or deviation):
-            delta = target * nav - qty * p
+        if not last and (target != exposure or weekly or deviation):
+            target_notional = target * nav  # pre-fee, as frozen on-chain
+            delta = target_notional - qty * p
             if abs(delta) > 1e-12:
                 fee = abs(delta) * trade_bps / 10_000
                 fees += fee; nav -= fee; trades += 1
-            qty, exposure = target * nav / p, target
+            if nav <= 0:  # the fill fee ate a near-dead NAV: dead,
+                return dead(t_close)  # never a negative-quantity zombie
+            qty, exposure = target_notional / p, target
             nav_ref, p_trade, last_resize = nav, p, p
     if qty > 0:  # redemption closes the holder's share of the short
         fee = qty * prices[-1][1] * trade_bps / 10_000
         fees += fee; nav -= fee; trades += 1
+        if nav <= 0:
+            return dead(prices[-1][0] + STEP_MS)
     nav *= 1.0 - MINT_REDEEM_BPS / 10_000  # redemption fee
     return dict(ret=nav - 1.0, max_dd=max_dd, trades=trades, fees=fees,
                 funding=fund_total, dead_at=None, min_nav=min_nav,
@@ -299,8 +360,14 @@ def report(prices, funding):
     n = 26 * STEPS_PER_WEEK
     buckets = {"fall (BTC <= -20%)": [], "sideways (-20%..+20%)": [],
                "rise (BTC >= +20%)": []}
+    index_at = {t: i for i, (t, _) in enumerate(prices)}
     for s in range(0, len(prices) - n, STEPS_PER_WEEK):
-        sl = prices[s:s + n + 1]
+        # End by wall clock, not bar count: a window crossing the
+        # missing 2020-02-19 bar is 26 weeks, not 26 weeks plus 4h.
+        end = index_at.get(prices[s][0] + 26 * WEEK_MS)
+        if end is None:
+            continue
+        sl = prices[s:end + 1]
         btc = sl[-1][1] / sl[0][1] - 1
         key = ("fall (BTC <= -20%)" if btc <= -0.20 else
                "rise (BTC >= +20%)" if btc >= 0.20 else "sideways (-20%..+20%)")

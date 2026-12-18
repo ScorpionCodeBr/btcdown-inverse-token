@@ -97,9 +97,9 @@ at zero exposure without reopening the short, +-5% sideways cranks
 trading nothing, and the 4-week time re-entry starting a fresh 1x
 cycle at the epoch-6 batch. Final conservation matches the run
 above. What it does not prove: that the candidate thresholds are the
-right ones (a recorded owner sub-decision), or anything about real
-price/funding paths — the GBM measurement in `docs/INTELLIGENCE.md`
-and its stated limits stand.
+right ones, or anything about real price/funding paths — that
+evidence is docs/REAL_HISTORY.md (2026-12-17), and it is why the
+intelligence stays opt-in and off by default.
 
 ## Limits
 
@@ -107,8 +107,10 @@ and its stated limits stand.
   Real venue margin marking during a depeg, bridge/custody behaviour,
   liquidation, funding, order-book depth and sequencer failure remain
   post-v1.0 limits until a real adapter is chosen and tested.
-- The depeg threshold value, default payout asset, deviation-band
-  width and insurance split remain owner decisions. The shipped
-  defaults stay disabled/zero where the specs say so.
+- The depeg threshold (q < 0.98), default payout asset
+  (stablecoin), deviation band (10%) and insurance split (25%) were
+  adopted by the decision council on 2026-12-15
+  (docs/OWNER_DECISIONS.md) and set at deploy; this run does not
+  prove those values right on a real venue.
 - This run does not replace an external audit, testnet operation,
   governance/timelock work, launch limits, or a legal review.

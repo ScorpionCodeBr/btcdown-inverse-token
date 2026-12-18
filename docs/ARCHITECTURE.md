@@ -4,10 +4,11 @@
 > weekly batching, lazy settlement, maker execution by deviation and
 > notional reconciliation. This document describes the legacy MVP
 > (BTC collateral, 2x short, full settlement on every operation), which is
-> superseded as a product design; the redesign checklist is in
-> `docs/ROADMAP.md`. The one approved-direction piece already in the
-> legacy code is the reconciliation check:
-> `targetShortNotionalUsd()` / `notionalDriftBps()`.
+> superseded as a product design. The adopted design is implemented
+> (`BTCDownVaultV2` plus `contracts/libraries/`, emulated venue;
+> docs/REDESIGN_USDC_1X.md, docs/RUNBOOK_V2.md, evidence in
+> docs/REAL_HISTORY.md) — this file is not its architecture doc, and
+> that gap is stated rather than papered over.
 
 ## Overview
 

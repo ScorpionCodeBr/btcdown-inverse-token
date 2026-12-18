@@ -217,5 +217,10 @@ longer stages submodules into the user's git tree. Suite 274 passed /
 
 ## Post-v1.0 honest limits (not gates, not waiting on anyone)
 Real perp adapter/venue behaviour, external audit, public testnet,
-mainnet, real funding history, and governance/timelock. The five
+mainnet, governance/timelock, and the pre-fixed forward readings
+(calendar time; docs/REAL_HISTORY.md). Real-history replay is no
+longer a limit: done 2026-12-17 on 2020-2026 prices and settled
+proxy funding, opening/closing deltas charged; the design venue's
+own funding enters only through the forward register. Unpaid cranks
+remain an open incentive gap, counted there. The five
 parameter sub-decisions are adopted (docs/OWNER_DECISIONS.md).

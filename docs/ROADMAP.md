@@ -1,5 +1,15 @@
 # Roadmap — BTCDOWN Inverse
 
+> **Status note (2026-12-17):** v1.0 of the adopted design is closed
+> in software against an emulated venue (docs/V1_CHECKLIST.md), and
+> the design was replayed on real 2020-2026 history
+> (docs/REAL_HISTORY.md; pure design net positive in every measured
+> fall window, intelligence opt-in and off by default, forward
+> readings pre-fixed). Checklist entries below are the dated record
+> of how it got there — unchecked real-adapter/audit/testnet/mainnet
+> items are honest post-v1.0 limits, each needing its own express
+> owner decision, not work in progress.
+
 ## Phase 0 — Skeleton (this delivery, complete)
 
 - Whitepaper, README and docs on architecture, economics, risks and roadmap.
@@ -30,8 +40,10 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite (last verified 2026-12-15): 232 pass offline, 0 failures,
-  1 skipped (the fork contract — 2 fork tests); 232 with the RPC set.
+  Current suite: 274 pass offline, 0 failures, 1 skipped (the fork
+  contract — 2 fork tests); 276 with the RPC set. Hosted CI
+  (`.github/workflows/test.yml`) runs forge, the simulation and the
+  real-history engine tests on every push and PR.
 - [x] Second price source (Pyth) and automatic pause if the divergence
   between sources exceeds 1% — done on 2026-12-07: the vault reads two sources
   (`oracle` + `secondaryOracle`), reverts `PriceDivergence` above 1%
@@ -106,8 +118,9 @@
 
 > **Approved direction (2026-12-15):** the project owner approved the
 > credible package, and Phase 2 implements it: **USDC collateral, a 1x
-> short target** (unleveraged -1x exposure; liquidation boundary about
-> +100% per period instead of the legacy ~+50%), **weekly batching** of
+> short target** (unleveraged -1x exposure; model NAV zero
+> +100% per period instead of the legacy ~+50%; emulated liquidation
+> about +81% with the 10% cash buffer, docs/CALIBRATION.md), **weekly batching** of
 > flows and settlement, **lazy settlement** (NAV carries unrealized PnL
 > and accrued funding; only the delta trades), **maker execution
 > triggered by deviation**, and **notional reconciliation** (accounting
