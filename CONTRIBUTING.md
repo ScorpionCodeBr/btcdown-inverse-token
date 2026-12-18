@@ -18,7 +18,7 @@ git clone https://github.com/ScorpionCodeBr/btcdown-inverse-token.git
 cd btcdown-inverse-token
 python3 simulation/simulate.py   # no install needed, prints 169 scenarios
 forge install --no-git --shallow OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4
-forge test                        # expect: 274 passed, 0 failed, 1 skipped (2 fork tests need ARBITRUM_RPC_URL; with it set, 276 passed)
+forge test                        # expect: 276 passed, 0 failed, 1 skipped (2 fork tests need ARBITRUM_RPC_URL; with it set, 278 passed)
 ```
 
 Requires Python 3 (stdlib only) and [Foundry](https://getfoundry.sh) (forge 1.10.1 or newer).
@@ -44,13 +44,13 @@ Requires Python 3 (stdlib only) and [Foundry](https://getfoundry.sh) (forge 1.10
 
 ## Tests
 
-- Tests live in `test/` (Foundry, forge-std) — 25 suites: the adopted
+- Tests live in `test/` (Foundry, forge-std) — 26 suites: the adopted
   V2 vault and its subsystems (batch, deviation ladder, intelligence,
   depeg, insurance, exit swap, acceptance), the legacy vault, oracle,
   deploy scripts, the fail-closed adapter stub, and
   `BTCDownVaultFork.t.sol` (2 tests on an Arbitrum fork, skipped
-  without `ARBITRUM_RPC_URL`). Total: 274 passed offline, 0 failures,
-  1 skipped; 276 with the RPC set. Hosted CI
+  without `ARBITRUM_RPC_URL`). Total: 276 passed offline, 0 failures,
+  1 skipped; 278 with the RPC set. Hosted CI
   (`.github/workflows/test.yml`) runs forge, the simulation and
   `simulation/test_real_history.py` on every push and PR — no secrets,
   no RPC, so the fork contract skips there.

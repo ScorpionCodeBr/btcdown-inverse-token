@@ -43,12 +43,26 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from real_history import (DATA, FUNDING_STAMP_TOLERANCE_MS, STEP_MS,  # noqa: E402
-                          VARIANTS, run)
+                          VARIANTS, _read_capped, run)
 
 START_MS = int(datetime(2026, 12, 17, tzinfo=timezone.utc).timestamp() * 1000)
 PRICES = DATA / "forward_btcusdt_spot_4h_close.csv"
 FUNDING = DATA / "forward_design_venue_funding_hourly.csv"
 HOUR_MS = 3600 * 1000
+# Gap enumeration is capped (docs/PERFORMANCE.md): 2,000,000 steps is
+# over 900 years of 4h bars or 228 years of hourly funding, so a span
+# past it can only be an absurd timestamp -- a loud error, never a
+# list of hundreds of millions of "missing" bars eating the machine.
+# The pre-fixed dates and the criterion are untouched by this.
+MAX_GAP_STEPS = 2_000_000
+
+
+def _check_span(first, last, step, what):
+    if (last - first) // step + 1 > MAX_GAP_STEPS:
+        raise ValueError(
+            f"{what} span {first}..{last} exceeds {MAX_GAP_STEPS} steps; "
+            "an absurd timestamp is in the register or the feed -- "
+            "refusing to enumerate it")
 
 
 def _ms(year, month, day):
@@ -88,6 +102,7 @@ def missing_price_bars(timestamps, start_ms=None):
     if not ts:
         return []
     first = min(ts) if start_ms is None else start_ms
+    _check_span(first, max(ts), STEP_MS, "price bar")
     return [t for t in range(first, max(ts) + 1, STEP_MS) if t not in ts]
 
 
@@ -100,6 +115,7 @@ def missing_funding_hours(timestamps):
     hours = {t // HOUR_MS * HOUR_MS for t in timestamps}
     if not hours:
         return []
+    _check_span(min(hours), max(hours), HOUR_MS, "funding hour")
     return [t for t in range(min(hours), max(hours) + 1, HOUR_MS)
             if t not in hours]
 
@@ -127,7 +143,8 @@ def collect():
         url = ("https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT"
                f"&interval=4h&limit=1000&startTime={t}")
         req = urllib.request.Request(url, headers={"User-Agent": "btcdown-research/1.0"})
-        batch = json.loads(urllib.request.urlopen(req, timeout=60).read())
+        with urllib.request.urlopen(req, timeout=60) as resp:  # capped read
+            batch = json.loads(_read_capped(resp, req.full_url))
         new = [(int(k[0]), float(k[4])) for k in batch if int(k[6]) < now]
         if not new:
             break
@@ -148,7 +165,8 @@ def collect():
             "https://api.hyperliquid.xyz/info", data=body,
             headers={"Content-Type": "application/json",
                      "User-Agent": "btcdown-research/1.0"})
-        batch = json.loads(urllib.request.urlopen(req, timeout=60).read())
+        with urllib.request.urlopen(req, timeout=60) as resp:  # capped read
+            batch = json.loads(_read_capped(resp, req.full_url))
         if not batch:
             break
         for r in batch:

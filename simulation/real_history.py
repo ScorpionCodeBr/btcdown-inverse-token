@@ -73,6 +73,7 @@ Usage:
   python3 simulation/real_history.py --fetch   # refresh simulation/data/
   python3 simulation/real_history.py           # replay the committed snapshot
 """
+import bisect
 import csv
 import io
 import json
@@ -98,12 +99,24 @@ MINT_REDEEM_BPS = 10.0
 MAKER_BPS = 1.5
 STRESS_BPS = 9.5
 BAND_BPS = 1000  # floored on-chain: deviationBpsInternal > 1000
+# Third-party bytes are capped, not trusted (docs/PERFORMANCE.md): a
+# 1000-bar kline page and a monthly funding archive are each well
+# under a megabyte, so 16 MB is generous headroom, and a response or
+# a decompressed archive past it is an error, never an unbounded read.
+MAX_FETCH_BYTES = 16 * 1024 * 1024
+
+
+def _read_capped(stream, what):
+    data = stream.read(MAX_FETCH_BYTES + 1)
+    if len(data) > MAX_FETCH_BYTES:
+        raise ValueError(f"{what} exceeds {MAX_FETCH_BYTES} bytes; refusing it")
+    return data
 
 
 def _get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "btcdown-research/1.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+        return _read_capped(r, url)
 
 
 def fetch():
@@ -132,7 +145,8 @@ def fetch():
                f"BTCUSDT/BTCUSDT-fundingRate-{y:04d}-{m:02d}.zip")
         try:
             z = zipfile.ZipFile(io.BytesIO(_get(url)))
-            text = z.read(z.namelist()[0]).decode()
+            with z.open(z.namelist()[0]) as member:  # capped: no zip bomb
+                text = _read_capped(member, url).decode()
             for row in csv.DictReader(io.StringIO(text)):
                 fund.append((int(row["calc_time"]), float(row["last_funding_rate"])))
         except Exception as e:  # a missing month is reported, never filled in
@@ -146,6 +160,17 @@ def fetch():
     print(f"prices {len(rows)} bars, funding {len(fund)} settlements -> {DATA}")
 
 
+def _require_increasing(rows, what):
+    """Refuse duplicate or out-of-order stamps loudly: shuffled prices
+    would otherwise price a different history with no error
+    (docs/PERFORMANCE.md, 2026-12-18). The committed snapshot is
+    strictly increasing in both files, so this changes no result."""
+    for (a, _), (b, _) in zip(rows, rows[1:]):
+        if b <= a:
+            raise ValueError(f"{what} stamps not strictly increasing: {a} then {b}")
+    return rows
+
+
 def load():
     with PRICES_CSV.open() as f:
         prices = [(int(r["open_time_ms"]), float(r["close_usdt"]))
@@ -153,6 +178,8 @@ def load():
     with FUNDING_CSV.open() as f:
         funding = [(int(r["calc_time_ms"]), float(r["settled_rate"]))
                    for r in csv.DictReader(f)]
+    _require_increasing(prices, "price")
+    _require_increasing(funding, "funding")
     # Only the overlap: a price bar with no funding coverage is not evidence.
     lo, hi = funding[0][0], funding[-1][0]
     prices = [(t, p) for t, p in prices if lo - STEP_MS <= t <= hi]
@@ -187,12 +214,16 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
     intelligence_state_cranks = 0
     max_leverage = max_adverse = 0.0
     peak_nav, max_dd, min_nav = nav, 0.0, nav
-    fi = 0
     fund = sorted(funding)
+    n_fund = len(fund)
     entry_close = prices[0][0] + STEP_MS
     next_epoch = entry_close + WEEK_MS
-    while fi < len(fund) and fund[fi][0] <= entry_close + FUNDING_STAMP_TOLERANCE_MS:
-        fi += 1
+    # First settlement after the entry close (tolerance included), by
+    # bisection: a late window over a long funding register used to
+    # rescan every earlier settlement, once per run, so a report over
+    # overlapping windows paid windows x funding (docs/PERFORMANCE.md).
+    fi = bisect.bisect_right(fund, entry_close + FUNDING_STAMP_TOLERANCE_MS,
+                             key=lambda x: x[0])
 
     def dead(t_close):
         return dict(ret=-1.0, max_dd=1.0, trades=trades, fees=fees,
@@ -206,7 +237,7 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
     for i, (t_open, p) in enumerate(prices[1:], start=1):
         nav = nav_ref + qty * (p_trade - p)
         t_close = t_open + STEP_MS
-        while fi < len(fund) and fund[fi][0] <= t_close + FUNDING_STAMP_TOLERANCE_MS:
+        while fi < n_fund and fund[fi][0] <= t_close + FUNDING_STAMP_TOLERANCE_MS:
             got = qty * p * fund[fi][1]  # short receives positive funding
             nav += got; fund_total += got; fi += 1
         nav_ref, p_trade = nav, p
@@ -222,10 +253,13 @@ def run(prices, funding, intelligence=False, cranks=True, trade_bps=MAKER_BPS):
         peak_nav = max(peak_nav, nav)
         max_dd = max(max_dd, 1.0 - nav / peak_nav)
         min_nav = min(min_nav, nav)
-        epochs_due = 0
-        while t_close >= next_epoch:
-            epochs_due += 1
-            next_epoch += WEEK_MS
+        # Epochs due, in O(1): the count is arithmetic, not a loop over
+        # weeks -- one absurd timestamp in a price file (a CSV integer
+        # has no practical bound) used to hang the engine for as many
+        # iterations as the gap had weeks (docs/PERFORMANCE.md).
+        epochs_due = ((t_close - next_epoch) // WEEK_MS + 1
+                      if t_close >= next_epoch else 0)
+        next_epoch += epochs_due * WEEK_MS
         weekly = epochs_due > 0
         target = exposure
         fresh = state_changed = False

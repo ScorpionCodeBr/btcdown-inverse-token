@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from real_history import STEP_MS, run  # noqa: E402
+from real_history import (FUNDING_STAMP_TOLERANCE_MS, STEP_MS, WEEK_MS,  # noqa: E402
+                          _require_increasing, run)
 
 
 def bars(prices):
@@ -127,7 +128,40 @@ def main():
         f._write(path, ["t", "v"], {2: 2.0, 1: 1.0})
         assert path.read_text().splitlines() == ["t,v", "1,1.0", "2,2.0"]
         assert not list(Path(d).glob("*.tmp"))
-    print("test_real_history: 21 checks OK (synthetic paths, arithmetic only)")
+    # Pathological cost (2026-12-18, docs/PERFORMANCE.md). Epochs due
+    # are arithmetic, not a loop over weeks: a trillion-week gap (one
+    # absurd CSV timestamp) settles exactly that many epochs, at once
+    # -- the old loop ran one iteration per week of gap.
+    assert run([(0, 100.0), (10**12 * WEEK_MS, 100.0)],
+               [])["weekly_settles"] == 10**12
+    # Funding entry is found by bisection, boundary exact: a settlement
+    # at the entry close plus the stamp tolerance is the entry's and is
+    # never received; one millisecond later it belongs to the holder.
+    tol = FUNDING_STAMP_TOLERANCE_MS
+    assert run(flat10, [(STEP_MS + tol, 0.01)])["funding"] == 0.0
+    assert run(flat10, [(STEP_MS + tol + 1, 0.01)])["funding"] > 0.009
+    # Gap enumeration refuses an absurd span loudly instead of building
+    # a list of hundreds of millions of missing bars; honest spans are
+    # unchanged (asserted above).
+    for absurd in (lambda: f.missing_price_bars([0, 10**15]),
+                   lambda: f.missing_funding_hours([0, 10**15])):
+        try:
+            absurd()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("absurd gap span was enumerated")
+    # Input integrity: duplicate or shuffled stamps are refused loudly,
+    # never priced as a different history in silence.
+    assert _require_increasing([(0, 1.0), (1, 2.0)], "price")
+    for bad in ([(0, 1.0), (0, 2.0)], [(2, 1.0), (1, 2.0)]):
+        try:
+            _require_increasing(bad, "price")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-increasing stamps accepted")
+    print("test_real_history: 25 checks OK (synthetic paths, arithmetic only)")
 
 
 if __name__ == "__main__":

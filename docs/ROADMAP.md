@@ -40,8 +40,8 @@
   the live Chainlink price (the live feed cannot move on a fork), deposit
   1 wBTC, halve the price, redeem 3 BTC, vault left with no wBTC. Suite
   at the time: 94 tests pass with the RPC set (92 offline + 2 fork tests).
-  Current suite: 274 pass offline, 0 failures, 1 skipped (the fork
-  contract — 2 fork tests); 276 with the RPC set. Hosted CI
+  Current suite: 276 pass offline, 0 failures, 1 skipped (the fork
+  contract — 2 fork tests); 278 with the RPC set. Hosted CI
   (`.github/workflows/test.yml`) runs forge, the simulation and the
   real-history engine tests on every push and PR.
 - [x] Second price source (Pyth) and automatic pause if the divergence
