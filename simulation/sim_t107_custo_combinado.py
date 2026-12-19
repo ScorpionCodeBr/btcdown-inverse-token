@@ -96,7 +96,7 @@ def run(rets, lams, fixed, rate=0.0, banda=0.0):
     sem trade e sem custo fixo naquele dia.
     """
     nav, delta, turnover, calls = S, -S, 0.0, 0
-    for r, lam in zip(rets, lams):
+    for r, lam in zip(rets, lams, strict=True):
         nav_new = nav + delta * r
         if nav_new <= 0:
             return 0.0, turnover, calls
@@ -234,14 +234,14 @@ for shape in SHAPES:
             navs, turns, calls = results[((fixed, bps), name)]
             med = statistics.median(navs)
             beat = sum(1 for a, b in zip(
-                navs, results[((fixed, bps), "L1")][0]) if a > b) / PATHS
+                navs, results[((fixed, bps), "L1")][0], strict=True) if a > b) / PATHS
             captura = ((med - base_med)
                        / (oracle_med - base_med)
                        if abs(oracle_med - base_med) > 1e-9
                        else 0.0)
             gross = results[((0.0, 0.0), name)][0]
             drag = statistics.median(
-                [g - n for g, n in zip(gross, navs)])
+                [g - n for g, n in zip(gross, navs, strict=True)])
             add(f"T107-{shape}-{tag}-{name}",
                 f"forma {shape} F=US$ {fixed}/chamada c={bps}bps mediana "
                 f"NAV liquida {name} US$ (extra=vence L1 diario)",
@@ -263,7 +263,7 @@ for shape in SHAPES:
             conly = results[((0.0, bps), name)][0]
             inter = statistics.median(
                 [(g - n) - (g - a) - (g - b)
-                 for g, n, a, b in zip(gross, navs, fonly, conly)])
+                 for g, n, a, b in zip(gross, navs, fonly, conly, strict=True)])
             add(f"T107-{shape}-{tag}-{name}I",
                 f"forma {shape} F=US$ {fixed}/chamada c={bps}bps interacao "
                 f"mediana {name} US$ (extra=interacao/NAV inicial)",

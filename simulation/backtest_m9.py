@@ -68,7 +68,7 @@ def load_series(path):
     if len(rows) < 2:
         raise ValueError(f"{path}: need at least 2 rows")
     gaps = []
-    for (d0, _, _), (d1, _, _) in zip(rows, rows[1:]):
+    for (d0, _, _), (d1, _, _) in zip(rows, rows[1:], strict=False):
         delta = (d1 - d0).days
         if delta <= 0:
             raise ValueError(f"{path}: dates not strictly increasing at {d1}")
@@ -168,7 +168,7 @@ def self_check():
     def series(prices, funding=None):
         funding = funding or [0.0] * len(prices)
         return [(date(2026, 1, 1 + i), float(p), float(f))
-                for i, (p, f) in enumerate(zip(prices, funding))]
+                for i, (p, f) in enumerate(zip(prices, funding, strict=True))]
 
     # Reference example: -50% day => 1.5; +50% day => gross 0.5, liq 0.
     t = run_tracks(series([90_000, 45_000]))

@@ -165,7 +165,7 @@ def _require_increasing(rows, what):
     would otherwise price a different history with no error
     (docs/PERFORMANCE.md, 2026-12-18). The committed snapshot is
     strictly increasing in both files, so this changes no result."""
-    for (a, _), (b, _) in zip(rows, rows[1:]):
+    for (a, _), (b, _) in zip(rows, rows[1:], strict=False):
         if b <= a:
             raise ValueError(f"{what} stamps not strictly increasing: {a} then {b}")
     return rows

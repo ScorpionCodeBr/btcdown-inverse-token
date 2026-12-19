@@ -132,7 +132,7 @@ for regime, phi, sigma in REGIMES:
     for name, _fn in RULES:
         navs, turns = results[name]
         med = statistics.median(navs)
-        beat = sum(1 for a, b in zip(navs, base_navs)
+        beat = sum(1 for a, b in zip(navs, base_navs, strict=True)
                    if a > b) / PATHS
         zeros = sum(1 for a in navs if a == 0.0) / PATHS
         turn_med = statistics.median(turns)

@@ -282,7 +282,7 @@ def tracking_error(nav_series, ref_series):
     """Peak and final tracking error vs the reference (daily) series,
     in percent of the reference NAV. Only over days where both are alive."""
     diffs = []
-    for a, b in zip(nav_series, ref_series):
+    for a, b in zip(nav_series, ref_series, strict=True):
         if b > 0:
             diffs.append((a - b) / b)
     if not diffs:

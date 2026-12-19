@@ -179,7 +179,7 @@ for regime, phi_a, phi_b in REGIMES:
     for name, _rule in RULES:
         navs, turns, ons, hits = results[name]
         med = statistics.median(navs)
-        beat = sum(1 for a, b in zip(navs, base_navs)
+        beat = sum(1 for a, b in zip(navs, base_navs, strict=True)
                    if a > b) / PATHS
         add(f"T95-{regime}-{name}",
             f"{regime} 90d mediana NAV {name} US$ "
