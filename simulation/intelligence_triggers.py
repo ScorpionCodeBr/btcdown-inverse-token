@@ -221,7 +221,7 @@ def deterministic():
     def path(anchors):  # anchors: (week, price multiple)
         pts = [(int(w * 168), p) for w, p in anchors]
         out = []
-        for (h0, p0), (h1, p1) in zip(pts, pts[1:]):
+        for (h0, p0), (h1, p1) in zip(pts, pts[1:], strict=False):
             out.extend(np.exp(np.linspace(np.log(p0), np.log(p1),
                                           h1 - h0, endpoint=False)))
         out.append(pts[-1][1])

@@ -169,7 +169,7 @@ for d_neg, d_pos in PARES:
     for name, _rule in RULES:
         navs, turns, lams, lows = results[name]
         med = statistics.median(navs)
-        beat = sum(1 for a, b in zip(navs, results["L1"][0])
+        beat = sum(1 for a, b in zip(navs, results["L1"][0], strict=True)
                    if a > b) / PATHS
         captura = ((med - base_med) / (oracle_med - base_med)
                    if abs(oracle_med - base_med) > 1e-9 else 0.0)

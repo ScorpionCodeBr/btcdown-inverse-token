@@ -1420,7 +1420,7 @@ def print_m8_correlated_funding():
     expected = [(233_436.82, 234_713.24, 221_630.90, -7_947.60),
                 (53_886.32, 54_227.63, 55_791.21, 2_422.03),
                 (82_110.34, 82_611.21, 83_039.95, 714.73)]
-    for (label, prices), exp in zip(paths, expected):
+    for (label, prices), exp in zip(paths, expected, strict=True):
         zero, _ = run(prices, "zero")
         const, _ = run(prices, "const")
         corr, corr_funding = run(prices, "corr")

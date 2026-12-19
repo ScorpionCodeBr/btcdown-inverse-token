@@ -61,7 +61,7 @@ def add(key, desc, valor, extra):
 def nav_path(prices, start=S):
     """NAV com reset em cada preco da lista (recorrencia base)."""
     v = start
-    for p0, p1 in zip(prices, prices[1:]):
+    for p0, p1 in zip(prices, prices[1:], strict=False):
         v = max(v * (2.0 - p1 / p0), 0.0)
     return v
 
