@@ -86,7 +86,7 @@ def hats_for(seen, w):
 
 def run(rets, lams, cost):
     nav, delta, turnover = S, -S, 0.0
-    for r, lam in zip(rets, lams):
+    for r, lam in zip(rets, lams, strict=True):
         nav_new = nav + delta * r
         if nav_new <= 0:
             return 0.0, turnover
@@ -203,14 +203,14 @@ for shape in SHAPES:
             navs, turns = results[(cbp, name)]
             med = statistics.median(navs)
             beat = sum(1 for a, b in zip(
-                navs, results[(cbp, "L1")][0]) if a > b) / PATHS
+                navs, results[(cbp, "L1")][0], strict=True) if a > b) / PATHS
             captura = ((med - base_med)
                        / (oracle_med - base_med)
                        if abs(oracle_med - base_med) > 1e-9
                        else 0.0)
             gross = results[(0.0, name)][0]
             drag = statistics.median(
-                [g - n for g, n in zip(gross, navs)])
+                [g - n for g, n in zip(gross, navs, strict=True)])
             add(f"T105-{shape}-{tag}-{name}",
                 f"forma {shape} custo {cbp}bps giro 90d mediana "
                 f"NAV liquida {name} US$ (extra=vence L1 liquido)",

@@ -131,7 +131,7 @@ def run(rets, lams, fixeds, fbar=0.0, rate=0.0, banda=0.0,
     dev_sum, fixed_paid, dev_max = 0.0, 0.0, 0.0
     adiamentos, caras, esperado, resets = 0, 0, 0, 0
     for t, (r, lam, fixed) in enumerate(
-            zip(rets, lams, fixeds)):
+            zip(rets, lams, fixeds, strict=True)):
         nav_new = nav + delta * r
         if nav_new <= 0:
             return (0.0, turnover, calls, dev_sum / DAYS,
@@ -785,7 +785,7 @@ for shape in SHAPES:
             navs, turns, calls, devs, avgf = [], [], [], [], []
             waits, expens, devmaxs, resets_l = [], [], [], []
             for (rets, lam_by_rule), fixeds in zip(
-                    paths, fixed_by_path):
+                    paths, fixed_by_path, strict=True):
                 nav, turn, nc, dev, fpaid, nw, ne, dmax, nres = run(
                     rets, lam_by_rule[name], fixeds,
                     fbar=fbar, impacto=gamma,
@@ -823,7 +823,7 @@ for shape in SHAPES:
                 results[((fbar, gamma, mode), name)]
             med = statistics.median(navs)
             beat = sum(1 for a, b in zip(
-                navs, results[((fbar, gamma, mode), "L1")][0])
+                navs, results[((fbar, gamma, mode), "L1")][0], strict=True)
                 if a > b) / PATHS
             captura = ((med - base_med)
                        / (oracle_med - base_med)
@@ -832,7 +832,7 @@ for shape in SHAPES:
             base_name = name.split("E1L")[0] if "E1L" in name else name
             gross = results[((0.0, 0.0, "CONST"), base_name)][0]
             drag = statistics.median(
-                [g - n for g, n in zip(gross, navs)])
+                [g - n for g, n in zip(gross, navs, strict=True)])
             add(f"T128-{shape}-{tag}-{name}",
                 f"forma {shape} gas {mode} Fbar=US$ {fbar}/chamada "
                 f"c=10bps gamma={gamma} mediana NAV liquida {name} US$ "

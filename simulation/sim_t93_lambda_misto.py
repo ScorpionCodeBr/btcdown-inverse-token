@@ -112,7 +112,7 @@ for regime, mu, sigma in REGIMES:
     for name, _fn in RULES:
         navs, turns, fires = results[name]
         med = statistics.median(navs)
-        beat = sum(1 for a, b in zip(navs, base_navs)
+        beat = sum(1 for a, b in zip(navs, base_navs, strict=True)
                    if a > b) / PATHS
         turn_med = statistics.median(turns)
         add(f"T93-{regime}-{name}",

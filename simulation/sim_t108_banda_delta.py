@@ -109,7 +109,7 @@ def run(rets, lams, fixed, rate=0.0, banda=0.0, tipo="trade"):
     """
     nav, delta, turnover, calls = S, -S, 0.0, 0
     dev_sum, dev_max = 0.0, 0.0
-    for r, lam in zip(rets, lams):
+    for r, lam in zip(rets, lams, strict=True):
         nav_new = nav + delta * r
         if nav_new <= 0:
             return 0.0, turnover, calls, dev_sum / DAYS, dev_max
@@ -274,7 +274,7 @@ for shape in SHAPES:
                     results[((fixed, bps), name)]
                 med = statistics.median(navs)
                 beat = sum(1 for a, b in zip(
-                    navs, results[((fixed, bps), "L1")][0])
+                    navs, results[((fixed, bps), "L1")][0], strict=True)
                     if a > b) / PATHS
                 captura = ((med - base_med)
                            / (oracle_med - base_med)
@@ -282,7 +282,7 @@ for shape in SHAPES:
                            else 0.0)
                 gross = results[((0.0, 0.0), name)][0]
                 drag = statistics.median(
-                    [g - n for g, n in zip(gross, navs)])
+                    [g - n for g, n in zip(gross, navs, strict=True)])
                 add(f"T108-{shape}-{tag}-{name}",
                     f"forma {shape} F=US$ {fixed}/chamada c={bps}bps "
                     f"mediana NAV liquida {name} US$ "
