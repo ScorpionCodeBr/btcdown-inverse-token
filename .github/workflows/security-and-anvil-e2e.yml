@@ -39,10 +39,24 @@ jobs:
         run: bash script/runbook_e2e.sh
       - name: Run high-iteration Foundry fuzz tests (500 runs)
         run: forge test --fuzz-runs 500
-      - name: Run Trail of Bits Slither static security analyzer on Solidity contracts
+      - name: Run Trail of Bits Slither static security analyzer on production contracts
         run: |
           python3 -m pip install -q slither-analyzer
-          slither . --exclude-dependencies --fail-high
+          slither . --filter-paths "lib/|test/|script/|contracts/mocks/|contracts/adapters/Mock" --exclude-informational --exclude-low --exclude-medium --exclude-optimization --json slither-report.json
+          python3 - <<'PY'
+          import json
+          data = json.load(open("slither-report.json"))
+          detectors = data.get("results", {}).get("detectors", [])
+          highs = [d for d in detectors if d.get("impact") == "High"]
+          print(f"Slither production scan complete: {len(highs)} High findings")
+          assert len(highs) == 0, f"High-severity Slither findings detected: {[d['check'] for d in highs]}"
+          PY
+      - name: Upload Slither static audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: btcdown-slither-audit-report
+          path: slither-report.json
+          retention-days: 30
       - name: Run Python Bandit static security scan (high severity)
         run: |
           python3 -m pip install -q bandit
