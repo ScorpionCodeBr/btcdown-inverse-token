@@ -2,7 +2,7 @@ name: AI Auto-Improve
 
 on:
   schedule:
-    - cron: '0 3 * * 2'
+    - cron: '0 3 * * 2,5'
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,7 @@ jobs:
       foundry_version: '1.10.1'
       setup_cmd: 'forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4 --no-git'
       test_cmd: 'forge test && python3 simulation/simulate.py && python3 simulation/test_real_history.py && python3 simulation/crank_bounty.py --check'
-      auto_merge: false
+      lean_file: 'formal/BTCDownInvariants.lean'
+      auto_merge: true
     secrets:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
