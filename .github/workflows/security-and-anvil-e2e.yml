@@ -37,8 +37,8 @@ jobs:
         run: forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4 --no-git
       - name: Execute live Anvil E2E lifecycle (deploy -> deposit -> BTC -50% -> redeem)
         run: bash script/runbook_e2e.sh
-      - name: Run high-iteration Foundry fuzz tests (500 runs)
-        run: forge test --fuzz-runs 500
+      - name: Run deep Foundry fuzz tests (1,000 runs)
+        run: forge test --fuzz-runs 1000
       - name: Run Trail of Bits Slither static security analyzer on production contracts
         run: |
           python3 -m pip install -q slither-analyzer
