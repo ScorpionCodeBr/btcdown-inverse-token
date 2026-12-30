@@ -26,8 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - uses: foundry-rs/foundry-toolchain@v1
@@ -54,7 +54,7 @@ jobs:
           assert len(highs) == 0, f"High-severity Slither findings detected: {[d['check'] for d in highs]}"
           PY
       - name: Upload Slither static audit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: btcdown-slither-audit-report
           path: slither-report.json
