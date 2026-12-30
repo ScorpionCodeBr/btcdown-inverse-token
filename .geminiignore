@@ -1,0 +1,8 @@
+# Exclude vendored libraries and build caches so AI agents stay lean on token quotas
+lib/
+out/
+cache/
+broadcast/
+node_modules/
+dist/
+*.log
