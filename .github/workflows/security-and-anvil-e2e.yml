@@ -1,0 +1,45 @@
+name: Security Pre-Audit & Local Anvil E2E Testnet
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/**'
+      - 'script/**'
+      - 'test/**'
+      - 'simulation/**'
+      - '.github/workflows/security-and-anvil-e2e.yml'
+  schedule:
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: btcdown-security-anvil
+  cancel-in-progress: true
+
+jobs:
+  anvil-e2e-and-fuzz:
+    name: Local Anvil Live E2E Deploy + Foundry 500-Run Fuzz
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: '1.10.1'
+      - name: Install pinned OpenZeppelin & forge-std
+        run: forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 foundry-rs/forge-std@v1.9.4 --no-git
+      - name: Execute live Anvil E2E lifecycle (deploy -> deposit -> BTC -50% -> redeem)
+        run: bash script/runbook_e2e.sh
+      - name: Run high-iteration Foundry fuzz tests (500 runs)
+        run: forge test --fuzz-runs 500
+      - name: Run Python Bandit static security scan (high severity)
+        run: |
+          python3 -m pip install -q bandit
+          bandit -r simulation/ -lll -q
