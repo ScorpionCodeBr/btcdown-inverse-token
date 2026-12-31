@@ -1,0 +1,59 @@
+name: Forward collection (deterministic)
+
+# Applied 2026-12-31.
+#
+# Why: the daily BTCDOWN forward collection is purely deterministic --
+# run simulation/forward_measurement.py (append-only, idempotent,
+# public sources, no account, no key) and commit the two forward CSVs
+# if they changed. It previously ran as a daily Muse cron burning the
+# owner's Muse quota; the owner's decision of 2026-12-31 moves
+# deterministic work to GitHub Actions. The pre-registered readings
+# (2027-01-14 / 2027-03-11 / 2027-06-17) stay with the Muse cron,
+# which becomes supervision: it reads the collected register and
+# delivers the readings by the pre-fixed criterion. The collector
+# itself, its sources, thresholds and the reading dates are untouched.
+#
+# Fail-closed: a collector error turns the run red (visible in the
+# Actions tab) instead of committing anything partial. A source
+# failure self-heals on the next run because the collector backfills
+# from the last recorded row; a gap is reported by the script, never
+# filled with an invented price or rate.
+
+on:
+  schedule:
+    # 13:23 UTC ~= 10:23 in America/Sao_Paulo (UTC-3), matching the
+    # cadence the Muse cron used (daily ~10:18 -03). Off-peak minute.
+    - cron: '23 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forward-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect forward BTC price bars and venue funding
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run the append-only forward collector
+        run: python3 simulation/forward_measurement.py
+      - name: Commit the forward register if it changed
+        run: |
+          git config user.name "ScorpionCodeBr"
+          git config user.email "297504646+ScorpionCodeBr@users.noreply.github.com"
+          git add simulation/data/forward_btcusdt_spot_4h_close.csv \
+                  simulation/data/forward_design_venue_funding_hourly.csv
+          if git diff --cached --quiet; then
+            echo "Register unchanged; nothing to commit."
+          else
+            git commit -m "Forward measurement: daily collection (GitHub Actions)"
+            git push
+          fi
